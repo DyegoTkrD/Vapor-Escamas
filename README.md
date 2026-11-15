@@ -16,6 +16,6 @@ export JAVA_HOME="$(brew --prefix openjdk@21)"
 ## Como testar
 
 ```bash
-./gradlew build                # compila e roda JUnit
+./gradlew build                # compila; JUnit configurado, ainda sem testes
 ./gradlew runGameTestServer    # GameTests e sai
 ```

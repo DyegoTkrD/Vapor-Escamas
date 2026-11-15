@@ -28,6 +28,6 @@ Caçada de monstros cujas partes viram máquinas a vapor.
 [[dependencies.${mod_id}]]
     modId="geckolib"
     type="required"
-    versionRange="[${geckolib_version},)"
+    versionRange="[${geckolib_version},5)"
     ordering="AFTER"
     side="BOTH"

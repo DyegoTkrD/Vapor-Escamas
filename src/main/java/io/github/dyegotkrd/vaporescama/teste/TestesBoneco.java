@@ -18,6 +18,17 @@ public final class TestesBoneco {
         BonecoTeste boneco = ajudante.spawn(VaporEscama.BONECO_TESTE.get(), 1, 2, 1);
         var controladores = boneco.getAnimatableInstanceCache().getManagerForId(boneco.getId()).getAnimationControllers();
         ajudante.assertTrue(controladores.containsKey(BonecoTeste.CONTROLADOR), "controlador de animação ausente");
-        ajudante.succeedWhen(() -> ajudante.assertEntityPresent(VaporEscama.BONECO_TESTE.get()));
+        ajudante.succeed();
+    }
+
+    /** Dano no servidor baixa a vida e dispara a animação de dano (Arquitetura, invariante 1). */
+    @GameTest(template = "piso_3x3")
+    public static void danoDisparaAnimacaoNoServidor(GameTestHelper ajudante) {
+        BonecoTeste boneco = ajudante.spawn(VaporEscama.BONECO_TESTE.get(), 1, 2, 1);
+        boolean ferido = boneco.hurt(ajudante.getLevel().damageSources().generic(), 1.0f);
+        ajudante.assertTrue(ferido, "hurt devolveu false");
+        ajudante.assertTrue(boneco.getHealth() < boneco.getMaxHealth(), "a vida não caiu");
+        ajudante.assertValueEqual(boneco.danosDisparados(), 1, "animações de dano disparadas");
+        ajudante.succeed();
     }
 }
