@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "vaporescama:glandula_de_pressao" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "vaporescama:escama_termica",
+        "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "vaporescama:oleo_de_caldrax",
+        "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 2 } } ] } ] }
+  ]
+}

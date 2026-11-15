@@ -30,6 +30,9 @@ public final class Dados {
         protected void registerModels() {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
+            basicItem(VaporEscama.ESCAMA_TERMICA.get());
+            basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
+            basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
         }
 
         private void ovo(String nome) {
@@ -48,6 +51,9 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Ovo gerador de boneco de teste");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
+            add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
+            add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
+            add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
             add(Maquinas.TUBO.get(), "Tubo de vapor");
             add(Maquinas.MANOMETRO.get(), "Manômetro");
             add(Maquinas.VALVULA.get(), "Válvula de alívio");
@@ -71,6 +77,9 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
+            add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
+            add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
+            add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
             add(Maquinas.TUBO.get(), "Steam Pipe");
             add(Maquinas.MANOMETRO.get(), "Pressure Gauge");
             add(Maquinas.VALVULA.get(), "Relief Valve");

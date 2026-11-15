@@ -12,5 +12,9 @@ public final class ConfigServidor {
             .comment("Caldeira que estoura destrói blocos em volta. Falso: explode e machuca, mas não quebra blocos.")
             .define("explosaoQuebraBlocos", true);
 
+    public static final ModConfigSpec.DoubleValue TETO_DANO_CHEFE = B
+            .comment("Teto de dano por golpe num chefão, como fração da vida máxima. Contra arma forte de outro mod pular a luta.")
+            .defineInRange("tetoDanoChefe", 0.08, 0.01, 1.0);
+
     public static final ModConfigSpec SPEC = B.build();
 }

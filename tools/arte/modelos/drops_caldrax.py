@@ -1,0 +1,70 @@
+"""Ícones 16x16 dos drops do Caldrax, pelo kit de materiais.
+
+    uv run modelos/drops_caldrax.py ../../src/main/resources/assets/vaporescama/textures/item
+"""
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import materiais as m  # noqa: E402
+
+VAZIO = (0, 0, 0, 0)
+ESC_L, ESC, ESC_S = (m.hexa(c) for c in m.RAMPAS["escama"])
+PAR_L, PAR, PAR_S = (m.hexa(c) for c in m.RAMPAS["parte"])
+MORNO, QUENTE, INCAND = m.BRASA
+
+
+def escama():
+    """Uma escama em gota, escura, com borda quente embaixo (retém calor)."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for y in range(2, 15):
+        meia = int(5.5 * math.sin(math.pi * (y - 1) / 14))
+        for x in range(8 - meia, 8 + meia):
+            borda = x in (8 - meia, 8 + meia - 1) or y == 14
+            c = ESC_S if borda else (ESC_L if x < 8 and y < 7 else ESC)
+            img.putpixel((x, y), MORNO if borda and y > 10 else c)
+    return img
+
+
+def chifre():
+    """Chifre curvo, um tom acima da escama, com a ponta incandescente."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for i in range(13):
+        x = 3 + i
+        yc = 13 - int(10 * math.sin(math.pi * i / 24))
+        larg = max(1, 3 - i // 5)
+        for dy in range(larg):
+            c = (INCAND if i > 10 else QUENTE) if i > 8 else (PAR_L if dy == 0 else PAR_S if dy == larg - 1 else PAR)
+            img.putpixel((min(15, x), max(0, yc - dy)), c)
+    return img
+
+
+def oleo():
+    """Frasco de vidro com óleo escuro e reflexo quente."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    vidro = m.hexa("#BDB8AC")
+    for y in range(5, 15):
+        for x in range(4, 12):
+            borda = x in (4, 11) or y == 14
+            img.putpixel((x, y), vidro if borda else (m.hexa("#2C2018") if y > 7 else vidro))
+    for y in range(2, 5):
+        for x in range(6, 10):
+            img.putpixel((x, y), m.hexa("#6B4630") if y == 2 else vidro)
+    for y in range(9, 13):
+        img.putpixel((6, y), QUENTE)
+    return img
+
+
+def main(saida: Path):
+    saida.mkdir(parents=True, exist_ok=True)
+    escama().save(saida / "escama_termica.png")
+    chifre().save(saida / "chifre_incandescente.png")
+    oleo().save(saida / "oleo_de_caldrax.png")
+    print(f"drops_caldrax: {saida}")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

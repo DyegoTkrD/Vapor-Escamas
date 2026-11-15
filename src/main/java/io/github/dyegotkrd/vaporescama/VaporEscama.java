@@ -42,6 +42,11 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_CALDRAX = ITENS.register(Caldrax.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(CALDRAX, 0x4A3F3C, 0xFF7A1A, new Item.Properties()));
 
+    /** Drops do Caldrax (GDD, seção 7). A glândula de pressão é registrada em Maquinas. */
+    public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
+    public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
+    public static final DeferredItem<Item> OLEO_DE_CALDRAX = ITENS.registerSimpleItem("oleo_de_caldrax");
+
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
         Maquinas.registrar(modBus);

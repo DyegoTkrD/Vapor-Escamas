@@ -9,7 +9,10 @@
   "entity.vaporescama.caldrax": "Caldrax",
   "item.vaporescama.boneco_teste_spawn_egg": "Ovo gerador de boneco de teste",
   "item.vaporescama.caldrax_spawn_egg": "Ovo gerador de Caldrax",
+  "item.vaporescama.chifre_incandescente": "Chifre incandescente",
+  "item.vaporescama.escama_termica": "Escama térmica",
   "item.vaporescama.glandula_de_pressao": "Glândula de pressão",
+  "item.vaporescama.oleo_de_caldrax": "Óleo de Caldrax",
   "itemGroup.vaporescama": "Vapor & Escama",
   "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)"
 }

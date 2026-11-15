@@ -80,6 +80,9 @@ public final class Maquinas {
             .displayItems((p, saida) -> {
                 TODOS.forEach(b -> saida.accept(b.get()));
                 saida.accept(GLANDULA_DE_PRESSAO.get());
+                saida.accept(VaporEscama.ESCAMA_TERMICA.get());
+                saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
+                saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
             }).build());
 
     public static void registrar(IEventBus modBus) {
