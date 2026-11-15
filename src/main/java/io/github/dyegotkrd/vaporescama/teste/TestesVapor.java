@@ -82,6 +82,18 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "sem cascalho na saída"));
     }
 
+    /** PLAN-0007, Fase 4b: o óleo de Caldrax no triturador vira isca (receita só em JSON). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorFazAIscaDoOleo(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(VaporEscama.OLEO_DE_CALDRAX.get()), false);
+        a.assertFalse(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o triturador recusou o óleo");
+        rede(a, 1, 1, 1).adicionar(10);
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(1));
+        a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(VaporEscama.ISCA_DE_CALDRAX.get()), "sem isca na saída"));
+    }
+
     /**
      * O produto sai pela tela: shift-clique na saída leva ao inventário. Antes da tela, a mão vazia tirava; na primeira
      * versão nem isso funcionava (relato do Dyego). A saída não aceita item posto pelo jogador.
