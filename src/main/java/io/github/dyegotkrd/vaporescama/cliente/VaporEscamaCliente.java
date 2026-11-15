@@ -14,6 +14,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class VaporEscamaCliente {
     public VaporEscamaCliente(IEventBus modBus) {
         modBus.addListener(VaporEscamaCliente::renderizadores);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
     }
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {

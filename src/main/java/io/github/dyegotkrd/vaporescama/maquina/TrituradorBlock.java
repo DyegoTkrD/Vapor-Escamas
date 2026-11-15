@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Operado no mundo (PLAN-0004): clique com item põe na entrada; mão vazia tira o resultado; funil nos dois sentidos. */
+/** Clique com item que tem receita põe na entrada; os outros cliques abrem a tela; funil nos dois sentidos. */
 public class TrituradorBlock extends BlocoMaquina {
     public static final MapCodec<TrituradorBlock> CODEC = simpleCodec(TrituradorBlock::new);
 
@@ -47,7 +47,7 @@ public class TrituradorBlock extends BlocoMaquina {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack item, BlockState estado, Level nivel, BlockPos pos, Player jogador, InteractionHand mao, BlockHitResult alvo) {
-        // Mão vazia ou item sem receita seguem para useWithoutItem, que tira o produto.
+        // Mão vazia ou item sem receita seguem para useWithoutItem, que abre a tela.
         if (!(nivel.getBlockEntity(pos) instanceof TrituradorBE be) || !TrituradorBE.temReceita(nivel, item)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -58,17 +58,6 @@ public class TrituradorBlock extends BlocoMaquina {
             }
         }
         return ItemInteractionResult.sidedSuccess(nivel.isClientSide());
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState estado, Level nivel, BlockPos pos, Player jogador, BlockHitResult alvo) {
-        if (!nivel.isClientSide() && nivel.getBlockEntity(pos) instanceof TrituradorBE be) {
-            ItemStack saida = be.itens().extractItem(TrituradorBE.SAIDA, 64, false);
-            if (!saida.isEmpty() && !jogador.getInventory().add(saida)) {
-                jogador.drop(saida, false);
-            }
-        }
-        return InteractionResult.sidedSuccess(nivel.isClientSide());
     }
 
     @Override

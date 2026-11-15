@@ -2,6 +2,10 @@ package io.github.dyegotkrd.vaporescama.maquina;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -42,6 +46,21 @@ public abstract class BlocoMaquina extends BaseEntityBlock implements BlocoVapor
         }
         BlocoVapor.aoRemover(estado, nivel, pos, novo);
         super.onRemove(estado, nivel, pos, novo, movido);
+    }
+
+    /** Abre a tela da máquina (Fase 6). Do servidor; o cliente recebe o tipo para montar a tela. */
+    protected static InteractionResult abrirTela(Level nivel, BlockPos pos, Player jogador) {
+        if (!nivel.isClientSide() && nivel.getBlockEntity(pos) instanceof MenuMaquina.ComTela be) {
+            var titulo = nivel.getBlockState(pos).getBlock().getName();
+            jogador.openMenu(new SimpleMenuProvider((id, inv, p) -> new MenuMaquina(id, inv, be, pos, nivel), titulo),
+                    buf -> buf.writeEnum(be.tipoTela()));
+        }
+        return InteractionResult.sidedSuccess(nivel.isClientSide());
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState estado, Level nivel, BlockPos pos, Player jogador, BlockHitResult alvo) {
+        return abrirTela(nivel, pos, jogador);
     }
 
     /** Bloco-entidade que guarda itens, que caem quando o bloco sai. */

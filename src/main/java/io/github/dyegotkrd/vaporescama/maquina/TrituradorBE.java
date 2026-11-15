@@ -18,7 +18,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 /**
  * Consome vapor dentro da faixa e tritura. Acima da faixa, tritura e vaza o dobro; no estouro, quebra e solta o que tinha.
  */
-public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
+public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, MenuMaquina.ComTela {
     public static final int ENTRADA = 0;
     public static final int SAIDA = 1;
 
@@ -55,6 +55,26 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
     @Override
     public IItemHandler itens() {
         return externo;
+    }
+
+    @Override
+    public MenuMaquina.Tipo tipoTela() {
+        return MenuMaquina.Tipo.TRITURADOR;
+    }
+
+    /** Na tela o jogador pode tirar a entrada de volta; a saída não aceita item (MenuMaquina). */
+    @Override
+    public IItemHandler itensDaTela() {
+        return interno;
+    }
+
+    @Override
+    public int numero(int i) {
+        return switch (i) {
+            case MenuMaquina.PROGRESSO -> progresso;
+            case MenuMaquina.DURACAO -> DadosMaquinas.de("triturador").map(d -> (int) d.numero("duracao")).orElse(0);
+            default -> MenuMaquina.comum(level, worldPosition, "triturador", i);
+        };
     }
 
     public static boolean temReceita(Level nivel, ItemStack item) {

@@ -33,6 +33,7 @@ public final class Maquinas {
     public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, VaporEscama.MODID);
     public static final DeferredRegister<RecipeType<?>> TIPOS = DeferredRegister.create(Registries.RECIPE_TYPE, VaporEscama.MODID);
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZADORES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, VaporEscama.MODID);
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, VaporEscama.MODID);
     public static final DeferredRegister<CreativeModeTab> ABAS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, VaporEscama.MODID);
 
     private static BlockBehaviour.Properties metal(MapColor cor) {
@@ -68,6 +69,9 @@ public final class Maquinas {
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaTriturador.Serializador> SERIALIZADOR_TRITURADOR =
             SERIALIZADORES.register("triturador", ReceitaTriturador.Serializador::new);
 
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
+            MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
+
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
@@ -85,6 +89,7 @@ public final class Maquinas {
         TIPOS.register(modBus);
         SERIALIZADORES.register(modBus);
         ABAS.register(modBus);
+        MENUS.register(modBus);
         modBus.addListener(Maquinas::capacidades);
     }
 

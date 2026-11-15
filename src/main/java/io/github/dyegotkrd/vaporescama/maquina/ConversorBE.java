@@ -16,7 +16,7 @@ import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /** Dentro da faixa, consome vapor, enche o buffer de FE e empurra para os vizinhos que aceitam FE. Não recebe FE. */
-public class ConversorBE extends BlockEntity {
+public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
     /** Para fora não recebe FE (maxReceive 0); a geração interna enche direto. Capacidade do JSON (buffer_fe). */
     private final Buffer energia = new Buffer();
 
@@ -34,6 +34,25 @@ public class ConversorBE extends BlockEntity {
 
     public ConversorBE(BlockPos pos, BlockState estado) {
         super(Maquinas.CONVERSOR_BE.get(), pos, estado);
+    }
+
+    @Override
+    public MenuMaquina.Tipo tipoTela() {
+        return MenuMaquina.Tipo.CONVERSOR;
+    }
+
+    @Override
+    public net.neoforged.neoforge.items.IItemHandler itensDaTela() {
+        return new net.neoforged.neoforge.items.ItemStackHandler(0);
+    }
+
+    @Override
+    public int numero(int i) {
+        return switch (i) {
+            case MenuMaquina.FE -> Math.min(Short.MAX_VALUE, energia.getEnergyStored());
+            case MenuMaquina.FE_MAX -> DadosMaquinas.de("conversor").map(d -> (int) Math.min(Short.MAX_VALUE, d.numero("buffer_fe"))).orElse(0);
+            default -> MenuMaquina.comum(level, worldPosition, "conversor", i);
+        };
     }
 
     public IEnergyStorage energia() {

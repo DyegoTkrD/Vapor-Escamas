@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Queima combustível do jogo base, esquenta e põe vapor na rede. Pressão no estouro: explode. */
-public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens {
+public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, MenuMaquina.ComTela {
     private final ItemStackHandler combustivel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack item) {
@@ -44,6 +44,26 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens {
     @Override
     public ItemStackHandler itens() {
         return combustivel;
+    }
+
+    @Override
+    public MenuMaquina.Tipo tipoTela() {
+        return MenuMaquina.Tipo.CALDEIRA;
+    }
+
+    @Override
+    public ItemStackHandler itensDaTela() {
+        return combustivel;
+    }
+
+    @Override
+    public int numero(int i) {
+        return switch (i) {
+            case MenuMaquina.CALOR -> (int) Math.round(sim == null ? calorSalvo : sim.calor());
+            case MenuMaquina.CALOR_MAX -> DadosMaquinas.de("caldeira").map(d -> (int) d.numero("calor_maximo")).orElse(0);
+            case MenuMaquina.COMBUSTIVEL -> Math.min(Short.MAX_VALUE, sim == null ? combustivelSalvo : sim.combustivel());
+            default -> MenuMaquina.comum(level, worldPosition, "caldeira", i);
+        };
     }
 
     public SimCaldeira sim() {

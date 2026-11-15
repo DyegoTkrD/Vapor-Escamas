@@ -76,9 +76,12 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "sem cascalho na saída"));
     }
 
-    /** Mão vazia tira o produto. Na primeira versão o clique vazio era consumido pelo useItemOn (relato do Dyego). */
+    /**
+     * O produto sai pela tela: shift-clique na saída leva ao inventário. Antes da tela, a mão vazia tirava; na primeira
+     * versão nem isso funcionava (relato do Dyego). A saída não aceita item posto pelo jogador.
+     */
     @GameTest(template = "piso_3x3", timeoutTicks = 200)
-    public static void maoVaziaTiraOProdutoDoTriturador(GameTestHelper a) {
+    public static void telaDoTrituradorEntregaOProduto(GameTestHelper a) {
         BlockPos pos = new BlockPos(1, 1, 1);
         a.setBlock(pos, Maquinas.TRITURADOR.get());
         TrituradorBE be = a.getBlockEntity(pos);
@@ -88,10 +91,25 @@ public final class TestesVapor {
         a.succeedWhen(() -> {
             a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "ainda sem cascalho");
             var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-            a.useBlock(pos, jogador);
+            var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
+            a.assertFalse(menu.slots.get(TrituradorBE.SAIDA).mayPlace(new ItemStack(Items.COBBLESTONE)), "a saída aceitou item");
+            menu.quickMoveStack(jogador, TrituradorBE.SAIDA);
             a.assertTrue(jogador.getInventory().contains(new ItemStack(Items.GRAVEL)), "o cascalho não foi para o jogador");
             a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "a saída devia esvaziar");
         });
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void telaDaCaldeiraMostraPressaoECalor(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CALDEIRA.get());
+        rede(a, 1, 1, 1).adicionar(20); // volume 4: pressão 5
+        CaldeiraBE be = a.getBlockEntity(pos);
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
+        a.assertValueEqual(menu.numero(io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.PRESSAO), 500, "pressão x100");
+        a.assertValueEqual(menu.numero(io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.ESTOURO), 1200, "estouro x100");
+        a.succeed();
     }
 
     @GameTest(template = "piso_3x3")
