@@ -10,8 +10,12 @@ import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
 import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -162,18 +166,113 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(rede(a, 1, 1, 1).pressao() <= 8 + 1e-9, "válvula não aliviou"));
     }
 
-    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    /*
+     * Explosão: cada config no seu lote. O @AfterBatch roda também quando um teste do lote falha
+     * (GameTestRunner.testFailed -> testCompleted), então a config volta mesmo com falha.
+     */
+    private static final String LOTE_LIGADA = "vaporescama_explosao_ligada", LOTE_DESLIGADA = "vaporescama_explosao_desligada";
+    private static boolean explosaoAntes;
+
+    private static void guardarExplosao(boolean valor) {
+        explosaoAntes = ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get();
+        ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(valor);
+    }
+
+    @BeforeBatch(batch = LOTE_LIGADA)
+    public static void antesLigada(ServerLevel nivel) {
+        guardarExplosao(true);
+    }
+
+    @AfterBatch(batch = LOTE_LIGADA)
+    public static void depoisLigada(ServerLevel nivel) {
+        ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(explosaoAntes);
+    }
+
+    @BeforeBatch(batch = LOTE_DESLIGADA)
+    public static void antesDesligada(ServerLevel nivel) {
+        guardarExplosao(false);
+    }
+
+    @AfterBatch(batch = LOTE_DESLIGADA)
+    public static void depoisDesligada(ServerLevel nivel) {
+        ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(explosaoAntes);
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_DESLIGADA)
     public static void estouroComExplosaoDesligadaNaoQuebraBlocos(GameTestHelper a) {
-        boolean antes = ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get();
-        ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(false);
         a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
         a.setBlock(2, 1, 1, Blocks.STONE);
         rede(a, 1, 1, 1).adicionar(60); // volume 4: pressão 15, acima do estouro (12)
         a.succeedWhen(() -> {
             a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
             a.assertBlockPresent(Blocks.STONE, new BlockPos(2, 1, 1));
-            ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(antes);
         });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_LIGADA)
+    public static void estouroComExplosaoLigadaQuebraBlocos(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        a.setBlock(2, 1, 1, Blocks.DIRT);
+        rede(a, 1, 1, 1).adicionar(60);
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
+            a.assertBlockNotPresent(Blocks.DIRT, new BlockPos(2, 1, 1));
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_LIGADA)
+    public static void tuboDestruidoPorExplosaoSaiDaRede(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        a.setBlock(2, 1, 1, Maquinas.TUBO.get());
+        rede(a, 1, 1, 1).adicionar(75); // volume 5: pressão 15
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.TUBO.get(), new BlockPos(2, 1, 1));
+            a.assertTrue(rede(a, 2, 1, 1) == null, "a posição do tubo destruído continua numa rede");
+        });
+    }
+
+    /** Pressão positiva abaixo da mínima (2): o triturador não consome nem avança. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void trituradorParaComPressaoAbaixoDaMinima(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE), false);
+        rede(a, 1, 1, 1).adicionar(3); // volume 3: pressão 1
+        a.runAfterDelay(20, () -> {
+            a.assertTrue(rede(a, 1, 1, 1).pressao() > 0, "a rede devia continuar com pressão");
+            a.assertValueEqual(rede(a, 1, 1, 1).vapor(), 3.0, "vapor consumido abaixo da mínima");
+            a.assertValueEqual(be.progresso(), 0, "progresso abaixo da mínima");
+            a.assertBlockProperty(new BlockPos(1, 1, 1), EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /** O conversor pede FE ao vizinho pelo lado que encosta nele (o oposto da direção em que o vizinho está). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void conversorEntregaFeAoVizinho(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CONVERSOR.get());
+        a.setBlock(2, 1, 1, ReceptorFeTeste.BLOCO);
+        BlockPos receptor = a.absolutePos(new BlockPos(2, 1, 1));
+        ReceptorFeTeste.RECEBIDO.remove(receptor);
+        rede(a, 1, 1, 1).adicionar(10);
+        a.succeedWhen(() -> {
+            var r = ReceptorFeTeste.RECEBIDO.get(receptor);
+            a.assertTrue(r != null && r.fe() > 0, "o receptor não recebeu FE");
+            Direction esperado = Direction.getNearest(receptor.getX() - a.absolutePos(new BlockPos(1, 1, 1)).getX(), 0,
+                    receptor.getZ() - a.absolutePos(new BlockPos(1, 1, 1)).getZ()).getOpposite();
+            a.assertValueEqual(r.lado(), esperado, "lado pedido ao receptor");
+        });
+    }
+
+    /** O vapor muda a cada tick fora da vista do SavedData: a caldeira acesa precisa marcar as redes para salvar. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20, batch = "vaporescama_salvar")
+    public static void caldeiraMarcaRedeParaSalvar(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        CaldeiraBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(0, new ItemStack(Items.COAL), false);
+        GerenciadorRedes.de(a.getLevel()).setDirty(false);
+        a.succeedWhen(() -> a.assertTrue(GerenciadorRedes.de(a.getLevel()).isDirty(), "as redes não foram marcadas para salvar"));
     }
 
     @GameTest(template = "piso_3x3", timeoutTicks = 40)

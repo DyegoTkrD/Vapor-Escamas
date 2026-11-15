@@ -60,6 +60,9 @@ public class VaporEscama {
         modBus.addListener(VaporEscama::atributos);
         modBus.addListener(VaporEscama::abaCriativa);
         modBus.addListener(Dados::gerar);
+        if (io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste.ligado()) {
+            modBus.addListener(io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste::registrar);
+        }
         NeoForge.EVENT_BUS.addListener(Comandos::registrar);
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoReceberDano);

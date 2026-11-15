@@ -18,3 +18,7 @@ Sessão de trabalho com skills e agentes:
 ## Comandos
 
 `export JAVA_HOME="$(brew --prefix openjdk@21)"`, depois `./gradlew build`, `./gradlew runGameTestServer`, `./gradlew runData`, `./gradlew runClient`, `./gradlew runServer`.
+
+## Receptor de FE dos testes
+
+Com `neoforge.enabledGameTestNamespaces` contendo `vaporescama` (ligada em `runGameTestServer`, e também em `runClient` e `runServer` pelo `build.gradle`), a **magnetita** (`minecraft:lodestone`) aceita FE: é o receptor dos GameTests (`teste/ReceptorFeTeste.java`). No jar de quem joga, sem a propriedade, nada muda.
