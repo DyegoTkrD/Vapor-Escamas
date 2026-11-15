@@ -3,9 +3,6 @@ package io.github.dyegotkrd.vaporescama.vapor;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,7 +15,10 @@ class DadosMaquinasTest {
     @Test
     void todoArquivoDoModCarrega() throws Exception {
         for (String maquina : DadosMaquinas.CAMPOS.keySet()) {
-            String json = Files.readString(Path.of("src/main/resources/data/vaporescama/maquina", maquina + ".json"));
+            // Pelo classpath: o diretório de trabalho do teste não é a raiz do projeto.
+            var recurso = DadosMaquinasTest.class.getResourceAsStream("/data/vaporescama/maquina/" + maquina + ".json");
+            assertTrue(recurso != null, maquina + ".json não está no classpath");
+            String json = new String(recurso.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             DadosMaquinas.Maquina m = ler(maquina, json);
             assertTrue(m.volume() > 0, maquina);
         }
