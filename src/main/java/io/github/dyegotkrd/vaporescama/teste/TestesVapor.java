@@ -100,6 +100,36 @@ public final class TestesVapor {
     }
 
     @GameTest(template = "piso_3x3")
+    public static void shiftCliqueNaoEmpilhaNaSaida(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(TrituradorBE.SAIDA, new ItemStack(Items.GRAVEL, 10));
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        jogador.getInventory().setItem(0, new ItemStack(Items.GRAVEL, 5));
+        var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
+        int indiceNoMenu = menu.slots.size() - 9; // primeiro slot da barra rápida
+        menu.quickMoveStack(jogador, indiceNoMenu);
+        a.assertValueEqual(be.itensDaTela().getStackInSlot(TrituradorBE.SAIDA).getCount(), 10, "a saída recebeu cascalho do jogador");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void conversorMostraCapacidadeDoJsonEVazamentoNaoDaBonus(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CONVERSOR.get());
+        ConversorBE be = a.getBlockEntity(pos);
+        a.assertValueEqual(be.energia().getMaxEnergyStored(), 10000, "capacidade anunciada");
+        rede(a, 1, 1, 1).adicionar(20); // volume 2: pressão 10, acima da máxima 9 (vazando)
+        long inicio = a.getTick();
+        a.succeedWhen(() -> {
+            int fe = be.energia().getEnergyStored();
+            a.assertTrue(fe > 0, "sem FE");
+            a.assertTrue(fe <= 20 * (a.getTick() - inicio + 1), "vazando gerou mais FE que o consumo normal: " + fe);
+        });
+    }
+
+    @GameTest(template = "piso_3x3")
     public static void telaDaCaldeiraMostraPressaoECalor(GameTestHelper a) {
         BlockPos pos = new BlockPos(1, 1, 1);
         a.setBlock(pos, Maquinas.CALDEIRA.get());

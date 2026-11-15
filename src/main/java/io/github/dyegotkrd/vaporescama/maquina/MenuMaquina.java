@@ -25,15 +25,18 @@ public class MenuMaquina extends AbstractContainerMenu {
     public static final int PRESSAO = 0, MINIMA = 1, MAXIMA = 2, ESTOURO = 3, CALOR = 4, CALOR_MAX = 5,
             COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, TOTAL = 11;
 
+    /** Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. */
+    public record Compartimento(int x, int y, boolean saida) {}
+
     public enum Tipo {
-        CALDEIRA("caldeira", new int[][]{{80, 53}}),
-        TRITURADOR("triturador", new int[][]{{56, 35}, {116, 35}}),
-        CONVERSOR("conversor", new int[][]{});
+        CALDEIRA("caldeira", new Compartimento(80, 53, false)),
+        TRITURADOR("triturador", new Compartimento(56, 35, false), new Compartimento(116, 35, true)),
+        CONVERSOR("conversor");
 
         public final String maquina;
-        final int[][] slots;
+        public final Compartimento[] slots;
 
-        Tipo(String maquina, int[][] slots) {
+        Tipo(String maquina, Compartimento... slots) {
             this.maquina = maquina;
             this.slots = slots;
         }
@@ -53,6 +56,8 @@ public class MenuMaquina extends AbstractContainerMenu {
     private final ContainerData dados;
     private final ContainerLevelAccess acesso;
     private final int compartimentos;
+    /** Só no servidor: a tela vale enquanto o bloco-entidade na posição for este (outro no lugar perderia itens). */
+    private final ComTela be;
 
     /** Lado do servidor. */
     public MenuMaquina(int id, Inventory inventario, ComTela be, BlockPos pos, Level nivel) {
@@ -60,25 +65,27 @@ public class MenuMaquina extends AbstractContainerMenu {
             public int get(int i) { return be.numero(i); }
             public void set(int i, int v) {}
             public int getCount() { return TOTAL; }
-        }, ContainerLevelAccess.create(nivel, pos));
+        }, ContainerLevelAccess.create(nivel, pos), be);
     }
 
     /** Lado do cliente: os itens e números chegam pela sincronização. */
     public static MenuMaquina doCliente(int id, Inventory inventario, RegistryFriendlyByteBuf buf) {
         Tipo tipo = buf.readEnum(Tipo.class);
         return new MenuMaquina(id, inventario, tipo, new ItemStackHandler(tipo.slots.length), new SimpleContainerData(TOTAL),
-                ContainerLevelAccess.NULL);
+                ContainerLevelAccess.NULL, null);
     }
 
-    private MenuMaquina(int id, Inventory inventario, Tipo tipo, IItemHandler itens, ContainerData dados, ContainerLevelAccess acesso) {
+    private MenuMaquina(int id, Inventory inventario, Tipo tipo, IItemHandler itens, ContainerData dados, ContainerLevelAccess acesso, ComTela be) {
         super(Maquinas.MENU.get(), id);
         this.tipo = tipo;
         this.dados = dados;
         this.acesso = acesso;
+        this.be = be;
         this.compartimentos = tipo.slots.length;
         for (int i = 0; i < compartimentos; i++) {
-            boolean saida = tipo == Tipo.TRITURADOR && i == TrituradorBE.SAIDA;
-            addSlot(new SlotItemHandler(itens, i, tipo.slots[i][0], tipo.slots[i][1]) {
+            Compartimento c = tipo.slots[i];
+            boolean saida = c.saida();
+            addSlot(new SlotItemHandler(itens, i, c.x(), c.y()) {
                 @Override
                 public boolean mayPlace(ItemStack item) {
                     return !saida && super.mayPlace(item);
@@ -122,9 +129,17 @@ public class MenuMaquina extends AbstractContainerMenu {
         ItemStack pilha = slot.getItem();
         ItemStack copia = pilha.copy();
         boolean daMaquina = indice < compartimentos;
-        boolean moveu = daMaquina
-                ? moveItemStackTo(pilha, compartimentos, slots.size(), true)
-                : compartimentos > 0 && moveItemStackTo(pilha, 0, compartimentos, false);
+        boolean moveu = false;
+        if (daMaquina) {
+            moveu = moveItemStackTo(pilha, compartimentos, slots.size(), true);
+        } else {
+            // Um compartimento por vez, pulando a saída: moveItemStackTo empilha sem consultar mayPlace.
+            for (int i = 0; i < compartimentos && !pilha.isEmpty(); i++) {
+                if (!tipo.slots[i].saida() && slots.get(i).mayPlace(pilha)) {
+                    moveu |= moveItemStackTo(pilha, i, i + 1, false);
+                }
+            }
+        }
         if (!moveu) {
             return ItemStack.EMPTY;
         }
@@ -138,7 +153,7 @@ public class MenuMaquina extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player jogador) {
-        return acesso.evaluate((nivel, pos) -> nivel.getBlockEntity(pos) instanceof ComTela
+        return acesso.evaluate((nivel, pos) -> nivel.getBlockEntity(pos) == be
                 && jogador.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64, true);
     }
 }

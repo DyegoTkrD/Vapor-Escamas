@@ -44,8 +44,8 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
     protected void renderBg(GuiGraphics g, float parcial, int mouseX, int mouseY) {
         int x0 = leftPos, y0 = topPos;
         g.blit(PAINEL, x0, y0, 0, 0, imageWidth, imageHeight);
-        for (Slot s : compartimentos()) {
-            compartimento(g, x0 + s.x - 1, y0 + s.y - 1);
+        for (Compartimento c : menu.tipo.slots) {
+            compartimento(g, x0 + c.x() - 1, y0 + c.y() - 1);
         }
         manometro(g, x0 + 26, y0 + 40, 12);
         switch (menu.tipo) {
@@ -56,17 +56,6 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
             case TRITURADOR -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
             case CONVERSOR -> coluna(g, x0 + 120, y0 + 16, 14, 56, menu.numero(FE), menu.numero(FE_MAX), ELETRICO);
         }
-    }
-
-    private record Slot(int x, int y) {}
-
-    private java.util.List<Slot> compartimentos() {
-        int n = switch (menu.tipo) { case CALDEIRA -> 1; case TRITURADOR -> 2; case CONVERSOR -> 0; };
-        java.util.List<Slot> s = new java.util.ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            s.add(new Slot(menu.slots.get(i).x, menu.slots.get(i).y));
-        }
-        return s;
     }
 
     private static void compartimento(GuiGraphics g, int x, int y) {

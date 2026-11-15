@@ -25,6 +25,18 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
             super(Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
         }
 
+        /** Para outros mods: a capacidade e a vazão do JSON, não o limite interno. */
+        @Override
+        public int getMaxEnergyStored() {
+            return DadosMaquinas.de("conversor").map(d -> (int) d.numero("buffer_fe")).orElse(0);
+        }
+
+        @Override
+        public int extractEnergy(int maximo, boolean simular) {
+            int vazao = DadosMaquinas.de("conversor").map(d -> (int) d.numero("fe_por_tick")).orElse(0);
+            return super.extractEnergy(Math.min(maximo, vazao), simular);
+        }
+
         int gerar(int fe, int capacidade) {
             int entra = Math.max(0, Math.min(fe, capacidade - energy));
             energy += entra;
@@ -75,8 +87,10 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
         int capacidade = (int) d.numero("buffer_fe");
         int espaco = capacidade - be.energia.getEnergyStored();
         if (situacao != FaixaTrabalho.Estado.PARADA && espaco > 0) {
-            double vapor = rede.retirar(d.numero("consumo") * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1));
-            int fe = (int) Math.min(espaco, vapor * d.numero("fe_por_vapor"));
+            double consumo = d.numero("consumo");
+            double saiu = rede.retirar(consumo * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1));
+            // Acima da faixa o excesso vaza: vira FE só o consumo normal (GDD: vazar é desperdício, não bônus).
+            int fe = (int) Math.min(espaco, Math.min(saiu, consumo) * d.numero("fe_por_vapor"));
             if (fe > 0) {
                 be.energia.gerar(fe, capacidade);
                 gerando = true;
