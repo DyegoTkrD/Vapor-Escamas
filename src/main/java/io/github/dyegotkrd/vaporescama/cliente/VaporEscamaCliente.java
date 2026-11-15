@@ -2,7 +2,6 @@ package io.github.dyegotkrd.vaporescama.cliente;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.entidade.BonecoTeste;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -19,6 +18,6 @@ public class VaporEscamaCliente {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(VaporEscama.BONECO_TESTE.get(), ctx -> new GeoEntityRenderer<BonecoTeste>(ctx,
-                new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "boneco_teste"))));
+                new DefaultedEntityGeoModel<>(VaporEscama.BONECO_TESTE.getId())));
     }
 }

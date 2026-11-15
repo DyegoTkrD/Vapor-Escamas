@@ -15,6 +15,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Entidade de teste do M0: prova GeckoLib no cliente e animação disparada pelo servidor. */
 public class BonecoTeste extends Mob implements GeoEntity {
+    public static final String ID = "boneco_teste";
     public static final String CONTROLADOR = "principal";
     public static final String ANIM_DANO = "dano";
 
@@ -31,6 +32,11 @@ public class BonecoTeste extends Mob implements GeoEntity {
 
     public static AttributeSupplier.Builder atributos() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distancia) {
+        return false;
     }
 
     @Override
