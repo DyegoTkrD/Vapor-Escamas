@@ -17,7 +17,13 @@ FUL = m.FULIGEM
 # Cor de cada minério (luz, base, sombra), da seção 3 do PLAN-0008. Sombra fria, luz quente.
 MINERIOS = {
     "orichalcum": ("#F2CC7A", "#D29A4A", "#8E5A2C"),  # cobre-dourado, vizinho do latão
+    "adamantine": ("#9AAAC2", "#64748E", "#3A4558"),  # cinza-azulado escuro
+    "star_iron": ("#77727E", "#4C4954", "#2C2A33"),  # ferro escuro; as pintas de brasa vêm de PINTAS_BRASA
 }
+
+# Pintas de brasa (calor: o ferro estelar é o reforço térmico, e a brasa é a cor reservada ao calor).
+PINTAS_BRASA = {"star_iron"}
+MORNO, QUENTE = m.BRASA[0], m.BRASA[1]
 
 # Grumos do minério no bloco: posição do canto e o desenho (L = luz, B = base, S = sombra). Fixos, para os dois
 # fundos lerem como o mesmo minério; poucos e grandes, como o minério do jogo base, não confete.
@@ -40,6 +46,10 @@ def _grade(img, g):
             img.putpixel((x, y), c)
 
 
+def _primeiro_b(desenho):
+    return next((dx, dy) for dy, linha in enumerate(desenho) for dx, ch in enumerate(linha) if ch == "B")
+
+
 def minerio(nome, fundo):
     """Pedra ou ardósia do kit com grumos na cor do minério e a sombra deles na pedra (volume sem contorno preto)."""
     cores = dict(zip("LBS", _rampa(nome)))
@@ -50,7 +60,8 @@ def minerio(nome, fundo):
         for dy, linha in enumerate(desenho):
             for dx, ch in enumerate(linha):
                 if ch != ".":
-                    img.putpixel((x0 + dx, y0 + dy), cores[ch])
+                    brasa = nome in PINTAS_BRASA and ch == "B" and (dx, dy) == _primeiro_b(desenho)
+                    img.putpixel((x0 + dx, y0 + dy), MORNO if brasa else cores[ch])
                     abaixo = desenho[dy + 1][dx] if dy + 1 < len(desenho) else "."
                     if abaixo == "." and y0 + dy + 1 < 16:
                         img.putpixel((x0 + dx, y0 + dy + 1), fundo_sombra)
@@ -68,7 +79,7 @@ def bruto(nome):
                 c = sombra if d > 0.8 or (x + y) > 21 else (luz if x + y < 11 else base)
                 img.putpixel((x, y), c)
     for x, y in ((6, 9), (10, 7)):
-        img.putpixel((x, y), sombra)
+        img.putpixel((x, y), MORNO if nome in PINTAS_BRASA else sombra)
     return img
 
 
@@ -81,6 +92,8 @@ def po(nome):
         for x in range(8 - meia, 8 + meia):
             borda = x in (8 - meia, 8 + meia - 1) or y == 13
             c = sombra if borda else (luz if (x * 3 + y) % 5 == 0 or y < 8 else base)
+            if nome in PINTAS_BRASA and not borda and (x * 5 + y) % 11 == 0:
+                c = MORNO
             img.putpixel((x, y), c)
     return img
 
@@ -103,6 +116,10 @@ def lingote(nome):
         for x, ch in enumerate(linha):
             if ch != ".":
                 img.putpixel((x, 4 + dy), cores[ch])
+    if nome in PINTAS_BRASA:  # veio quente na frente
+        for x in (6, 7, 9):
+            img.putpixel((x, 9), MORNO)
+        img.putpixel((7, 8), QUENTE)
     return img
 
 

@@ -411,7 +411,7 @@ public final class TestesCovil {
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.LADDER, new BlockPos(6, 5, 4)); // boca do poço no teto
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.CAVE_AIR, new BlockPos(7, 5, 4));
         var parede = a.getBlockState(new BlockPos(-1, 2, 2));
-        a.assertTrue(parede.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES) || parede.is(net.minecraft.tags.BlockTags.IRON_ORES)
+        a.assertTrue(parede.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES) || parede.is(io.github.dyegotkrd.vaporescama.mundo.Minerios.FERRO_ESTELAR.ardosia())
                 || parede.is(net.minecraft.tags.BlockTags.COPPER_ORES) || parede.is(net.minecraft.tags.BlockTags.GOLD_ORES)
                 || parede.is(net.minecraft.tags.BlockTags.COAL_ORES), "parede: " + parede);
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES, new BlockPos(2, 5, 2)); // teto

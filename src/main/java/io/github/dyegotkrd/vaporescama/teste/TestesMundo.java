@@ -51,7 +51,9 @@ public final class TestesMundo {
         ConfiguredFeature<?, ?> f = nivel.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
                 .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, id(feature)));
         // place devolve false quando não trocou nenhum bloco (o caso da terra): a contagem abaixo é que decide
-        f.place(nivel, nivel.getChunkSource().getGenerator(), RandomSource.create(8), a.absolutePos(new BlockPos(4, 3, 4)));
+        // oito veios no mesmo ponto: um veio pequeno (adamantino, tamanho 4) às vezes não acerta centro de bloco nenhum
+        RandomSource acaso = RandomSource.create(8);
+        for (int i = 0; i < 8; i++) f.place(nivel, nivel.getChunkSource().getGenerator(), acaso, a.absolutePos(new BlockPos(4, 3, 4)));
         int[] n = new int[2];
         for (int x = 0; x < 9; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 9; z++) {
             var e = a.getBlockState(new BlockPos(x, y, z));
@@ -61,34 +63,45 @@ public final class TestesMundo {
         return n;
     }
 
+    private static int[] veio(GameTestHelper a, Block material, Minerios.Minerio m) {
+        return veio(a, material, "ore_" + m.id(), m.pedra().get(), m.ardosia().get());
+    }
+
+    /** Cada minério, um depois do outro no mesmo cubo (o cubo é refeito a cada um). */
     @GameTest(template = "piso_9x9")
-    public static void veioDeOricalcoEmPedra(GameTestHelper a) {
-        int[] n = veio(a, Blocks.STONE, "ore_orichalcum", Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
-        a.assertTrue(n[0] > 0, "nenhum minério de oricalco na pedra");
-        a.assertValueEqual(n[1], 0, "minério de ardósia na pedra");
+    public static void veioEmPedra(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            int[] n = veio(a, Blocks.STONE, m);
+            a.assertTrue(n[0] > 0, "nenhum minério de " + m.id() + " na pedra");
+            a.assertValueEqual(n[1], 0, "minério de " + m.id() + " de ardósia na pedra");
+        }
         a.succeed();
     }
 
     @GameTest(template = "piso_9x9")
-    public static void veioDeOricalcoEmArdosia(GameTestHelper a) {
-        int[] n = veio(a, Blocks.DEEPSLATE, "ore_orichalcum", Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
-        a.assertTrue(n[1] > 0, "nenhum minério de oricalco de ardósia na ardósia");
-        a.assertValueEqual(n[0], 0, "minério de pedra na ardósia");
+    public static void veioEmArdosia(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            int[] n = veio(a, Blocks.DEEPSLATE, m);
+            a.assertTrue(n[1] > 0, "nenhum minério de " + m.id() + " de ardósia na ardósia");
+            a.assertValueEqual(n[0], 0, "minério de " + m.id() + " de pedra na ardósia");
+        }
         a.succeed();
     }
 
     /** O piso do molde é pedra, fora do cubo; o veio não chega lá (ver {@link #veio}), então terra pura não ganha minério. */
     @GameTest(template = "piso_9x9")
-    public static void veioDeOricalcoNaoTocaTerra(GameTestHelper a) {
-        int[] n = veio(a, Blocks.DIRT, "ore_orichalcum", Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
-        a.assertValueEqual(n[0] + n[1], 0, "minério na terra");
+    public static void veioNaoTocaTerra(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            int[] n = veio(a, Blocks.DIRT, m);
+            a.assertValueEqual(n[0] + n[1], 0, "minério de " + m.id() + " na terra");
+        }
         a.succeed();
     }
 
     /** Colocação e biome modifier carregados do JSON, e ligados: o modifier põe esta colocação, no passo dos minérios, no Overworld. */
     @GameTest(template = "piso_3x3")
-    public static void geracaoDoOricalcoRegistrada(GameTestHelper a) {
-        geracaoRegistrada(a, "ore_orichalcum");
+    public static void geracaoRegistrada(GameTestHelper a) {
+        Minerios.TODOS.forEach(m -> geracaoRegistrada(a, "ore_" + m.id()));
         a.succeed();
     }
 
@@ -109,9 +122,11 @@ public final class TestesMundo {
 
     /** Fornalha (e a fornalha a vapor, que usa as mesmas receitas): bruto e pó viram lingote. */
     @GameTest(template = "piso_3x3")
-    public static void oricalcoFundeEmLingote(GameTestHelper a) {
-        fundeEmLingote(a, new ItemStack(Minerios.ORICALCO_BRUTO.get()), Minerios.ORICALCO_LINGOTE.get().getDefaultInstance());
-        fundeEmLingote(a, new ItemStack(Minerios.ORICALCO_PO.get()), Minerios.ORICALCO_LINGOTE.get().getDefaultInstance());
+    public static void fundeEmLingote(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            fundeEmLingote(a, new ItemStack(m.bruto().get()), m.lingote().get().getDefaultInstance());
+            fundeEmLingote(a, new ItemStack(m.po().get()), m.lingote().get().getDefaultInstance());
+        }
         a.succeed();
     }
 
@@ -124,10 +139,20 @@ public final class TestesMundo {
         }
     }
 
-    /** Minério 2x: um bruto no triturador dá 2 pós. */
+    /** Minério 2x: um bruto no triturador dá 2 pós. Um triturador por teste. */
     @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void trituradorDaDoisPosDeOricalco(GameTestHelper a) {
-        trituraDoisPos(a, new ItemStack(Minerios.ORICALCO_BRUTO.get()), Minerios.ORICALCO_PO.get().asItem());
+        trituraDoisPos(a, new ItemStack(Minerios.ORICALCO.bruto().get()), Minerios.ORICALCO.po().get().asItem());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeAdamantino(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Minerios.ADAMANTINO.bruto().get()), Minerios.ADAMANTINO.po().get().asItem());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeFerroEstelar(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Minerios.FERRO_ESTELAR.bruto().get()), Minerios.FERRO_ESTELAR.po().get().asItem());
     }
 
     static void trituraDoisPos(GameTestHelper a, ItemStack bruto, net.minecraft.world.item.Item po) {
@@ -150,11 +175,19 @@ public final class TestesMundo {
         });
     }
 
-    /** Fortuna e toque de seda (createOreDrop), e o nível de ferramenta das tags: sem picareta certa, nada cai. */
+    /**
+     * Fortuna e toque de seda (createOreDrop), e o nível de ferramenta das tags: sem picareta certa, nada cai. Oricalco e
+     * ferro estelar pedem picareta de pedra; adamantino, de ferro.
+     */
     @GameTest(template = "piso_3x3")
-    public static void oricalcoSoltaBrutoOuBloco(GameTestHelper a) {
-        soltaBrutoOuBloco(a, Minerios.ORICALCO.get(), Minerios.ORICALCO_BRUTO.get().asItem(), Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
-        soltaBrutoOuBloco(a, Minerios.ORICALCO_ARDOSIA.get(), Minerios.ORICALCO_BRUTO.get().asItem(), Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
+    public static void soltaBrutoOuBloco(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            boolean ferro = m == Minerios.ADAMANTINO;
+            var serve = ferro ? Items.IRON_PICKAXE : Items.STONE_PICKAXE;
+            var naoServe = ferro ? Items.STONE_PICKAXE : Items.WOODEN_PICKAXE;
+            soltaBrutoOuBloco(a, m.pedra().get(), m.bruto().get().asItem(), serve, naoServe);
+            soltaBrutoOuBloco(a, m.ardosia().get(), m.bruto().get().asItem(), serve, naoServe);
+        }
         a.succeed();
     }
 

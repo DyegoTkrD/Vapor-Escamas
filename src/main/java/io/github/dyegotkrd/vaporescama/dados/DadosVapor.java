@@ -18,9 +18,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.flag.FeatureFlags;
@@ -103,9 +101,11 @@ final class DadosVapor {
             simpleBlockItem(Maquinas.TUBO.get(), centro);
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
-            itemModels().basicItem(Minerios.ORICALCO_BRUTO.get());
-            itemModels().basicItem(Minerios.ORICALCO_PO.get());
-            itemModels().basicItem(Minerios.ORICALCO_LINGOTE.get());
+            for (var m : Minerios.TODOS) {
+                itemModels().basicItem(m.bruto().get());
+                itemModels().basicItem(m.po().get());
+                itemModels().basicItem(m.lingote().get());
+            }
         }
 
         private void porEstado(Block bloco, String nome) {
@@ -127,8 +127,10 @@ final class DadosVapor {
             Maquinas.TODOS.forEach(b -> dropSelf(b.get()));
             dropSelf(EstruturaCovil.RESPIRADOURO.get()); // o núcleo do covil não tem drop (noLootTable)
             // fortuna e toque de seda, como o minério de ferro
-            add(Minerios.ORICALCO.get(), b -> createOreDrop(b, Minerios.ORICALCO_BRUTO.get()));
-            add(Minerios.ORICALCO_ARDOSIA.get(), b -> createOreDrop(b, Minerios.ORICALCO_BRUTO.get()));
+            for (var m : Minerios.TODOS) {
+                add(m.pedra().get(), b -> createOreDrop(b, m.bruto().get()));
+                add(m.ardosia().get(), b -> createOreDrop(b, m.bruto().get()));
+            }
         }
 
         @Override
@@ -150,18 +152,16 @@ final class DadosVapor {
             tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
 
-            TagKey<Block> oricalco = net.minecraft.tags.BlockTags.create(c("ores/orichalcum"));
-            tag(oricalco).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
-            tag(Tags.Blocks.ORES).addTag(oricalco);
-            tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(Minerios.ORICALCO.get());
-            tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(Minerios.ORICALCO_ARDOSIA.get());
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
-            tag(BlockTags.NEEDS_STONE_TOOL).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
+            for (var m : Minerios.TODOS) {
+                Block pedra = m.pedra().get(), ardosia = m.ardosia().get();
+                tag(m.tagBloco()).add(pedra, ardosia);
+                tag(Tags.Blocks.ORES).addTag(m.tagBloco());
+                tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(pedra);
+                tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(ardosia);
+                tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pedra, ardosia);
+                tag(m.nivel()).add(pedra, ardosia);
+            }
         }
-    }
-
-    static ResourceLocation c(String caminho) {
-        return ResourceLocation.fromNamespaceAndPath("c", caminho);
     }
 
     /** Tags de item dos minérios: cópia das de bloco (c:ores/*) mais bruto, pó e lingote, cada uma dentro da tag-pai. */
@@ -173,17 +173,18 @@ final class DadosVapor {
 
         @Override
         protected void addTags(HolderLookup.Provider registros) {
-            copy(net.minecraft.tags.BlockTags.create(c("ores/orichalcum")), ItemTags.create(c("ores/orichalcum")));
             copy(Tags.Blocks.ORES, Tags.Items.ORES);
             copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
             copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
-            filha(Tags.Items.RAW_MATERIALS, "raw_materials/orichalcum", Minerios.ORICALCO_BRUTO.get());
-            filha(Tags.Items.DUSTS, "dusts/orichalcum", Minerios.ORICALCO_PO.get());
-            filha(Tags.Items.INGOTS, "ingots/orichalcum", Minerios.ORICALCO_LINGOTE.get());
+            for (var m : Minerios.TODOS) {
+                copy(m.tagBloco(), m.tagItem("ores"));
+                filha(Tags.Items.RAW_MATERIALS, m.tagItem("raw_materials"), m.bruto().get());
+                filha(Tags.Items.DUSTS, m.tagItem("dusts"), m.po().get());
+                filha(Tags.Items.INGOTS, m.tagItem("ingots"), m.lingote().get());
+            }
         }
 
-        private void filha(TagKey<Item> pai, String caminho, Item item) {
-            TagKey<Item> t = ItemTags.create(c(caminho));
+        private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {
             tag(t).add(item);
             tag(pai).addTag(t);
         }

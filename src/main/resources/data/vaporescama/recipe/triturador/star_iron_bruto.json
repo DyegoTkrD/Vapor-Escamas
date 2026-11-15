@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "tag": "c:raw_materials/star_iron" },
+  "resultado": { "id": "vaporescama:star_iron_dust", "count": 2 }
+}

@@ -1,5 +1,7 @@
 {
   "values": [
-    "#c:ores/orichalcum"
+    "#c:ores/orichalcum",
+    "#c:ores/adamantine",
+    "#c:ores/star_iron"
   ]
 }

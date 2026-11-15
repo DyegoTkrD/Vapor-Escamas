@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "group": "adamantine_ingot",
+  "ingredient": { "tag": "c:raw_materials/adamantine" },
+  "result": { "id": "vaporescama:adamantine_ingot" }
+}

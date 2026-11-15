@@ -1,5 +1,7 @@
 {
   "values": [
-    "#c:ingots/orichalcum"
+    "#c:ingots/orichalcum",
+    "#c:ingots/adamantine",
+    "#c:ingots/star_iron"
   ]
 }

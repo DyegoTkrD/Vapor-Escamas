@@ -29,8 +29,15 @@ public class PecaCovil extends StructurePiece {
     private static final BlockState PISO = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
     private static final BlockState MAGMA = Blocks.MAGMA_BLOCK.defaultBlockState();
     private static final BlockState POCO = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
-    private static final BlockState[] VEIOS = {Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState(),
-            Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState(), Blocks.DEEPSLATE_COAL_ORE.defaultBlockState()};
+    /** Ferro estelar no lugar do ferro (PLAN-0008): o metal do reforço térmico, fora das montanhas, só no covil. */
+    private static BlockState veio(int i) {
+        return switch (i) {
+            case 0 -> io.github.dyegotkrd.vaporescama.mundo.Minerios.FERRO_ESTELAR.ardosia().get().defaultBlockState();
+            case 1 -> Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState();
+            case 2 -> Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState();
+            default -> Blocks.DEEPSLATE_COAL_ORE.defaultBlockState();
+        };
+    }
 
     private final BlockPos centro;
     private final int raio, altura, respiradouros, distancia, parapeito;
@@ -98,7 +105,7 @@ public class PecaCovil extends StructurePiece {
                     } else if (y == cy - 1 || y == teto || parede) {
                         // veios em blocos de 2×2×2: lê como veio, não como ruído
                         int s = sorte(x >> 1, y >> 1, z >> 1);
-                        estado = parede && Math.floorMod(s, 100) < 9 ? VEIOS[Math.floorMod(s >> 8, VEIOS.length)] : CASCA;
+                        estado = parede && Math.floorMod(s, 100) < 9 ? veio(Math.floorMod(s >> 8, 4)) : CASCA;
                     } else if (y == cy) {
                         estado = x == cx && z == cz ? EstruturaCovil.NUCLEO.get().defaultBlockState()
                                 : Math.floorMod(sorte(x, y, z), 11) == 0 && (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) ? MAGMA : PISO;

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "group": "star_iron_ingot",
+  "ingredient": { "tag": "c:dusts/star_iron" },
+  "result": { "id": "vaporescama:star_iron_ingot" }
+}

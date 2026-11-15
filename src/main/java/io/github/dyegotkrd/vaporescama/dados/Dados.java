@@ -3,6 +3,7 @@ package io.github.dyegotkrd.vaporescama.dados;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.mundo.Minerios;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -85,16 +86,31 @@ public final class Dados {
             add(Maquinas.FORNALHA.get(), "Fornalha a vapor");
             add(Maquinas.TANQUE.get(), "Tanque de vapor");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO.get(), "Minério de oricalco");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_ARDOSIA.get(), "Minério de oricalco de ardósia");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_BRUTO.get(), "Oricalco bruto");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_PO.get(), "Pó de oricalco");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_LINGOTE.get(), "Lingote de oricalco");
+            minerio(this, Minerios.ORICALCO, "oricalco", "Oricalco");
+            minerio(this, Minerios.ADAMANTINO, "adamantino", "Adamantino");
+            minerio(this, Minerios.FERRO_ESTELAR, "ferro estelar", "Ferro estelar");
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
             add("key.vaporescama.esquiva", "Esquiva");
             add("key.categories.vaporescama", "Vapor & Escama");
         }
+    }
+
+    /** Nomes em pt_br: {@code nome} minúsculo no meio da frase, {@code Nome} no começo. */
+    private static void minerio(LanguageProvider p, Minerios.Minerio m, String nome, String Nome) {
+        p.add(m.pedra().get(), "Minério de " + nome);
+        p.add(m.ardosia().get(), "Minério de " + nome + " de ardósia");
+        p.add(m.bruto().get(), Nome + " bruto");
+        p.add(m.po().get(), "Pó de " + nome);
+        p.add(m.lingote().get(), "Lingote de " + nome);
+    }
+
+    private static void minerioEn(LanguageProvider p, Minerios.Minerio m, String nome) {
+        p.add(m.pedra().get(), nome + " Ore");
+        p.add(m.ardosia().get(), "Deepslate " + nome + " Ore");
+        p.add(m.bruto().get(), "Raw " + nome);
+        p.add(m.po().get(), nome + " Dust");
+        p.add(m.lingote().get(), nome + " Ingot");
     }
 
     private static final class EnUs extends LanguageProvider {
@@ -139,11 +155,9 @@ public final class Dados {
             add(Maquinas.FORNALHA.get(), "Steam Furnace");
             add(Maquinas.TANQUE.get(), "Steam Tank");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO.get(), "Orichalcum Ore");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_ARDOSIA.get(), "Deepslate Orichalcum Ore");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_BRUTO.get(), "Raw Orichalcum");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_PO.get(), "Orichalcum Dust");
-            add(io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO_LINGOTE.get(), "Orichalcum Ingot");
+            minerioEn(this, Minerios.ORICALCO, "Orichalcum");
+            minerioEn(this, Minerios.ADAMANTINO, "Adamantine");
+            minerioEn(this, Minerios.FERRO_ESTELAR, "Star Iron");
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressure %s (steam in network: %s)");
         }
