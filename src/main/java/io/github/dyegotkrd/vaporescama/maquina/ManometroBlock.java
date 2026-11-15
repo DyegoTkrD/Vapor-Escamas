@@ -64,7 +64,7 @@ public class ManometroBlock extends Block implements BlocoVapor {
 
     @Override
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource aleatorio) {
-        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
         var dados = dados();
         if (dados.isPresent()) {
             int novo = ponteiro(rede == null ? 0 : rede.pressao(), dados.get().escala());
@@ -78,7 +78,7 @@ public class ManometroBlock extends Block implements BlocoVapor {
     @Override
     protected InteractionResult useWithoutItem(BlockState estado, Level nivel, BlockPos pos, Player jogador, BlockHitResult alvo) {
         if (!nivel.isClientSide()) {
-            RedeVapor rede = BlocoVapor.rede(nivel, pos);
+            RedeVapor rede = BlocoVapor.ler(nivel, pos);
             jogador.displayClientMessage(Component.translatable("vaporescama.manometro.leitura",
                     String.format("%.2f", rede == null ? 0 : rede.pressao()), String.format("%.0f", rede == null ? 0 : rede.vapor())), true);
         }

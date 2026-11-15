@@ -73,7 +73,7 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, ConversorBE be) {
         var dados = DadosMaquinas.de("conversor", DadosMaquinas.Conversor.class);
-        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
@@ -88,7 +88,7 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
         int espaco = capacidade - be.energia.getEnergyStored();
         if (situacao != FaixaTrabalho.Estado.PARADA && espaco > 0) {
             double consumo = d.consumo();
-            double saiu = rede.retirar(consumo * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1));
+            double saiu = BlocoVapor.mexer(nivel, pos).retirar(consumo * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1));
             // Acima da faixa o excesso vaza: vira FE só o consumo normal (GDD: vazar é desperdício, não bônus).
             int fe = (int) Math.min(espaco, Math.min(saiu, consumo) * d.fePorVapor());
             if (fe > 0) {

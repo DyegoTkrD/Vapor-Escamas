@@ -63,6 +63,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE)));
 
     private static volatile Map<String, Maquina> atuais = Map.of();
+    /** Muda a cada carga: quem guardou algo calculado dos dados (o volume das redes) sabe que precisa refazer. */
+    private static volatile int versao;
 
     public DadosMaquinas() {
         super(new Gson(), "maquina");
@@ -81,10 +83,20 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
     public static void limpar() {
         atuais = Map.of();
+        versao++;
+    }
+
+    public static int versao() {
+        return versao;
     }
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
+        carregar(arquivos);
+    }
+
+    /** Carga dos arquivos {@code data/<ns>/maquina/*.json} já lidos; o /reload passa por aqui. */
+    public static void carregar(Map<ResourceLocation, JsonElement> arquivos) {
         Map<String, Maquina> novos = new HashMap<>(atuais);
         for (String maquina : LEITORES.keySet()) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath("vaporescama", maquina);
@@ -100,6 +112,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             }
         }
         atuais = Map.copyOf(novos);
+        versao++;
     }
 
     static Maquina ler(String maquina, JsonElement json) {

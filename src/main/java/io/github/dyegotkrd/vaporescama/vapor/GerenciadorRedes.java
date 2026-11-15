@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -20,12 +21,18 @@ import java.util.Set;
 /**
  * Redes de vapor de um nível. Bloco de vapor vizinho de bloco de vapor está ligado.
  * A rede só é refeita ao pôr ou tirar um bloco de vapor, nunca a cada tick (PLAN-0004, decisão "Modelo da rede").
+ * Guarda o nome da máquina em cada posição, não o volume: o volume vem do dado atual e é recalculado, com o vapor
+ * mantido, na primeira consulta depois de um /reload (PLAN-0005: nada do JSON é fixado ao pôr o bloco).
  */
 public final class GerenciadorRedes extends SavedData {
     private static final String NOME = "vaporescama_redes";
 
     private final Map<Long, Integer> redeDe = new HashMap<>();
-    private final Map<Long, Double> volumeDe = new HashMap<>();
+    private final Map<Long, String> maquinaDe = new HashMap<>();
+    /** Só posições de mundo salvo antes do PLAN-0005, sem o nome: guardam o volume antigo até o bloco ser trocado. */
+    private final Map<Long, Double> volumeAntigo = new HashMap<>();
+    /** Versão de {@link DadosMaquinas} com que os volumes foram calculados; -1 obriga a calcular na primeira consulta. */
+    private int versaoVista = -1;
     private final Map<Integer, RedeVapor> redes = new HashMap<>();
     private final Map<Integer, Set<Long>> membros = new HashMap<>();
     private int proximoId;
@@ -36,15 +43,35 @@ public final class GerenciadorRedes extends SavedData {
     }
 
     public RedeVapor rede(BlockPos pos) {
+        atualizarVolumes();
         Integer id = redeDe.get(pos.asLong());
         return id == null ? null : redes.get(id);
     }
 
-    public int quantasRedes() {
-        return redes.size();
+    private double volume(long pos) {
+        String maquina = maquinaDe.get(pos);
+        if (maquina == null) {
+            return volumeAntigo.getOrDefault(pos, 0.0);
+        }
+        // Sem dados carregados o volume é 0: a rede fica inerte e o erro já está no log (DadosMaquinas)
+        return DadosMaquinas.de(maquina).map(DadosMaquinas.Maquina::volume).orElse(0.0);
     }
 
-    public void colocar(BlockPos pos, double volume) {
+    /** Depois de um /reload, cada rede ganha o volume do dado atual e mantém o vapor. */
+    private void atualizarVolumes() {
+        int versao = DadosMaquinas.versao();
+        if (versao == versaoVista) {
+            return;
+        }
+        versaoVista = versao;
+        for (var e : redes.entrySet()) {
+            double volume = membros.get(e.getKey()).stream().mapToDouble(this::volume).sum();
+            e.setValue(new RedeVapor(volume, e.getValue().vapor()));
+        }
+    }
+
+    public void colocar(BlockPos pos, String maquina) {
+        atualizarVolumes();
         long chave = pos.asLong();
         if (redeDe.containsKey(chave)) {
             return;
@@ -62,29 +89,31 @@ public final class GerenciadorRedes extends SavedData {
             juntar.add(redes.remove(id));
             todos.addAll(membros.remove(id));
         }
-        juntar.add(new RedeVapor(volume, 0));
+        maquinaDe.put(chave, maquina);
+        juntar.add(new RedeVapor(volume(chave), 0));
         todos.add(chave);
-        volumeDe.put(chave, volume);
         criar(RedeVapor.fundir(juntar), todos);
         setDirty();
     }
 
     /** O vapor do bloco removido escapa; o resto se reparte entre os pedaços que sobraram, pelo volume. */
     public void remover(BlockPos pos) {
+        atualizarVolumes();
         long chave = pos.asLong();
         Integer id = redeDe.remove(chave);
         if (id == null) {
             return;
         }
-        double volumeSaiu = volumeDe.remove(chave);
+        double volumeSaiu = volume(chave);
+        maquinaDe.remove(chave);
+        volumeAntigo.remove(chave);
         RedeVapor antiga = redes.remove(id);
         Set<Long> restantes = membros.remove(id);
         restantes.remove(chave);
         antiga.retirar(antiga.pressao() * volumeSaiu);
         List<Set<Long>> pedacos = componentes(restantes);
-        List<Double> volumes = pedacos.stream().map(p -> p.stream().mapToDouble(volumeDe::get).sum()).toList();
-        RedeVapor sobra = new RedeVapor(antiga.volume() - volumeSaiu < 0 ? 0 : antiga.volume() - volumeSaiu, antiga.vapor());
-        List<RedeVapor> novas = sobra.dividir(volumes);
+        List<Double> volumes = pedacos.stream().map(p -> p.stream().mapToDouble(this::volume).sum()).toList();
+        List<RedeVapor> novas = antiga.dividir(volumes);
         for (int i = 0; i < pedacos.size(); i++) {
             criar(novas.get(i), pedacos.get(i));
         }
@@ -132,7 +161,11 @@ public final class GerenciadorRedes extends SavedData {
             r.putDouble("vapor", e.getValue().vapor());
             List<Long> pos = new ArrayList<>(membros.get(e.getKey()));
             r.putLongArray("posicoes", pos);
-            r.put("volumes", doubles(pos.stream().map(volumeDe::get).toList()));
+            ListTag nomes = new ListTag();
+            pos.forEach(p -> nomes.add(StringTag.valueOf(maquinaDe.getOrDefault(p, ""))));
+            r.put("maquinas", nomes);
+            // O volume vai junto só para as posições sem nome (mundo antigo); as outras recalculam ao abrir.
+            r.put("volumes", doubles(pos.stream().map(this::volume).toList()));
             lista.add(r);
         }
         tag.put("redes", lista);
@@ -151,10 +184,16 @@ public final class GerenciadorRedes extends SavedData {
             CompoundTag r = (CompoundTag) t;
             long[] pos = r.getLongArray("posicoes");
             ListTag vols = r.getList("volumes", Tag.TAG_DOUBLE);
+            ListTag nomes = r.getList("maquinas", Tag.TAG_STRING); // vazia em mundo salvo antes do PLAN-0005
             Set<Long> conjunto = new HashSet<>();
             double volume = 0;
             for (int i = 0; i < pos.length; i++) {
-                g.volumeDe.put(pos[i], vols.getDouble(i));
+                String nome = i < nomes.size() ? nomes.getString(i) : "";
+                if (nome.isEmpty()) {
+                    g.volumeAntigo.put(pos[i], vols.getDouble(i));
+                } else {
+                    g.maquinaDe.put(pos[i], nome);
+                }
                 volume += vols.getDouble(i);
                 conjunto.add(pos[i]);
             }

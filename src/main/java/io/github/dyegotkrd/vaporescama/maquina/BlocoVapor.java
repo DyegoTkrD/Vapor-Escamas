@@ -1,6 +1,5 @@
 package io.github.dyegotkrd.vaporescama.maquina;
 
-import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
@@ -15,9 +14,7 @@ public interface BlocoVapor {
 
     static void aoColocar(BlockState estado, Level nivel, BlockPos pos, BlockState antigo) {
         if (nivel instanceof ServerLevel servidor && !antigo.is(estado.getBlock()) && estado.getBlock() instanceof BlocoVapor b) {
-            // Sem dados carregados o volume é 0: a rede fica inerte e o erro já está no log (DadosMaquinas).
-            double volume = DadosMaquinas.de(b.maquina()).map(DadosMaquinas.Maquina::volume).orElse(0.0);
-            GerenciadorRedes.de(servidor).colocar(pos, volume);
+            GerenciadorRedes.de(servidor).colocar(pos, b.maquina());
         }
     }
 
@@ -27,8 +24,13 @@ public interface BlocoVapor {
         }
     }
 
-    /** A rede para ler ou mexer. Marca as redes para salvar: o vapor muda a cada tick, fora da vista do SavedData. */
-    static RedeVapor rede(Level nivel, BlockPos pos) {
+    /** A rede só para ler (manômetro, tela): não marca nada para salvar. */
+    static RedeVapor ler(Level nivel, BlockPos pos) {
+        return nivel instanceof ServerLevel servidor ? GerenciadorRedes.de(servidor).rede(pos) : null;
+    }
+
+    /** A rede para mexer no vapor. Marca as redes para salvar: o vapor muda fora da vista do SavedData. */
+    static RedeVapor mexer(Level nivel, BlockPos pos) {
         if (!(nivel instanceof ServerLevel servidor)) {
             return null;
         }

@@ -7,6 +7,7 @@ import io.github.dyegotkrd.vaporescama.maquina.ConversorBE;
 import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
@@ -281,5 +282,70 @@ public final class TestesVapor {
         rede(a, 1, 1, 1).adicionar(10);
         ConversorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
         a.succeedWhen(() -> a.assertTrue(be.energia().getEnergyStored() > 0, "sem FE"));
+    }
+
+    /** Ler a tela (pressão, faixa, calor) não marca as redes para salvar; só quem mexe no vapor marca. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20, batch = "vaporescama_tela_sem_marcar")
+    public static void telaDaCaldeiraApagadaNaoMarcaARede(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CALDEIRA.get());
+        rede(a, 1, 1, 1).adicionar(4);
+        CaldeiraBE be = a.getBlockEntity(pos);
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
+        GerenciadorRedes.de(a.getLevel()).setDirty(false);
+        a.runAfterDelay(5, () -> {
+            for (int i = 0; i < io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.TOTAL; i++) {
+                menu.numero(i);
+            }
+            menu.broadcastChanges();
+            a.assertValueEqual(menu.numero(io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.PRESSAO), 100, "pressão x100");
+            a.assertFalse(GerenciadorRedes.de(a.getLevel()).isDirty(), "a tela da caldeira apagada marcou a rede para salvar");
+            a.succeed();
+        });
+    }
+
+    private static final String LOTE_DADOS = "vaporescama_dados_caldeira";
+
+    /** Volta os dados das máquinas aos do mod, mesmo se o teste do lote falhar. */
+    @AfterBatch(batch = LOTE_DADOS)
+    public static void restaurarDados(ServerLevel nivel) {
+        DadosMaquinas.carregar(arquivosDoMod(nivel));
+    }
+
+    private static java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> arquivosDoMod(ServerLevel nivel) {
+        java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> arquivos = new java.util.HashMap<>();
+        net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener.scanDirectory(
+                nivel.getServer().getResourceManager(), "maquina", new com.google.gson.Gson(), arquivos);
+        return arquivos;
+    }
+
+    /** /reload com outra produção: a caldeira já posta refaz a conta na hora e não perde o calor. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60, batch = LOTE_DADOS)
+    public static void caldeiraRefazContaQuandoODadoMuda(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CALDEIRA.get());
+        CaldeiraBE be = a.getBlockEntity(pos);
+        be.itens().insertItem(0, new ItemStack(Items.COAL), false);
+        double[] antes = new double[2];
+        a.runAfterDelay(20, () -> {
+            var arquivos = arquivosDoMod(a.getLevel());
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "caldeira");
+            var caldeira = arquivos.get(id).getAsJsonObject().deepCopy();
+            caldeira.addProperty("producao", caldeira.get("producao").getAsDouble() * 10);
+            arquivos.put(id, caldeira);
+            DadosMaquinas.carregar(arquivos);
+            antes[0] = be.sim().calor();
+            antes[1] = rede(a, 1, 1, 1).vapor();
+        });
+        a.runAfterDelay(21, () -> {
+            var d = DadosMaquinas.de("caldeira", DadosMaquinas.Caldeira.class).orElseThrow();
+            double calor = be.sim().calor();
+            a.assertTrue(antes[0] > 0 && calor >= antes[0], "o calor não foi mantido: " + antes[0] + " -> " + calor);
+            double produzido = rede(a, 1, 1, 1).vapor() - antes[1];
+            a.assertTrue(Math.abs(produzido - d.producao() * calor / d.calorMaximo()) < 1e-9,
+                    "produção do tick não usou o dado novo: " + produzido);
+            a.succeed();
+        });
     }
 }

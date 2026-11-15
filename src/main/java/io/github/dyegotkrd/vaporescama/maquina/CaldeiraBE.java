@@ -30,6 +30,8 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
         }
     };
     private SimCaldeira sim;
+    /** Os dados com que {@link #sim} foi montada: outro objeto (um /reload) refaz a conta, levando calor e combustível. */
+    private DadosMaquinas.Caldeira dadosSim;
     private double calorSalvo;
     private int combustivelSalvo;
 
@@ -72,14 +74,17 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, CaldeiraBE be) {
         var dados = DadosMaquinas.de("caldeira", DadosMaquinas.Caldeira.class);
-        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
         var d = dados.get();
-        if (be.sim == null) {
+        if (be.sim == null || be.dadosSim != d) {
+            double calor = be.sim == null ? be.calorSalvo : be.sim.calor();
+            int queimando = be.sim == null ? be.combustivelSalvo : be.sim.combustivel();
             be.sim = new SimCaldeira(d.aquecimento(), d.resfriamento(), d.calorMaximo(), d.producao());
-            be.sim.carregar(be.calorSalvo, be.combustivelSalvo);
+            be.sim.carregar(calor, queimando);
+            be.dadosSim = d;
         }
         if (!be.sim.acesa()) {
             ItemStack item = be.combustivel.getStackInSlot(0);
@@ -93,7 +98,10 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
                 }
             }
         }
-        rede.adicionar(be.sim.tick());
+        double produzido = be.sim.tick();
+        if (produzido > 0) {
+            BlocoVapor.mexer(nivel, pos).adicionar(produzido);
+        }
         be.setChanged();
 
         FaixaTrabalho faixa = d.faixa();

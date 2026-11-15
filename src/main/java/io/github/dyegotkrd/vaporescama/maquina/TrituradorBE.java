@@ -88,7 +88,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, TrituradorBE be) {
         var dados = DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class);
-        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
@@ -107,7 +107,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
             ItemStack resultado = r.resultado().copy();
             if (be.interno.insertItem(SAIDA, resultado, true).isEmpty()) {
                 double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
-                if (rede.retirar(consumo) >= consumo) {
+                if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;
                     if (++be.progresso >= d.duracao()) {
                         be.progresso = 0;

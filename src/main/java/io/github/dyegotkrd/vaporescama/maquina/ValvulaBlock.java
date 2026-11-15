@@ -59,9 +59,11 @@ public class ValvulaBlock extends Block implements BlocoVapor {
 
     @Override
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource aleatorio) {
-        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
         var dados = dados();
-        boolean abriu = rede != null && dados.isPresent() && rede.aliviarAcima(dados.get().limite()) > 0;
+        // Lê antes; só marca para salvar quando de fato alivia.
+        boolean abriu = rede != null && dados.isPresent() && rede.pressao() > dados.get().limite()
+                && BlocoVapor.mexer(nivel, pos).aliviarAcima(dados.get().limite()) > 0;
         if (abriu != estado.getValue(ABERTA)) {
             nivel.setBlock(pos, estado.setValue(ABERTA, abriu), Block.UPDATE_CLIENTS);
         }
