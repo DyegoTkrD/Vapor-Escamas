@@ -49,6 +49,16 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO, false);
         g.drawString(font, String.format("%.1f", menu.numero(PRESSAO) / 100.0), 13, 66, TEXTO, false);
+        // Quantidade da coluna em texto, à esquerda dela (pedido do Dyego): calor na caldeira, FE no conversor.
+        switch (menu.tipo) {
+            case CALDEIRA -> aDireita(g, menu.numero(CALOR) + "/" + menu.numero(CALOR_MAX), 146, 66);
+            case CONVERSOR -> aDireita(g, menu.numero(FE) + "/" + menu.numero(FE_MAX), 117, 66);
+            default -> {}
+        }
+    }
+
+    private void aDireita(GuiGraphics g, String texto, int fim, int y) {
+        g.drawString(font, texto, fim - font.width(texto), y, TEXTO, false);
     }
 
     @Override
