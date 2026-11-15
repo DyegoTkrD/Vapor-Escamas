@@ -105,6 +105,8 @@ public final class TestesVapor {
         a.setBlock(pos, Maquinas.TRITURADOR.get());
         TrituradorBE be = a.getBlockEntity(pos);
         ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(TrituradorBE.SAIDA, new ItemStack(Items.GRAVEL, 10));
+        // Entrada cheia de outra coisa: o cascalho (que tem receita) só teria para onde ir se a saída aceitasse.
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE, 64));
         var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         jogador.getInventory().setItem(0, new ItemStack(Items.GRAVEL, 5));
         var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
