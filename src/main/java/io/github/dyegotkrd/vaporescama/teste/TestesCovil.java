@@ -228,4 +228,73 @@ public final class TestesCovil {
         limpar(a);
         a.succeed();
     }
+
+    // ------------------------------------------------------------ Fase 6: covil gerado
+
+    /** A estrutura, o conjunto (espaçamento) e a conquista carregaram do JSON. */
+    @GameTest(template = "piso_9x9")
+    public static void estruturaDoCovilRegistrada(GameTestHelper a) {
+        var reg = a.getLevel().registryAccess();
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "covil_caldrax");
+        a.assertTrue(reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).containsKey(id), "estrutura covil_caldrax");
+        a.assertTrue(reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).containsKey(id), "structure_set covil_caldrax");
+        a.assertTrue(a.getLevel().getServer().getAdvancements().get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "covil/respiradouros")) != null,
+                "conquista dos respiradouros");
+        a.succeed();
+    }
+
+    /** O núcleo registra o covil (centro acima dele) e faz nascer o Caldrax; posto de novo com o NBT salvo, não repete. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 60)
+    public static void nucleoRegistraENaoRepete(GameTestHelper a) {
+        BlockPos nucleo = new BlockPos(4, 0, 4);
+        a.setBlock(nucleo, io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.NUCLEO.get());
+        net.minecraft.nbt.CompoundTag[] salvo = new net.minecraft.nbt.CompoundTag[1];
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertValueEqual(caldraxNoCentro(a).size(), 1, "Caldrax no centro"))
+                .thenExecute(() -> {
+                    Caldrax c = caldraxNoCentro(a).get(0);
+                    var covil = registro(a).de(centro(a)).orElseThrow();
+                    a.assertTrue(covil.estado() == RegraCovil.Estado.VIVO && c.getUUID().equals(covil.vivo()), "covil sem o Caldrax");
+                    a.assertTrue(centro(a).equals(c.covil()), "o Caldrax não sabe o covil");
+                    c.discard();
+                    io.github.dyegotkrd.vaporescama.covil.NucleoCovilBE be = a.getBlockEntity(nucleo);
+                    salvo[0] = be.saveWithoutMetadata(a.getLevel().registryAccess());
+                    registro(a).remover(centro(a)); // nem o registro segura: só a marca do núcleo
+                    a.setBlock(nucleo, net.minecraft.world.level.block.Blocks.AIR);
+                    a.setBlock(nucleo, io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.NUCLEO.get());
+                    io.github.dyegotkrd.vaporescama.covil.NucleoCovilBE novo = a.getBlockEntity(nucleo);
+                    novo.loadWithComponents(salvo[0], a.getLevel().registryAccess());
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    a.assertTrue(caldraxNoCentro(a).isEmpty(), "o núcleo recarregado fez nascer outro Caldrax");
+                    a.assertTrue(registro(a).de(centro(a)).isEmpty(), "o núcleo recarregado registrou de novo");
+                    limpar(a);
+                })
+                .thenSucceed();
+    }
+
+    /** A peça montada numa arena pequena (raio 4, altura 3): núcleo no centro, ar em cima, escada e coluna do poço, casca. */
+    @GameTest(template = "piso_9x9")
+    public static void pecaMontaAArena(GameTestHelper a) {
+        BlockPos c = a.absolutePos(new BlockPos(4, 1, 4));
+        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, 4, 3, c.getY() + 8, 0, 1);
+        var arena = new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getX() - 5, c.getY() - 1, c.getZ() - 5,
+                c.getX() + 5, c.getY() + 4, c.getZ() + 5);
+        peca.postProcess(a.getLevel(), a.getLevel().structureManager(), a.getLevel().getChunkSource().getGenerator(),
+                a.getLevel().getRandom(), arena, new net.minecraft.world.level.ChunkPos(c), c);
+        a.assertBlockPresent(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.NUCLEO.get(), new BlockPos(4, 1, 4));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.CAVE_AIR, new BlockPos(4, 2, 4));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, new BlockPos(5, 2, 4));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.LADDER, new BlockPos(6, 2, 4));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.LADDER, new BlockPos(6, 5, 4)); // boca do poço no teto
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.CAVE_AIR, new BlockPos(7, 5, 4));
+        var parede = a.getBlockState(new BlockPos(-1, 2, 2));
+        a.assertTrue(parede.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES) || parede.is(net.minecraft.tags.BlockTags.IRON_ORES)
+                || parede.is(net.minecraft.tags.BlockTags.COPPER_ORES) || parede.is(net.minecraft.tags.BlockTags.GOLD_ORES)
+                || parede.is(net.minecraft.tags.BlockTags.COAL_ORES), "parede: " + parede);
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES, new BlockPos(2, 5, 2)); // teto
+        a.succeed();
+    }
 }

@@ -62,6 +62,12 @@ public final class Dados {
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Isca de Caldrax");
             add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Carcaça de Caldrax");
             add(Maquinas.BANCADA.get(), "Bancada de Dissecação");
+            add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get(), "Respiradouro");
+            add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.NUCLEO.get(), "Núcleo do covil");
+            add("advancements.vaporescama.raiz.title", "Vapor & Escama");
+            add("advancements.vaporescama.raiz.description", "Monstros viram máquinas");
+            add("advancements.vaporescama.respiradouros.title", "Vapor que sobe da terra");
+            add("advancements.vaporescama.respiradouros.description", "Procure colunas de vapor subindo do chão: embaixo delas fica o covil do Caldrax");
             add("vaporescama.jei.dissecacao", "Dissecação");
             add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "O chão treme. Algo sobe das profundezas...");
@@ -105,6 +111,12 @@ public final class Dados {
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Caldrax Bait");
             add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Caldrax Carcass");
             add(Maquinas.BANCADA.get(), "Dissection Bench");
+            add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get(), "Steam Vent");
+            add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.NUCLEO.get(), "Lair Core");
+            add("advancements.vaporescama.raiz.title", "Vapor & Escama");
+            add("advancements.vaporescama.raiz.description", "Monsters become machines");
+            add("advancements.vaporescama.respiradouros.title", "Steam from the Ground");
+            add("advancements.vaporescama.respiradouros.description", "Look for columns of steam rising from the ground: the Caldrax lair lies below them");
             add("vaporescama.jei.dissecacao", "Dissection");
             add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "The ground trembles. Something rises from below...");

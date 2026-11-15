@@ -1,0 +1,13 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_caldrax",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "y_arena": -40,
+  "raio_arena": 12,
+  "altura_arena": 10,
+  "respiradouros": 5,
+  "distancia_respiradouros": 7,
+  "cobertura_minima": 12
+}

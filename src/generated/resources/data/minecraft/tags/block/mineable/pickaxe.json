@@ -8,6 +8,7 @@
     "vaporescama:conversor",
     "vaporescama:fornalha_vapor",
     "vaporescama:tanque_vapor",
-    "vaporescama:bancada_de_dissecacao"
+    "vaporescama:bancada_de_dissecacao",
+    "vaporescama:respiradouro"
   ]
 }

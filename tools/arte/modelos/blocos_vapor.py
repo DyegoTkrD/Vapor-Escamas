@@ -105,6 +105,51 @@ def bancada_de_dissecacao(estado):
     return img
 
 
+ARD_L, ARD, ARD_S = m.hexa("#5A5A60"), m.hexa("#3E3E44"), m.hexa("#26262B")  # ardósia funda
+
+
+def ardosia():
+    """Pedra de ardósia em lajes desencontradas: o lado do respiradouro e a casca do covil (PLAN-0007)."""
+    img = Image.new("RGBA", (16, 16), ARD)
+    for y in range(16):
+        for x in range(16):
+            linha, dy = divmod(y, 4)
+            dx = (x + (4 if linha % 2 else 0)) % 8
+            img.putpixel((x, y), ARD_S if dy == 3 or dx == 7 else ARD_L if dy == 0 and dx < 3 else ARD)
+    return img
+
+
+def respiradouro():
+    """Topo do respiradouro: boca redonda de ardósia com grelha de latão e brasa lá no fundo."""
+    img = ardosia()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 4.6:
+                img.putpixel((x, y), FUL if d > 2 else MORNO if d > 1 else QUENTE)
+            elif d < 5.6:
+                img.putpixel((x, y), ARD_S)
+    for x in range(4, 12):  # grelha
+        if x % 2 == 0:
+            for y in range(4, 12):
+                if math.hypot(x - 7.5, y - 7.5) < 4.6:
+                    img.putpixel((x, y), m.hexa("#7A5524"))
+    return img
+
+
+def nucleo_covil():
+    """Núcleo do covil: ardósia rachada com um coração de brasa."""
+    img = ardosia()
+    for x, y in ((7, 2), (7, 3), (8, 4), (3, 7), (4, 8), (12, 8), (11, 9), (8, 12), (7, 13)):
+        img.putpixel((x, y), MORNO)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 3:
+                img.putpixel((x, y), INCAND if d < 1.2 else QUENTE if d < 2.2 else MORNO)
+    return img
+
+
 def triturador(estado):
     img = base("ferro", "triturador")
     dentes = QUENTE if estado == "perigo" else m.hexa("#BDB8AC")
@@ -178,6 +223,9 @@ def main(raiz: Path):
     valvula(True).save(b / "valvula_aberta.png")
     base("cobre", "tubo").save(b / "tubo.png")
     tanque_vapor().save(b / "tanque_vapor.png")
+    ardosia().save(b / "respiradouro_lado.png")
+    respiradouro().save(b / "respiradouro.png")
+    nucleo_covil().save(b / "nucleo_covil.png")
     glandula().save(i / "glandula_de_pressao.png")
     print(f"blocos_vapor: texturas em {raiz}")
 

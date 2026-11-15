@@ -55,6 +55,7 @@ public class VaporEscama {
 
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
+        io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas
         Maquinas.registrar(modBus);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new DadosMaquinas());

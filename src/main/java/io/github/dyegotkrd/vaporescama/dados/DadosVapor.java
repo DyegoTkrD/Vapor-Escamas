@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.dados;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.covil.EstruturaCovil;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.ManometroBlock;
@@ -61,6 +62,9 @@ final class DadosVapor {
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
+            simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
+                    modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
+            simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
             simpleBlockWithItem(Maquinas.TANQUE.get(), cubeAll(Maquinas.TANQUE.get()));
 
             getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
@@ -110,6 +114,7 @@ final class DadosVapor {
         @Override
         protected void generate() {
             Maquinas.TODOS.forEach(b -> dropSelf(b.get()));
+            dropSelf(EstruturaCovil.RESPIRADOURO.get()); // o núcleo do covil não tem drop (noLootTable)
         }
 
         @Override
@@ -128,6 +133,7 @@ final class DadosVapor {
             Block[] todos = Maquinas.TODOS.stream().map(DeferredHolder::get).toArray(Block[]::new);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(todos);
             tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
         }
     }
 

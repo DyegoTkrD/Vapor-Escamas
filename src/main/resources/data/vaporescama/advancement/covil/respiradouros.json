@@ -1,0 +1,18 @@
+{
+  "parent": "vaporescama:covil/raiz",
+  "display": {
+    "icon": { "id": "vaporescama:respiradouro" },
+    "title": { "translate": "advancements.vaporescama.respiradouros.title" },
+    "description": { "translate": "advancements.vaporescama.respiradouros.description" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "no_covil": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [ { "condition": "minecraft:entity_properties", "entity": "this",
+                      "predicate": { "location": { "structures": "vaporescama:covil_caldrax" } } } ]
+      }
+    }
+  }
+}

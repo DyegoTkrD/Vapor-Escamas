@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "vaporescama:block/respiradouro_lado",
+    "side": "vaporescama:block/respiradouro_lado",
+    "top": "vaporescama:block/respiradouro"
+  }
+}

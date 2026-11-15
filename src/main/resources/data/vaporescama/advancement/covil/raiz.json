@@ -1,0 +1,11 @@
+{
+  "display": {
+    "icon": { "id": "vaporescama:caldeira" },
+    "title": { "translate": "advancements.vaporescama.raiz.title" },
+    "description": { "translate": "advancements.vaporescama.raiz.description" },
+    "background": "minecraft:textures/block/deepslate_tiles.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": { "entrou": { "trigger": "minecraft:tick" } }
+}

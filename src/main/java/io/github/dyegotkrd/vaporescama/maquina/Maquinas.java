@@ -100,6 +100,7 @@ public final class Maquinas {
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
                 saida.accept(VaporEscama.ISCA_DE_CALDRAX.get());
                 saida.accept(VaporEscama.CARCACA_DE_CALDRAX.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
             }).build());
