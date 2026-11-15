@@ -21,8 +21,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 /**
  * O covil inteiro numa peça (PLAN-0007, Fase 6). A arena é uma caixa de ar com casca de ardósia, para cavernas e
  * aquíferos não vazarem nela; o piso tem magma e o núcleo no centro; as paredes têm veios de minério (lore: o Caldrax
- * come minério). Um poço com escada sobe de um canto do teto até a superfície, e os respiradouros ficam em volta,
- * no chão de cada coluna. Cada chunk põe só o que cai dentro dele ({@code caixa}).
+ * come minério). Um poço com escada sobe de um canto do teto até a superfície e acaba num parapeito acima do chão;
+ * os respiradouros ficam em volta da boca do poço (o vapor marca a entrada), no chão de cada coluna. Cada chunk põe só o que cai dentro dele ({@code caixa}).
  */
 public class PecaCovil extends StructurePiece {
     private static final BlockState CASCA = Blocks.DEEPSLATE_TILES.defaultBlockState();
@@ -33,16 +33,18 @@ public class PecaCovil extends StructurePiece {
             Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState(), Blocks.DEEPSLATE_COAL_ORE.defaultBlockState()};
 
     private final BlockPos centro;
-    private final int raio, altura, respiradouros, distancia;
+    private final int raio, altura, respiradouros, distancia, parapeito;
 
-    public PecaCovil(BlockPos centro, int raio, int altura, int superficie, int respiradouros, int distancia) {
-        super(EstruturaCovil.PECA.get(), 0, new BoundingBox(centro.getX() - raio - 1, centro.getY() - 1, centro.getZ() - raio - 1,
-                centro.getX() + raio + 1, Math.max(superficie, centro.getY() + altura + 1) + 32, centro.getZ() + raio + 1));
+    /** A caixa cobre a arena e o anel de respiradouros em volta da boca do poço (que fica a raio−1 do centro, no leste). */
+    public PecaCovil(BlockPos centro, int raio, int altura, int superficie, int respiradouros, int distancia, int parapeito) {
+        super(EstruturaCovil.PECA.get(), 0, new BoundingBox(centro.getX() - raio - distancia, centro.getY() - 1, centro.getZ() - raio - distancia,
+                centro.getX() + raio + distancia, Math.max(superficie, centro.getY() + altura + 1) + 32, centro.getZ() + raio + distancia));
         this.centro = centro;
         this.raio = raio;
         this.altura = altura;
         this.respiradouros = respiradouros;
         this.distancia = distancia;
+        this.parapeito = parapeito;
     }
 
     public PecaCovil(CompoundTag tag) {
@@ -52,6 +54,7 @@ public class PecaCovil extends StructurePiece {
         altura = tag.getInt("altura");
         respiradouros = tag.getInt("respiradouros");
         distancia = tag.getInt("distancia");
+        parapeito = tag.getInt("parapeito"); // covil salvo antes do parapeito: 0
     }
 
     @Override
@@ -61,6 +64,7 @@ public class PecaCovil extends StructurePiece {
         tag.putInt("altura", altura);
         tag.putInt("respiradouros", respiradouros);
         tag.putInt("distancia", distancia);
+        tag.putInt("parapeito", parapeito);
     }
 
     private static void por(WorldGenLevel nivel, BoundingBox caixa, BlockPos pos, BlockState estado) {
@@ -112,7 +116,8 @@ public class PecaCovil extends StructurePiece {
         poco(nivel, caixa, px, cz, teto);
         for (int i = 0; i < respiradouros; i++) {
             double ang = 2 * Math.PI * i / respiradouros;
-            int x = cx + (int) Math.round(distancia * Math.cos(ang)), z = cz + (int) Math.round(distancia * Math.sin(ang));
+            // em volta da boca do poço (meio das colunas px e px+1), não do centro da arena
+            int x = (int) Math.round(px + 0.5 + distancia * Math.cos(ang)), z = cz + (int) Math.round(distancia * Math.sin(ang));
             if (caixa.isInside(x, caixa.minY(), z)) {
                 por(nivel, caixa, new BlockPos(x, nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z),
                         EstruturaCovil.RESPIRADOURO.get().defaultBlockState());
@@ -121,8 +126,9 @@ public class PecaCovil extends StructurePiece {
     }
 
     /**
-     * Do teto da arena até a superfície, coluna por coluna (cada uma até o chão dela; só se lê o mapa de altura de
-     * coluna deste chunk): ar e escada por dentro, casca de tijolo em volta.
+     * Do teto da arena até {@code parapeito} blocos acima da superfície, coluna por coluna (cada uma a partir do chão
+     * dela; só se lê o mapa de altura de coluna deste chunk): ar e escada por dentro, casca de tijolo em volta. A casca
+     * acima do chão é o parapeito que se vê de longe; a escada sobe até o topo dele.
      */
     private void poco(WorldGenLevel nivel, BoundingBox caixa, int px, int cz, int teto) {
         for (int x = px - 1; x <= px + 2; x++) {
@@ -134,7 +140,7 @@ public class PecaCovil extends StructurePiece {
                 BlockState estado = !dentro ? POCO : x == px
                         ? Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST) : CAVE_AIR;
                 int topo = nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-                for (int y = teto + 1; y < topo; y++) {
+                for (int y = teto + 1; y < topo + parapeito; y++) {
                     por(nivel, caixa, new BlockPos(x, y, z), estado);
                 }
             }

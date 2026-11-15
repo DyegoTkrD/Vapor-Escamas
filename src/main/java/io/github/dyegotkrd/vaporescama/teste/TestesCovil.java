@@ -399,7 +399,7 @@ public final class TestesCovil {
     @GameTest(template = "piso_9x9")
     public static void pecaMontaAArena(GameTestHelper a) {
         BlockPos c = a.absolutePos(new BlockPos(4, 1, 4));
-        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, 4, 3, c.getY() + 8, 0, 1);
+        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, 4, 3, c.getY() + 8, 0, 1, 0);
         var arena = new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getX() - 5, c.getY() - 1, c.getZ() - 5,
                 c.getX() + 5, c.getY() + 4, c.getZ() + 5);
         peca.postProcess(a.getLevel(), a.getLevel().structureManager(), a.getLevel().getChunkSource().getGenerator(),
@@ -415,6 +415,55 @@ public final class TestesCovil {
                 || parede.is(net.minecraft.tags.BlockTags.COPPER_ORES) || parede.is(net.minecraft.tags.BlockTags.GOLD_ORES)
                 || parede.is(net.minecraft.tags.BlockTags.COAL_ORES), "parede: " + parede);
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES, new BlockPos(2, 5, 2)); // teto
+        a.succeed();
+    }
+
+    /**
+     * Relato do Dyego (2026-11-15): achou os respiradouros mas não a entrada. A peça montada só do teto da arena para
+     * cima (o núcleo fica fora da caixa e não faz nascer Caldrax): arena de raio 3 e altura 4 com o teto em y 0, chão de
+     * pedra até y 2, parapeito de 2 e 4 respiradouros a 3 blocos. Escada contínua do teto ao topo do parapeito, casca
+     * acima do chão em volta da boca, e cada respiradouro a 3 blocos da boca (centrados na arena, como antes, ficariam
+     * a 1,5 a 4,5 dela). Montada longe da grade dos testes: em cima do molde há blocos do próprio teste que o mapa de
+     * altura enxerga como chão.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void entradaDoCovilVisivel(GameTestHelper a) {
+        var nivel = a.getLevel();
+        BlockPos o = a.absolutePos(BlockPos.ZERO).offset(0, 0, 10_000);
+        for (int x = -2; x < 11; x++) for (int z = -2; z < 11; z++) for (int y = -1; y <= 12; y++) {
+            nivel.setBlock(o.offset(x, y, z), (y <= 2 ? net.minecraft.world.level.block.Blocks.STONE
+                    : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+        // o mapa de altura de geração (WG) de um chunk pronto não acompanha o setBlock: refeito sobre o chão novo
+        for (int dx = -2; dx <= 10; dx += 12) for (int dz = -2; dz <= 10; dz += 12) {
+            net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(nivel.getChunk(o.offset(dx, 0, dz)),
+                    java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG));
+        }
+        BlockPos c = o.offset(3, -5, 4);
+        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, 3, 4, o.getY() + 3, 4, 3, 2);
+        var caixa = new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), o.getY(), o.getZ(), o.getX() + 8, o.getY() + 8, o.getZ() + 8);
+        peca.postProcess(nivel, nivel.structureManager(), nivel.getChunkSource().getGenerator(), nivel.getRandom(), caixa,
+                new net.minecraft.world.level.ChunkPos(c), c);
+        java.util.function.BiConsumer<net.minecraft.world.level.block.Block, BlockPos> tem = (b, p) ->
+                a.assertTrue(nivel.getBlockState(p).is(b), "esperado " + b + " em " + p.subtract(o) + ", achou " + nivel.getBlockState(p));
+        for (int y = 0; y <= 4; y++) { // boca: x 4 (escada) e 5 (ar), z 4; teto da arena em y 0
+            tem.accept(net.minecraft.world.level.block.Blocks.LADDER, o.offset(4, y, 4));
+        }
+        tem.accept(net.minecraft.world.level.block.Blocks.AIR, o.offset(4, 5, 4)); // o topo do parapeito é o da escada
+        for (int y = 3; y <= 4; y++) { // parapeito: acima do chão (y 2), em volta da boca
+            for (int[] xz : new int[][]{{3, 4}, {6, 4}, {4, 3}, {5, 5}}) {
+                tem.accept(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, o.offset(xz[0], y, xz[1]));
+            }
+        }
+        int n = 0;
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
+            if (nivel.getBlockState(o.offset(x, 2, z)).is(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get())) {
+                n++;
+                double d = Math.hypot(x - 4.5, z - 4);
+                a.assertTrue(Math.abs(d - 3) <= 0.75, "respiradouro em " + x + ", " + z + " a " + d + " da boca do poço");
+            }
+        }
+        a.assertValueEqual(n, 4, "respiradouros no chão");
         a.succeed();
     }
 }

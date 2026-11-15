@@ -41,7 +41,8 @@ public class EstruturaCovil extends Structure {
             Codec.intRange(4, 32).fieldOf("altura_arena").forGetter(e -> e.altura),
             Codec.intRange(0, 16).fieldOf("respiradouros").forGetter(e -> e.respiradouros),
             Codec.intRange(1, 32).fieldOf("distancia_respiradouros").forGetter(e -> e.distancia),
-            Codec.intRange(0, 64).fieldOf("cobertura_minima").forGetter(e -> e.cobertura)
+            Codec.intRange(0, 64).fieldOf("cobertura_minima").forGetter(e -> e.cobertura),
+            Codec.intRange(0, 8).fieldOf("altura_parapeito").forGetter(e -> e.parapeito)
     ).apply(i, EstruturaCovil::new));
 
     public static final DeferredHolder<StructureType<?>, StructureType<EstruturaCovil>> TIPO = TIPOS.register("covil", () -> () -> CODEC);
@@ -65,9 +66,9 @@ public class EstruturaCovil extends Structure {
         PECAS.register(modBus);
     }
 
-    final int yArena, raio, altura, respiradouros, distancia, cobertura;
+    final int yArena, raio, altura, respiradouros, distancia, cobertura, parapeito;
 
-    public EstruturaCovil(StructureSettings settings, int yArena, int raio, int altura, int respiradouros, int distancia, int cobertura) {
+    public EstruturaCovil(StructureSettings settings, int yArena, int raio, int altura, int respiradouros, int distancia, int cobertura, int parapeito) {
         super(settings);
         this.yArena = yArena;
         this.raio = raio;
@@ -75,6 +76,7 @@ public class EstruturaCovil extends Structure {
         this.respiradouros = respiradouros;
         this.distancia = distancia;
         this.cobertura = cobertura;
+        this.parapeito = parapeito;
     }
 
     /**
@@ -90,7 +92,7 @@ public class EstruturaCovil extends Structure {
             return Optional.empty();
         }
         return Optional.of(new GenerationStub(new BlockPos(x, superficie, z), construtor -> construtor.addPiece(
-                new PecaCovil(new BlockPos(x, y, z), raio, altura, superficie, respiradouros, distancia))));
+                new PecaCovil(new BlockPos(x, y, z), raio, altura, superficie, respiradouros, distancia, parapeito))));
     }
 
     @Override

@@ -9,5 +9,6 @@
   "altura_arena": 10,
   "respiradouros": 5,
   "distancia_respiradouros": 7,
-  "cobertura_minima": 12
+  "cobertura_minima": 12,
+  "altura_parapeito": 2
 }
