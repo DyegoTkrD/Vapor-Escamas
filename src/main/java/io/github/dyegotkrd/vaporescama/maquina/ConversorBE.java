@@ -63,8 +63,8 @@ public class ConversorBE extends MaquinaBE<DadosMaquinas.Conversor> {
     @Override
     protected int numeroProprio(int i) {
         return switch (i) {
-            case MenuMaquina.FE -> Math.min(Short.MAX_VALUE, energia.getEnergyStored());
-            case MenuMaquina.FE_MAX -> dados().map(d -> Math.min(Short.MAX_VALUE, d.bufferFe())).orElse(0);
+            case MenuMaquina.FE -> energia.getEnergyStored();
+            case MenuMaquina.FE_MAX -> dados().map(DadosMaquinas.Conversor::bufferFe).orElse(0);
             default -> 0;
         };
     }

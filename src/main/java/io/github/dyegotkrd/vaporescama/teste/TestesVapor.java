@@ -363,4 +363,19 @@ public final class TestesVapor {
         a.assertValueEqual(be.energia().getEnergyStored(), 0, "energia depois de carregar sem a tag");
         a.succeed();
     }
+
+    /** O menu do cliente prevê o clique com o mesmo predicado do servidor: terra não entra no triturador nem na tela. */
+    @GameTest(template = "piso_3x3")
+    public static void previsaoDoClienteRecusaTerraNoTriturador(GameTestHelper a) {
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), a.getLevel().registryAccess());
+        buf.writeEnum(io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.Tipo.TRITURADOR);
+        var menu = io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.doCliente(0, jogador.getInventory(), buf);
+        a.assertFalse(menu.slots.get(TrituradorBE.ENTRADA).mayPlace(new ItemStack(Items.DIRT)), "o cliente aceitou terra na entrada");
+        a.assertTrue(menu.slots.get(TrituradorBE.ENTRADA).mayPlace(new ItemStack(Items.COBBLESTONE)), "o cliente recusou pedregulho");
+        jogador.getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
+        menu.quickMoveStack(jogador, menu.slots.size() - 9); // shift-clique na barra rápida
+        a.assertTrue(menu.slots.get(TrituradorBE.ENTRADA).getItem().isEmpty(), "shift-clique pôs terra na entrada, no cliente");
+        a.succeed();
+    }
 }

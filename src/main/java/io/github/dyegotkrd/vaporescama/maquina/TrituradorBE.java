@@ -25,7 +25,7 @@ public class TrituradorBE extends MaquinaBE<DadosMaquinas.Triturador> implements
     private final ItemStackHandler interno = new ItemStackHandler(2) {
         @Override
         public boolean isItemValid(int slot, ItemStack item) {
-            return slot != ENTRADA || temReceita(level, item);
+            return MenuMaquina.Tipo.TRITURADOR.slots[slot].aceita().test(level, item);
         }
 
         @Override

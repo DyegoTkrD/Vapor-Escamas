@@ -16,8 +16,19 @@ import static io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.*;
  */
 public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
     private static final ResourceLocation PAINEL = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/maquina.png");
-    private static final int FUL = 0xFF1C1A19, VIDRO = 0xFFE8E4DA, LATAO = 0xFFB8893A, LATAO_S = 0xFF7A5524,
-            MORNO = 0xFFC23A0E, QUENTE = 0xFFFF7A1A, INCAND = 0xFFFFD27A, ELETRICO = 0xFF5CC8FF, TEXTO = 0xFFE8E4DA;
+    /** Compartimento já desenhado no painel (o primeiro do inventário, {@code tools/arte/modelos/painel.py}). */
+    private static final int COMP_U = 7, COMP_V = 83, COMP_LADO = 18;
+    // Cores de tools/arte/materiais.py, a mesma paleta das texturas.
+    private static final int FUL = 0xFF1C1A19;      // FULIGEM
+    private static final int VIDRO = 0xFFE8E4DA;    // RAMPAS["vapor"][0]
+    private static final int TEXTO = VIDRO;
+    private static final int LATAO = 0xFFB8893A;    // RAMPAS["latao"][1]
+    private static final int LATAO_S = 0xFF7A5524;  // RAMPAS["latao"][2]
+    private static final int FERRO = 0xFF3A3D42;    // RAMPAS["ferro"][1]
+    private static final int MORNO = 0xFFC23A0E;    // BRASA[0]
+    private static final int QUENTE = 0xFFFF7A1A;   // BRASA[1]
+    private static final int INCAND = 0xFFFFD27A;   // BRASA[2]
+    private static final int ELETRICO = 0xFF5CC8FF; // bobina do conversor funcionando (modelos/blocos_vapor.py)
 
     public TelaMaquina(MenuMaquina menu, Inventory inventario, Component titulo) {
         super(menu, inventario, titulo);
@@ -45,7 +56,7 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         int x0 = leftPos, y0 = topPos;
         g.blit(PAINEL, x0, y0, 0, 0, imageWidth, imageHeight);
         for (Compartimento c : menu.tipo.slots) {
-            compartimento(g, x0 + c.x() - 1, y0 + c.y() - 1);
+            g.blit(PAINEL, x0 + c.x() - 1, y0 + c.y() - 1, COMP_U, COMP_V, COMP_LADO, COMP_LADO);
         }
         manometro(g, x0 + 26, y0 + 40, 12);
         switch (menu.tipo) {
@@ -58,13 +69,10 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         }
     }
 
-    private static void compartimento(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF5C6068);
-        g.fill(x, y, x + 17, y + 17, FUL);
-        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF2C2F34);
-    }
-
-    /** Mostrador com zona vermelha acima da máxima; o ponteiro vai de 0 ao estouro em 240 graus. */
+    /**
+     * Mostrador com zona vermelha acima da máxima e marca de latão na mínima (abaixo dela a máquina para);
+     * o ponteiro vai de 0 ao estouro em 240 graus.
+     */
     private void manometro(GuiGraphics g, int cx, int cy, int r) {
         for (int dy = -r - 1; dy <= r + 1; dy++) {
             int meia = (int) Math.floor(Math.sqrt(Math.max(0, (r + 1) * (r + 1) - dy * dy)));
@@ -77,6 +85,11 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         double estouro = Math.max(1, menu.numero(ESTOURO));
         for (double v = menu.numero(MAXIMA); v <= estouro; v += estouro / 60) {
             ponto(g, cx, cy, angulo(v / estouro), r - 1, MORNO);
+        }
+        if (menu.numero(MINIMA) > 0) {
+            for (int t = r - 4; t < r; t++) {
+                ponto(g, cx, cy, angulo(menu.numero(MINIMA) / estouro), t, LATAO_S);
+            }
         }
         double frac = Math.min(1, menu.numero(PRESSAO) / estouro);
         int corPonteiro = menu.numero(PRESSAO) > menu.numero(MAXIMA) ? MORNO : FUL;
@@ -111,7 +124,7 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         int[] largura = {2, 4, 6, 8, 8, 10, 10, 12, 12, 12};
         for (int i = 0; i < largura.length; i++) {
             int w = largura[i];
-            g.fill(x + 7 - w / 2, y + i, x + 7 + w / 2, y + i + 1, acesa ? (i < 4 ? INCAND : QUENTE) : 0xFF3A3D42);
+            g.fill(x + 7 - w / 2, y + i, x + 7 + w / 2, y + i + 1, acesa ? (i < 4 ? INCAND : QUENTE) : FERRO);
         }
     }
 

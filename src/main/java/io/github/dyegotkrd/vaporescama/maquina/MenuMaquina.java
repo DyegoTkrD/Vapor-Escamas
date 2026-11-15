@@ -14,21 +14,29 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
+import java.util.function.BiPredicate;
+
 /**
  * Tela de máquina (PLAN-0004, Fase 6): os compartimentos da máquina mais o inventário do jogador, e os números
  * que a tela desenha, sincronizados pelo jogo. Um menu para as três máquinas; o tipo vem junto na abertura.
  */
 public class MenuMaquina extends AbstractContainerMenu {
-    /** Índices dos números sincronizados. Pressão e faixa vão multiplicadas por 100 (o jogo sincroniza inteiros). */
+    /**
+     * Índices dos números da tela. Pressão e faixa vão multiplicadas por 100 (o jogo sincroniza inteiros). O jogo manda
+     * cada valor de {@code ContainerData} como {@code short}: cada número vai em duas metades de 16 bits (2 espaços).
+     */
     public static final int PRESSAO = 0, MINIMA = 1, MAXIMA = 2, ESTOURO = 3, CALOR = 4, CALOR_MAX = 5,
             COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, TOTAL = 11;
 
-    /** Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. */
-    public record Compartimento(int x, int y, boolean saida) {}
+    /**
+     * Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. {@code aceita} é o que o
+     * compartimento guarda: o bloco-entidade usa no servidor e o menu do cliente usa para prever o clique.
+     */
+    public record Compartimento(int x, int y, boolean saida, BiPredicate<Level, ItemStack> aceita) {}
 
     public enum Tipo {
-        CALDEIRA(new Compartimento(80, 53, false)),
-        TRITURADOR(new Compartimento(56, 35, false), new Compartimento(116, 35, true)),
+        CALDEIRA(new Compartimento(80, 53, false, (nivel, item) -> CaldeiraBE.ehCombustivel(item))),
+        TRITURADOR(new Compartimento(56, 35, false, TrituradorBE::temReceita), new Compartimento(116, 35, true, (nivel, item) -> true)),
         CONVERSOR;
 
         public final Compartimento[] slots;
@@ -58,17 +66,23 @@ public class MenuMaquina extends AbstractContainerMenu {
     /** Lado do servidor. */
     public MenuMaquina(int id, Inventory inventario, ComTela be, BlockPos pos, Level nivel) {
         this(id, inventario, be.tipoTela(), be.itensDaTela(), new ContainerData() {
-            public int get(int i) { return be.numero(i); }
+            public int get(int i) { return metade(be.numero(i / 2), i % 2); }
             public void set(int i, int v) {}
-            public int getCount() { return TOTAL; }
+            public int getCount() { return 2 * TOTAL; }
         }, ContainerLevelAccess.create(nivel, pos), be);
     }
 
     /** Lado do cliente: os itens e números chegam pela sincronização. */
     public static MenuMaquina doCliente(int id, Inventory inventario, RegistryFriendlyByteBuf buf) {
         Tipo tipo = buf.readEnum(Tipo.class);
-        return new MenuMaquina(id, inventario, tipo, new ItemStackHandler(tipo.slots.length), new SimpleContainerData(TOTAL),
-                ContainerLevelAccess.NULL, null);
+        Level nivel = inventario.player.level();
+        IItemHandler itens = new ItemStackHandler(tipo.slots.length) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack item) {
+                return tipo.slots[slot].aceita().test(nivel, item);
+            }
+        };
+        return new MenuMaquina(id, inventario, tipo, itens, new SimpleContainerData(2 * TOTAL), ContainerLevelAccess.NULL, null);
     }
 
     private MenuMaquina(int id, Inventory inventario, Tipo tipo, IItemHandler itens, ContainerData dados, ContainerLevelAccess acesso, ComTela be) {
@@ -100,7 +114,17 @@ public class MenuMaquina extends AbstractContainerMenu {
     }
 
     public int numero(int indice) {
-        return dados.get(indice);
+        return juntar(dados.get(2 * indice), dados.get(2 * indice + 1));
+    }
+
+    /** Parte 0: os 16 bits de baixo; parte 1: os de cima. */
+    static int metade(int valor, int parte) {
+        return parte == 0 ? valor & 0xFFFF : valor >>> 16;
+    }
+
+    /** Desfaz {@link #metade}; aceita as metades já estendidas com sinal pela sincronização em {@code short}. */
+    static int juntar(int baixa, int alta) {
+        return (baixa & 0xFFFF) | (alta << 16);
     }
 
     @Override

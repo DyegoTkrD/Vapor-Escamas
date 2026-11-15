@@ -18,7 +18,7 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
     private final ItemStackHandler combustivel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack item) {
-            return ehCombustivel(item);
+            return MenuMaquina.Tipo.CALDEIRA.slots[slot].aceita().test(level, item);
         }
 
         @Override
@@ -60,7 +60,7 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
         return switch (i) {
             case MenuMaquina.CALOR -> (int) Math.round(sim == null ? calorSalvo : sim.calor());
             case MenuMaquina.CALOR_MAX -> dados().map(d -> (int) d.calorMaximo()).orElse(0);
-            case MenuMaquina.COMBUSTIVEL -> Math.min(Short.MAX_VALUE, sim == null ? combustivelSalvo : sim.combustivel());
+            case MenuMaquina.COMBUSTIVEL -> sim == null ? combustivelSalvo : sim.combustivel();
             default -> 0;
         };
     }
