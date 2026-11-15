@@ -5,9 +5,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -47,11 +49,18 @@ public class Caldrax extends Mob implements GeoEntity {
         return false;
     }
 
+    /** O modelo (cerca de 5 blocos de comprimento e de envergadura) passa da caixa de 3: sem isto, asa e cauda somem na borda da tela. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(2.0, 1.0, 2.0);
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
         var controlador = new AnimationController<>(this, CONTROLADOR, 4, estado -> estado.setAndContinue(IDLE));
         for (String nome : DISPARAVEIS) {
-            controlador.triggerableAnim(nome, RawAnimation.begin().thenPlay(nome));
+            // DEFAULT: vale o "loop" do .animation.json (walk repete, death segura); fonte única do tipo de loop.
+            controlador.triggerableAnim(nome, RawAnimation.begin().then(nome, Animation.LoopType.DEFAULT));
         }
         controladores.add(controlador);
     }
