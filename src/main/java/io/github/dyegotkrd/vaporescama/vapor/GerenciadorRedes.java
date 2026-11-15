@@ -145,7 +145,7 @@ public final class GerenciadorRedes extends SavedData {
         return t;
     }
 
-    private static GerenciadorRedes carregar(CompoundTag tag, HolderLookup.Provider registros) {
+    static GerenciadorRedes carregar(CompoundTag tag, HolderLookup.Provider registros) {
         GerenciadorRedes g = new GerenciadorRedes();
         for (Tag t : tag.getList("redes", Tag.TAG_COMPOUND)) {
             CompoundTag r = (CompoundTag) t;

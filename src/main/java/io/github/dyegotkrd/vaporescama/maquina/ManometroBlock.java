@@ -18,7 +18,6 @@ import net.minecraft.world.phys.BlockHitResult;
 /** Mostra a pressão da rede no ponteiro (0 a 7) e, com clique, em número. */
 public class ManometroBlock extends Block implements BlocoVapor {
     public static final IntegerProperty PONTEIRO = IntegerProperty.create("ponteiro", 0, 7);
-    private static final int INTERVALO = 10;
 
     public ManometroBlock(Properties propriedades) {
         super(propriedades);
@@ -43,7 +42,11 @@ public class ManometroBlock extends Block implements BlocoVapor {
     @Override
     protected void onPlace(BlockState estado, Level nivel, BlockPos pos, BlockState antigo, boolean movido) {
         BlocoVapor.aoColocar(estado, nivel, pos, antigo);
-        nivel.scheduleTick(pos, this, INTERVALO);
+        nivel.scheduleTick(pos, this, intervalo());
+    }
+
+    private int intervalo() {
+        return (int) Math.max(1, DadosMaquinas.de(maquina()).map(m -> m.numero("intervalo")).orElse(20.0));
     }
 
     @Override
@@ -60,7 +63,7 @@ public class ManometroBlock extends Block implements BlocoVapor {
         if (novo != estado.getValue(PONTEIRO)) {
             nivel.setBlock(pos, estado.setValue(PONTEIRO, novo), Block.UPDATE_CLIENTS);
         }
-        nivel.scheduleTick(pos, this, INTERVALO);
+        nivel.scheduleTick(pos, this, intervalo());
     }
 
     @Override

@@ -26,11 +26,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     /** Campos numéricos obrigatórios de cada máquina, além de {@code volume}. */
     public static final Map<String, List<String>> CAMPOS = Map.of(
             "tubo", List.of(),
-            "manometro", List.of("escala"),
-            "valvula", List.of("limite"),
+            "manometro", List.of("escala", "intervalo"),
+            "valvula", List.of("limite", "intervalo"),
             "caldeira", List.of("aquecimento", "resfriamento", "calor_maximo", "producao", "potencia_explosao"),
-            "triturador", List.of("consumo", "duracao"),
-            "conversor", List.of("consumo", "fe_por_vapor", "fe_por_tick"));
+            "triturador", List.of("consumo", "duracao", "fator_vazamento"),
+            "conversor", List.of("consumo", "fe_por_vapor", "fe_por_tick", "buffer_fe", "fator_vazamento"));
     private static final List<String> COM_FAIXA = List.of("caldeira", "triturador", "conversor");
 
     public record Maquina(double volume, Optional<FaixaTrabalho> faixa, Map<String, Double> numeros) {

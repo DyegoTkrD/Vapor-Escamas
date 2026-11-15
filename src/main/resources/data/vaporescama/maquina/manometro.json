@@ -1,1 +1,5 @@
-{ "volume": 1, "escala": 10 }
+{
+  "volume": 1,
+  "escala": 10,
+  "intervalo": 10
+}

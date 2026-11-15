@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 /** Válvula de alívio: joga fora o vapor acima do limite, e apita. Desperdiça de propósito (GDD). */
 public class ValvulaBlock extends Block implements BlocoVapor {
     public static final BooleanProperty ABERTA = BlockStateProperties.OPEN;
-    private static final int INTERVALO = 5;
 
     public ValvulaBlock(Properties propriedades) {
         super(propriedades);
@@ -38,7 +37,11 @@ public class ValvulaBlock extends Block implements BlocoVapor {
     @Override
     protected void onPlace(BlockState estado, Level nivel, BlockPos pos, BlockState antigo, boolean movido) {
         BlocoVapor.aoColocar(estado, nivel, pos, antigo);
-        nivel.scheduleTick(pos, this, INTERVALO);
+        nivel.scheduleTick(pos, this, intervalo());
+    }
+
+    private int intervalo() {
+        return (int) Math.max(1, DadosMaquinas.de(maquina()).map(m -> m.numero("intervalo")).orElse(20.0));
     }
 
     @Override
@@ -59,7 +62,7 @@ public class ValvulaBlock extends Block implements BlocoVapor {
             // shortcut: apito provisório do jogo base; som próprio na TASK-0011
             nivel.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.6f);
         }
-        nivel.scheduleTick(pos, this, INTERVALO);
+        nivel.scheduleTick(pos, this, intervalo());
     }
 
     @Override

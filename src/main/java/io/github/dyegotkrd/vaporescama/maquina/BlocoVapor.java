@@ -27,7 +27,13 @@ public interface BlocoVapor {
         }
     }
 
+    /** A rede para ler ou mexer. Marca as redes para salvar: o vapor muda a cada tick, fora da vista do SavedData. */
     static RedeVapor rede(Level nivel, BlockPos pos) {
-        return nivel instanceof ServerLevel servidor ? GerenciadorRedes.de(servidor).rede(pos) : null;
+        if (!(nivel instanceof ServerLevel servidor)) {
+            return null;
+        }
+        GerenciadorRedes redes = GerenciadorRedes.de(servidor);
+        redes.setDirty();
+        return redes.rede(pos);
     }
 }

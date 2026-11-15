@@ -17,17 +17,16 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /** Dentro da faixa, consome vapor, enche o buffer de FE e empurra para os vizinhos que aceitam FE. Não recebe FE. */
 public class ConversorBE extends BlockEntity {
-    private static final int BUFFER = 10_000;
-    /** Para fora não recebe FE (maxReceive 0); a geração interna enche direto. */
+    /** Para fora não recebe FE (maxReceive 0); a geração interna enche direto. Capacidade do JSON (buffer_fe). */
     private final Buffer energia = new Buffer();
 
     private static final class Buffer extends EnergyStorage {
         Buffer() {
-            super(BUFFER, 0, BUFFER);
+            super(Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
         }
 
-        int gerar(int fe) {
-            int entra = Math.min(fe, capacity - energy);
+        int gerar(int fe, int capacidade) {
+            int entra = Math.max(0, Math.min(fe, capacidade - energy));
             energy += entra;
             return entra;
         }
@@ -54,12 +53,13 @@ public class ConversorBE extends BlockEntity {
             return;
         }
         boolean gerando = false;
-        int espaco = be.energia.getMaxEnergyStored() - be.energia.getEnergyStored();
+        int capacidade = (int) d.numero("buffer_fe");
+        int espaco = capacidade - be.energia.getEnergyStored();
         if (situacao != FaixaTrabalho.Estado.PARADA && espaco > 0) {
-            double vapor = rede.retirar(d.numero("consumo"));
+            double vapor = rede.retirar(d.numero("consumo") * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1));
             int fe = (int) Math.min(espaco, vapor * d.numero("fe_por_vapor"));
             if (fe > 0) {
-                be.energia.gerar(fe);
+                be.energia.gerar(fe, capacidade);
                 gerando = true;
             }
         }

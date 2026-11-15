@@ -67,8 +67,9 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens {
                 be.sim.abastecer(item.getBurnTime(RecipeType.SMELTING));
                 ItemStack resto = item.getCraftingRemainingItem();
                 be.combustivel.extractItem(0, 1, false);
-                if (!resto.isEmpty() && be.combustivel.getStackInSlot(0).isEmpty()) {
-                    be.combustivel.setStackInSlot(0, resto); // balde de lava devolve o balde
+                if (!resto.isEmpty()) {
+                    // Balde de lava devolve o balde, em cima da caldeira: no compartimento ele travaria o carvão.
+                    net.minecraft.world.Containers.dropItemStack(nivel, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, resto);
                 }
             }
         }

@@ -47,7 +47,7 @@ public class TrituradorBlock extends BlocoMaquina {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack item, BlockState estado, Level nivel, BlockPos pos, Player jogador, InteractionHand mao, BlockHitResult alvo) {
-        if (!(nivel.getBlockEntity(pos) instanceof TrituradorBE be)) {
+        if (!(nivel.getBlockEntity(pos) instanceof TrituradorBE be) || !TrituradorBE.temReceita(nivel, item)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!nivel.isClientSide()) {

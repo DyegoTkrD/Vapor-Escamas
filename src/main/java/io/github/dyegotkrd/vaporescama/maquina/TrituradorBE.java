@@ -24,6 +24,11 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
 
     private final ItemStackHandler interno = new ItemStackHandler(2) {
         @Override
+        public boolean isItemValid(int slot, ItemStack item) {
+            return slot != ENTRADA || temReceita(level, item);
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
@@ -39,7 +44,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
             return slot == SAIDA ? interno.extractItem(slot, qtd, simular) : ItemStack.EMPTY;
         }
         public int getSlotLimit(int slot) { return interno.getSlotLimit(slot); }
-        public boolean isItemValid(int slot, ItemStack item) { return slot == ENTRADA; }
+        public boolean isItemValid(int slot, ItemStack item) { return slot == ENTRADA && interno.isItemValid(slot, item); }
     };
     private int progresso;
 
@@ -50,6 +55,11 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
     @Override
     public IItemHandler itens() {
         return externo;
+    }
+
+    public static boolean temReceita(Level nivel, ItemStack item) {
+        return nivel != null && !item.isEmpty() && nivel.getRecipeManager()
+                .getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(item), nivel).isPresent();
     }
 
     public int progresso() {
@@ -76,7 +86,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens {
             ReceitaTriturador r = receita.get().value();
             ItemStack resultado = r.resultado().copy();
             if (be.interno.insertItem(SAIDA, resultado, true).isEmpty()) {
-                double consumo = d.numero("consumo") * (situacao == FaixaTrabalho.Estado.VAZANDO ? 2 : 1);
+                double consumo = d.numero("consumo") * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1);
                 if (rede.retirar(consumo) >= consumo) {
                     trabalhando = true;
                     if (++be.progresso >= d.numero("duracao")) {

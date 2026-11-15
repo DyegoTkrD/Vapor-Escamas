@@ -76,6 +76,16 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "sem cascalho na saída"));
     }
 
+    @GameTest(template = "piso_3x3")
+    public static void trituradorRecusaItemSemReceita(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        ItemStack sobra = be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.DIRT), false);
+        a.assertTrue(sobra.is(Items.DIRT) && sobra.getCount() == 1, "terra entrou no triturador");
+        a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "entrada devia continuar vazia");
+        a.succeed();
+    }
+
     @GameTest(template = "piso_3x3", timeoutTicks = 40)
     public static void valvulaSeguraAPressao(GameTestHelper a) {
         a.setBlock(1, 1, 1, Maquinas.VALVULA.get());

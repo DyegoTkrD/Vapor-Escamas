@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public class TuboBlock extends Block implements BlocoVapor {
@@ -24,7 +24,8 @@ public class TuboBlock extends Block implements BlocoVapor {
             Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5), Direction.SOUTH, Block.box(5, 5, 11, 11, 11, 16),
             Direction.WEST, Block.box(0, 5, 5, 5, 11, 11), Direction.EAST, Block.box(11, 5, 5, 16, 11, 11),
             Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11), Direction.UP, Block.box(5, 11, 5, 11, 16, 11));
-    private final Map<BlockState, VoxelShape> formas = new HashMap<>();
+    // Cliente e servidor integrado consultam ao mesmo tempo no jogo local.
+    private final Map<BlockState, VoxelShape> formas = new ConcurrentHashMap<>();
 
     public TuboBlock(Properties propriedades) {
         super(propriedades);
