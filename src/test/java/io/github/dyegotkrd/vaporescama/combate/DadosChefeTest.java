@@ -66,4 +66,51 @@ class DadosChefeTest {
         assertTrue(e.getMessage().contains("superaquecimento"), e.getMessage());
         DadosChefe.exigirDoCodigo("caldrax", DadosChefe.ler(json("/data/vaporescama/chefe/caldrax.json")));
     }
+
+    private static void recusa(JsonObject j, String campo) {
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(j));
+        assertTrue(e.getMessage().startsWith("campo '" + campo + "'"), e.getMessage());
+    }
+
+    /** Cada recusa nova diz o caminho do campo (TASK-0007). */
+    @Test
+    void recusasNovasDizemOCaminho() throws Exception {
+        JsonObject a = json("/data/vaporescama/chefe/caldrax.json");
+        a.getAsJsonObject("partes").getAsJsonObject("cauda").remove("exige_lamina");
+        recusa(a, "partes.cauda.exige_lamina");
+        JsonObject b = json("/data/vaporescama/chefe/caldrax.json");
+        b.getAsJsonObject("ataques").getAsJsonObject("jato").remove("pesado");
+        recusa(b, "ataques.jato.pesado");
+        JsonObject c = json("/data/vaporescama/chefe/caldrax.json");
+        c.getAsJsonObject("ataques").getAsJsonObject("cauda").remove("janela");
+        recusa(c, "ataques.cauda.janela");
+        JsonObject d = json("/data/vaporescama/chefe/caldrax.json");
+        d.getAsJsonArray("escolha").get(2).getAsJsonObject().remove("ataque");
+        recusa(d, "escolha[2].ataque");
+        JsonObject e = json("/data/vaporescama/chefe/caldrax.json");
+        e.getAsJsonObject("ataques").getAsJsonObject("jato").getAsJsonObject("forma").remove("alcance");
+        recusa(e, "ataques.jato.forma.alcance");
+        JsonObject f = json("/data/vaporescama/chefe/caldrax.json");
+        f.addProperty("fracao_ricochete", 2);
+        recusa(f, "fracao_ricochete");
+        JsonObject g = json("/data/vaporescama/chefe/caldrax.json");
+        g.getAsJsonObject("ataques").getAsJsonObject("cauda").add("janela", JsonParser.parseString("[1, 9]"));
+        recusa(g, "ataques.cauda.janela");
+    }
+
+    @Test
+    void cargaComErroMantemOAnteriorELimparZera() throws Exception {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax");
+        DadosChefe dados = new DadosChefe();
+        dados.apply(java.util.Map.of(id, json("/data/vaporescama/chefe/caldrax.json")), null, null);
+        var bom = DadosChefe.de("caldrax").orElseThrow();
+        JsonObject quebrado = json("/data/vaporescama/chefe/caldrax.json");
+        quebrado.remove("vida");
+        dados.apply(java.util.Map.of(id, quebrado), null, null);
+        assertSame(bom, DadosChefe.de("caldrax").orElseThrow(), "o erro devia manter o anterior");
+        DadosChefe.limpar();
+        assertTrue(DadosChefe.de("caldrax").isEmpty());
+        dados.apply(java.util.Map.of(), null, null); // chefão esperado sem arquivo: erro no log, nada carregado
+        assertTrue(DadosChefe.de("caldrax").isEmpty());
+    }
 }

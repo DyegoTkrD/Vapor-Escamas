@@ -1,10 +1,10 @@
 package io.github.dyegotkrd.vaporescama.combate;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import io.github.dyegotkrd.vaporescama.LeitorJson;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -28,6 +28,10 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
             "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
             "jato_sem_chifre", "cauda_sem_cauda", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
             "janela_alvo", "pausa_entre_ataques", "escamas_quebra_cauda");
+    /** Dos {@link #NUMEROS}, os que são fração (entre 0 e 1). */
+    static final List<String> FRACOES = List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura");
+    /** Chefões que o código registra: sem o arquivo, é erro no log e o chefão não age. */
+    static final List<String> ESPERADOS = List.of("caldrax");
 
     public record Parte(double vida, int dureza, boolean exigeLamina, int estagios) {}
 
@@ -64,102 +68,89 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
                 return;
             }
             try {
-                Chefe c = ler(json.getAsJsonObject());
+                Chefe c = ler(LeitorJson.de(json));
                 exigirDoCodigo(id.getPath(), c);
                 novos.put(id.getPath(), c);
             } catch (RuntimeException e) {
-                // NPE e ClassCastException vêm sem mensagem útil: o tipo da exceção ao menos diz que falta campo ou tipo
-                LOGGER.error("Vapor & Escama: data/vaporescama/chefe/{}.json inválido: {}", id.getPath(),
-                        e instanceof IllegalArgumentException ? e.getMessage() : "campo faltando ou de tipo errado (" + e + ")");
+                LOGGER.error("Vapor & Escama: data/vaporescama/chefe/{}.json: {}", id.getPath(), e.getMessage());
             }
         });
+        for (String chefe : ESPERADOS) {
+            if (!arquivos.containsKey(ResourceLocation.fromNamespaceAndPath("vaporescama", chefe))) {
+                LOGGER.error("Vapor & Escama: falta data/vaporescama/chefe/{}.json; o chefão não age", chefe);
+            }
+        }
         atuais = Map.copyOf(novos);
+    }
+
+    /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
+    public static void limpar() {
+        atuais = Map.of();
     }
 
     static void exigirDoCodigo(String chefe, Chefe c) {
         for (String a : ATAQUES_DO_CODIGO.getOrDefault(chefe, List.of())) {
             if (!c.ataques().containsKey(a)) {
-                throw new IllegalArgumentException("ataques." + a + ": obrigatório para " + chefe);
+                throw new IllegalArgumentException("campo 'ataques." + a + "' faltando (obrigatório para " + chefe + ")");
             }
         }
         for (String p : PARTES_DO_CODIGO.getOrDefault(chefe, List.of())) {
             if (!c.partes().containsKey(p)) {
-                throw new IllegalArgumentException("partes." + p + ": obrigatória para " + chefe);
+                throw new IllegalArgumentException("campo 'partes." + p + "' faltando (obrigatória para " + chefe + ")");
             }
         }
     }
 
     public static Chefe ler(JsonObject json) {
+        return ler(new LeitorJson(json));
+    }
+
+    static Chefe ler(LeitorJson json) {
         Map<String, RegistroAtaque> ataques = new HashMap<>();
-        JsonObject ja = objeto(json, "ataques");
-        for (String nome : ja.keySet()) {
-            JsonObject a = ja.getAsJsonObject(nome);
-            JsonArray janela = a.getAsJsonArray("janela");
-            if (janela == null || janela.size() != 2) {
-                throw new IllegalArgumentException("ataques." + nome + ".janela: precisa de [início, fim]");
+        LeitorJson ja = json.objeto("ataques");
+        for (String nome : ja.chaves()) {
+            LeitorJson a = ja.objeto(nome);
+            int aviso = a.inteiro("aviso", 0), golpe = a.inteiro("golpe", 1), recuperacao = a.inteiro("recuperacao", 0);
+            int[] janela = a.inteiros("janela", 2, 0);
+            Forma forma = forma(a.objeto("forma"));
+            double dano = a.numero("dano");
+            boolean pesado = a.booleano("pesado");
+            if (janela[1] < janela[0] || janela[1] > golpe) {
+                throw a.erro("janela", "precisa caber no golpe: 0 ≤ início ≤ fim ≤ " + golpe);
             }
-            ataques.put(nome, new RegistroAtaque(nome, inteiro(a, "aviso"), inteiro(a, "golpe"), inteiro(a, "recuperacao"),
-                    janela.get(0).getAsInt(), janela.get(1).getAsInt(), forma(nome, objeto(a, "forma")), numero(a, "dano"),
-                    a.has("pesado") && a.get("pesado").getAsBoolean()));
+            ataques.put(nome, new RegistroAtaque(nome, aviso, golpe, recuperacao, janela[0], janela[1], forma, dano, pesado));
         }
         List<Regras.Opcao> escolha = new ArrayList<>();
-        for (JsonElement e : json.getAsJsonArray("escolha")) {
-            JsonObject o = e.getAsJsonObject();
-            String ataque = o.get("ataque").getAsString();
+        for (LeitorJson o : json.lista("escolha")) {
+            String ataque = o.texto("ataque");
             if (!ataques.containsKey(ataque)) {
-                throw new IllegalArgumentException("escolha: ataque desconhecido '" + ataque + "'");
+                throw o.erro("ataque", "desconhecido: '" + ataque + "'");
             }
-            escolha.add(new Regras.Opcao(ataque, numero(o, "dist_min"), numero(o, "dist_max"), numero(o, "peso")));
+            escolha.add(new Regras.Opcao(ataque, o.numero("dist_min"), o.numero("dist_max"), o.numero("peso")));
         }
         Map<String, Parte> partes = new HashMap<>();
-        JsonObject jp = objeto(json, "partes");
-        for (String nome : jp.keySet()) {
-            JsonObject p = jp.getAsJsonObject(nome);
-            partes.put(nome, new Parte(numero(p, "vida"), inteiro(p, "dureza"), p.get("exige_lamina").getAsBoolean(), inteiro(p, "estagios")));
+        LeitorJson jp = json.objeto("partes");
+        for (String nome : jp.chaves()) {
+            LeitorJson p = jp.objeto(nome);
+            partes.put(nome, new Parte(p.numero("vida"), p.inteiro("dureza", 0), p.booleano("exige_lamina"), p.inteiro("estagios", 0)));
         }
         Map<String, Double> numeros = new HashMap<>();
         for (String campo : NUMEROS) {
-            numeros.put(campo, numero(json, campo));
+            numeros.put(campo, FRACOES.contains(campo) ? json.fracao(campo) : json.numero(campo));
         }
-        return new Chefe(numero(json, "vida"), Map.copyOf(ataques), List.copyOf(escolha), Map.copyOf(partes), Map.copyOf(numeros));
+        return new Chefe(json.numero("vida"), Map.copyOf(ataques), List.copyOf(escolha), Map.copyOf(partes), Map.copyOf(numeros));
     }
 
-    private static Forma forma(String ataque, JsonObject f) {
-        String tipo = f.has("tipo") ? f.get("tipo").getAsString() : "";
+    private static Forma forma(LeitorJson f) {
+        String tipo = f.texto("tipo");
         return switch (tipo) {
-            case "cone" -> new Forma.Cone(numero(f, "alcance"), numero(f, "abertura"), f.get("altura_min").getAsDouble(), numero(f, "altura_max"));
-            case "arco" -> new Forma.Arco(numero(f, "raio_interno"), numero(f, "raio_externo"), f.get("direcao").getAsDouble(),
-                    numero(f, "abertura"), numero(f, "altura"));
-            case "linha" -> new Forma.Linha(numero(f, "comprimento"), numero(f, "largura"), numero(f, "altura"));
-            case "caixa" -> new Forma.Caixa(f.get("frente").getAsDouble(), f.get("cima").getAsDouble(), f.get("direita").getAsDouble(),
-                    numero(f, "meia_frente"), numero(f, "meia_altura"), numero(f, "meia_lado"));
-            default -> throw new IllegalArgumentException("ataques." + ataque + ".forma.tipo: '" + tipo + "' (cone, arco, linha ou caixa)");
+            case "cone" -> new Forma.Cone(f.numero("alcance"), f.numero("abertura"), f.real("altura_min"), f.numero("altura_max"));
+            case "arco" -> new Forma.Arco(f.numero("raio_interno"), f.numero("raio_externo"), f.real("direcao"),
+                    f.numero("abertura"), f.numero("altura"));
+            case "linha" -> new Forma.Linha(f.numero("comprimento"), f.numero("largura"), f.numero("altura"));
+            case "caixa" -> new Forma.Caixa(f.real("frente"), f.real("cima"), f.real("direita"),
+                    f.numero("meia_frente"), f.numero("meia_altura"), f.numero("meia_lado"));
+            default -> throw f.erro("tipo", "desconhecido: '" + tipo + "' (cone, arco, linha ou caixa)");
         };
-    }
-
-    private static JsonObject objeto(JsonObject json, String campo) {
-        if (!json.has(campo) || !json.get(campo).isJsonObject()) {
-            throw new IllegalArgumentException("campo '" + campo + "' faltando ou não é objeto");
-        }
-        return json.getAsJsonObject(campo);
-    }
-
-    private static int inteiro(JsonObject json, String campo) {
-        double v = numero(json, campo);
-        if (v != Math.floor(v)) {
-            throw new IllegalArgumentException("campo '" + campo + "' precisa ser inteiro (ticks)");
-        }
-        return (int) v;
-    }
-
-    private static double numero(JsonObject json, String campo) {
-        if (!json.has(campo) || !json.get(campo).isJsonPrimitive() || !json.get(campo).getAsJsonPrimitive().isNumber()) {
-            throw new IllegalArgumentException("campo '" + campo + "' faltando ou não numérico");
-        }
-        double v = json.get(campo).getAsDouble();
-        if (v < 0) {
-            throw new IllegalArgumentException("campo '" + campo + "' negativo");
-        }
-        return v;
     }
 }

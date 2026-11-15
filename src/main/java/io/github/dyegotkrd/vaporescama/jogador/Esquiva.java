@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import io.github.dyegotkrd.vaporescama.LeitorJson;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -152,34 +153,21 @@ public final class Esquiva {
             try {
                 numeros = ler(json.getAsJsonObject());
             } catch (RuntimeException e) {
-                LOGGER.error("Vapor & Escama: data/vaporescama/combate/esquiva.json inválido: {}", e.getMessage());
+                LOGGER.error("Vapor & Escama: data/vaporescama/combate/esquiva.json: {}", e.getMessage());
             }
         }
     }
 
     public static Numeros ler(JsonObject json) {
-        int inv = inteiro(json, "invulneravel"), rec = inteiro(json, "recarga"), espera = inteiro(json, "espera_regen");
-        double imp = numero(json, "impulso"), max = numero(json, "folego_max"), custo = numero(json, "custo"), regen = numero(json, "regen");
-        if (inv < 1 || rec < inv || imp <= 0) {
-            throw new IllegalArgumentException("precisa de invulneravel ≥ 1, recarga ≥ invulneravel e impulso > 0");
+        LeitorJson l = new LeitorJson(json);
+        int inv = l.inteiro("invulneravel", 1), rec = l.inteiro("recarga", 1), espera = l.inteiro("espera_regen", 0);
+        double imp = l.positivo("impulso"), max = l.positivo("folego_max"), custo = l.positivo("custo"), regen = l.positivo("regen");
+        if (rec < inv) {
+            throw l.erro("recarga", "precisa ser ≥ invulneravel (" + inv + ")");
         }
-        if (custo <= 0 || custo > max || regen <= 0 || espera < 0) {
-            throw new IllegalArgumentException("precisa de 0 < custo ≤ folego_max, regen > 0 e espera_regen ≥ 0");
+        if (custo > max) {
+            throw l.erro("custo", "precisa ser ≤ folego_max (" + max + ")");
         }
         return new Numeros(inv, rec, imp, max, custo, espera, regen);
-    }
-
-    private static double numero(JsonObject json, String campo) {
-        if (!json.has(campo) || !json.get(campo).isJsonPrimitive()) {
-            throw new IllegalArgumentException(campo + ": campo faltando ou não é número");
-        }
-        return json.get(campo).getAsDouble();
-    }
-
-    private static int inteiro(JsonObject json, String campo) {
-        if (!json.has(campo) || !json.get(campo).isJsonPrimitive()) {
-            throw new IllegalArgumentException(campo + ": campo faltando ou não é número");
-        }
-        return json.get(campo).getAsInt();
     }
 }

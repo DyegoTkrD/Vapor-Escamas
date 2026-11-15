@@ -54,6 +54,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
         return Optional.ofNullable(atuais.get(maquina));
     }
 
+    /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
+    public static void limpar() {
+        atuais = Map.of();
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
         Map<String, Maquina> novos = new HashMap<>(atuais);

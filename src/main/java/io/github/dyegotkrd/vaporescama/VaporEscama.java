@@ -19,6 +19,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -64,6 +65,10 @@ public class VaporEscama {
             modBus.addListener(io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste::registrar);
         }
         NeoForge.EVENT_BUS.addListener(Comandos::registrar);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            DadosMaquinas.limpar();
+            io.github.dyegotkrd.vaporescama.combate.DadosChefe.limpar();
+        });
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoReceberDano);
     }

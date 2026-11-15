@@ -25,7 +25,7 @@ class EsquivaTest {
         JsonObject j = completo();
         j.remove("recarga");
         var e = assertThrows(IllegalArgumentException.class, () -> Esquiva.ler(j));
-        assertTrue(e.getMessage().startsWith("recarga"), e.getMessage());
+        assertTrue(e.getMessage().contains("'recarga'"), e.getMessage());
     }
 
     @Test
