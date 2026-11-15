@@ -7,6 +7,7 @@ import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
+import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import io.github.dyegotkrd.vaporescama.mundo.ArenaTeste;
@@ -27,7 +28,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class TestesCaldrax {
     private TestesCaldrax() {}
 
+    /**
+     * Caldrax com a vida base do JSON. Os jogadores simulados de outros testes ficam no mundo e entrariam na escala
+     * por jogadores, inflando a vida (e o teto de dano, que é fração dela) conforme a ordem dos testes.
+     */
     private static Caldrax caldrax(GameTestHelper a) {
+        Caldrax c = caldraxSemAjuste(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
+        c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(d.vida());
+        c.setHealth((float) d.vida());
+        return c;
+    }
+
+    private static Caldrax caldraxSemAjuste(GameTestHelper a) {
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true); // o teste conduz a luta; a IA não mexe no meio
         c.mirar(0);
@@ -163,7 +177,7 @@ public final class TestesCaldrax {
     public static void vidaEscalaComJogadores(GameTestHelper a) {
         jogador(a, 1.5, 1.5);
         jogador(a, 7.5, 7.5);
-        Caldrax c = caldrax(a);
+        Caldrax c = caldraxSemAjuste(a);
         var d = DadosChefe.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
         int perto = a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32), Player::isAlive).size();
@@ -201,5 +215,97 @@ public final class TestesCaldrax {
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(4, 3, 4));
         a.assertTrue(centro.above().equals(c.centro()), "centro " + c.centro() + ", esperado " + centro.above());
         a.succeed();
+    }
+
+    /** Fase 7: jogador numa torre de 5 blocos. O jato normal (até 4 de altura) não pega; a resposta "no alto" pega. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void alvoNoAltoLevaJatoErguido(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        for (int y = 1; y <= 5; y++) {
+            a.setBlock(new BlockPos(4, y, 7), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        ServerPlayer p = jogador(a, 4.5, 7.5);
+        Vec3 alto = a.absoluteVec(new Vec3(4.5, 6, 7.5));
+        p.moveTo(alto.x, alto.y, alto.z);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        a.runAfterDelay(70, () -> {
+            c.aplicarGolpe(c.ataqueEfetivo("jato"), d);
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "o jato normal já alcançava: o teste não prova a resposta");
+            RegistroAtaque resposta = c.respostaPara(p, d);
+            a.assertTrue(resposta != null && resposta.nome().equals("jato"), "no alto devia vir o jato");
+            c.aplicarGolpe(resposta, d);
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "o jato erguido não pegou quem está no alto");
+            a.succeed();
+        });
+    }
+
+    /** Fase 7: a investida contra alvo entocado abre terra, e obsidiana segura. */
+    @GameTest(template = "piso_9x9")
+    public static void investidaQuebraTerraENaoObsidiana(GameTestHelper a) {
+        Caldrax c = caldrax(a); // olha para +Z; a caixa dele vai de z 3 a 6, a frente vai até 7
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        BlockPos terra = new BlockPos(4, 1, 6), obsidiana = new BlockPos(4, 2, 6);
+        a.setBlock(terra, net.minecraft.world.level.block.Blocks.DIRT);
+        a.setBlock(obsidiana, net.minecraft.world.level.block.Blocks.OBSIDIAN);
+        c.quebrarAFrente(d);
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, terra);
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.OBSIDIAN, obsidiana);
+        a.succeed();
+    }
+
+    /** Fase 7: ninguém perto por longe_ticks: cura longe_cura da vida e volta ao centro. */
+    @GameTest(template = "piso_9x9")
+    public static void alvoLongeCuraEVoltaAoCentro(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida"); // aplica os dados e fixa o centro onde nasceu
+        BlockPos centro = c.centro();
+        c.setHealth(c.getMaxHealth() / 2);
+        c.teleportTo(c.getX() + 2, c.getY(), c.getZ() + 2);
+        float antes = c.getHealth();
+        for (int i = 0; i < d.numero("longe_ticks") - 1; i++) {
+            c.respostaLonge(d, 30);
+        }
+        a.assertTrue(c.getHealth() == antes, "curou antes da hora");
+        c.respostaLonge(d, 30);
+        float esperado = antes + (float) (c.getMaxHealth() * d.numero("longe_cura"));
+        a.assertTrue(Math.abs(c.getHealth() - esperado) < 1e-3, "vida " + c.getHealth() + ", esperada " + esperado);
+        a.assertTrue(c.blockPosition().equals(centro), "não voltou ao centro: " + c.blockPosition() + " ≠ " + centro);
+        c.respostaLonge(d, 5); // alguém perto zera a contagem
+        for (int i = 0; i < d.numero("longe_ticks") - 1; i++) {
+            c.respostaLonge(d, 30);
+        }
+        a.assertTrue(Math.abs(c.getHealth() - esperado) < 1e-3, "a contagem não zerou com alguém perto");
+        a.succeed();
+    }
+
+    /** Fase 7: a explosão do superaquecimento pega quem está na área, menos quem esquiva no tick. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void superaquecimentoPegaNaAreaEEsquivaEvita(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer parado = jogador(a, 2.5, 4.5), esquivando = jogador(a, 6.5, 4.5);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        a.runAfterDelay(70, () -> {
+            Esquiva.tentar(esquivando, 0, 0);
+            esquivando.moveTo(a.absoluteVec(new Vec3(6.5, 1, 4.5)));
+            c.aplicarGolpe(c.ataqueEfetivo("superaquecimento"), d);
+            a.assertTrue(parado.getHealth() < parado.getMaxHealth(), "quem estava na área não levou dano");
+            a.assertTrue(esquivando.getHealth() == esquivando.getMaxHealth(), "quem esquivou levou dano");
+            a.succeed();
+        });
+    }
+
+    /** Fase 7: superaquecimento que chega ao fim cai num tombo curto (com a IA ligada, que avança a máquina). */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    public static void superaquecimentoSemInterrupcaoCaiEmTombo(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        c.setNoAi(false);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        RegistroAtaque s = d.ataques().get("superaquecimento");
+        c.iniciar(s);
+        a.runAfterDelay(s.aviso() + s.golpe() + 3, () -> {
+            a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.TOMBO, "estado " + c.maquina().estado() + ", esperado tombo");
+            a.succeed();
+        });
     }
 }

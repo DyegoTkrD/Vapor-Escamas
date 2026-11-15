@@ -34,6 +34,7 @@
   "cauda_sem_cauda": 0.6,
   "alto_altura": 3,
   "entocado_dureza_max": 1.5,
+  "longe_distancia": 24,
   "longe_ticks": 200,
   "longe_cura": 0.1
 }

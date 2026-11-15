@@ -99,6 +99,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private final Random acaso = new Random();
     private boolean vidaAplicada;
     private boolean superaquecimentoUsado;
+    private boolean investidaQuebra; // investida contra alvo entocado: abre caminho (Fase 7)
+    private int ticksLonge;
     private double acumuloCabeca;
     private int pausa;
     private float yawGolpe;
@@ -224,6 +226,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         DadosChefe.Chefe d = dados.get();
         aplicarDados(d);
         barra.setProgress(getHealth() / getMaxHealth());
+        Player maisPerto = level().getNearestPlayer(this, -1);
+        respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanceTo(maisPerto));
         Player alvo = escolherAlvo(d);
 
         MaquinaEstadosChefe.Estado antes = maquina.estado();
@@ -249,6 +253,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                     double v = d.numero("velocidade_investida");
                     float r = yawGolpe * Mth.DEG_TO_RAD;
                     setDeltaMovement(-Mth.sin(r) * v, getDeltaMovement().y, Mth.cos(r) * v);
+                    if (investidaQuebra) {
+                        quebrarAFrente(d);
+                    }
                 }
                 if (maquina.janelaAtiva()) {
                     aplicarGolpe(efetivo(a, d), d);
@@ -274,6 +281,12 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             getNavigation().moveTo(alvo, 1.0);
             return;
         }
+        RegistroAtaque resposta = respostaPara(alvo, d);
+        if (resposta != null) {
+            iniciar(resposta);
+            investidaQuebra = resposta.nome().equals("investida");
+            return;
+        }
         String escolhido = Regras.escolher(d.escolha(), distanceTo(alvo), List.copyOf(ultimos), acaso);
         if (escolhido == null) {
             getNavigation().moveTo(alvo, 1.0);
@@ -282,8 +295,78 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
     }
 
+    // ------------------------------------------------------------------ respostas obrigatórias (GDD seção 4, Fase 7)
+
+    /**
+     * Alvo no alto: jato com o cone erguido até ele. Alvo entocado (no chão, sem caminho): investida que quebra
+     * blocos fracos. Os outros casos: null, e vale a tabela de escolha.
+     */
+    public RegistroAtaque respostaPara(Player alvo, DadosChefe.Chefe d) {
+        double dy = alvo.getY() - getY();
+        double plano = Math.hypot(alvo.getX() - getX(), alvo.getZ() - getZ());
+        RegistroAtaque j = d.ataques().get("jato");
+        double alcanceJato = j.forma() instanceof Forma.Cone c ? c.alcance() : 0;
+        if (dy >= d.numero("alto_altura") && plano <= alcanceJato) { // mais longe, primeiro chega perto
+            if (j.forma() instanceof Forma.Cone c) {
+                Forma erguido = new Forma.Cone(c.alcance(), c.abertura(), c.alturaMin(), Math.max(c.alturaMax(), dy + 2));
+                return new RegistroAtaque(j.nome(), j.aviso(), j.golpe(), j.recuperacao(), j.janelaInicio(), j.janelaFim(),
+                        erguido, j.dano(), j.pesado());
+            }
+            return j;
+        }
+        if (dy >= d.numero("alto_altura") || distanceTo(alvo) > getAttributeValue(Attributes.FOLLOW_RANGE)) {
+            return null; // fora do alcance da busca de caminho, "sem caminho" não quer dizer entocado
+        }
+        var caminho = getNavigation().createPath(alvo, 1);
+        if (caminho == null || !caminho.canReach()) {
+            return d.ataques().get("investida");
+        }
+        return null;
+    }
+
+    /** Quebra o que está logo à frente com dureza até {@code entocado_dureza_max} (pedra), se a regra mobGriefing deixar. */
+    public int quebrarAFrente(DadosChefe.Chefe d) {
+        if (!(level() instanceof ServerLevel nivel) || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(nivel, this)) {
+            return 0;
+        }
+        float r = yawGolpe * Mth.DEG_TO_RAD;
+        AABB frente = getBoundingBox().move(-Mth.sin(r), 0, Mth.cos(r));
+        double max = d.numero("entocado_dureza_max");
+        int quebrados = 0;
+        for (var pos : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(frente.minX, frente.minY, frente.minZ),
+                net.minecraft.core.BlockPos.containing(frente.maxX, frente.maxY, frente.maxZ))) {
+            var estado = nivel.getBlockState(pos);
+            float dureza = estado.getDestroySpeed(nivel, pos);
+            if (!estado.isAir() && dureza >= 0 && dureza <= max && nivel.destroyBlock(pos, true, this)) {
+                quebrados++;
+            }
+        }
+        return quebrados;
+    }
+
+    /**
+     * Alvo longe por {@code longe_ticks}: cura {@code longe_cura} da vida e volta ao centro. Teleporta em vez de andar:
+     * o caminho de volta pode não existir, e o centro é a arena dele.
+     */
+    public void respostaLonge(DadosChefe.Chefe d, double distanciaMaisPerto) {
+        if (distanciaMaisPerto <= d.numero("longe_distancia")) {
+            ticksLonge = 0;
+            return;
+        }
+        if (++ticksLonge < d.numero("longe_ticks")) {
+            return;
+        }
+        ticksLonge = 0;
+        heal((float) (getMaxHealth() * d.numero("longe_cura")));
+        if (centro != null) {
+            getNavigation().stop();
+            teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
+        }
+    }
+
     /** Começa um ataque (público para os testes). */
     public void iniciar(RegistroAtaque a) {
+        investidaQuebra = false;
         String anim = maquina.iniciar(a);
         if (anim != null) {
             ultimos.addLast(a.nome());

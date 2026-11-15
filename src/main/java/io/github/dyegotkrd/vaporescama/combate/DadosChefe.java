@@ -26,7 +26,7 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
     /** Números soltos obrigatórios, além de vida, ataques, escolha e partes. */
     static final List<String> NUMEROS = List.of("fator_por_jogador", "velocidade", "velocidade_investida", "distancia_pausa",
             "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
-            "jato_sem_chifre", "cauda_sem_cauda", "alto_altura", "entocado_dureza_max", "longe_ticks", "longe_cura");
+            "jato_sem_chifre", "cauda_sem_cauda", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura");
 
     public record Parte(double vida, int dureza, boolean exigeLamina, int estagios) {}
 
