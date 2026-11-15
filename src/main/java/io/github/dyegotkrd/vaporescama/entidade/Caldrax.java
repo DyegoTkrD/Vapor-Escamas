@@ -102,6 +102,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private float yawGolpe;
     private CompoundTag partesSalvas;
     private net.minecraft.core.BlockPos centro; // para onde volta quando o alvo foge (Fase 7); padrão: onde nasceu
+    private net.minecraft.core.BlockPos covil; // centro do covil (PLAN-0007); nulo: nascido por ovo ou comando, não volta
+    private int ticksFora;
     /** Barra de chefão: o servidor sempre manda; o cliente só desenha com a opção barraDeVida ligada (GDD, D4). */
     private final ServerBossEvent barra = new ServerBossEvent(Component.translatable("entity.vaporescama." + ID),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
@@ -206,7 +208,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             centro = blockPosition();
         }
         if (!vidaAplicada) {
-            int jogadores = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Player::isAlive).size();
+            int jogadores = jogadoresNaLuta(d);
             double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadores), d.numero("fator_por_jogador"));
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
             setHealth((float) vida);
@@ -214,6 +216,16 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.numero("velocidade"));
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0); // chefão não é empurrado: mecânica, não balanceamento
+    }
+
+    /** Jogadores que contam para a vida: no raio do covil; sem covil, a 32 blocos (PLAN-0003). */
+    private int jogadoresNaLuta(DadosChefe.Chefe d) {
+        if (covil == null) {
+            return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Player::isAlive).size();
+        }
+        double r = d.numero("raio_covil");
+        return level().getEntitiesOfClass(Player.class, new AABB(covil).inflate(r),
+                p -> p.isAlive() && p.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(covil)) <= r * r).size();
     }
 
     @Override
@@ -227,6 +239,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         barra.setProgress(getHealth() / getMaxHealth());
         Player maisPerto = level().getNearestPlayer(this, -1);
         respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanceTo(maisPerto));
+        if (covil != null) {
+            respostaFora(d, position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(covil)));
+        }
         Player alvo = escolherAlvo(d);
 
         MaquinaEstadosChefe.Estado antes = maquina.estado();
@@ -387,6 +402,24 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             getNavigation().stop();
             teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
         }
+    }
+
+    /**
+     * Arrastado para fora do covil (GDD, seção 4): além de {@code raio_covil} por {@code fora_ticks} seguidos, volta ao
+     * centro do covil e cura {@code fora_cura} da vida. Teleporta, como a resposta "alvo longe".
+     */
+    public void respostaFora(DadosChefe.Chefe d, double distanciaDoCentro) {
+        if (covil == null || distanciaDoCentro <= d.numero("raio_covil")) {
+            ticksFora = 0;
+            return;
+        }
+        if (!io.github.dyegotkrd.vaporescama.covil.RegraCovil.foraDemais(++ticksFora, d.numero("fora_ticks"))) {
+            return;
+        }
+        ticksFora = 0;
+        heal((float) (getMaxHealth() * d.numero("fora_cura")));
+        getNavigation().stop();
+        teleportTo(covil.getX() + 0.5, covil.getY(), covil.getZ() + 0.5);
     }
 
     /** Começa um ataque (público para os testes). */
@@ -588,6 +621,16 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         return centro;
     }
 
+    /** Liga o Caldrax a um covil: o centro dele vira a casa (volta e cura) e a morte fica registrada. */
+    public void definirCovil(net.minecraft.core.BlockPos pos) {
+        covil = pos.immutable();
+        centro = covil;
+    }
+
+    public net.minecraft.core.BlockPos covil() {
+        return covil;
+    }
+
     public boolean quebrada(String nome) {
         Parte p = partes.get(nome);
         return p != null && p.quebrada();
@@ -662,6 +705,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     @Override
     public void die(DamageSource fonte) {
         super.die(fonte);
+        if (covil != null && level() instanceof ServerLevel s) {
+            io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(s).morreu(covil, s.getGameTime());
+        }
         if (!level().isClientSide()) {
             getNavigation().stop();
             triggerAnim(CONTROLADOR, "death");
@@ -689,6 +735,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         if (centro != null) {
             tag.putLong("centro", centro.asLong());
         }
+        if (covil != null) {
+            tag.putLong("covil", covil.asLong());
+        }
     }
 
     @Override
@@ -698,6 +747,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         superaquecimentoUsado = tag.getBoolean("superaquecimentoUsado");
         partesSalvas = tag.getCompound("partes");
         centro = tag.contains("centro") ? net.minecraft.core.BlockPos.of(tag.getLong("centro")) : null;
+        covil = tag.contains("covil") ? net.minecraft.core.BlockPos.of(tag.getLong("covil")) : null;
     }
 
     @Override

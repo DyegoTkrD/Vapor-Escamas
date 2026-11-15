@@ -122,4 +122,17 @@ class DadosChefeTest {
         assertEquals(java.util.List.of(), DadosChefe.ausentes(java.util.Set.of(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax"))));
     }
+
+    /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */
+    @Test
+    void camposDoCovilSaoObrigatorios() throws Exception {
+        for (String campo : java.util.List.of("raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura")) {
+            JsonObject j = json("/data/vaporescama/chefe/caldrax.json");
+            j.remove(campo);
+            recusa(j, campo);
+        }
+        JsonObject f = json("/data/vaporescama/chefe/caldrax.json");
+        f.addProperty("fora_cura", 1.5);
+        recusa(f, "fora_cura");
+    }
 }

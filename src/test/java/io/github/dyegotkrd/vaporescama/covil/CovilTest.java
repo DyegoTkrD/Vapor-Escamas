@@ -1,0 +1,75 @@
+package io.github.dyegotkrd.vaporescama.covil;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static io.github.dyegotkrd.vaporescama.covil.RegraCovil.Estado.*;
+import static io.github.dyegotkrd.vaporescama.covil.RegraCovil.Retorno.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CovilTest {
+    private static final long DIA = RegraCovil.TICKS_POR_DIA;
+
+    @Test
+    void retornoEsperaOPrazoEAlguemPerto() {
+        assertEquals(ESPERA, RegraCovil.retorno(MORTO, 0, 3 * DIA - 1, 3, true), "morto há menos de dias_retorno");
+        assertEquals(NASCE, RegraCovil.retorno(MORTO, 0, 3 * DIA, 3, true), "prazo vencido, com jogador perto");
+        assertEquals(ESPERA, RegraCovil.retorno(MORTO, 0, 30 * DIA, 3, false), "prazo vencido, sem ninguém perto");
+        assertEquals(NADA, RegraCovil.retorno(VIVO, 0, 30 * DIA, 3, true), "vivo");
+        assertEquals(NADA, RegraCovil.retorno(CHAMADO, 0, 30 * DIA, 3, true), "já chamado pela isca");
+        assertEquals(NASCE, RegraCovil.retorno(MORTO, 100, 100 + DIA / 2, 0.5, true), "dias fracionados");
+    }
+
+    @Test
+    void foraDemaisSoNoLimite() {
+        assertFalse(RegraCovil.foraDemais(99, 100));
+        assertTrue(RegraCovil.foraDemais(100, 100));
+    }
+
+    @Test
+    void iscaSoConsomeEmCovilMorto() {
+        assertEquals(RegraCovil.Isca.CHAMA, RegraCovil.isca(MORTO));
+        assertEquals(RegraCovil.Isca.CHEFAO_VIVO, RegraCovil.isca(VIVO));
+        assertEquals(RegraCovil.Isca.JA_CHAMADO, RegraCovil.isca(CHAMADO));
+        assertEquals(RegraCovil.Isca.FORA_DE_COVIL, RegraCovil.isca(null));
+    }
+
+    /** Registrar, salvar e carregar mantém o estado (fechar e abrir o mundo); registrar de novo não zera. */
+    @Test
+    void registroSalvaECarrega() {
+        RegistroCovis r = new RegistroCovis();
+        BlockPos a = new BlockPos(10, -40, 10), b = new BlockPos(500, -40, 500);
+        UUID id = UUID.randomUUID();
+        r.registrar(a, "caldrax");
+        r.nasceu(a, id);
+        r.registrar(b, "caldrax");
+        r.morreu(b, 1234);
+        r.registrar(b, "caldrax"); // o núcleo do covil registra de novo ao recarregar: nada muda
+        RegistroCovis lido = RegistroCovis.carregar(r.save(new CompoundTag(), null), null);
+        var ca = lido.de(a).orElseThrow();
+        assertEquals(VIVO, ca.estado());
+        assertEquals(id, ca.vivo());
+        var cb = lido.de(b).orElseThrow();
+        assertEquals(MORTO, cb.estado());
+        assertEquals(1234, cb.tickMorte());
+        assertNull(cb.vivo());
+        lido.chamar(b, 99);
+        var cc = RegistroCovis.carregar(lido.save(new CompoundTag(), null), null).de(b).orElseThrow();
+        assertEquals(CHAMADO, cc.estado());
+        assertEquals(99, cc.nasceEm());
+    }
+
+    @Test
+    void covilEmEscolheOMaisPertoDentroDoRaio() {
+        RegistroCovis r = new RegistroCovis();
+        BlockPos a = new BlockPos(0, 0, 0), b = new BlockPos(30, 0, 0);
+        r.registrar(a, "caldrax");
+        r.registrar(b, "caldrax");
+        assertEquals(b, r.covilEm(new BlockPos(20, 0, 0), c -> 20).orElseThrow().centro);
+        assertEquals(a, r.covilEm(new BlockPos(5, 0, 0), c -> 20).orElseThrow().centro);
+        assertTrue(r.covilEm(new BlockPos(0, 0, 100), c -> 20).isEmpty());
+    }
+}

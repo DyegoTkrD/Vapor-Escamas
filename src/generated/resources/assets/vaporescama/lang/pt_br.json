@@ -15,10 +15,15 @@
   "item.vaporescama.chifre_incandescente": "Chifre incandescente",
   "item.vaporescama.escama_termica": "Escama térmica",
   "item.vaporescama.glandula_de_pressao": "Glândula de pressão",
+  "item.vaporescama.isca_de_caldrax": "Isca de Caldrax",
   "item.vaporescama.lamina_de_chifre": "Lâmina de chifre",
   "item.vaporescama.oleo_de_caldrax": "Óleo de Caldrax",
   "itemGroup.vaporescama": "Vapor & Escama",
   "key.categories.vaporescama": "Vapor & Escama",
   "key.vaporescama.esquiva": "Esquiva",
+  "vaporescama.isca.chama": "O chão treme. Algo sobe das profundezas...",
+  "vaporescama.isca.chefao_vivo": "O dono deste covil ainda está vivo.",
+  "vaporescama.isca.fora_de_covil": "Nada aqui sente o cheiro da isca. Use-a num covil.",
+  "vaporescama.isca.ja_chamado": "Ele já está a caminho.",
   "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)"
 }

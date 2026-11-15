@@ -34,6 +34,7 @@ public final class Dados {
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
+            basicItem(VaporEscama.ISCA_DE_CALDRAX.get());
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
         }
@@ -57,6 +58,11 @@ public final class Dados {
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
+            add(VaporEscama.ISCA_DE_CALDRAX.get(), "Isca de Caldrax");
+            add("vaporescama.isca.chama", "O chão treme. Algo sobe das profundezas...");
+            add("vaporescama.isca.fora_de_covil", "Nada aqui sente o cheiro da isca. Use-a num covil.");
+            add("vaporescama.isca.chefao_vivo", "O dono deste covil ainda está vivo.");
+            add("vaporescama.isca.ja_chamado", "Ele já está a caminho.");
             add(Equipamentos.CHASSI.get(), "Chassi");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Lâmina de chifre");
             add(Maquinas.TUBO.get(), "Tubo de vapor");
@@ -91,6 +97,11 @@ public final class Dados {
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
+            add(VaporEscama.ISCA_DE_CALDRAX.get(), "Caldrax Bait");
+            add("vaporescama.isca.chama", "The ground trembles. Something rises from below...");
+            add("vaporescama.isca.fora_de_covil", "Nothing here smells the bait. Use it in a lair.");
+            add("vaporescama.isca.chefao_vivo", "The master of this lair is still alive.");
+            add("vaporescama.isca.ja_chamado", "It is already on its way.");
             add(Equipamentos.CHASSI.get(), "Chassis");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Horn Blade");
             add(Maquinas.TUBO.get(), "Steam Pipe");

@@ -58,11 +58,36 @@ def oleo():
     return img
 
 
+def isca():
+    """Trouxa de couro amarrada, encharcada de óleo escuro que escorre, com brasa no nó (PLAN-0007)."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    cou_l, cou, cou_s = (m.hexa(c) for c in m.RAMPAS["couro"])
+    oleo_escuro = m.hexa("#2C2018")
+    for y in range(6, 15):
+        meia = int(5.5 * math.sin(math.pi * (y - 5) / 10))
+        for x in range(8 - meia, 8 + meia):
+            borda = x in (8 - meia, 8 + meia - 1) or y == 14
+            c = cou_s if borda else (cou_l if x < 7 and y < 9 else cou)
+            if y >= 11 and (x + y) % 3 == 0 and not borda:
+                c = oleo_escuro  # óleo empapando o fundo
+            img.putpixel((x, y), c)
+    for x in range(6, 10):  # nó de cima
+        img.putpixel((x, 5), cou_s)
+    for x, y in ((7, 3), (8, 3), (6, 4), (9, 4)):  # pontas do nó
+        img.putpixel((x, y), cou)
+    img.putpixel((7, 4), QUENTE)
+    img.putpixel((8, 4), INCAND)
+    for y in (14, 15):  # gota escorrendo
+        img.putpixel((5, y), oleo_escuro)
+    return img
+
+
 def main(saida: Path):
     saida.mkdir(parents=True, exist_ok=True)
     escama().save(saida / "escama_termica.png")
     chifre().save(saida / "chifre_incandescente.png")
     oleo().save(saida / "oleo_de_caldrax.png")
+    isca().save(saida / "isca_de_caldrax.png")
     print(f"drops_caldrax: {saida}")
 
 

@@ -1,0 +1,72 @@
+package io.github.dyegotkrd.vaporescama.covil;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+/**
+ * O covil no tempo (PLAN-0007, Fase 4a): o chefão chamado pela isca nasce na hora marcada, com fumaça no centro
+ * enquanto vem; o chefão morto há {@code dias_retorno} dias nasce de novo quando um jogador entra no covil.
+ */
+public final class Covis {
+    private Covis() {}
+
+    /** A cada quantos ticks o retorno sozinho é conferido (custo de servidor, não balanceamento). */
+    private static final int INTERVALO = 20;
+
+    /** Raio do covil do chefão, do JSON dele; sem dado, 0 (o covil não alcança ninguém e o erro já está no log). */
+    public static double raio(String chefe) {
+        return DadosChefe.de(chefe).map(d -> d.numero("raio_covil")).orElse(0.0);
+    }
+
+    public static boolean jogadorPerto(ServerLevel nivel, BlockPos centro, double raio) {
+        return nivel.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator()
+                && p.distanceToSqr(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5) <= raio * raio);
+    }
+
+    public static void aoTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel nivel)) {
+            return;
+        }
+        long agora = nivel.getGameTime();
+        RegistroCovis registro = RegistroCovis.de(nivel);
+        for (RegistroCovis.Covil c : registro.todos()) {
+            var dados = DadosChefe.de(c.chefe);
+            if (dados.isEmpty()) {
+                continue;
+            }
+            if (c.estado() == RegraCovil.Estado.CHAMADO) {
+                if (agora % 5 == 0) {
+                    nivel.sendParticles(ParticleTypes.LARGE_SMOKE, c.centro.getX() + 0.5, c.centro.getY() + 0.5, c.centro.getZ() + 0.5,
+                            6, 1.0, 0.3, 1.0, 0.02);
+                }
+                if (agora >= c.nasceEm() && nivel.isLoaded(c.centro)) {
+                    nascer(nivel, registro, c);
+                }
+            } else if (agora % INTERVALO == 0 && RegraCovil.retorno(c.estado(), c.tickMorte(), agora,
+                    dados.get().numero("dias_retorno"), jogadorPerto(nivel, c.centro, raio(c.chefe))) == RegraCovil.Retorno.NASCE) {
+                nascer(nivel, registro, c);
+            }
+        }
+    }
+
+    /** O chefão nasce no centro do covil e passa a ser o vivo dele. Só há o Caldrax por enquanto. */
+    public static Caldrax nascer(ServerLevel nivel, RegistroCovis registro, RegistroCovis.Covil c) {
+        Caldrax caldrax = VaporEscama.CALDRAX.get().spawn(nivel, c.centro, MobSpawnType.EVENT);
+        if (caldrax == null) {
+            return null;
+        }
+        caldrax.definirCovil(c.centro);
+        registro.nasceu(c.centro, caldrax.getUUID());
+        // shortcut: rugido provisório do jogo base; som próprio na TASK-0011
+        nivel.playSound(null, c.centro, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.7f);
+        return caldrax;
+    }
+}

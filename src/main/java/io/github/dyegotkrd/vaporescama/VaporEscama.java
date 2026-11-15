@@ -47,6 +47,9 @@ public class VaporEscama {
     public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
     public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
     public static final DeferredItem<Item> OLEO_DE_CALDRAX = ITENS.registerSimpleItem("oleo_de_caldrax");
+    /** Chama o Caldrax de volta ao covil (PLAN-0007). */
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_CALDRAX = ITENS.register("isca_de_caldrax",
+            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties()));
 
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
@@ -68,6 +71,7 @@ public class VaporEscama {
             modBus.addListener(io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste::registrar);
         }
         NeoForge.EVENT_BUS.addListener(Comandos::registrar);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.covil.Covis::aoTick);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             DadosMaquinas.limpar();
             io.github.dyegotkrd.vaporescama.combate.DadosChefe.limpar();

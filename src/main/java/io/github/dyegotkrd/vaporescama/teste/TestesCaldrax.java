@@ -232,6 +232,7 @@ public final class TestesCaldrax {
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, new BlockPos(1, 1, 1));
         a.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(4, 3, 4));
         a.assertTrue(centro.above().equals(c.centro()), "centro " + c.centro() + ", esperado " + centro.above());
+        io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(a.getLevel()).remover(centro.above()); // a arena virou covil (PLAN-0007)
         a.succeed();
     }
 

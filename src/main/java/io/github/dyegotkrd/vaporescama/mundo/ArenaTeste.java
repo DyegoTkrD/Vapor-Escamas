@@ -38,7 +38,11 @@ public final class ArenaTeste {
         if (c == null) {
             throw new IllegalStateException("o Caldrax não nasceu na arena");
         }
-        c.definirCentro(centro.above());
+        // A arena é um covil (PLAN-0007): o Caldrax volta a ela, a isca funciona e o retorno sozinho também.
+        var registro = io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(nivel);
+        registro.registrar(centro.above(), Caldrax.ID);
+        registro.nasceu(centro.above(), c.getUUID());
+        c.definirCovil(centro.above());
         return c;
     }
 }

@@ -39,5 +39,10 @@
   "pausa_entre_ataques": 10,
   "escamas_quebra_cauda": 2,
   "longe_ticks": 200,
-  "longe_cura": 0.1
+  "longe_cura": 0.1,
+  "raio_covil": 20,
+  "dias_retorno": 3,
+  "isca_aviso": 100,
+  "fora_ticks": 100,
+  "fora_cura": 0.1
 }
