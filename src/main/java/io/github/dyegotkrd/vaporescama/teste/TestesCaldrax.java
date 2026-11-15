@@ -9,6 +9,7 @@ import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
+import io.github.dyegotkrd.vaporescama.mundo.ArenaTeste;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -188,5 +189,17 @@ public final class TestesCaldrax {
             a.assertItemEntityNotPresent(VaporEscama.ESCAMA_TERMICA.get());
             a.succeed();
         });
+    }
+
+    /** Fase 6: a arena tem piso, mureta e ar, e o Caldrax nasce no centro, que fica salvo como casa dele. */
+    @GameTest(template = "piso_9x9")
+    public static void arenaConstroiENasceOCaldraxNoCentro(GameTestHelper a) {
+        BlockPos centro = a.absolutePos(new BlockPos(4, 0, 4));
+        Caldrax c = ArenaTeste.construir(a.getLevel(), centro, 3);
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, new BlockPos(1, 0, 1));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, new BlockPos(1, 1, 1));
+        a.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(4, 3, 4));
+        a.assertTrue(centro.above().equals(c.centro()), "centro " + c.centro() + ", esperado " + centro.above());
+        a.succeed();
     }
 }

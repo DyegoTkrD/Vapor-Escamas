@@ -103,6 +103,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private int pausa;
     private float yawGolpe;
     private CompoundTag partesSalvas;
+    private net.minecraft.core.BlockPos centro; // para onde volta quando o alvo foge (Fase 7); padrão: onde nasceu
     /** Barra de chefão: o servidor sempre manda; o cliente só desenha com a opção barraDeVida ligada (GDD, D4). */
     private final ServerBossEvent barra = new ServerBossEvent(Component.translatable("entity.vaporescama." + ID),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
@@ -199,6 +200,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                     }
                 });
             }
+        }
+        if (centro == null) {
+            centro = blockPosition();
         }
         if (!vidaAplicada) {
             int jogadores = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Player::isAlive).size();
@@ -459,6 +463,14 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         spawnAtLocation(drop, (float) (parte.getY() - getY()));
     }
 
+    public void definirCentro(net.minecraft.core.BlockPos pos) {
+        centro = pos;
+    }
+
+    public net.minecraft.core.BlockPos centro() {
+        return centro;
+    }
+
     public boolean quebrada(String nome) {
         Parte p = partes.get(nome);
         return p != null && p.quebrada();
@@ -550,6 +562,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         CompoundTag p = new CompoundTag();
         partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
         tag.put("partes", p);
+        if (centro != null) {
+            tag.putLong("centro", centro.asLong());
+        }
     }
 
     @Override
@@ -558,6 +573,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         vidaAplicada = tag.getBoolean("vidaAplicada");
         superaquecimentoUsado = tag.getBoolean("superaquecimentoUsado");
         partesSalvas = tag.getCompound("partes");
+        centro = tag.contains("centro") ? net.minecraft.core.BlockPos.of(tag.getLong("centro")) : null;
     }
 
     @Override

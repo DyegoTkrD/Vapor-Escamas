@@ -13,6 +13,14 @@ final class Comandos {
 
     static void registrar(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal(VaporEscama.MODID).requires(fonte -> fonte.hasPermission(2))
+                .then(Commands.literal("arena").executes(ctx -> {
+                    var fonte = ctx.getSource();
+                    var centro = net.minecraft.core.BlockPos.containing(fonte.getPosition()).below();
+                    io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.construir(fonte.getLevel(), centro,
+                            io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.RAIO);
+                    fonte.sendSuccess(() -> Component.literal("Arena de teste em " + centro.toShortString() + ", com o Caldrax no centro"), true);
+                    return 1;
+                }))
                 .then(Commands.literal(Caldrax.ID).then(Commands.argument("animacao", StringArgumentType.string())
                         .suggests((ctx, sugestoes) -> SharedSuggestionProvider.suggest(Caldrax.DISPARAVEIS, sugestoes))
                         .executes(ctx -> {
