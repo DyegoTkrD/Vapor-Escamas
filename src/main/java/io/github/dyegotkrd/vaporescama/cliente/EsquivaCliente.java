@@ -26,9 +26,9 @@ public final class EsquivaCliente {
         event.register(TECLA);
     }
 
-    /** Barra de fôlego acima da fome; só aparece enquanto não está cheia. */
+    /** Barra de fôlego na pilha da direita (fome, montaria, ar), acima do que já estiver lá; só enquanto não está cheia. */
     static void camadas(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
-        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL,
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.AIR_LEVEL,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.dyegotkrd.vaporescama.VaporEscama.MODID, "folego"),
                 EsquivaCliente::barra);
     }
@@ -48,8 +48,9 @@ public final class EsquivaCliente {
         if (agora >= f.max()) {
             return;
         }
-        // shortcut: fica onde as bolhas de ar aparecem embaixo d'água; mover se atrapalhar
-        int x = g.guiWidth() / 2 + 10, y = g.guiHeight() - 49;
+        // rightHeight é a altura já ocupada à direita (fome, vida da montaria, bolhas de ar): a barra vai logo acima
+        int x = g.guiWidth() / 2 + 10, y = g.guiHeight() - mc.gui.rightHeight + 5;
+        mc.gui.rightHeight += 6;
         int cheio = (int) Math.round(LARGURA * agora / f.max());
         g.fill(x - 1, y - 1, x + LARGURA + 1, y + ALTURA + 1, FUNDO);
         g.fill(x, y, x + LARGURA, y + ALTURA, VAZIO);
