@@ -110,7 +110,7 @@ public class MenuMaquina extends AbstractContainerMenu {
     /** Pressão e faixa da rede, comuns às três máquinas. */
     public static int comum(Level nivel, BlockPos pos, String maquina, int indice) {
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
-        var faixa = DadosMaquinas.de(maquina).flatMap(DadosMaquinas.Maquina::faixa);
+        var faixa = DadosMaquinas.de(maquina, DadosMaquinas.ComFaixa.class).map(DadosMaquinas.ComFaixa::faixa);
         return switch (indice) {
             case PRESSAO -> rede == null ? 0 : (int) Math.round(rede.pressao() * 100);
             case MINIMA -> faixa.map(f -> (int) Math.round(f.minima() * 100)).orElse(0);

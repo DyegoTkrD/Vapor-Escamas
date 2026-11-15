@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.Optional;
+
 /** Mostra a pressão da rede no ponteiro (0 a 7) e, com clique, em número. */
 public class ManometroBlock extends Block implements BlocoVapor {
     public static final IntegerProperty PONTEIRO = IntegerProperty.create("ponteiro", 0, 7);
@@ -42,11 +44,16 @@ public class ManometroBlock extends Block implements BlocoVapor {
     @Override
     protected void onPlace(BlockState estado, Level nivel, BlockPos pos, BlockState antigo, boolean movido) {
         BlocoVapor.aoColocar(estado, nivel, pos, antigo);
-        nivel.scheduleTick(pos, this, intervalo());
+        agendar(nivel, pos);
     }
 
-    private int intervalo() {
-        return (int) Math.max(1, DadosMaquinas.de(maquina()).map(m -> m.numero("intervalo")).orElse(20.0));
+    private Optional<DadosMaquinas.Manometro> dados() {
+        return DadosMaquinas.de(maquina(), DadosMaquinas.Manometro.class);
+    }
+
+    /** Sem dados, tenta de novo no tick seguinte: o erro está no log e o /reload conserta. */
+    private void agendar(Level nivel, BlockPos pos) {
+        nivel.scheduleTick(pos, this, dados().map(DadosMaquinas.Manometro::intervalo).orElse(1));
     }
 
     @Override
@@ -58,12 +65,14 @@ public class ManometroBlock extends Block implements BlocoVapor {
     @Override
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource aleatorio) {
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
-        double escala = DadosMaquinas.de(maquina()).map(m -> m.numero("escala")).orElse(0.0);
-        int novo = ponteiro(rede == null ? 0 : rede.pressao(), escala);
-        if (novo != estado.getValue(PONTEIRO)) {
-            nivel.setBlock(pos, estado.setValue(PONTEIRO, novo), Block.UPDATE_CLIENTS);
+        var dados = dados();
+        if (dados.isPresent()) {
+            int novo = ponteiro(rede == null ? 0 : rede.pressao(), dados.get().escala());
+            if (novo != estado.getValue(PONTEIRO)) {
+                nivel.setBlock(pos, estado.setValue(PONTEIRO, novo), Block.UPDATE_CLIENTS);
+            }
         }
-        nivel.scheduleTick(pos, this, intervalo());
+        agendar(nivel, pos);
     }
 
     @Override

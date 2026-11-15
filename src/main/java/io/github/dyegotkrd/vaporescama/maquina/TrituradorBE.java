@@ -72,7 +72,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
     public int numero(int i) {
         return switch (i) {
             case MenuMaquina.PROGRESSO -> progresso;
-            case MenuMaquina.DURACAO -> DadosMaquinas.de("triturador").map(d -> (int) d.numero("duracao")).orElse(0);
+            case MenuMaquina.DURACAO -> DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class).map(DadosMaquinas.Triturador::duracao).orElse(0);
             default -> MenuMaquina.comum(level, worldPosition, "triturador", i);
         };
     }
@@ -87,13 +87,13 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
     }
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, TrituradorBE be) {
-        var dados = DadosMaquinas.de("triturador");
+        var dados = DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class);
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
         var d = dados.get();
-        FaixaTrabalho.Estado situacao = d.faixa().orElseThrow().estado(rede.pressao());
+        FaixaTrabalho.Estado situacao = d.faixa().estado(rede.pressao());
         if (situacao == FaixaTrabalho.Estado.ESTOURO) {
             nivel.destroyBlock(pos, true);
             return;
@@ -106,10 +106,10 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
             ReceitaTriturador r = receita.get().value();
             ItemStack resultado = r.resultado().copy();
             if (be.interno.insertItem(SAIDA, resultado, true).isEmpty()) {
-                double consumo = d.numero("consumo") * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1);
+                double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (rede.retirar(consumo) >= consumo) {
                     trabalhando = true;
-                    if (++be.progresso >= d.numero("duracao")) {
+                    if (++be.progresso >= d.duracao()) {
                         be.progresso = 0;
                         be.interno.extractItem(ENTRADA, 1, false);
                         if (nivel.random.nextFloat() < r.chanceExtra()) {

@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
+import java.util.Optional;
+
 /** Válvula de alívio: joga fora o vapor acima do limite, e apita. Desperdiça de propósito (GDD). */
 public class ValvulaBlock extends Block implements BlocoVapor {
     public static final BooleanProperty ABERTA = BlockStateProperties.OPEN;
@@ -37,11 +39,16 @@ public class ValvulaBlock extends Block implements BlocoVapor {
     @Override
     protected void onPlace(BlockState estado, Level nivel, BlockPos pos, BlockState antigo, boolean movido) {
         BlocoVapor.aoColocar(estado, nivel, pos, antigo);
-        nivel.scheduleTick(pos, this, intervalo());
+        agendar(nivel, pos);
     }
 
-    private int intervalo() {
-        return (int) Math.max(1, DadosMaquinas.de(maquina()).map(m -> m.numero("intervalo")).orElse(20.0));
+    private Optional<DadosMaquinas.Valvula> dados() {
+        return DadosMaquinas.de(maquina(), DadosMaquinas.Valvula.class);
+    }
+
+    /** Sem dados, tenta de novo no tick seguinte: o erro está no log e o /reload conserta. */
+    private void agendar(Level nivel, BlockPos pos) {
+        nivel.scheduleTick(pos, this, dados().map(DadosMaquinas.Valvula::intervalo).orElse(1));
     }
 
     @Override
@@ -53,8 +60,8 @@ public class ValvulaBlock extends Block implements BlocoVapor {
     @Override
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource aleatorio) {
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
-        double limite = DadosMaquinas.de(maquina()).map(m -> m.numero("limite")).orElse(Double.MAX_VALUE);
-        boolean abriu = rede != null && rede.aliviarAcima(limite) > 0;
+        var dados = dados();
+        boolean abriu = rede != null && dados.isPresent() && rede.aliviarAcima(dados.get().limite()) > 0;
         if (abriu != estado.getValue(ABERTA)) {
             nivel.setBlock(pos, estado.setValue(ABERTA, abriu), Block.UPDATE_CLIENTS);
         }
@@ -62,7 +69,7 @@ public class ValvulaBlock extends Block implements BlocoVapor {
             // shortcut: apito provisório do jogo base; som próprio na TASK-0011
             nivel.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.6f);
         }
-        nivel.scheduleTick(pos, this, intervalo());
+        agendar(nivel, pos);
     }
 
     @Override

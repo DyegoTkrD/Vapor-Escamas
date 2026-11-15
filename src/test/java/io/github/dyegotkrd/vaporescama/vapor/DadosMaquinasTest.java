@@ -1,40 +1,70 @@
 package io.github.dyegotkrd.vaporescama.vapor;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DadosMaquinasTest {
     private static DadosMaquinas.Maquina ler(String maquina, String json) {
-        return DadosMaquinas.ler(maquina, JsonParser.parseString(json).getAsJsonObject());
+        return DadosMaquinas.ler(maquina, JsonParser.parseString(json));
+    }
+
+    private static JsonObject doMod(String maquina) throws Exception {
+        // Pelo classpath: o diretório de trabalho do teste não é a raiz do projeto.
+        var recurso = DadosMaquinasTest.class.getResourceAsStream("/data/vaporescama/maquina/" + maquina + ".json");
+        assertTrue(recurso != null, maquina + ".json não está no classpath");
+        return JsonParser.parseString(new String(recurso.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+    }
+
+    private static void recusa(String maquina, JsonObject json, String inicio) {
+        var erro = assertThrows(IllegalArgumentException.class, () -> DadosMaquinas.ler(maquina, json));
+        assertTrue(erro.getMessage().startsWith(inicio), erro.getMessage());
     }
 
     @Test
     void todoArquivoDoModCarrega() throws Exception {
-        for (String maquina : DadosMaquinas.CAMPOS.keySet()) {
-            // Pelo classpath: o diretório de trabalho do teste não é a raiz do projeto.
-            var recurso = DadosMaquinasTest.class.getResourceAsStream("/data/vaporescama/maquina/" + maquina + ".json");
-            assertTrue(recurso != null, maquina + ".json não está no classpath");
-            String json = new String(recurso.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            DadosMaquinas.Maquina m = ler(maquina, json);
+        for (String maquina : DadosMaquinas.LEITORES.keySet()) {
+            DadosMaquinas.Maquina m = DadosMaquinas.ler(maquina, doMod(maquina));
             assertTrue(m.volume() > 0, maquina);
         }
     }
 
     @Test
-    void campoFaltandoDizQualCampo() {
-        var erro = assertThrows(IllegalArgumentException.class, () -> ler("valvula", "{\"volume\": 1}"));
-        assertTrue(erro.getMessage().contains("limite"), erro.getMessage());
+    void campoFaltandoDizQualCampo() throws Exception {
+        recusa("valvula", JsonParser.parseString("{\"volume\": 1, \"intervalo\": 5}").getAsJsonObject(), "campo 'limite' faltando");
+        JsonObject t = doMod("triturador");
+        t.add("consumoo", t.remove("consumo")); // erro de digitação no nome
+        recusa("triturador", t, "campo 'consumo' faltando");
+        JsonObject c = doMod("caldeira");
+        c.getAsJsonObject("faixa").remove("estouro");
+        recusa("caldeira", c, "campo 'faixa.estouro' faltando");
     }
 
     @Test
-    void faixaObrigatoriaNaCaldeira() {
-        var erro = assertThrows(IllegalArgumentException.class, () -> ler("caldeira",
-                "{\"volume\":4,\"aquecimento\":1,\"resfriamento\":1,\"calor_maximo\":1,\"producao\":1,\"potencia_explosao\":1}"));
-        assertTrue(erro.getMessage().contains("faixa"), erro.getMessage());
+    void faixaDeCadaCampo() throws Exception {
+        JsonObject t = doMod("triturador");
+        t.addProperty("duracao", 1.5);
+        recusa("triturador", t, "campo 'duracao' precisa ser inteiro");
+        JsonObject f = doMod("triturador");
+        f.addProperty("fator_vazamento", 0.5);
+        recusa("triturador", f, "campo 'fator_vazamento' fora da faixa");
+        JsonObject b = doMod("conversor");
+        b.addProperty("buffer_fe", 0);
+        recusa("conversor", b, "campo 'buffer_fe' fora da faixa");
+        JsonObject m = doMod("manometro");
+        m.addProperty("escala", 0);
+        recusa("manometro", m, "campo 'escala' precisa ser maior que 0");
+        JsonObject x = doMod("caldeira");
+        x.getAsJsonObject("faixa").addProperty("minima", 10);
+        recusa("caldeira", x, "campo 'faixa' precisa de mínima ≤ máxima ≤ estouro");
     }
 
     @Test
@@ -42,5 +72,19 @@ class DadosMaquinasTest {
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": -1}"));
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": \"um\"}"));
         assertEquals(1, ler("tubo", "{\"volume\": 1}").volume());
+    }
+
+    @Test
+    void arquivoQuebradoDepoisDeUmBomMantemOBom() throws Exception {
+        var id = ResourceLocation.fromNamespaceAndPath("vaporescama", "triturador");
+        DadosMaquinas dados = new DadosMaquinas();
+        dados.apply(Map.of(id, doMod("triturador")), null, null);
+        var bom = DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class).orElseThrow();
+        JsonObject quebrado = doMod("triturador");
+        quebrado.addProperty("duracao", 1.5);
+        dados.apply(Map.of(id, quebrado), null, null);
+        assertSame(bom, DadosMaquinas.de("triturador").orElseThrow());
+        DadosMaquinas.limpar();
+        assertTrue(DadosMaquinas.de("triturador").isEmpty());
     }
 }

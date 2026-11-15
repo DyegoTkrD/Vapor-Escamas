@@ -28,12 +28,12 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
         /** Para outros mods: a capacidade e a vazão do JSON, não o limite interno. */
         @Override
         public int getMaxEnergyStored() {
-            return DadosMaquinas.de("conversor").map(d -> (int) d.numero("buffer_fe")).orElse(0);
+            return DadosMaquinas.de("conversor", DadosMaquinas.Conversor.class).map(DadosMaquinas.Conversor::bufferFe).orElse(0);
         }
 
         @Override
         public int extractEnergy(int maximo, boolean simular) {
-            int vazao = DadosMaquinas.de("conversor").map(d -> (int) d.numero("fe_por_tick")).orElse(0);
+            int vazao = DadosMaquinas.de("conversor", DadosMaquinas.Conversor.class).map(DadosMaquinas.Conversor::fePorTick).orElse(0);
             return super.extractEnergy(Math.min(maximo, vazao), simular);
         }
 
@@ -62,7 +62,7 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
     public int numero(int i) {
         return switch (i) {
             case MenuMaquina.FE -> Math.min(Short.MAX_VALUE, energia.getEnergyStored());
-            case MenuMaquina.FE_MAX -> DadosMaquinas.de("conversor").map(d -> (int) Math.min(Short.MAX_VALUE, d.numero("buffer_fe"))).orElse(0);
+            case MenuMaquina.FE_MAX -> DadosMaquinas.de("conversor", DadosMaquinas.Conversor.class).map(d -> Math.min(Short.MAX_VALUE, d.bufferFe())).orElse(0);
             default -> MenuMaquina.comum(level, worldPosition, "conversor", i);
         };
     }
@@ -72,31 +72,31 @@ public class ConversorBE extends BlockEntity implements MenuMaquina.ComTela {
     }
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, ConversorBE be) {
-        var dados = DadosMaquinas.de("conversor");
+        var dados = DadosMaquinas.de("conversor", DadosMaquinas.Conversor.class);
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
         var d = dados.get();
-        FaixaTrabalho.Estado situacao = d.faixa().orElseThrow().estado(rede.pressao());
+        FaixaTrabalho.Estado situacao = d.faixa().estado(rede.pressao());
         if (situacao == FaixaTrabalho.Estado.ESTOURO) {
             nivel.destroyBlock(pos, true);
             return;
         }
         boolean gerando = false;
-        int capacidade = (int) d.numero("buffer_fe");
+        int capacidade = d.bufferFe();
         int espaco = capacidade - be.energia.getEnergyStored();
         if (situacao != FaixaTrabalho.Estado.PARADA && espaco > 0) {
-            double consumo = d.numero("consumo");
-            double saiu = rede.retirar(consumo * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.numero("fator_vazamento") : 1));
+            double consumo = d.consumo();
+            double saiu = rede.retirar(consumo * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1));
             // Acima da faixa o excesso vaza: vira FE só o consumo normal (GDD: vazar é desperdício, não bônus).
-            int fe = (int) Math.min(espaco, Math.min(saiu, consumo) * d.numero("fe_por_vapor"));
+            int fe = (int) Math.min(espaco, Math.min(saiu, consumo) * d.fePorVapor());
             if (fe > 0) {
                 be.energia.gerar(fe, capacidade);
                 gerando = true;
             }
         }
-        int porTick = (int) d.numero("fe_por_tick");
+        int porTick = d.fePorTick();
         for (Direction dir : Direction.values()) {
             IEnergyStorage alvo = nivel.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(dir), dir.getOpposite());
             if (alvo != null && alvo.canReceive()) {

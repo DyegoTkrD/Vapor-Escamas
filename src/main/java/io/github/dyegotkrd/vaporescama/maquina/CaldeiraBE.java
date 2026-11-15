@@ -60,7 +60,7 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
     public int numero(int i) {
         return switch (i) {
             case MenuMaquina.CALOR -> (int) Math.round(sim == null ? calorSalvo : sim.calor());
-            case MenuMaquina.CALOR_MAX -> DadosMaquinas.de("caldeira").map(d -> (int) d.numero("calor_maximo")).orElse(0);
+            case MenuMaquina.CALOR_MAX -> DadosMaquinas.de("caldeira", DadosMaquinas.Caldeira.class).map(d -> (int) d.calorMaximo()).orElse(0);
             case MenuMaquina.COMBUSTIVEL -> Math.min(Short.MAX_VALUE, sim == null ? combustivelSalvo : sim.combustivel());
             default -> MenuMaquina.comum(level, worldPosition, "caldeira", i);
         };
@@ -71,14 +71,14 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
     }
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, CaldeiraBE be) {
-        var dados = DadosMaquinas.de("caldeira");
+        var dados = DadosMaquinas.de("caldeira", DadosMaquinas.Caldeira.class);
         RedeVapor rede = BlocoVapor.rede(nivel, pos);
         if (dados.isEmpty() || rede == null) {
             return;
         }
         var d = dados.get();
         if (be.sim == null) {
-            be.sim = new SimCaldeira(d.numero("aquecimento"), d.numero("resfriamento"), d.numero("calor_maximo"), d.numero("producao"));
+            be.sim = new SimCaldeira(d.aquecimento(), d.resfriamento(), d.calorMaximo(), d.producao());
             be.sim.carregar(be.calorSalvo, be.combustivelSalvo);
         }
         if (!be.sim.acesa()) {
@@ -96,11 +96,11 @@ public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens, Me
         rede.adicionar(be.sim.tick());
         be.setChanged();
 
-        FaixaTrabalho faixa = d.faixa().orElseThrow();
+        FaixaTrabalho faixa = d.faixa();
         FaixaTrabalho.Estado situacao = faixa.estado(rede.pressao());
         if (situacao == FaixaTrabalho.Estado.ESTOURO) {
             nivel.removeBlock(pos, false);
-            nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.numero("potencia_explosao"),
+            nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.potenciaExplosao(),
                     ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
             return;
         }

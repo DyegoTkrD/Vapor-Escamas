@@ -2,8 +2,8 @@ package io.github.dyegotkrd.vaporescama.vapor;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import io.github.dyegotkrd.vaporescama.LeitorJson;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -11,37 +11,56 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * Números das máquinas, em {@code data/vaporescama/maquina/<máquina>.json} (Regras Invioláveis, regra 2).
- * Recarrega com /reload. Arquivo inválido: erro no log com arquivo e campo, e a máquina mantém o valor anterior;
- * nunca valor padrão em silêncio.
+ * Números das máquinas, em {@code data/vaporescama/maquina/<máquina>.json} (Regras Invioláveis, regra 2), lidos
+ * tipados e validados na carga: um record por máquina, cada campo com a sua faixa (PLAN-0005). Recarrega com /reload.
+ * Arquivo inválido: erro no log com arquivo e caminho do campo, e a máquina mantém o valor anterior; sem anterior,
+ * fica inerte. Nunca valor padrão em silêncio.
  */
 public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** Campos numéricos obrigatórios de cada máquina, além de {@code volume}. */
-    public static final Map<String, List<String>> CAMPOS = Map.of(
-            "tubo", List.of(),
-            "manometro", List.of("escala", "intervalo"),
-            "valvula", List.of("limite", "intervalo"),
-            "caldeira", List.of("aquecimento", "resfriamento", "calor_maximo", "producao", "potencia_explosao"),
-            "triturador", List.of("consumo", "duracao", "fator_vazamento"),
-            "conversor", List.of("consumo", "fe_por_vapor", "fe_por_tick", "buffer_fe", "fator_vazamento"));
-    private static final List<String> COM_FAIXA = List.of("caldeira", "triturador", "conversor");
-
-    public record Maquina(double volume, Optional<FaixaTrabalho> faixa, Map<String, Double> numeros) {
-        public double numero(String campo) {
-            Double v = numeros.get(campo);
-            if (v == null) {
-                throw new IllegalStateException("campo não declarado em DadosMaquinas.CAMPOS: " + campo);
-            }
-            return v;
-        }
+    /** Dados de uma máquina. O nome do JSON fica em {@code BlocoVapor.maquina()}. */
+    public interface Maquina {
+        double volume();
     }
+
+    /** Máquina que trabalha numa faixa de pressão. */
+    public interface ComFaixa extends Maquina {
+        FaixaTrabalho faixa();
+    }
+
+    public record Tubo(double volume) implements Maquina {}
+
+    /** {@code escala}: pressão que põe o ponteiro no fim; {@code intervalo}: ticks entre leituras. */
+    public record Manometro(double volume, double escala, int intervalo) implements Maquina {}
+
+    /** {@code limite}: pressão acima da qual alivia; {@code intervalo}: ticks entre aberturas. */
+    public record Valvula(double volume, double limite, int intervalo) implements Maquina {}
+
+    public record Caldeira(double volume, FaixaTrabalho faixa, double aquecimento, double resfriamento, double calorMaximo,
+                           double producao, double potenciaExplosao) implements ComFaixa {}
+
+    public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements ComFaixa {}
+
+    public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
+                            double fatorVazamento) implements ComFaixa {}
+
+    /** Leitor de cada máquina; a chave é o nome do arquivo. */
+    static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.of(
+            "tubo", j -> new Tubo(j.numero("volume")),
+            "manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1)),
+            "valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1)),
+            "caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
+                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao")),
+            "triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
+            "conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
+                    j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE)));
 
     private static volatile Map<String, Maquina> atuais = Map.of();
 
@@ -54,6 +73,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
         return Optional.ofNullable(atuais.get(maquina));
     }
 
+    /** Dados tipados da máquina; vazio se nunca carregou ou se o nome não é desse tipo. */
+    public static <D extends Maquina> Optional<D> de(String maquina, Class<D> tipo) {
+        return de(maquina).filter(tipo::isInstance).map(tipo::cast);
+    }
+
     /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
     public static void limpar() {
         atuais = Map.of();
@@ -62,7 +86,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
         Map<String, Maquina> novos = new HashMap<>(atuais);
-        for (String maquina : CAMPOS.keySet()) {
+        for (String maquina : LEITORES.keySet()) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath("vaporescama", maquina);
             JsonElement json = arquivos.get(id);
             if (json == null) {
@@ -70,39 +94,24 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
                 continue;
             }
             try {
-                novos.put(maquina, ler(maquina, json.getAsJsonObject()));
+                novos.put(maquina, ler(maquina, json));
             } catch (RuntimeException e) {
-                LOGGER.error("Vapor & Escama: data/vaporescama/maquina/{}.json inválido: {}", maquina, e.getMessage());
+                LOGGER.error("Vapor & Escama: data/vaporescama/maquina/{}.json: {}", maquina, e.getMessage());
             }
         }
         atuais = Map.copyOf(novos);
     }
 
-    static Maquina ler(String maquina, JsonObject json) {
-        double volume = numero(json, "volume");
-        Optional<FaixaTrabalho> faixa = Optional.empty();
-        if (COM_FAIXA.contains(maquina)) {
-            if (!json.has("faixa")) {
-                throw new IllegalArgumentException("campo 'faixa' faltando");
-            }
-            JsonObject f = json.getAsJsonObject("faixa");
-            faixa = Optional.of(new FaixaTrabalho(numero(f, "minima"), numero(f, "maxima"), numero(f, "estouro")));
-        }
-        Map<String, Double> numeros = new HashMap<>();
-        for (String campo : CAMPOS.get(maquina)) {
-            numeros.put(campo, numero(json, campo));
-        }
-        return new Maquina(volume, faixa, Map.copyOf(numeros));
+    static Maquina ler(String maquina, JsonElement json) {
+        return LEITORES.get(maquina).apply(LeitorJson.de(json));
     }
 
-    private static double numero(JsonObject json, String campo) {
-        if (!json.has(campo) || !json.get(campo).isJsonPrimitive() || !json.get(campo).getAsJsonPrimitive().isNumber()) {
-            throw new IllegalArgumentException("campo '" + campo + "' faltando ou não numérico");
+    private static FaixaTrabalho faixa(LeitorJson j) {
+        LeitorJson f = j.objeto("faixa");
+        double minima = f.numero("minima"), maxima = f.numero("maxima"), estouro = f.numero("estouro");
+        if (!(minima <= maxima && maxima <= estouro)) {
+            throw j.erro("faixa", "precisa de mínima ≤ máxima ≤ estouro");
         }
-        double v = json.get(campo).getAsDouble();
-        if (v < 0) {
-            throw new IllegalArgumentException("campo '" + campo + "' negativo");
-        }
-        return v;
+        return new FaixaTrabalho(minima, maxima, estouro);
     }
 }
