@@ -30,13 +30,15 @@ public class MenuMaquina extends AbstractContainerMenu {
 
     /**
      * Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. {@code aceita} é o que o
-     * compartimento guarda: o bloco-entidade usa no servidor e o menu do cliente usa para prever o clique.
+     * compartimento guarda: constante na classe da máquina (TASK-0028), que o bloco-entidade usa no servidor; aqui
+     * só se aponta para ela, e o menu do cliente a usa para prever o clique.
      */
     public record Compartimento(int x, int y, boolean saida, BiPredicate<Level, ItemStack> aceita) {}
 
     public enum Tipo {
-        CALDEIRA(new Compartimento(80, 53, false, (nivel, item) -> CaldeiraBE.ehCombustivel(item))),
-        TRITURADOR(new Compartimento(56, 35, false, TrituradorBE::temReceita), new Compartimento(116, 35, true, (nivel, item) -> true)),
+        CALDEIRA(new Compartimento(80, 53, false, CaldeiraBE.COMBUSTIVEL_ACEITO)),
+        TRITURADOR(new Compartimento(56, 35, false, TrituradorBE.ENTRADA_ACEITA),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         CONVERSOR;
 
         public final Compartimento[] slots;

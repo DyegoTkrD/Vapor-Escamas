@@ -45,10 +45,17 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     /** {@code limite}: pressão acima da qual alivia; {@code intervalo}: ticks entre aberturas. */
     public record Valvula(double volume, double limite, int intervalo) implements Maquina {}
 
+    /** Máquina de processo (entrada → receita → saída): consome vapor por tick, mais acima da faixa. */
+    public interface Processo extends ComFaixa {
+        double consumo();
+
+        double fatorVazamento();
+    }
+
     public record Caldeira(double volume, FaixaTrabalho faixa, double aquecimento, double resfriamento, double calorMaximo,
                            double producao, double potenciaExplosao) implements ComFaixa {}
 
-    public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements ComFaixa {}
+    public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements Processo {}
 
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}

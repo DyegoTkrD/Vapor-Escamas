@@ -13,12 +13,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import java.util.function.BiPredicate;
+
 /** Queima combustível do jogo base, esquenta e põe vapor na rede. Pressão no estouro: explode. */
 public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements BlocoMaquina.ComItens {
     private final ItemStackHandler combustivel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack item) {
-            return MenuMaquina.Tipo.CALDEIRA.slots[slot].aceita().test(level, item);
+            return COMBUSTIVEL_ACEITO.test(level, item);
         }
 
         @Override
@@ -31,6 +33,9 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
     private DadosMaquinas.Caldeira dadosSim;
     private double calorSalvo;
     private int combustivelSalvo;
+
+    /** O compartimento só aceita o que queima numa fornalha (servidor e previsão do cliente, MenuMaquina). */
+    public static final BiPredicate<Level, ItemStack> COMBUSTIVEL_ACEITO = (nivel, item) -> ehCombustivel(item);
 
     public CaldeiraBE(BlockPos pos, BlockState estado) {
         super(Maquinas.CALDEIRA_BE.get(), pos, estado, DadosMaquinas.Caldeira.class);
