@@ -22,8 +22,8 @@ public class BonecoTeste extends Mob implements GeoEntity {
     private static final RawAnimation DANO = RawAnimation.begin().thenPlay("dano");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    // A GeckoLib não guarda estado no servidor ao disparar; o contador é o que o GameTest consegue observar.
-    private int danosDisparados;
+    // A GeckoLib não guarda estado no servidor ao disparar; isto é o que o GameTest consegue observar.
+    private String ultimaDisparada;
 
     public BonecoTeste(EntityType<? extends BonecoTeste> tipo, Level nivel) {
         super(tipo, nivel);
@@ -39,13 +39,18 @@ public class BonecoTeste extends Mob implements GeoEntity {
         // O servidor decide e manda tocar; o cliente só mostra (Arquitetura, invariante 1).
         if (ferido && !level().isClientSide()) {
             triggerAnim(CONTROLADOR, ANIM_DANO);
-            danosDisparados++;
         }
         return ferido;
     }
 
-    public int danosDisparados() {
-        return danosDisparados;
+    @Override
+    public void triggerAnim(String controlador, String animacao) {
+        GeoEntity.super.triggerAnim(controlador, animacao);
+        ultimaDisparada = animacao;
+    }
+
+    public String ultimaDisparada() {
+        return ultimaDisparada;
     }
 
     @Override

@@ -28,7 +28,7 @@ public final class TestesBoneco {
         boolean ferido = boneco.hurt(ajudante.getLevel().damageSources().generic(), 1.0f);
         ajudante.assertTrue(ferido, "hurt devolveu false");
         ajudante.assertTrue(boneco.getHealth() < boneco.getMaxHealth(), "a vida não caiu");
-        ajudante.assertValueEqual(boneco.danosDisparados(), 1, "animações de dano disparadas");
+        ajudante.assertValueEqual(boneco.ultimaDisparada(), BonecoTeste.ANIM_DANO, "animação disparada pelo servidor");
         ajudante.succeed();
     }
 }
