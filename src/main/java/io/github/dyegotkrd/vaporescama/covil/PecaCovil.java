@@ -30,14 +30,10 @@ public class PecaCovil extends StructurePiece {
     private static final BlockState MAGMA = Blocks.MAGMA_BLOCK.defaultBlockState();
     private static final BlockState POCO = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
     /** Ferro estelar no lugar do ferro (PLAN-0008): o metal do reforço térmico, fora das montanhas, só no covil. */
-    private static BlockState veio(int i) {
-        return switch (i) {
-            case 0 -> io.github.dyegotkrd.vaporescama.mundo.Minerios.FERRO_ESTELAR.ardosia().get().defaultBlockState();
-            case 1 -> Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState();
-            case 2 -> Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState();
-            default -> Blocks.DEEPSLATE_COAL_ORE.defaultBlockState();
-        };
-    }
+    private static final java.util.List<java.util.function.Supplier<BlockState>> VEIOS = java.util.List.of(
+            () -> io.github.dyegotkrd.vaporescama.mundo.Minerios.FERRO_ESTELAR.ardosia().get().defaultBlockState(),
+            Blocks.DEEPSLATE_COPPER_ORE::defaultBlockState, Blocks.DEEPSLATE_GOLD_ORE::defaultBlockState,
+            Blocks.DEEPSLATE_COAL_ORE::defaultBlockState);
 
     private final BlockPos centro;
     private final int raio, altura, respiradouros, distancia, parapeito;
@@ -105,7 +101,7 @@ public class PecaCovil extends StructurePiece {
                     } else if (y == cy - 1 || y == teto || parede) {
                         // veios em blocos de 2×2×2: lê como veio, não como ruído
                         int s = sorte(x >> 1, y >> 1, z >> 1);
-                        estado = parede && Math.floorMod(s, 100) < 9 ? veio(Math.floorMod(s >> 8, 4)) : CASCA;
+                        estado = parede && Math.floorMod(s, 100) < 9 ? VEIOS.get(Math.floorMod(s >> 8, VEIOS.size())).get() : CASCA;
                     } else if (y == cy) {
                         estado = x == cx && z == cz ? EstruturaCovil.NUCLEO.get().defaultBlockState()
                                 : Math.floorMod(sorte(x, y, z), 11) == 0 && (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) ? MAGMA : PISO;
@@ -123,8 +119,10 @@ public class PecaCovil extends StructurePiece {
         poco(nivel, caixa, px, cz, teto);
         for (int i = 0; i < respiradouros; i++) {
             double ang = 2 * Math.PI * i / respiradouros;
-            // em volta da boca do poço (meio das colunas px e px+1), não do centro da arena
-            int x = (int) Math.round(px + 0.5 + distancia * Math.cos(ang)), z = cz + (int) Math.round(distancia * Math.sin(ang));
+            // em volta da boca do poço (entre as colunas px e px+1), não do centro da arena; arredondado igual dos dois lados
+            double dx = distancia * Math.cos(ang);
+            int x = dx >= 0 ? px + 1 + (int) Math.floor(dx) : px - (int) Math.floor(-dx);
+            int z = cz + (int) Math.signum(Math.sin(ang)) * (int) Math.round(Math.abs(distancia * Math.sin(ang)));
             if (caixa.isInside(x, caixa.minY(), z)) {
                 por(nivel, caixa, new BlockPos(x, nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z),
                         EstruturaCovil.RESPIRADOURO.get().defaultBlockState());
@@ -133,11 +131,20 @@ public class PecaCovil extends StructurePiece {
     }
 
     /**
-     * Do teto da arena até {@code parapeito} blocos acima da superfície, coluna por coluna (cada uma a partir do chão
-     * dela; só se lê o mapa de altura de coluna deste chunk): ar e escada por dentro, casca de tijolo em volta. A casca
-     * acima do chão é o parapeito que se vê de longe; a escada sobe até o topo dele.
+     * Do teto da arena até {@code parapeito} blocos acima do chão mais alto das colunas do poço (um topo só: em encosta,
+     * a escada não passa do tijolo que a segura e não cai), ar e escada por dentro, casca de tijolo em volta. A casca
+     * acima do chão é o parapeito que se vê de longe. Só se lê o mapa de altura de coluna deste chunk; com o centro no
+     * meio do chunk e o raio do JSON (12), o poço cabe num chunk só.
      */
     private void poco(WorldGenLevel nivel, BoundingBox caixa, int px, int cz, int teto) {
+        int topo = Integer.MIN_VALUE;
+        for (int x = px - 1; x <= px + 2; x++) {
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                if (caixa.isInside(x, caixa.minY(), z)) {
+                    topo = Math.max(topo, nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
+                }
+            }
+        }
         for (int x = px - 1; x <= px + 2; x++) {
             for (int z = cz - 1; z <= cz + 1; z++) {
                 if (!caixa.isInside(x, caixa.minY(), z)) {
@@ -146,7 +153,6 @@ public class PecaCovil extends StructurePiece {
                 boolean dentro = z == cz && (x == px || x == px + 1);
                 BlockState estado = !dentro ? POCO : x == px
                         ? Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST) : CAVE_AIR;
-                int topo = nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
                 for (int y = teto + 1; y < topo + parapeito; y++) {
                     por(nivel, caixa, new BlockPos(x, y, z), estado);
                 }

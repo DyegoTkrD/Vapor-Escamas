@@ -40,9 +40,9 @@ public class EstruturaCovil extends Structure {
             Codec.intRange(3, 32).fieldOf("raio_arena").forGetter(e -> e.raio),
             Codec.intRange(4, 32).fieldOf("altura_arena").forGetter(e -> e.altura),
             Codec.intRange(0, 16).fieldOf("respiradouros").forGetter(e -> e.respiradouros),
-            Codec.intRange(1, 32).fieldOf("distancia_respiradouros").forGetter(e -> e.distancia),
+            Codec.intRange(3, 32).fieldOf("distancia_respiradouros").forGetter(e -> e.distancia),
             Codec.intRange(0, 64).fieldOf("cobertura_minima").forGetter(e -> e.cobertura),
-            Codec.intRange(0, 8).fieldOf("altura_parapeito").forGetter(e -> e.parapeito)
+            Codec.intRange(0, 8).optionalFieldOf("altura_parapeito", 0).forGetter(e -> e.parapeito)
     ).apply(i, EstruturaCovil::new));
 
     public static final DeferredHolder<StructureType<?>, StructureType<EstruturaCovil>> TIPO = TIPOS.register("covil", () -> () -> CODEC);

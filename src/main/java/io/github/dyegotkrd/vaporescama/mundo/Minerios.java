@@ -26,8 +26,11 @@ public final class Minerios {
     public static final DeferredRegister.Blocks BLOCOS = DeferredRegister.createBlocks(VaporEscama.MODID);
     public static final DeferredRegister.Items ITENS = DeferredRegister.createItems(VaporEscama.MODID);
 
-    /** Os cinco objetos de um minério de metal e o nível de picareta que ele pede (tag do jogo base). */
-    public record Minerio(String id, TagKey<Block> nivel, DeferredBlock<Block> pedra, DeferredBlock<Block> ardosia,
+    /**
+     * Os cinco objetos de um minério de metal, o nível de picareta que ele pede (tag do jogo base) e o nome exibido:
+     * {@code nomePt} minúsculo, como vai no meio da frase ("Minério de ferro estelar"); {@code nomeEn} como no título.
+     */
+    public record Minerio(String id, TagKey<Block> nivel, String nomePt, String nomeEn, DeferredBlock<Block> pedra, DeferredBlock<Block> ardosia,
                           DeferredItem<Item> bruto, DeferredItem<Item> po, DeferredItem<Item> lingote) {
         public TagKey<Block> tagBloco() {
             return BlockTags.create(c("ores/" + id));
@@ -43,24 +46,28 @@ public final class Minerios {
         return ResourceLocation.fromNamespaceAndPath("c", caminho);
     }
 
-    private static Minerio minerio(String id, TagKey<Block> nivel) {
+    private static final List<Minerio> LISTA = new java.util.ArrayList<>();
+    /** Todo minério registrado por {@link #minerio}, na ordem: um minério novo não fica de fora dos dados e testes. */
+    public static final List<Minerio> TODOS = java.util.Collections.unmodifiableList(LISTA);
+
+    private static Minerio minerio(String id, TagKey<Block> nivel, String nomePt, String nomeEn) {
         DeferredBlock<Block> pedra = BLOCOS.register(id + "_ore", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
         DeferredBlock<Block> ardosia = BLOCOS.register("deepslate_" + id + "_ore",
                 () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)));
         ITENS.registerSimpleBlockItem(pedra); // antes do bruto: a aba criativa lista na ordem do registro
         ITENS.registerSimpleBlockItem(ardosia);
-        return new Minerio(id, nivel, pedra, ardosia, ITENS.registerSimpleItem("raw_" + id),
+        Minerio m = new Minerio(id, nivel, nomePt, nomeEn, pedra, ardosia, ITENS.registerSimpleItem("raw_" + id),
                 ITENS.registerSimpleItem(id + "_dust"), ITENS.registerSimpleItem(id + "_ingot"));
+        LISTA.add(m);
+        return m;
     }
 
     /** Ferramentas T1 e chassi das armas. O mais comum. */
-    public static final Minerio ORICALCO = minerio("orichalcum", BlockTags.NEEDS_STONE_TOOL);
+    public static final Minerio ORICALCO = minerio("orichalcum", BlockTags.NEEDS_STONE_TOOL, "oricalco", "Orichalcum");
     /** Armadura T1. O mais duro, mais raro e mais fundo. */
-    public static final Minerio ADAMANTINO = minerio("adamantine", BlockTags.NEEDS_IRON_TOOL);
+    public static final Minerio ADAMANTINO = minerio("adamantine", BlockTags.NEEDS_IRON_TOOL, "adamantino", "Adamantine");
     /** Reforço térmico: máquinas novas e resistência a fogo e vapor. Alto, nas montanhas ("caiu do céu"). */
-    public static final Minerio FERRO_ESTELAR = minerio("star_iron", BlockTags.NEEDS_STONE_TOOL);
-
-    public static final List<Minerio> TODOS = List.of(ORICALCO, ADAMANTINO, FERRO_ESTELAR);
+    public static final Minerio FERRO_ESTELAR = minerio("star_iron", BlockTags.NEEDS_STONE_TOOL, "ferro estelar", "Star Iron");
 
     public static void registrar(IEventBus modBus) {
         BLOCOS.register(modBus);

@@ -176,15 +176,17 @@ public final class TestesMundo {
     }
 
     /**
-     * Fortuna e toque de seda (createOreDrop), e o nível de ferramenta das tags: sem picareta certa, nada cai. Oricalco e
-     * ferro estelar pedem picareta de pedra; adamantino, de ferro.
+     * Toque de seda (createOreDrop) e o nível de ferramenta das tags, lido do próprio minério ({@code nivel}): sem a
+     * picareta certa, nada cai.
      */
     @GameTest(template = "piso_3x3")
     public static void soltaBrutoOuBloco(GameTestHelper a) {
         for (var m : Minerios.TODOS) {
-            boolean ferro = m == Minerios.ADAMANTINO;
-            var serve = ferro ? Items.IRON_PICKAXE : Items.STONE_PICKAXE;
-            var naoServe = ferro ? Items.STONE_PICKAXE : Items.WOODEN_PICKAXE;
+            // a picareta do nível que o minério declara colhe; a de um nível abaixo, não
+            var picaretas = java.util.List.of(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE);
+            int nivel = m.nivel() == net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL ? 1 : m.nivel() == net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL ? 2 : 3;
+            var serve = picaretas.get(nivel);
+            var naoServe = picaretas.get(nivel - 1);
             soltaBrutoOuBloco(a, m.pedra().get(), m.bruto().get().asItem(), serve, naoServe);
             soltaBrutoOuBloco(a, m.ardosia().get(), m.bruto().get().asItem(), serve, naoServe);
         }
@@ -205,5 +207,43 @@ public final class TestesMundo {
         seda.enchant(nivel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         drops = Block.getDrops(estado, nivel, pos, null, null, seda);
         a.assertTrue(drops.size() == 1 && drops.get(0).is(minerio.asItem()), minerio + " com toque de seda: " + drops);
+    }
+
+    /** Fortuna III: em 200 quebras, nunca menos de um bruto e alguma vez mais de um (sem fortuna, sempre um). */
+    @GameTest(template = "piso_3x3")
+    public static void fortunaDaMaisBruto(GameTestHelper a) {
+        var nivel = a.getLevel();
+        ItemStack picareta = new ItemStack(Items.DIAMOND_PICKAXE);
+        picareta.enchant(nivel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        BlockPos pos = a.absolutePos(new BlockPos(1, 1, 1));
+        for (var m : Minerios.TODOS) {
+            int max = 0;
+            for (int i = 0; i < 200; i++) {
+                var drops = Block.getDrops(m.pedra().get().defaultBlockState(), nivel, pos, null, null, picareta);
+                int n = drops.stream().filter(d -> d.is(m.bruto().get())).mapToInt(ItemStack::getCount).sum();
+                a.assertTrue(n >= 1, m.id() + " com fortuna soltou " + drops);
+                max = Math.max(max, n);
+            }
+            a.assertTrue(max > 1, m.id() + ": fortuna III nunca deu mais de um bruto em 200 quebras");
+        }
+        a.succeed();
+    }
+
+    /** Cada objeto na sua tag c: (e na tag-pai), resolvidas no servidor; e todo bloco registrado pertence a um minério da lista. */
+    @GameTest(template = "piso_3x3")
+    public static void tagsDosMinerios(GameTestHelper a) {
+        for (var m : Minerios.TODOS) {
+            for (var b : java.util.List.of(m.pedra().get(), m.ardosia().get())) {
+                a.assertTrue(b.defaultBlockState().is(m.tagBloco()), b + " fora de " + m.tagBloco().location());
+                a.assertTrue(b.defaultBlockState().is(net.neoforged.neoforge.common.Tags.Blocks.ORES), b + " fora de c:ores");
+                a.assertTrue(new ItemStack(b).is(m.tagItem("ores")), b + " (item) fora de c:ores/" + m.id());
+            }
+            a.assertTrue(new ItemStack(m.bruto().get()).is(m.tagItem("raw_materials")), m.id() + ": bruto fora de c:raw_materials/");
+            a.assertTrue(new ItemStack(m.po().get()).is(m.tagItem("dusts")), m.id() + ": pó fora de c:dusts/");
+            a.assertTrue(new ItemStack(m.lingote().get()).is(m.tagItem("ingots")), m.id() + ": lingote fora de c:ingots/" + m.id());
+            a.assertTrue(new ItemStack(m.lingote().get()).is(net.neoforged.neoforge.common.Tags.Items.INGOTS), m.id() + ": lingote fora de c:ingots");
+        }
+        a.assertValueEqual(Minerios.BLOCOS.getEntries().size(), 2 * Minerios.TODOS.size(), "blocos de minério para os minérios da lista");
+        a.succeed();
     }
 }

@@ -82,27 +82,39 @@ public final class TestesCovil {
         a.succeed();
     }
 
-    /** A vida conta quem está no raio do covil, não a caixa de 32 blocos de quem não tem covil. */
-    @GameTest(template = "piso_9x9")
+    /**
+     * A vida conta quem está no raio do covil, não a caixa de 32 blocos de quem não tem covil. Lote próprio, sem os
+     * jogadores simulados de outros testes; o jogador de fora fica fora da área do teste, num chunk forçado e já com as
+     * entidades carregadas (sem isso ele não entrava na busca da caixa de 32, e o teste falhava conforme a posição na grade).
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100, batch = LOTE_VIDA_RAIO)
     public static void vidaContaJogadoresNoRaioDoCovil(GameTestHelper a) {
         var d = dados();
         double raio = d.numero("raio_covil");
-        jogador(a, 5.5, 5.5);
-        ServerPlayer longe = jogador(a, 4.5, 4.5 + raio + 2);
-        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-        c.setNoAi(true);
-        a.assertTrue(a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32)).contains(longe),
-                "o jogador de fora não estaria na caixa de 32: o teste não prova nada");
-        c.definirCovil(centro(a));
-        c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
-        Vec3 meio = Vec3.atBottomCenterOf(centro(a));
-        int dentro = a.getLevel().getEntitiesOfClass(Player.class, new AABB(centro(a)).inflate(raio),
-                p -> p.isAlive() && p.distanceToSqr(meio) <= raio * raio).size();
-        a.assertTrue(dentro >= 1, "o jogador de dentro não contou");
-        double esperada = Regras.vidaParaJogadores(d.vida(), dentro, d.numero("fator_por_jogador"));
-        a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
-        c.discard();
-        a.succeed();
+        BlockPos longePos = a.absolutePos(new BlockPos(4, 1, 4 + (int) raio + 2));
+        forcar(a.getLevel(), new net.minecraft.world.level.ChunkPos(longePos));
+        a.startSequence()
+                // carregado com as entidades basta para a busca por caixa (rodar entidade não é preciso e às vezes passava de 100 ticks)
+                .thenWaitUntil(() -> a.assertTrue(a.getLevel().hasChunk(longePos.getX() >> 4, longePos.getZ() >> 4)
+                        && a.getLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(longePos)), "chunk do jogador de fora sem entidades carregadas"))
+                .thenExecute(() -> {
+                    jogador(a, 5.5, 5.5);
+                    ServerPlayer longe = jogador(a, 4.5, 4.5 + raio + 2);
+                    Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+                    c.setNoAi(true);
+                    a.assertTrue(a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32)).contains(longe),
+                            "o jogador de fora não estaria na caixa de 32: o teste não prova nada");
+                    c.definirCovil(centro(a));
+                    c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
+                    Vec3 meio = Vec3.atBottomCenterOf(centro(a));
+                    int dentro = a.getLevel().getEntitiesOfClass(Player.class, new AABB(centro(a)).inflate(raio),
+                            p -> p.isAlive() && p.distanceToSqr(meio) <= raio * raio).size();
+                    a.assertValueEqual(dentro, 1, "jogadores no raio do covil");
+                    double esperada = Regras.vidaParaJogadores(d.vida(), dentro, d.numero("fator_por_jogador"));
+                    a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
+                    c.discard();
+                })
+                .thenSucceed();
     }
 
     /** Arrastado além do raio por fora_ticks: volta ao centro do covil e cura fora_cura; dentro do raio, a conta zera. */
@@ -289,7 +301,44 @@ public final class TestesCovil {
     // retorno contam jogador no raio. Lote próprio e, antes dele, nenhum jogador no servidor (os outros lotes já
     // terminaram; o servidor de GameTest não tem jogador de verdade).
 
-    private static final String LOTE_IA = "vaporescama_covil_ia", LOTE_VAZIO = "vaporescama_covil_vazio", LOTE_VIDA = "vaporescama_covil_vida";
+    private static final String LOTE_IA = "vaporescama_covil_ia", LOTE_VAZIO = "vaporescama_covil_vazio", LOTE_VIDA = "vaporescama_covil_vida",
+            LOTE_VIDA_RAIO = "vaporescama_covil_vida_raio";
+
+    /** O que um teste deixou no mundo, para o {@code @AfterBatch} limpar mesmo com o teste falho (que não chega ao fim). */
+    private static final List<net.minecraft.world.level.ChunkPos> FORCADOS = new java.util.ArrayList<>();
+    private static final List<BlockPos> COVIS = new java.util.ArrayList<>();
+
+    private static void forcar(net.minecraft.server.level.ServerLevel nivel, net.minecraft.world.level.ChunkPos chunk) {
+        nivel.setChunkForced(chunk.x, chunk.z, true);
+        FORCADOS.add(chunk);
+    }
+
+    /** Desforça os chunks, tira os covis do registro e os Caldrax nascidos deles, e os jogadores simulados. */
+    private static void limparLote(net.minecraft.server.level.ServerLevel nivel) {
+        FORCADOS.forEach(c -> nivel.setChunkForced(c.x, c.z, false));
+        FORCADOS.clear();
+        for (BlockPos centro : COVIS) {
+            RegistroCovis.de(nivel).remover(centro);
+            nivel.getEntitiesOfClass(Caldrax.class, new AABB(centro).inflate(64)).forEach(Caldrax::discard);
+        }
+        COVIS.clear();
+        semJogadores(nivel);
+    }
+
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_VIDA_RAIO)
+    public static void antesVidaRaio(net.minecraft.server.level.ServerLevel nivel) {
+        semJogadores(nivel);
+    }
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_VIDA_RAIO)
+    public static void depoisVidaRaio(net.minecraft.server.level.ServerLevel nivel) {
+        limparLote(nivel);
+    }
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_IA)
+    public static void depoisIa(net.minecraft.server.level.ServerLevel nivel) {
+        limparLote(nivel);
+    }
 
     private static void semJogadores(net.minecraft.server.level.ServerLevel nivel) {
         var lista = nivel.getServer().getPlayerList();
@@ -316,7 +365,7 @@ public final class TestesCovil {
      * resposta "longe" (longe_ticks), que também cura e volta. Fora da área do teste não há chão nem chunk rodando:
      * o chunk é forçado e o Caldrax flutua (sem gravidade) até voltar.
      */
-    @GameTest(template = "piso_9x9", timeoutTicks = 260, batch = LOTE_IA)
+    @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_IA)
     public static void foraDoCovilComIAVoltaECura(GameTestHelper a) {
         var d = dados();
         a.assertTrue(d.numero("fora_ticks") + 30 < d.numero("longe_ticks"), "fora_ticks perto de longe_ticks: o teste não separa as duas");
@@ -325,11 +374,12 @@ public final class TestesCovil {
         registro(a).nasceu(centro(a), c.getUUID());
         c.definirCovil(centro(a));
         Vec3 fora = Vec3.atBottomCenterOf(centro(a)).add(d.numero("raio_covil") + 3, 0, 0);
-        var chunk = new net.minecraft.world.level.ChunkPos(BlockPos.containing(fora));
-        a.getLevel().setChunkForced(chunk.x, chunk.z, true);
+        COVIS.add(centro(a));
+        forcar(a.getLevel(), new net.minecraft.world.level.ChunkPos(BlockPos.containing(fora)));
         long[] saiu = new long[1];
         a.startSequence()
-                .thenIdle(20) // o chunk forçado passa a rodar entidade
+                // o chunk forçado passa a rodar entidade (esperar tempo fixo às vezes não bastava: "ainda fora")
+                .thenWaitUntil(() -> a.assertTrue(a.getLevel().isPositionEntityTicking(BlockPos.containing(fora)), "chunk de fora ainda parado"))
                 .thenExecute(() -> {
                     c.setHealth(c.getMaxHealth() / 2);
                     c.setNoGravity(true);
@@ -343,8 +393,7 @@ public final class TestesCovil {
                 .thenExecute(() -> {
                     long levou = a.getLevel().getGameTime() - saiu[0];
                     a.assertTrue(levou < d.numero("longe_ticks"), "voltou em " + levou + " ticks: foi a resposta \"longe\", não a do covil");
-                    a.getLevel().setChunkForced(chunk.x, chunk.z, false);
-                    limpar(a);
+                    limpar(a); // o resto (chunk forçado) fica para o @AfterBatch, que roda também se o teste falhar
                 })
                 .thenSucceed();
     }
@@ -418,52 +467,152 @@ public final class TestesCovil {
         a.succeed();
     }
 
-    /**
-     * Relato do Dyego (2026-11-15): achou os respiradouros mas não a entrada. A peça montada só do teto da arena para
-     * cima (o núcleo fica fora da caixa e não faz nascer Caldrax): arena de raio 3 e altura 4 com o teto em y 0, chão de
-     * pedra até y 2, parapeito de 2 e 4 respiradouros a 3 blocos. Escada contínua do teto ao topo do parapeito, casca
-     * acima do chão em volta da boca, e cada respiradouro a 3 blocos da boca (centrados na arena, como antes, ficariam
-     * a 1,5 a 4,5 dela). Montada longe da grade dos testes: em cima do molde há blocos do próprio teste que o mapa de
-     * altura enxerga como chão.
-     */
-    @GameTest(template = "piso_3x3")
-    public static void entradaDoCovilVisivel(GameTestHelper a) {
+    // ------------------------------------------------------------ entrada do covil (relato do Dyego, 2026-11-15)
+    // A peça montada só do teto da arena para cima (o núcleo fica fora da caixa e não faz nascer Caldrax): arena de raio
+    // 3 e altura 4 com o teto em y 0, chão de pedra, parapeito de 2 e 4 respiradouros a 3 blocos. O centro fica em x 3,
+    // z 4; o poço em x 3..6 (escada em 4, ar em 5, tijolo em volta), z 3..5; a boca no meio das colunas 4 e 5. Montada
+    // longe da grade dos testes (em cima do molde há blocos do próprio teste que o mapa de altura lê como chão); o mapa
+    // WORLD_SURFACE_WG de um chunk pronto não acompanha o setBlock, então é refeito depois de pôr o chão.
+
+    private static final int RAIO_ENTRADA = 3, ALTURA_ENTRADA = 4, RESPIRADOUROS_ENTRADA = 4, DISTANCIA_ENTRADA = 3, PARAPEITO = 2;
+
+    /** Monta o chão (pedra até {@code chao(x)} inclusive) e a peça; devolve a origem da área. */
+    private static BlockPos montarEntrada(GameTestHelper a, java.util.function.IntUnaryOperator chao) {
         var nivel = a.getLevel();
         BlockPos o = a.absolutePos(BlockPos.ZERO).offset(0, 0, 10_000);
         for (int x = -2; x < 11; x++) for (int z = -2; z < 11; z++) for (int y = -1; y <= 12; y++) {
-            nivel.setBlock(o.offset(x, y, z), (y <= 2 ? net.minecraft.world.level.block.Blocks.STONE
+            nivel.setBlock(o.offset(x, y, z), (y <= chao.applyAsInt(x) ? net.minecraft.world.level.block.Blocks.STONE
                     : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
         }
-        // o mapa de altura de geração (WG) de um chunk pronto não acompanha o setBlock: refeito sobre o chão novo
         for (int dx = -2; dx <= 10; dx += 12) for (int dz = -2; dz <= 10; dz += 12) {
             net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(nivel.getChunk(o.offset(dx, 0, dz)),
                     java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG));
         }
-        BlockPos c = o.offset(3, -5, 4);
-        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, 3, 4, o.getY() + 3, 4, 3, 2);
-        var caixa = new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), o.getY(), o.getZ(), o.getX() + 8, o.getY() + 8, o.getZ() + 8);
+        int maisAlto = 0;
+        for (int x = 0; x < 9; x++) maisAlto = Math.max(maisAlto, chao.applyAsInt(x));
+        BlockPos c = o.offset(3, -(ALTURA_ENTRADA + 1), 4);
+        var peca = new io.github.dyegotkrd.vaporescama.covil.PecaCovil(c, RAIO_ENTRADA, ALTURA_ENTRADA, o.getY() + maisAlto + 1,
+                RESPIRADOUROS_ENTRADA, DISTANCIA_ENTRADA, PARAPEITO);
+        var caixa = new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), o.getY(), o.getZ(), o.getX() + 8, o.getY() + 10, o.getZ() + 8);
         peca.postProcess(nivel, nivel.structureManager(), nivel.getChunkSource().getGenerator(), nivel.getRandom(), caixa,
                 new net.minecraft.world.level.ChunkPos(c), c);
+        return o;
+    }
+
+    /** Fim do teste: a área de montagem volta a ar (fica fora do molde, e o GameTest não a limpa). */
+    private static void desmontarEntrada(GameTestHelper a, BlockPos o) {
+        for (int x = -2; x < 11; x++) for (int z = -2; z < 11; z++) for (int y = -1; y <= 12; y++) {
+            a.getLevel().setBlock(o.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                    net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
+     * Escada do teto da arena (y 0) ao topo do parapeito ({@code topo}), com tijolo atrás (x 3) em toda a altura, ar no
+     * interior (x 5) e acima da escada; tijolo nos quatro lados da boca nas {@code PARAPEITO} alturas acima de {@code chao}.
+     */
+    private static void confereEntrada(GameTestHelper a, BlockPos o, int topo) {
+        var nivel = a.getLevel();
         java.util.function.BiConsumer<net.minecraft.world.level.block.Block, BlockPos> tem = (b, p) ->
                 a.assertTrue(nivel.getBlockState(p).is(b), "esperado " + b + " em " + p.subtract(o) + ", achou " + nivel.getBlockState(p));
-        for (int y = 0; y <= 4; y++) { // boca: x 4 (escada) e 5 (ar), z 4; teto da arena em y 0
+        for (int y = 0; y <= topo; y++) {
             tem.accept(net.minecraft.world.level.block.Blocks.LADDER, o.offset(4, y, 4));
+            if (y > 0) {
+                tem.accept(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, o.offset(3, y, 4)); // o que segura a escada
+                a.assertTrue(nivel.getBlockState(o.offset(5, y, 4)).isAir(), "interior do poço fechado em " + o.offset(5, y, 4).subtract(o));
+            }
         }
-        tem.accept(net.minecraft.world.level.block.Blocks.AIR, o.offset(4, 5, 4)); // o topo do parapeito é o da escada
-        for (int y = 3; y <= 4; y++) { // parapeito: acima do chão (y 2), em volta da boca
+        a.assertTrue(nivel.getBlockState(o.offset(4, topo + 1, 4)).isAir(), "escada acima do parapeito");
+        for (int y = topo - PARAPEITO + 1; y <= topo; y++) {
             for (int[] xz : new int[][]{{3, 4}, {6, 4}, {4, 3}, {5, 5}}) {
                 tem.accept(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, o.offset(xz[0], y, xz[1]));
             }
         }
+    }
+
+    /**
+     * Relato do Dyego (2026-11-15): achou os respiradouros mas não a entrada. Chão plano até y 2: escada e parapeito até
+     * y 4; os respiradouros, no chão, a 3 ± 0,75 do centro da boca (x 5, z 4,5 em coordenada de bloco: o meio entre as
+     * colunas 4 e 5) e simétricos em volta dela (soma das distâncias com sinal nula). Centrados na arena, como antes,
+     * ficariam de 1,5 a 4,5 da boca.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void entradaDoCovilVisivel(GameTestHelper a) {
+        BlockPos o = montarEntrada(a, x -> 2);
+        confereEntrada(a, o, 2 + PARAPEITO);
         int n = 0;
+        double somaX = 0, somaZ = 0;
         for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
-            if (nivel.getBlockState(o.offset(x, 2, z)).is(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get())) {
+            if (a.getLevel().getBlockState(o.offset(x, 2, z)).is(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get())) {
                 n++;
-                double d = Math.hypot(x - 4.5, z - 4);
-                a.assertTrue(Math.abs(d - 3) <= 0.75, "respiradouro em " + x + ", " + z + " a " + d + " da boca do poço");
+                double ox = x + 0.5 - 5, oz = z + 0.5 - 4.5; // do centro do bloco ao centro da boca
+                somaX += ox;
+                somaZ += oz;
+                double d = Math.hypot(ox, oz);
+                a.assertTrue(Math.abs(d - DISTANCIA_ENTRADA) <= 0.75, "respiradouro em " + x + ", " + z + " a " + d + " da boca do poço");
             }
         }
-        a.assertValueEqual(n, 4, "respiradouros no chão");
+        a.assertValueEqual(n, RESPIRADOUROS_ENTRADA, "respiradouros no chão");
+        a.assertTrue(Math.abs(somaX) < 1e-9 && Math.abs(somaZ) < 1e-9, "respiradouros fora de simetria: " + somaX + ", " + somaZ);
+        desmontarEntrada(a, o);
+        a.succeed();
+    }
+
+    /**
+     * Revisão, rodada 1: em encosta (chão em y 2 até x 3, onde fica o tijolo que segura a escada, e em y 3 dali para
+     * leste), cada coluna subia até o próprio chão e a escada passava um bloco do tijolo atrás dela. Com um topo só, a
+     * escada e o tijolo vão juntos até 3 + parapeito.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void pocoEmEncostaTemEscadaPresa(GameTestHelper a) {
+        BlockPos o = montarEntrada(a, x -> x <= 3 ? 2 : 3);
+        confereEntrada(a, o, 3 + PARAPEITO);
+        desmontarEntrada(a, o);
+        a.succeed();
+    }
+
+    /**
+     * Relato do Dyego (2026-11-15): covil em cima de uma cidade antiga. Consulta o estado de estruturas do gerador deste
+     * mundo, não o JSON: para cada ponto possível do covil numa área grande, ele só é ponto de covil se nenhum ponto
+     * possível de cidade antiga estiver a 8 chunks ou menos (conta independente da do jogo). Exige casos dos dois lados.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void covilLongeDasCidadesAntigas(GameTestHelper a) {
+        var nivel = a.getLevel();
+        var estado = nivel.getChunkSource().getGeneratorState();
+        var sets = nivel.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+        var covil = sets.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE_SET,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "covil_caldrax")));
+        var cidades = sets.getHolderOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.ANCIENT_CITIES);
+        var pc = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) covil.value().placement();
+        var pcid = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) cidades.value().placement();
+        long semente = estado.getLevelSeed();
+        int perto = 0, longe = 0;
+        for (int rx = -25; rx <= 25; rx++) for (int rz = -25; rz <= 25; rz++) {
+            var p = pc.getPotentialStructureChunk(semente, rx * pc.spacing(), rz * pc.spacing());
+            boolean cidade = false;
+            for (int cx = Math.floorDiv(p.x - 8, pcid.spacing()); cx <= Math.floorDiv(p.x + 8, pcid.spacing()) && !cidade; cx++) {
+                for (int cz = Math.floorDiv(p.z - 8, pcid.spacing()); cz <= Math.floorDiv(p.z + 8, pcid.spacing()) && !cidade; cz++) {
+                    var q = pcid.getPotentialStructureChunk(semente, cx * pcid.spacing(), cz * pcid.spacing());
+                    cidade = Math.abs(q.x - p.x) <= 8 && Math.abs(q.z - p.z) <= 8;
+                }
+            }
+            boolean pode = pc.isStructureChunk(estado, p.x, p.z);
+            a.assertTrue(pode != cidade, "covil em " + p + (cidade ? " a 8 chunks ou menos de uma cidade antiga" : " longe de cidade e recusado"));
+            if (cidade) perto++; else longe++;
+        }
+        a.assertTrue(perto > 0 && longe > 0, "área sem os dois casos: perto " + perto + ", longe " + longe);
+        a.succeed();
+    }
+
+    /** A tag de biomas do covil, resolvida no registro: tem as planícies e não tem o deep dark. */
+    @GameTest(template = "piso_3x3")
+    public static void covilForaDoDeepDark(GameTestHelper a) {
+        var biomas = a.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var tag = biomas.getTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "has_structure/covil_caldrax"))).orElseThrow();
+        a.assertTrue(tag.contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS)), "a tag do covil não tem as planícies");
+        a.assertFalse(tag.contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.DEEP_DARK)), "a tag do covil tem o deep dark");
         a.succeed();
     }
 }

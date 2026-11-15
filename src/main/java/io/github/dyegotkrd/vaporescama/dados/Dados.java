@@ -86,9 +86,7 @@ public final class Dados {
             add(Maquinas.FORNALHA.get(), "Fornalha a vapor");
             add(Maquinas.TANQUE.get(), "Tanque de vapor");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
-            minerio(this, Minerios.ORICALCO, "oricalco", "Oricalco");
-            minerio(this, Minerios.ADAMANTINO, "adamantino", "Adamantino");
-            minerio(this, Minerios.FERRO_ESTELAR, "ferro estelar", "Ferro estelar");
+            Minerios.TODOS.forEach(m -> minerio(this, m));
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
             add("key.vaporescama.esquiva", "Esquiva");
@@ -96,8 +94,9 @@ public final class Dados {
         }
     }
 
-    /** Nomes em pt_br: {@code nome} minúsculo no meio da frase, {@code Nome} no começo. */
-    private static void minerio(LanguageProvider p, Minerios.Minerio m, String nome, String Nome) {
+    /** Nomes em pt_br: o nome do minério minúsculo no meio da frase, com maiúscula no começo. */
+    private static void minerio(LanguageProvider p, Minerios.Minerio m) {
+        String nome = m.nomePt(), Nome = Character.toUpperCase(nome.charAt(0)) + nome.substring(1);
         p.add(m.pedra().get(), "Minério de " + nome);
         p.add(m.ardosia().get(), "Minério de " + nome + " de ardósia");
         p.add(m.bruto().get(), Nome + " bruto");
@@ -105,7 +104,8 @@ public final class Dados {
         p.add(m.lingote().get(), "Lingote de " + nome);
     }
 
-    private static void minerioEn(LanguageProvider p, Minerios.Minerio m, String nome) {
+    private static void minerioEn(LanguageProvider p, Minerios.Minerio m) {
+        String nome = m.nomeEn();
         p.add(m.pedra().get(), nome + " Ore");
         p.add(m.ardosia().get(), "Deepslate " + nome + " Ore");
         p.add(m.bruto().get(), "Raw " + nome);
@@ -155,9 +155,7 @@ public final class Dados {
             add(Maquinas.FORNALHA.get(), "Steam Furnace");
             add(Maquinas.TANQUE.get(), "Steam Tank");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
-            minerioEn(this, Minerios.ORICALCO, "Orichalcum");
-            minerioEn(this, Minerios.ADAMANTINO, "Adamantine");
-            minerioEn(this, Minerios.FERRO_ESTELAR, "Star Iron");
+            Minerios.TODOS.forEach(m -> minerioEn(this, m));
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressure %s (steam in network: %s)");
         }

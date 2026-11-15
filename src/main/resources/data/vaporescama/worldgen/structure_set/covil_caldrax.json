@@ -2,6 +2,6 @@
   "structures": [ { "structure": "vaporescama:covil_caldrax", "weight": 1 } ],
   "placement": {
     "type": "minecraft:random_spread", "spacing": 48, "separation": 24, "salt": 20261115,
-    "exclusion_zone": { "other_set": "minecraft:ancient_cities", "chunk_count": 10 }
+    "exclusion_zone": { "other_set": "minecraft:ancient_cities", "chunk_count": 8 }
   }
 }
