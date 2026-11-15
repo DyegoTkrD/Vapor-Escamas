@@ -412,4 +412,57 @@ public final class TestesCaldrax {
                     a.succeed();
                 });
     }
+
+    /**
+     * Relato do Dyego: em jogo, chifre e cauda não quebravam. O golpe do jogador chega à parte pelo ID dela; sem
+     * reserva, o ID era o da próxima entidade criada. Golpe de verdade (attack), com outra entidade nascendo depois.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void golpeDoJogadorChegaAoChifrePeloId(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        a.spawn(net.minecraft.world.entity.EntityType.PIG, new Vec3(1.5, 1, 1.5)); // pegaria o ID do chifre
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        int id = c.parteEntidade("chifre").getId();
+        a.assertTrue(a.getLevel().getEntityOrPart(id) == c.parteEntidade("chifre"), "o ID do chifre aponta para outra entidade");
+        double antes = c.parte("chifre").vida();
+        p.attack(a.getLevel().getEntityOrPart(id));
+        a.assertTrue(c.parte("chifre").vida() < antes, "o golpe do jogador não chegou ao chifre");
+        a.succeed();
+    }
+
+    /** Primeira caixa que um raio do olho até {@code alvo} atravessa, entre corpo, cabeça, chifre e cauda. */
+    private static String primeiraAtingida(Caldrax c, Vec3 olho, Vec3 alvo) {
+        String melhor = null;
+        double menor = Double.MAX_VALUE;
+        var caixas = new java.util.LinkedHashMap<String, net.minecraft.world.phys.AABB>();
+        caixas.put("corpo", c.getBoundingBox());
+        for (String n : List.of("cabeca", "chifre", "cauda")) {
+            caixas.put(n, c.parteEntidade(n).getBoundingBox());
+        }
+        for (var e : caixas.entrySet()) {
+            var hit = e.getValue().clip(olho, alvo);
+            if (hit.isPresent() && hit.get().distanceToSqr(olho) < menor) {
+                menor = hit.get().distanceToSqr(olho);
+                melhor = e.getKey();
+            }
+        }
+        return melhor;
+    }
+
+    /** Relato do Dyego: em jogo, chifre e cauda não quebravam. Do chão, mirando a parte, o raio chega nela primeiro. */
+    @GameTest(template = "piso_9x9")
+    public static void doChaoSeAlcancaChifreECauda(GameTestHelper a) {
+        Caldrax c = caldrax(a); // olha para +Z
+        c.aiStep(); // posiciona as caixas das partes
+        Vec3 base = c.position();
+        for (double dist : new double[] {3.5, 4.5}) {
+            Vec3 frente = base.add(0, 1.62, dist), atras = base.add(0, 1.62, -dist);
+            a.assertTrue("chifre".equals(primeiraAtingida(c, frente, c.parteEntidade("chifre").getBoundingBox().getCenter())),
+                    "de frente a " + dist + ", o raio até o chifre acerta " + primeiraAtingida(c, frente, c.parteEntidade("chifre").getBoundingBox().getCenter()));
+            a.assertTrue("cauda".equals(primeiraAtingida(c, atras, c.parteEntidade("cauda").getBoundingBox().getCenter())),
+                    "por trás a " + dist + ", o raio até a cauda acerta " + primeiraAtingida(c, atras, c.parteEntidade("cauda").getBoundingBox().getCenter()));
+        }
+        a.succeed();
+    }
 }

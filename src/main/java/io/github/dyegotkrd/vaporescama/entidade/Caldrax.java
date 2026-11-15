@@ -84,8 +84,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> ESTAGIO_CAUDA = SynchedEntityData.defineId(Caldrax.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final CaldraxParte cabeca = new CaldraxParte(this, "cabeca", 1.4f, 1.2f);
-    private final CaldraxParte chifre = new CaldraxParte(this, "chifre", 0.7f, 0.9f);
+    private final CaldraxParte cabeca = new CaldraxParte(this, "cabeca", 1.4f, 0.9f);
+    private final CaldraxParte chifre = new CaldraxParte(this, "chifre", 0.9f, 0.9f);
     private final CaldraxParte cauda = new CaldraxParte(this, "cauda", 1.4f, 1.0f);
     private final CaldraxParte[] partesEntidade = {cabeca, chifre, cauda};
 
@@ -171,9 +171,12 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         boolean caido = maquina.estado() == MaquinaEstadosChefe.Estado.TOMBO;
-        colocar(cabeca, fx, fz, 2.6, caido ? 0.3 : 1.3);
-        colocar(chifre, fx, fz, 2.2, caido ? 0.9 : 2.2);
-        colocar(cauda, fx, fz, -3.0, caido ? 0.2 : 0.9);
+        // Medidas do modelo (tools/arte/modelos/caldrax.py, 16 px = 1 bloco): crânio e focinho de 1,2 a 2,4 à frente,
+        // chifre a 1,7 à frente e de 1,9 a 2,6 de altura, cauda de 0,75 a 2,6 atrás. A cabeça para abaixo do chifre,
+        // para quem mira o chifre do chão não acertar a cabeça antes (relato do Dyego: chifre e cauda não quebravam).
+        colocar(cabeca, fx, fz, 1.8, caido ? 0.2 : 1.1);
+        colocar(chifre, fx, fz, 1.7, caido ? 1.0 : 2.0);
+        colocar(cauda, fx, fz, -2.1, caido ? 0.3 : 0.9);
     }
 
     private void colocar(CaldraxParte p, double fx, double fz, double frente, double cima) {
