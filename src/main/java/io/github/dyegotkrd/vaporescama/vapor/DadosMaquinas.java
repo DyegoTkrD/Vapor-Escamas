@@ -61,6 +61,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Fornalha(double volume, FaixaTrabalho faixa, double consumo, double fatorVelocidade, double fatorVazamento)
             implements Processo {}
 
+    /** Bancada de Dissecação (PLAN-0007): {@code tier} é o maior {@code tier_minimo} de receita que ela faz. */
+    public record Bancada(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tier)
+            implements Processo {}
+
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
@@ -76,6 +80,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
             "fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
+            "bancada", j -> new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1)),
             "conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE)));
 

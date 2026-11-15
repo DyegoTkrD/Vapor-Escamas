@@ -60,6 +60,7 @@ final class DadosVapor {
             porEstado(Maquinas.TRITURADOR.get(), "triturador");
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
+            porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             simpleBlockWithItem(Maquinas.TANQUE.get(), cubeAll(Maquinas.TANQUE.get()));
 
             getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
@@ -163,6 +164,11 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TANQUE.get()).pattern("CCC").pattern("CTC").pattern("CCC")
                     .define('C', Tags.Items.INGOTS_COPPER).define('T', Maquinas.TUBO.get())
                     .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            // PLAN-0007: a bancada é feita com peças do Caldrax (D8), mas sem glândula nem chifre: a primeira morte
+            // precisa bastar para a caldeira e a lâmina. Duas escamas: a loot table garante no mínimo duas.
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.BANCADA.get()).pattern("EIE").pattern("ITI").pattern("III")
+                    .define('E', VaporEscama.ESCAMA_TERMICA.get()).define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get())
+                    .unlockedBy("tem_escama", has(VaporEscama.ESCAMA_TERMICA.get())).save(saida);
             // PLAN-0007: chassi na mesa de trabalho com ferro e tubo; o PLAN-0009 troca o ferro pelo oricalco.
             ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.CHASSI.get()).pattern(" I ").pattern("ITI").pattern(" I ")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get())

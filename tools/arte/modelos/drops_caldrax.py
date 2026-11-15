@@ -58,6 +58,26 @@ def oleo():
     return img
 
 
+def carcaca():
+    """Carcaça do Caldrax (PLAN-0007): corpo enrolado de escama escura, costelas claras à mostra e a brasa que resta."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    ven_l, ven, ven_s = (m.hexa(c) for c in m.RAMPAS["ventre"])
+    for y in range(3, 14):
+        for x in range(2, 14):
+            d = math.hypot((x - 7.5) / 6, (y - 8.5) / 5.5)
+            if d < 1:
+                borda = d > 0.82
+                img.putpixel((x, y), ESC_S if borda else (ESC_L if y < 7 and x < 8 else ESC))
+    for i, x in enumerate(range(5, 11, 2)):  # costelas à mostra no ventre aberto
+        for y in range(7, 12):
+            img.putpixel((x, y), ven_l if y == 7 else ven if y < 11 else ven_s)
+    for x, y in ((12, 4), (13, 3), (14, 3)):  # cotoco da cauda
+        img.putpixel((x, y), ESC_S)
+    img.putpixel((6, 9), MORNO)
+    img.putpixel((8, 9), QUENTE)
+    return img
+
+
 def isca():
     """Trouxa de couro amarrada, encharcada de óleo escuro que escorre, com brasa no nó (PLAN-0007)."""
     img = Image.new("RGBA", (16, 16), VAZIO)
@@ -88,6 +108,7 @@ def main(saida: Path):
     chifre().save(saida / "chifre_incandescente.png")
     oleo().save(saida / "oleo_de_caldrax.png")
     isca().save(saida / "isca_de_caldrax.png")
+    carcaca().save(saida / "carcaca_de_caldrax.png")
     print(f"drops_caldrax: {saida}")
 
 

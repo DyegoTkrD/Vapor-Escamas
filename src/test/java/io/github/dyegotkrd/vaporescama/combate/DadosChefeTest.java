@@ -126,7 +126,7 @@ class DadosChefeTest {
     /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */
     @Test
     void camposDoCovilSaoObrigatorios() throws Exception {
-        for (String campo : java.util.List.of("raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura")) {
+        for (String campo : java.util.List.of("raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura", "glandula_primeira_morte")) {
             JsonObject j = json("/data/vaporescama/chefe/caldrax.json");
             j.remove(campo);
             recusa(j, campo);

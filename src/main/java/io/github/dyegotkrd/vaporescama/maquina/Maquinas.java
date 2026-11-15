@@ -1,6 +1,9 @@
 package io.github.dyegotkrd.vaporescama.maquina;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE;
+import io.github.dyegotkrd.vaporescama.dissecacao.BancadaBlock;
+import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -56,6 +59,7 @@ public final class Maquinas {
     public static final DeferredBlock<FornalhaBlock> FORNALHA = bloco("fornalha_vapor", FornalhaBlock::new,
             metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", BancadaBlock::new, metal(MapColor.METAL));
 
     /** Núcleo da caldeira. Cai do Caldrax, na loot table dele (PLAN-0003). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
@@ -66,6 +70,8 @@ public final class Maquinas {
             () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FornalhaBE>> FORNALHA_BE = BES.register("fornalha_vapor",
             () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BancadaBE>> BANCADA_BE = BES.register("bancada_de_dissecacao",
+            () -> BlockEntityType.Builder.of(BancadaBE::new, BANCADA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 
@@ -73,11 +79,15 @@ public final class Maquinas {
             () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador")));
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaTriturador.Serializador> SERIALIZADOR_TRITURADOR =
             SERIALIZADORES.register("triturador", ReceitaTriturador.Serializador::new);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaDissecacao>> TIPO_DISSECACAO = TIPOS.register("dissecacao",
+            () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao")));
+    public static final DeferredHolder<RecipeSerializer<?>, ReceitaDissecacao.Serializador> SERIALIZADOR_DISSECACAO =
+            SERIALIZADORES.register("dissecacao", ReceitaDissecacao.Serializador::new);
 
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
 
-    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE);
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -89,6 +99,7 @@ public final class Maquinas {
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
                 saida.accept(VaporEscama.ISCA_DE_CALDRAX.get());
+                saida.accept(VaporEscama.CARCACA_DE_CALDRAX.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
             }).build());
@@ -108,6 +119,7 @@ public final class Maquinas {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CALDEIRA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TRITURADOR_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FORNALHA_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BANCADA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
     }
 }

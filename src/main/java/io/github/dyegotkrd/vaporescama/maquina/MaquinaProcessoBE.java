@@ -11,15 +11,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 
 /**
  * Base das máquinas de processo (entrada → receita → saída), extraída do triturador no segundo uso, a fornalha
- * (PLAN-0006; Arquitetura, invariante 8): os dois compartimentos, o funil (entra só na entrada, sai só da saída),
- * o progresso, "não cabe na saída, não começa", o consumo de vapor na faixa e a gravação. A subclasse diz qual é a
+ * (PLAN-0006; Arquitetura, invariante 8): a entrada e as saídas (uma, ou três na bancada do PLAN-0007), o funil
+ * (entra só na entrada, sai só das saídas), o progresso, "não cabe nas saídas, não começa", o consumo de vapor na faixa e a gravação. A subclasse diz qual é a
  * receita de um item.
  */
 public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extends MaquinaBE<D> implements BlocoMaquina.ComItens {
@@ -28,37 +32,21 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     /** A saída guarda o que o processo puser; o jogador não põe nada nela (a tela barra pelo {@code saida}). */
     public static final BiPredicate<Level, ItemStack> SAIDA_ACEITA = (nivel, item) -> true;
 
-    /** O que um item da entrada vira: a receita de onde veio, resultado, ticks de trabalho, chance de um a mais e experiência. */
-    public record Receita(ResourceLocation id, ItemStack resultado, int duracao, float chanceExtra, float experiencia) {}
+    /**
+     * O que um item da entrada vira: a receita de onde veio, os resultados (todos precisam caber nas saídas), ticks de trabalho,
+     * chance de um a mais do primeiro resultado e experiência.
+     */
+    public record Receita(ResourceLocation id, List<ItemStack> resultados, int duracao, float chanceExtra, float experiencia) {
+        public Receita(ResourceLocation id, ItemStack resultado, int duracao, float chanceExtra, float experiencia) {
+            this(id, List.of(resultado), duracao, chanceExtra, experiencia);
+        }
+    }
 
     private final BiPredicate<Level, ItemStack> entradaAceita;
-    protected final ItemStackHandler interno = new ItemStackHandler(2) {
-        @Override
-        public boolean isItemValid(int slot, ItemStack item) {
-            return (slot == ENTRADA ? entradaAceita : SAIDA_ACEITA).test(level, item);
-        }
-
-        @Override
-        protected void onContentsChanged(int slot) {
-            if (slot == ENTRADA) {
-                entradaMudou();
-            }
-            setChanged();
-        }
-    };
-    /** O que funis e o jogador veem: só entram na entrada, só saem da saída. */
-    private final IItemHandler externo = new IItemHandler() {
-        public int getSlots() { return 2; }
-        public ItemStack getStackInSlot(int slot) { return interno.getStackInSlot(slot); }
-        public ItemStack insertItem(int slot, ItemStack item, boolean simular) {
-            return slot == ENTRADA ? interno.insertItem(slot, item, simular) : item;
-        }
-        public ItemStack extractItem(int slot, int qtd, boolean simular) {
-            return slot == SAIDA ? interno.extractItem(slot, qtd, simular) : ItemStack.EMPTY;
-        }
-        public int getSlotLimit(int slot) { return interno.getSlotLimit(slot); }
-        public boolean isItemValid(int slot, ItemStack item) { return slot == ENTRADA && interno.isItemValid(slot, item); }
-    };
+    /** Quantas saídas, a partir de {@link #SAIDA}: uma no triturador e na fornalha, três na bancada. */
+    private final int saidas;
+    protected final ItemStackHandler interno;
+    private final IItemHandler externo;
     private int progresso;
     /** O item a que o progresso pertence (um só, sem contar a pilha): outro item na entrada zera o progresso. */
     private ItemStack itemDoProgresso = ItemStack.EMPTY;
@@ -68,8 +56,56 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
 
     protected MaquinaProcessoBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados,
                                 BiPredicate<Level, ItemStack> entradaAceita) {
+        this(tipo, pos, estado, tipoDados, entradaAceita, 1);
+    }
+
+    protected MaquinaProcessoBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados,
+                                BiPredicate<Level, ItemStack> entradaAceita, int saidas) {
         super(tipo, pos, estado, tipoDados);
         this.entradaAceita = entradaAceita;
+        this.saidas = saidas;
+        this.interno = new ItemStackHandler(1 + saidas) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack item) {
+                return (slot == ENTRADA ? entradaAceita : SAIDA_ACEITA).test(level, item);
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                if (slot == ENTRADA) {
+                    entradaMudou();
+                }
+                setChanged();
+            }
+        };
+        // O que funis e o jogador veem: só entram na entrada, só saem das saídas.
+        this.externo = new IItemHandler() {
+            public int getSlots() { return interno.getSlots(); }
+            public ItemStack getStackInSlot(int slot) { return interno.getStackInSlot(slot); }
+            public ItemStack insertItem(int slot, ItemStack item, boolean simular) {
+                return slot == ENTRADA ? interno.insertItem(slot, item, simular) : item;
+            }
+            public ItemStack extractItem(int slot, int qtd, boolean simular) {
+                return slot >= SAIDA ? interno.extractItem(slot, qtd, simular) : ItemStack.EMPTY;
+            }
+            public int getSlotLimit(int slot) { return interno.getSlotLimit(slot); }
+            public boolean isItemValid(int slot, ItemStack item) { return slot == ENTRADA && interno.isItemValid(slot, item); }
+        };
+    }
+
+    /** As saídas, para pôr resultado em qualquer uma (empilha primeiro onde já há o mesmo item). */
+    private IItemHandler saidas(IItemHandlerModifiable itens) {
+        return new RangedWrapper(itens, SAIDA, SAIDA + saidas);
+    }
+
+    /** Todos os resultados cabem juntos nas saídas: simulado numa cópia delas. */
+    private boolean cabe(List<ItemStack> resultados) {
+        ItemStackHandler copia = new ItemStackHandler(interno.getSlots());
+        for (int i = SAIDA; i < interno.getSlots(); i++) {
+            copia.setStackInSlot(i, interno.getStackInSlot(i).copy());
+        }
+        IItemHandler destino = saidas(copia);
+        return resultados.stream().allMatch(r -> ItemHandlerHelper.insertItemStacked(destino, r.copy(), false).isEmpty());
     }
 
     /** Receita do item da entrada, ou vazio se ele não tem. */
@@ -138,20 +174,23 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
         boolean trabalhando = false;
         if (receita.isPresent() && situacao != FaixaTrabalho.Estado.PARADA) {
             Receita r = receita.get();
-            ItemStack resultado = r.resultado().copy();
-            if (interno.insertItem(SAIDA, resultado, true).isEmpty()) {
+            if (cabe(r.resultados())) {
                 double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;
                     if (++progresso >= r.duracao()) {
                         progresso = 0;
                         interno.extractItem(ENTRADA, 1, false);
-                        if (nivel.random.nextFloat() < r.chanceExtra()) {
-                            resultado.grow(1);
-                        }
-                        ItemStack sobra = interno.insertItem(SAIDA, resultado, false);
-                        if (!sobra.isEmpty()) {
-                            net.minecraft.world.Containers.dropItemStack(nivel, pos.getX(), pos.getY() + 1, pos.getZ(), sobra);
+                        IItemHandler destino = saidas(interno);
+                        for (int i = 0; i < r.resultados().size(); i++) {
+                            ItemStack resultado = r.resultados().get(i).copy();
+                            if (i == 0 && nivel.random.nextFloat() < r.chanceExtra()) {
+                                resultado.grow(1);
+                            }
+                            ItemStack sobra = ItemHandlerHelper.insertItemStacked(destino, resultado, false);
+                            if (!sobra.isEmpty()) {
+                                net.minecraft.world.Containers.dropItemStack(nivel, pos.getX(), pos.getY() + 1, pos.getZ(), sobra);
+                            }
                         }
                         aoTerminar(nivel, pos, r);
                     }

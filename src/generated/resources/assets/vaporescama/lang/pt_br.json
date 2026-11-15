@@ -1,4 +1,5 @@
 {
+  "block.vaporescama.bancada_de_dissecacao": "Bancada de Dissecação",
   "block.vaporescama.caldeira": "Caldeira",
   "block.vaporescama.conversor": "Conversor de vapor",
   "block.vaporescama.fornalha_vapor": "Fornalha a vapor",
@@ -11,6 +12,7 @@
   "entity.vaporescama.caldrax": "Caldrax",
   "item.vaporescama.boneco_teste_spawn_egg": "Ovo gerador de boneco de teste",
   "item.vaporescama.caldrax_spawn_egg": "Ovo gerador de Caldrax",
+  "item.vaporescama.carcaca_de_caldrax": "Carcaça de Caldrax",
   "item.vaporescama.chassi": "Chassi",
   "item.vaporescama.chifre_incandescente": "Chifre incandescente",
   "item.vaporescama.escama_termica": "Escama térmica",
@@ -25,5 +27,7 @@
   "vaporescama.isca.chefao_vivo": "O dono deste covil ainda está vivo.",
   "vaporescama.isca.fora_de_covil": "Nada aqui sente o cheiro da isca. Use-a num covil.",
   "vaporescama.isca.ja_chamado": "Ele já está a caminho.",
+  "vaporescama.jei.dissecacao": "Dissecação",
+  "vaporescama.jei.tier": "Tier %s",
   "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)"
 }

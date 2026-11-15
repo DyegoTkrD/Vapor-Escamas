@@ -76,6 +76,35 @@ def tanque_vapor():
     return img
 
 
+def bancada_de_dissecacao(estado):
+    """Bancada de Dissecação (PLAN-0007): chapa de ferro com uma pele de escama presa por cintas de couro e uma serra
+    circular de latão; funcionando, os dentes brilham e escorre óleo; perigo, serra incandescente e rachaduras."""
+    img = base("ferro", "bancada_de_dissecacao")
+    esc_l, esc, esc_s = (m.hexa(c) for c in m.RAMPAS["escama"])
+    for y in range(3, 12):  # pele esticada, à esquerda
+        for x in range(1, 9):
+            img.putpixel((x, y), esc_l if (x + 2 * y) % 5 == 0 else esc_s if y == 11 else esc)
+    for x in (2, 6):  # cintas de couro
+        ret(img, x, 2, x + 1, 13, m.hexa("#6B4630"))
+    serra = {"parada": m.hexa("#B8893A"), "funcionando": m.hexa("#E0B860"), "perigo": INCAND}[estado]
+    for y in range(16):  # serra circular, à direita
+        for x in range(16):
+            d = math.hypot(x - 11.5, y - 9.5)
+            if 2.5 <= d < 3.6:
+                img.putpixel((x, y), serra)
+            elif d < 1.2:
+                img.putpixel((x, y), m.hexa("#7A5524"))
+    if estado != "parada":
+        for x, y in ((11, 5), (15, 9), (11, 13), (8, 10)):  # dentes
+            img.putpixel((x, y), QUENTE if estado == "funcionando" else INCAND)
+        ret(img, 3, 12, 5, 15, m.hexa("#2C2018"))  # óleo escorrendo da pele
+    if estado == "perigo":
+        for x, y in ((1, 1), (2, 2), (13, 1), (14, 2), (14, 14)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 6, 13, 10, 15, m.hexa("#7A5524"))  # boca da tubulação de vapor
+    return img
+
+
 def triturador(estado):
     img = base("ferro", "triturador")
     dentes = QUENTE if estado == "perigo" else m.hexa("#BDB8AC")
@@ -140,6 +169,7 @@ def main(raiz: Path):
     for e in ("parada", "funcionando", "perigo"):
         caldeira(e).save(b / f"caldeira_{e}.png")
         fornalha_vapor(e).save(b / f"fornalha_vapor_{e}.png")
+        bancada_de_dissecacao(e).save(b / f"bancada_de_dissecacao_{e}.png")
         triturador(e).save(b / f"triturador_{e}.png")
         conversor(e).save(b / f"conversor_{e}.png")
     for p in range(8):

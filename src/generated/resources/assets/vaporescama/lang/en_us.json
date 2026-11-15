@@ -1,4 +1,5 @@
 {
+  "block.vaporescama.bancada_de_dissecacao": "Dissection Bench",
   "block.vaporescama.caldeira": "Boiler",
   "block.vaporescama.conversor": "Steam Converter",
   "block.vaporescama.fornalha_vapor": "Steam Furnace",
@@ -11,6 +12,7 @@
   "entity.vaporescama.caldrax": "Caldrax",
   "item.vaporescama.boneco_teste_spawn_egg": "Test Dummy Spawn Egg",
   "item.vaporescama.caldrax_spawn_egg": "Caldrax Spawn Egg",
+  "item.vaporescama.carcaca_de_caldrax": "Caldrax Carcass",
   "item.vaporescama.chassi": "Chassis",
   "item.vaporescama.chifre_incandescente": "Glowing Horn",
   "item.vaporescama.escama_termica": "Thermal Scale",
@@ -25,5 +27,7 @@
   "vaporescama.isca.chefao_vivo": "The master of this lair is still alive.",
   "vaporescama.isca.fora_de_covil": "Nothing here smells the bait. Use it in a lair.",
   "vaporescama.isca.ja_chamado": "It is already on its way.",
+  "vaporescama.jei.dissecacao": "Dissection",
+  "vaporescama.jei.tier": "Tier %s",
   "vaporescama.manometro.leitura": "Pressure %s (steam in network: %s)"
 }

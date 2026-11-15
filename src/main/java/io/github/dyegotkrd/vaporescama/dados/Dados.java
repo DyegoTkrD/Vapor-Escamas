@@ -35,6 +35,7 @@ public final class Dados {
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
             basicItem(VaporEscama.ISCA_DE_CALDRAX.get());
+            basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
         }
@@ -59,6 +60,10 @@ public final class Dados {
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Isca de Caldrax");
+            add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Carcaça de Caldrax");
+            add(Maquinas.BANCADA.get(), "Bancada de Dissecação");
+            add("vaporescama.jei.dissecacao", "Dissecação");
+            add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "O chão treme. Algo sobe das profundezas...");
             add("vaporescama.isca.fora_de_covil", "Nada aqui sente o cheiro da isca. Use-a num covil.");
             add("vaporescama.isca.chefao_vivo", "O dono deste covil ainda está vivo.");
@@ -98,6 +103,10 @@ public final class Dados {
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Caldrax Bait");
+            add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Caldrax Carcass");
+            add(Maquinas.BANCADA.get(), "Dissection Bench");
+            add("vaporescama.jei.dissecacao", "Dissection");
+            add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "The ground trembles. Something rises from below...");
             add("vaporescama.isca.fora_de_covil", "Nothing here smells the bait. Use it in a lair.");
             add("vaporescama.isca.chefao_vivo", "The master of this lair is still alive.");

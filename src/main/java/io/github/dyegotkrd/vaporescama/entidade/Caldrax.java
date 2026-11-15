@@ -693,6 +693,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                     p.drop(item, false);
                 }
             });
+            // A glândula só sai da dissecação, menos a primeira de cada jogador (decisão do Dyego, PLAN-0007).
+            DadosChefe.de(ID).ifPresent(d -> io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregar(p,
+                    (int) d.numero("glandula_primeira_morte")));
         }
         if (!algum) {
             super.dropFromLootTable(fonte, porJogador);

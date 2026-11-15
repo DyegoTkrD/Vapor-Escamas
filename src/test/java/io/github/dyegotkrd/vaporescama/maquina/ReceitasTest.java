@@ -48,4 +48,13 @@ class ReceitasTest {
         assertTrue(pede(lamina, "vaporescama:chifre_incandescente"), "a lâmina deixou de pedir o chifre");
         assertTrue(pede(lamina, "vaporescama:chassi"), "a lâmina deixou de pedir o chassi");
     }
+
+    /** PLAN-0007, Fase 1: a bancada pede escama; sem glândula nem chifre, a primeira morte basta para caldeira e lâmina. */
+    @Test
+    void bancadaComEscamaSemGlandulaNemChifre() throws Exception {
+        JsonObject b = receita("bancada_de_dissecacao");
+        assertTrue(pede(b, "vaporescama:escama_termica"), "a bancada deixou de pedir escama");
+        assertFalse(pede(b, "vaporescama:glandula_de_pressao"), "a bancada pede a glândula");
+        assertFalse(pede(b, "vaporescama:chifre_incandescente"), "a bancada pede o chifre");
+    }
 }

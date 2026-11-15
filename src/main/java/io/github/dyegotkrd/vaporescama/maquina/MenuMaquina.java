@@ -41,6 +41,11 @@ public class MenuMaquina extends AbstractContainerMenu {
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         FORNALHA(new Compartimento(56, 35, false, FornalhaBE.ENTRADA_ACEITA),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
+        /** Bancada de Dissecação (PLAN-0007): uma entrada e três saídas em coluna. */
+        BANCADA(new Compartimento(56, 35, false, io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE.ENTRADA_ACEITA),
+                new Compartimento(124, 17, true, MaquinaProcessoBE.SAIDA_ACEITA),
+                new Compartimento(124, 35, true, MaquinaProcessoBE.SAIDA_ACEITA),
+                new Compartimento(124, 53, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         CONVERSOR;
 
         public final Compartimento[] slots;

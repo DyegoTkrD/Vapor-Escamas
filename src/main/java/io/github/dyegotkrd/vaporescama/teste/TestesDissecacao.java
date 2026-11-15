@@ -1,0 +1,217 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE;
+import io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula;
+import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
+import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
+import io.github.dyegotkrd.vaporescama.maquina.MaquinaProcessoBE;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
+import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Bancada de Dissecação, carcaça e primeira glândula (PLAN-0007, Fase 1). */
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesDissecacao {
+    private TestesDissecacao() {}
+
+    private static final BlockPos BANCADA = new BlockPos(1, 1, 1);
+
+    private static RedeVapor rede(GameTestHelper a) {
+        return GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(BANCADA));
+    }
+
+    private static BancadaBE bancada(GameTestHelper a, ItemStack entrada) {
+        a.setBlock(BANCADA, Maquinas.BANCADA.get());
+        BancadaBE be = a.getBlockEntity(BANCADA);
+        be.itens().insertItem(MaquinaProcessoBE.ENTRADA, entrada, false);
+        return be;
+    }
+
+    private static void vaporNaFaixa(GameTestHelper a) {
+        rede(a).adicionar(10); // volume 2: pressão 5, dentro da faixa 2–9
+        a.onEachTick(() -> rede(a).adicionar(10 - rede(a).vapor()));
+    }
+
+    private static ItemStack carcaca() {
+        return new ItemStack(VaporEscama.CARCACA_DE_CALDRAX.get());
+    }
+
+    private static List<ItemStack> saidas(BancadaBE be) {
+        List<ItemStack> l = new ArrayList<>();
+        for (int i = 0; i < BancadaBE.SAIDAS; i++) {
+            l.add(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA + i));
+        }
+        return l;
+    }
+
+    private static int conta(List<ItemStack> pilhas, ItemStack item) {
+        return pilhas.stream().filter(p -> ItemStack.isSameItem(p, item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void bancadaSemVaporNaoDisseca(GameTestHelper a) {
+        BancadaBE be = bancada(a, carcaca());
+        a.runAfterDelay(40, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso sem vapor");
+            a.assertTrue(saidas(be).stream().allMatch(ItemStack::isEmpty), "saiu algo sem vapor");
+            a.assertBlockProperty(BANCADA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /** Com vapor na faixa, a carcaça vira o que a receita do JSON diz: glândula, escamas e óleo. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void bancadaComVaporDissecaACarcaca(GameTestHelper a) {
+        BancadaBE be = bancada(a, carcaca());
+        vaporNaFaixa(a);
+        ReceitaDissecacao receita = a.getLevel().getRecipeManager()
+                .byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao/caldrax")).orElseThrow().value() instanceof ReceitaDissecacao r
+                ? r : null;
+        a.assertTrue(receita != null, "receita da carcaça não carregou");
+        a.assertTrue(receita.resultados().stream().anyMatch(r -> r.is(Maquinas.GLANDULA_DE_PRESSAO.get())), "a carcaça não rende a glândula");
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "a carcaça ainda está na entrada");
+            for (ItemStack r : receita.resultados()) {
+                a.assertValueEqual(conta(saidas(be), r), r.getCount(), r.getItem().toString());
+            }
+        });
+    }
+
+    /** As três saídas ocupadas por outra coisa: o resultado não cabe, nada começa e o vapor fica. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void bancadaComSaidasCheiasNaoComeca(GameTestHelper a) {
+        BancadaBE be = bancada(a, carcaca());
+        var tela = (net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela();
+        for (int i = 0; i < BancadaBE.SAIDAS; i++) {
+            tela.setStackInSlot(MaquinaProcessoBE.SAIDA + i, new ItemStack(Items.STONE, 64));
+        }
+        rede(a).adicionar(10);
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso com as saídas cheias");
+            a.assertTrue(Math.abs(rede(a).vapor() - 10) < 1e-9, "gastou vapor sem trabalhar: " + rede(a).vapor());
+            a.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------ tier mínimo, num lote com receitas a mais
+
+    private static final String LOTE_TIER = "vaporescama_dissecacao_tier";
+    private static List<RecipeHolder<?>> receitasAntes;
+
+    /** Receita de tier 2 para a carne podre (só ela) e outra de tier 2 para a carcaça, que rende diamante. */
+    @BeforeBatch(batch = LOTE_TIER)
+    public static void receitasDeTier2(ServerLevel nivel) {
+        var receitas = nivel.getRecipeManager();
+        receitasAntes = List.copyOf(receitas.getRecipes());
+        List<RecipeHolder<?>> novas = new ArrayList<>(receitasAntes);
+        novas.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "teste_tier2_carne"),
+                new ReceitaDissecacao(Ingredient.of(Items.ROTTEN_FLESH), List.of(new ItemStack(Items.LEATHER)), 2)));
+        novas.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "teste_tier2_carcaca"),
+                new ReceitaDissecacao(Ingredient.of(VaporEscama.CARCACA_DE_CALDRAX.get()), List.of(new ItemStack(Items.DIAMOND)), 2)));
+        receitas.replaceRecipes(novas);
+    }
+
+    @AfterBatch(batch = LOTE_TIER)
+    public static void restaurarReceitas(ServerLevel nivel) {
+        nivel.getRecipeManager().replaceRecipes(receitasAntes);
+    }
+
+    /** A bancada de tier 1 ignora a receita de tier 2: a carne podre fica, a carcaça sai pela receita de tier 1. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300, batch = LOTE_TIER)
+    public static void receitaDeTier2EIgnorada(GameTestHelper a) {
+        BancadaBE be = bancada(a, new ItemStack(Items.ROTTEN_FLESH));
+        a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).is(Items.ROTTEN_FLESH), "a entrada recusou a carne (tem receita, de tier 2)");
+        vaporNaFaixa(a);
+        a.startSequence()
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    a.assertValueEqual(be.progresso(), 0, "progresso na receita de tier 2");
+                    var tela = (net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela();
+                    tela.setStackInSlot(MaquinaProcessoBE.ENTRADA, carcaca());
+                })
+                .thenWaitUntil(() -> a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "carcaça na entrada"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(conta(saidas(be), new ItemStack(Items.DIAMOND)), 0, "diamantes da receita de tier 2");
+                    a.assertTrue(conta(saidas(be), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get())) > 0, "sem a glândula da receita de tier 1");
+                })
+                .thenSucceed();
+    }
+
+    // ------------------------------------------------------------ drop e primeira glândula
+
+    private static ServerPlayer jogador(GameTestHelper a) {
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 pos = a.absoluteVec(new Vec3(4.5, 1, 8));
+        p.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        return p;
+    }
+
+    private static void matar(GameTestHelper a, ServerPlayer p) {
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        c.die(a.getLevel().damageSources().generic()); // kill() passaria pelo teto de dano
+    }
+
+    /** A primeira morte dá a glândula (glandula_primeira_morte) e a carcaça; a segunda, só a carcaça. Sem óleo direto. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 60)
+    public static void primeiraMorteDaAGlandulaESegundaNao(GameTestHelper a) {
+        ServerPlayer p = jogador(a);
+        int primeira = (int) DadosChefe.de(Caldrax.ID).orElseThrow().numero("glandula_primeira_morte");
+        a.assertTrue(primeira > 0, "glandula_primeira_morte desligada no JSON: o teste não prova nada");
+        a.assertFalse(MarcaGlandula.recebeu(p), "jogador novo já marcado");
+        matar(a, p);
+        a.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    var inv = p.getInventory();
+                    a.assertValueEqual(inv.countItem(Maquinas.GLANDULA_DE_PRESSAO.get()), primeira, "glândulas na primeira morte");
+                    a.assertValueEqual(inv.countItem(VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaças na primeira morte");
+                    a.assertValueEqual(inv.countItem(VaporEscama.OLEO_DE_CALDRAX.get()), 0, "óleo direto do drop");
+                    a.assertTrue(MarcaGlandula.recebeu(p), "a marca não ficou");
+                    matar(a, p);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    a.assertValueEqual(p.getInventory().countItem(Maquinas.GLANDULA_DE_PRESSAO.get()), primeira, "glândulas depois da segunda morte");
+                    a.assertValueEqual(p.getInventory().countItem(VaporEscama.CARCACA_DE_CALDRAX.get()), 2, "carcaças depois da segunda morte");
+                })
+                .thenSucceed();
+    }
+
+    /** A marca sobrevive à morte do jogador (copyOnDeath): renascido, não ganha outra glândula. */
+    @GameTest(template = "piso_9x9")
+    public static void marcaDaGlandulaSobreviveAMorteDoJogador(GameTestHelper a) {
+        ServerPlayer p = jogador(a);
+        p.setData(MarcaGlandula.RECEBIDA, true);
+        ServerPlayer renascido = a.getLevel().getServer().getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+        a.assertTrue(renascido != p, "o respawn devolveu o mesmo jogador: o teste não prova a cópia");
+        a.assertTrue(MarcaGlandula.recebeu(renascido), "a marca se perdeu na morte");
+        a.succeed();
+    }
+}

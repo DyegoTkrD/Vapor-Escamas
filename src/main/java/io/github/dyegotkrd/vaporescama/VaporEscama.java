@@ -47,6 +47,8 @@ public class VaporEscama {
     public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
     public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
     public static final DeferredItem<Item> OLEO_DE_CALDRAX = ITENS.registerSimpleItem("oleo_de_caldrax");
+    /** Cai do Caldrax; a Bancada de Dissecação tira dela a glândula, escamas e óleo (PLAN-0007). */
+    public static final DeferredItem<Item> CARCACA_DE_CALDRAX = ITENS.registerSimpleItem("carcaca_de_caldrax");
     /** Chama o Caldrax de volta ao covil (PLAN-0007). */
     public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_CALDRAX = ITENS.register("isca_de_caldrax",
             () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties()));
@@ -61,6 +63,7 @@ public class VaporEscama {
         });
         io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.iniciar();
         ENTIDADES.register(modBus);
+        io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.TIPOS.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::aoCalcularAtributos);
