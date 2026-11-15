@@ -35,6 +35,6 @@ public class TrituradorBE extends MaquinaProcessoBE<DadosMaquinas.Triturador> {
     @Override
     protected Optional<Receita> receita(Level nivel, ItemStack entrada, DadosMaquinas.Triturador d) {
         return nivel.getRecipeManager().getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(entrada), nivel)
-                .map(h -> new Receita(h.value().resultado(), d.duracao(), h.value().chanceExtra(), 0));
+                .map(h -> new Receita(h.id(), h.value().resultado(), d.duracao(), h.value().chanceExtra(), 0));
     }
 }

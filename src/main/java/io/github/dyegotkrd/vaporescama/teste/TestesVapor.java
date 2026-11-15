@@ -5,6 +5,7 @@ import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE;
 import io.github.dyegotkrd.vaporescama.maquina.ConversorBE;
 import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
+import io.github.dyegotkrd.vaporescama.maquina.MaquinaProcessoBE;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
 import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
@@ -444,7 +445,7 @@ public final class TestesVapor {
         a.setBlock(FORNALHA, Maquinas.FORNALHA.get());
         io.github.dyegotkrd.vaporescama.maquina.FornalhaBE be = a.getBlockEntity(FORNALHA);
         if (!entrada.isEmpty()) {
-            a.assertTrue(be.itens().insertItem(TrituradorBE.ENTRADA, entrada, false).isEmpty(), "a entrada recusou " + entrada);
+            a.assertTrue(be.itens().insertItem(MaquinaProcessoBE.ENTRADA, entrada, false).isEmpty(), "a entrada recusou " + entrada);
         }
         return be;
     }
@@ -464,8 +465,8 @@ public final class TestesVapor {
         var be = fornalha(a, new ItemStack(Items.RAW_IRON));
         vaporNaFaixa(a);
         a.succeedWhen(() -> {
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "sem lingote na saída");
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o minério devia ter saído da entrada");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "sem lingote na saída");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "o minério devia ter saído da entrada");
         });
     }
 
@@ -484,9 +485,9 @@ public final class TestesVapor {
     @GameTest(template = "piso_3x3")
     public static void fornalhaRecusaItemSemReceita(GameTestHelper a) {
         var be = fornalha(a, ItemStack.EMPTY);
-        ItemStack sobra = be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.DIRT), false);
+        ItemStack sobra = be.itens().insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.DIRT), false);
         a.assertTrue(sobra.is(Items.DIRT) && sobra.getCount() == 1, "terra entrou na fornalha");
-        a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "entrada devia continuar vazia");
+        a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "entrada devia continuar vazia");
         a.succeed();
     }
 
@@ -500,9 +501,9 @@ public final class TestesVapor {
         int esperado = (int) Math.round(receita / dadosFornalha().fatorVelocidade());
         a.assertTrue(esperado < receita, "o fator do JSON devia acelerar a fundição");
         vaporNaFaixa(a);
-        a.runAfterDelay(esperado - 2, () -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "pronto cedo demais"));
+        a.runAfterDelay(esperado - 2, () -> a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "pronto cedo demais"));
         a.runAfterDelay(esperado + 2, () -> {
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "não ficou pronto em " + esperado + " ticks");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "não ficou pronto em " + esperado + " ticks");
             a.succeed();
         });
     }
@@ -514,7 +515,7 @@ public final class TestesVapor {
         vaporNaFaixa(a);
         var caixa = new net.minecraft.world.phys.AABB(a.absolutePos(FORNALHA)).inflate(2);
         a.succeedWhen(() -> {
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GOLD_INGOT), "ainda sem lingote");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.GOLD_INGOT), "ainda sem lingote");
             int xp = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, caixa).stream()
                     .mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
             a.assertValueEqual(xp, 1, "experiência solta");
@@ -546,14 +547,14 @@ public final class TestesVapor {
         var be = fornalha(a, new ItemStack(Items.RAW_IRON));
         vaporNaFaixa(a);
         a.succeedWhen(() -> {
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "ainda sem lingote");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "ainda sem lingote");
             var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(FORNALHA), a.getLevel());
-            a.assertFalse(menu.slots.get(TrituradorBE.SAIDA).mayPlace(new ItemStack(Items.RAW_IRON)), "a saída aceitou item");
-            a.assertFalse(menu.slots.get(TrituradorBE.ENTRADA).mayPlace(new ItemStack(Items.DIRT)), "a entrada aceitou terra pela tela");
-            menu.quickMoveStack(jogador, TrituradorBE.SAIDA);
+            a.assertFalse(menu.slots.get(MaquinaProcessoBE.SAIDA).mayPlace(new ItemStack(Items.RAW_IRON)), "a saída aceitou item");
+            a.assertFalse(menu.slots.get(MaquinaProcessoBE.ENTRADA).mayPlace(new ItemStack(Items.DIRT)), "a entrada aceitou terra pela tela");
+            menu.quickMoveStack(jogador, MaquinaProcessoBE.SAIDA);
             a.assertTrue(jogador.getInventory().contains(new ItemStack(Items.IRON_INGOT)), "o lingote não foi para o jogador");
-            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "a saída devia esvaziar");
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "a saída devia esvaziar");
         });
     }
 
@@ -564,11 +565,162 @@ public final class TestesVapor {
         var itens = a.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                 a.absolutePos(FORNALHA), Direction.UP);
         a.assertTrue(itens != null, "a fornalha não expõe itens");
-        a.assertTrue(itens.insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.RAW_IRON, 3), false).isEmpty(), "o funil não pôs o minério");
-        a.assertTrue(itens.insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.DIRT), false).is(Items.DIRT), "o funil pôs terra");
-        a.assertTrue(itens.insertItem(TrituradorBE.SAIDA, new ItemStack(Items.RAW_IRON), false).is(Items.RAW_IRON), "o funil pôs na saída");
-        a.assertTrue(itens.extractItem(TrituradorBE.ENTRADA, 1, false).isEmpty(), "o funil tirou da entrada");
-        a.assertValueEqual(itens.getStackInSlot(TrituradorBE.ENTRADA).getCount(), 3, "minério na entrada");
+        a.assertTrue(itens.insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.RAW_IRON, 3), false).isEmpty(), "o funil não pôs o minério");
+        a.assertTrue(itens.insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.DIRT), false).is(Items.DIRT), "o funil pôs terra");
+        a.assertTrue(itens.insertItem(MaquinaProcessoBE.SAIDA, new ItemStack(Items.RAW_IRON), false).is(Items.RAW_IRON), "o funil pôs na saída");
+        a.assertTrue(itens.extractItem(MaquinaProcessoBE.ENTRADA, 1, false).isEmpty(), "o funil tirou da entrada");
+        a.assertValueEqual(itens.getStackInSlot(MaquinaProcessoBE.ENTRADA).getCount(), 3, "minério na entrada");
+        a.succeed();
+    }
+
+    /** Entrada ocupada por outro item: o clique com minério não põe nada e devolve a interação ao padrão (abre a tela). */
+    @GameTest(template = "piso_3x3")
+    public static void cliqueQueNaoEntraAbreATela(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.SAND));
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemStack mao = new ItemStack(Items.RAW_IRON, 5);
+        jogador.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, mao);
+        BlockPos abs = a.absolutePos(FORNALHA);
+        var alvo = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        var resultado = a.getLevel().getBlockState(abs).useItemOn(mao, a.getLevel(), jogador, net.minecraft.world.InteractionHand.MAIN_HAND, alvo);
+        a.assertValueEqual(resultado, net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION, "resultado do clique");
+        a.assertValueEqual(jogador.getMainHandItem().getCount(), 5, "minério na mão");
+        a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).is(Items.SAND), "a entrada mudou");
+        a.succeed();
+    }
+
+    /** Trocar o item da entrada no meio zera o progresso; o funil pondo mais do mesmo item não zera. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trocarAEntradaZeraOProgresso(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        vaporNaFaixa(a);
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(be.progresso() >= 10, "ainda sem progresso"))
+                .thenExecute(() -> {
+                    int antes = be.progresso();
+                    be.itens().insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.RAW_IRON), false);
+                    a.assertValueEqual(be.progresso(), antes, "mais do mesmo item zerou o progresso");
+                    ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela())
+                            .setStackInSlot(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.RAW_GOLD));
+                    a.assertValueEqual(be.progresso(), 0, "progresso depois de trocar o item");
+                })
+                .thenSucceed();
+    }
+
+    /** Ferro bruto dá 0,7: o primeiro não solta orbe, o segundo solta 1 e sobra 0,4, que sobrevive a salvar e carregar. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 400)
+    public static void fornalhaAcumulaXpFracionado(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON, 2));
+        vaporNaFaixa(a);
+        var caixa = new net.minecraft.world.phys.AABB(a.absolutePos(FORNALHA)).inflate(2);
+        java.util.function.IntSupplier xp = () -> a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, caixa)
+                .stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertValueEqual(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).getCount(), 1, "lingotes"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(xp.getAsInt(), 0, "orbe depois do primeiro ferro");
+                    a.assertTrue(Math.abs(be.experienciaGuardada() - 0.7f) < 1e-4, "fração guardada: " + be.experienciaGuardada());
+                })
+                .thenWaitUntil(() -> a.assertValueEqual(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).getCount(), 2, "lingotes"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(xp.getAsInt(), 1, "orbe depois do segundo ferro");
+                    a.assertTrue(Math.abs(be.experienciaGuardada() - 0.4f) < 1e-4, "fração guardada: " + be.experienciaGuardada());
+                    var registros = a.getLevel().registryAccess();
+                    var tag = be.saveWithoutMetadata(registros);
+                    be.loadWithComponents(new net.minecraft.nbt.CompoundTag(), registros);
+                    a.assertTrue(be.experienciaGuardada() == 0, "carregar vazio devia zerar");
+                    be.loadWithComponents(tag, registros);
+                    a.assertTrue(Math.abs(be.experienciaGuardada() - 0.4f) < 1e-4, "fração depois de carregar: " + be.experienciaGuardada());
+                })
+                .thenSucceed();
+    }
+
+    /** Saída cheia: não começa outro item nem gasta vapor. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void fornalhaComSaidaCheiaNaoComeca(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MaquinaProcessoBE.SAIDA, new ItemStack(Items.IRON_INGOT, 64));
+        rede(a, 1, 1, 1).adicionar(10);
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso com a saída cheia");
+            a.assertValueEqual(rede(a, 1, 1, 1).vapor(), 10.0, "vapor gasto com a saída cheia");
+            a.assertBlockProperty(FORNALHA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /** No estouro a fornalha quebra e solta a entrada, a saída e o próprio bloco. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void fornalhaEstouraESoltaOsItens(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON, 3));
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MaquinaProcessoBE.SAIDA, new ItemStack(Items.IRON_INGOT, 5));
+        rede(a, 1, 1, 1).adicionar(30); // volume 2: pressão 15, acima do estouro (12)
+        var caixa = new net.minecraft.world.phys.AABB(a.absolutePos(FORNALHA)).inflate(3);
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.FORNALHA.get(), FORNALHA);
+            var itens = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, caixa);
+            java.util.function.ToIntFunction<net.minecraft.world.item.Item> conta = item -> itens.stream()
+                    .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+            a.assertValueEqual(conta.applyAsInt(Items.RAW_IRON), 3, "minério solto");
+            a.assertValueEqual(conta.applyAsInt(Items.IRON_INGOT), 5, "lingotes soltos");
+            a.assertValueEqual(conta.applyAsInt(Maquinas.FORNALHA.get().asItem()), 1, "a própria fornalha");
+        });
+    }
+
+    private static final String LOTE_RECEITAS = "vaporescama_receitas";
+    private static java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> receitasAntes;
+
+    @AfterBatch(batch = LOTE_RECEITAS)
+    public static void restaurarReceitas(ServerLevel nivel) {
+        if (receitasAntes != null) {
+            nivel.getRecipeManager().replaceRecipes(receitasAntes);
+        }
+    }
+
+    /** A receita do item some (/reload de um pacote de dados): a fornalha nota, zera o progresso e para. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200, batch = LOTE_RECEITAS)
+    public static void receitaRemovidaZeraOProgresso(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        vaporNaFaixa(a);
+        var receitas = a.getLevel().getRecipeManager();
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(be.progresso() >= 10, "ainda sem progresso"))
+                .thenExecute(() -> {
+                    receitasAntes = java.util.List.copyOf(receitas.getRecipes());
+                    var id = receitas.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                            new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON)), a.getLevel()).orElseThrow().id();
+                    receitas.replaceRecipes(receitasAntes.stream().filter(h -> !h.id().equals(id)).toList());
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    a.assertValueEqual(be.progresso(), 0, "progresso depois de a receita sumir");
+                    a.assertBlockProperty(FORNALHA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+                })
+                .thenSucceed();
+    }
+
+    private static final String LOTE_DADOS_TANQUE = "vaporescama_dados_tanque";
+
+    @AfterBatch(batch = LOTE_DADOS_TANQUE)
+    public static void restaurarDadosTanque(ServerLevel nivel) {
+        DadosMaquinas.carregar(arquivosDoMod(nivel));
+    }
+
+    /** Nova carga com outro volume de tanque (como o /reload): o tanque já posto ganha o volume novo, com o vapor mantido. */
+    @GameTest(template = "piso_3x3", batch = LOTE_DADOS_TANQUE)
+    public static void tanqueGanhaVolumeNovoNoReload(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        a.setBlock(1, 1, 1, Maquinas.TANQUE.get());
+        rede(a, 0, 1, 1).adicionar(17);
+        var arquivos = arquivosDoMod(a.getLevel());
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "tanque_vapor");
+        var tanque = arquivos.get(id).getAsJsonObject().deepCopy();
+        double novo = tanque.get("volume").getAsDouble() * 2;
+        tanque.addProperty("volume", novo);
+        arquivos.put(id, tanque);
+        DadosMaquinas.carregar(arquivos);
+        a.assertTrue(Math.abs(rede(a, 0, 1, 1).volume() - (volume("tubo") + novo)) < 1e-9, "volume depois da carga: " + rede(a, 0, 1, 1).volume());
+        a.assertValueEqual(rede(a, 0, 1, 1).vapor(), 17.0, "vapor depois da carga");
         a.succeed();
     }
 }

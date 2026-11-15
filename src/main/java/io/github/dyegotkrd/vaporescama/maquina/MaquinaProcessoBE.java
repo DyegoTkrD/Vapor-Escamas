@@ -5,6 +5,7 @@ import io.github.dyegotkrd.vaporescama.vapor.FaixaTrabalho;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,8 +28,8 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     /** A saída guarda o que o processo puser; o jogador não põe nada nela (a tela barra pelo {@code saida}). */
     public static final BiPredicate<Level, ItemStack> SAIDA_ACEITA = (nivel, item) -> true;
 
-    /** O que um item da entrada vira: resultado, ticks de trabalho, chance de um a mais e experiência. */
-    public record Receita(ItemStack resultado, int duracao, float chanceExtra, float experiencia) {}
+    /** O que um item da entrada vira: a receita de onde veio, resultado, ticks de trabalho, chance de um a mais e experiência. */
+    public record Receita(ResourceLocation id, ItemStack resultado, int duracao, float chanceExtra, float experiencia) {}
 
     private final BiPredicate<Level, ItemStack> entradaAceita;
     protected final ItemStackHandler interno = new ItemStackHandler(2) {
@@ -39,6 +40,9 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
 
         @Override
         protected void onContentsChanged(int slot) {
+            if (slot == ENTRADA) {
+                entradaMudou();
+            }
             setChanged();
         }
     };
@@ -56,6 +60,11 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
         public boolean isItemValid(int slot, ItemStack item) { return slot == ENTRADA && interno.isItemValid(slot, item); }
     };
     private int progresso;
+    /** O item a que o progresso pertence (um só, sem contar a pilha): outro item na entrada zera o progresso. */
+    private ItemStack itemDoProgresso = ItemStack.EMPTY;
+    /** Receita do item da entrada, resolvida uma vez até a entrada, o dado ou a receita mudar; nula se não resolvida. */
+    private Receita guardada;
+    private D dadosDaGuardada;
 
     protected MaquinaProcessoBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados,
                                 BiPredicate<Level, ItemStack> entradaAceita) {
@@ -80,6 +89,32 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
         return interno;
     }
 
+    /** Outro item na entrada (troca, ou a pilha acabou): o progresso era do item anterior. O mesmo item a mais não zera. */
+    private void entradaMudou() {
+        ItemStack atual = interno.getStackInSlot(ENTRADA);
+        if (!ItemStack.isSameItemSameComponents(atual, itemDoProgresso)) {
+            itemDoProgresso = atual.copyWithCount(1);
+            progresso = 0;
+            guardada = null;
+        }
+    }
+
+    /**
+     * Receita do item da entrada, buscada uma vez e guardada. Busca de novo quando o item muda, quando o dado da
+     * máquina muda (a duração depende dele) ou quando a receita guardada deixa de existir (/reload das receitas).
+     */
+    private Optional<Receita> receitaAtual(Level nivel, D d) {
+        ItemStack entrada = interno.getStackInSlot(ENTRADA);
+        if (entrada.isEmpty()) {
+            return Optional.empty();
+        }
+        if (guardada == null || dadosDaGuardada != d || nivel.getRecipeManager().byKey(guardada.id()).isEmpty()) {
+            guardada = receita(nivel, entrada, d).orElse(null);
+            dadosDaGuardada = d;
+        }
+        return Optional.ofNullable(guardada);
+    }
+
     public boolean aceitaNaEntrada(ItemStack item) {
         return entradaAceita.test(level, item);
     }
@@ -92,19 +127,14 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     protected int numeroProprio(int i) {
         return switch (i) {
             case MenuMaquina.PROGRESSO -> progresso;
-            case MenuMaquina.DURACAO -> {
-                ItemStack entrada = interno.getStackInSlot(ENTRADA);
-                yield entrada.isEmpty() || level == null ? 0
-                        : dados().flatMap(d -> receita(level, entrada, d)).map(Receita::duracao).orElse(0);
-            }
+            case MenuMaquina.DURACAO -> guardada == null || interno.getStackInSlot(ENTRADA).isEmpty() ? 0 : guardada.duracao();
             default -> 0;
         };
     }
 
     @Override
     protected boolean trabalhar(Level nivel, BlockPos pos, D d, FaixaTrabalho.Estado situacao) {
-        ItemStack entrada = interno.getStackInSlot(ENTRADA);
-        Optional<Receita> receita = entrada.isEmpty() ? Optional.empty() : receita(nivel, entrada, d);
+        Optional<Receita> receita = receitaAtual(nivel, d);
         boolean trabalhando = false;
         if (receita.isPresent() && situacao != FaixaTrabalho.Estado.PARADA) {
             Receita r = receita.get();
@@ -146,6 +176,8 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registros) {
         super.loadAdditional(tag, registros);
         interno.deserializeNBT(registros, tag.getCompound("itens"));
+        itemDoProgresso = interno.getStackInSlot(ENTRADA).copyWithCount(1);
+        guardada = null;
         progresso = tag.getInt("progresso");
     }
 }
