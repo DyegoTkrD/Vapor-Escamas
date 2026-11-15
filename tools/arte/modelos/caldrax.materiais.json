@@ -1,0 +1,32 @@
+{
+  "padrao": "escama",
+  "ossos": {
+    "corpo.down": "ventre",
+    "corpo#2": "ventre",
+    "pescoco.down": "ventre",
+    "mandibula.down": "ventre",
+    "placas": "brasa",
+    "valvulas": "latao",
+    "cabeca#2": "olho",
+    "cabeca#3": "olho",
+    "mandibula#1": "dente",
+    "mandibula#2": "dente",
+    "chifre": "parte",
+    "chifre_toco": "parte",
+    "cauda_meio": "parte",
+    "cauda_ponta": "parte",
+    "cauda_ponta#1": "brasa",
+    "cauda_ponta#2": "brasa",
+    "cauda_toco": "parte",
+    "asa_ante_esq#1": "couro",
+    "asa_ante_dir#1": "couro",
+    "asa_ante_esq#2": "dente",
+    "asa_ante_dir#2": "dente",
+    "canela_esq#2": "dente",
+    "canela_esq#3": "dente",
+    "canela_dir#2": "dente",
+    "canela_dir#3": "dente"
+  },
+  "partes": {"chifre": ["chifre"], "cauda": ["cauda_meio", "cauda_ponta"]},
+  "estagios": 2
+}

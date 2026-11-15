@@ -4,7 +4,7 @@
 
 `modelo.materiais.json`:
     {"padrao": "escama",
-     "ossos": {"chifre": "parte", "ventre": "ventre", "corpo.down": "ventre"},
+     "ossos": {"chifre": "parte", "corpo.down": "ventre", "cabeca#2": "olho"},
      "partes": {"chifre": ["chifre"], "cauda": ["cauda", "cauda_ponta"]},
      "estagios": 2}
 
@@ -67,9 +67,13 @@ def auto_uv(caminho: Path) -> None:
     caminho.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _material(config: dict, osso: str, face: str) -> str:
+def _material(config: dict, osso: str, ci: int, face: str) -> str:
+    """Do mais específico ao mais geral: osso#cubo.face, osso#cubo, osso.face, osso, padrão."""
     ossos = config.get("ossos", {})
-    return ossos.get(f"{osso}.{face}", ossos.get(osso, config.get("padrao", "escama")))
+    for chave in (f"{osso}#{ci}.{face}", f"{osso}#{ci}", f"{osso}.{face}", osso):
+        if chave in ossos:
+            return ossos[chave]
+    return config.get("padrao", "escama")
 
 
 def _regioes(modelo: geo.Modelo):
@@ -104,7 +108,7 @@ def pintar(modelo: geo.Modelo, config: dict) -> tuple[Image.Image, Image.Image |
     brilho = Image.new("RGBA", tex.size, (0, 0, 0, 0))
     acendeu = False
     for nome, ci, face, (x, y, w, h) in _regioes(modelo):
-        mat = _material(config, nome, face)
+        mat = _material(config, nome, ci, face)
         grade = materiais.face(mat, w, h, nome, str(ci), face)
         for j in range(h):
             for i in range(w):
@@ -145,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     modelo = geo.ler_modelo(a.modelo)
     config = json.loads(a.config.read_text(encoding="utf-8"))
     desconhecidos = {m for m in [config.get("padrao", "escama"), *config.get("ossos", {}).values()] if m not in materiais.MATERIAIS}
-    sem_osso = {k.split(".")[0] for k in config.get("ossos", {})} - set(modelo.ossos)
+    sem_osso = {k.split(".")[0].split("#")[0] for k in config.get("ossos", {})} - set(modelo.ossos)
     if desconhecidos or sem_osso:
         print(f"pintar: material desconhecido {sorted(desconhecidos)}; osso inexistente {sorted(sem_osso)}", file=sys.stderr)
         return 2

@@ -7,7 +7,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-/** Geração de dados (runData): idiomas e modelos de item. */
+/** Geração de dados (runData): idiomas e modelos de item. Entrada nova: uma linha em cada idioma. */
 public final class Dados {
     private Dados() {}
 
@@ -15,10 +15,8 @@ public final class Dados {
         PackOutput saida = event.getGenerator().getPackOutput();
         ExistingFileHelper existentes = event.getExistingFileHelper();
         event.getGenerator().addProvider(event.includeClient(), new Modelos(saida, existentes));
-        event.getGenerator().addProvider(event.includeClient(), new Idioma(saida, "pt_br",
-                "Boneco de teste", "Ovo gerador de boneco de teste"));
-        event.getGenerator().addProvider(event.includeClient(), new Idioma(saida, "en_us",
-                "Test Dummy", "Test Dummy Spawn Egg"));
+        event.getGenerator().addProvider(event.includeClient(), new PtBr(saida));
+        event.getGenerator().addProvider(event.includeClient(), new EnUs(saida));
     }
 
     private static final class Modelos extends ItemModelProvider {
@@ -28,24 +26,40 @@ public final class Dados {
 
         @Override
         protected void registerModels() {
-            withExistingParent(VaporEscama.OVO_BONECO_TESTE.getId().getPath(), mcLoc("item/template_spawn_egg"));
+            ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
+            ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
+        }
+
+        private void ovo(String nome) {
+            withExistingParent(nome, mcLoc("item/template_spawn_egg"));
         }
     }
 
-    private static final class Idioma extends LanguageProvider {
-        private final String boneco;
-        private final String ovo;
-
-        Idioma(PackOutput saida, String local, String boneco, String ovo) {
-            super(saida, VaporEscama.MODID, local);
-            this.boneco = boneco;
-            this.ovo = ovo;
+    private static final class PtBr extends LanguageProvider {
+        PtBr(PackOutput saida) {
+            super(saida, VaporEscama.MODID, "pt_br");
         }
 
         @Override
         protected void addTranslations() {
-            add(VaporEscama.BONECO_TESTE.get(), boneco);
-            add(VaporEscama.OVO_BONECO_TESTE.get(), ovo);
+            add(VaporEscama.BONECO_TESTE.get(), "Boneco de teste");
+            add(VaporEscama.OVO_BONECO_TESTE.get(), "Ovo gerador de boneco de teste");
+            add(VaporEscama.CALDRAX.get(), "Caldrax");
+            add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
+        }
+    }
+
+    private static final class EnUs extends LanguageProvider {
+        EnUs(PackOutput saida) {
+            super(saida, VaporEscama.MODID, "en_us");
+        }
+
+        @Override
+        protected void addTranslations() {
+            add(VaporEscama.BONECO_TESTE.get(), "Test Dummy");
+            add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
+            add(VaporEscama.CALDRAX.get(), "Caldrax");
+            add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
         }
     }
 }

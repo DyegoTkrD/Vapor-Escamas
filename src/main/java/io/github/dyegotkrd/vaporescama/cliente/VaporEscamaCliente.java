@@ -19,5 +19,6 @@ public class VaporEscamaCliente {
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(VaporEscama.BONECO_TESTE.get(), ctx -> new GeoEntityRenderer<BonecoTeste>(ctx,
                 new DefaultedEntityGeoModel<>(VaporEscama.BONECO_TESTE.getId())));
+        event.registerEntityRenderer(VaporEscama.CALDRAX.get(), RenderizadorCaldrax::new);
     }
 }

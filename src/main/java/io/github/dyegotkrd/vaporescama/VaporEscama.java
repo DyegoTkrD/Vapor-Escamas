@@ -2,6 +2,7 @@ package io.github.dyegotkrd.vaporescama;
 
 import io.github.dyegotkrd.vaporescama.dados.Dados;
 import io.github.dyegotkrd.vaporescama.entidade.BonecoTeste;
+import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -29,21 +31,30 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_BONECO_TESTE = ITENS.register(BonecoTeste.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(BONECO_TESTE, 0xB5832F, 0x3A2A1C, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Caldrax>> CALDRAX = ENTIDADES.register(Caldrax.ID,
+            () -> EntityType.Builder.of(Caldrax::new, MobCategory.MONSTER).sized(3.0f, 2.5f).build(Caldrax.ID));
+
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_CALDRAX = ITENS.register(Caldrax.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(CALDRAX, 0x4A3F3C, 0xFF7A1A, new Item.Properties()));
+
     public VaporEscama(IEventBus modBus) {
         ENTIDADES.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(VaporEscama::atributos);
         modBus.addListener(VaporEscama::abaCriativa);
         modBus.addListener(Dados::gerar);
+        NeoForge.EVENT_BUS.addListener(Comandos::registrar);
     }
 
     private static void atributos(EntityAttributeCreationEvent event) {
         event.put(BONECO_TESTE.get(), BonecoTeste.atributos().build());
+        event.put(CALDRAX.get(), Caldrax.atributos().build());
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(OVO_BONECO_TESTE);
+            event.accept(OVO_CALDRAX);
         }
     }
 }

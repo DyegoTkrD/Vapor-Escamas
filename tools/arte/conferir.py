@@ -98,11 +98,15 @@ def desenhar(modelo: geo.Modelo, textura: Image.Image, poses, yaw: float, pitch:
     return img
 
 
-def conferir(modelo_p: Path, textura_p: Path, anim_p: Path | None, nome: str | None, tempos: list[float]) -> Image.Image:
+def conferir(modelo_p: Path, textura_p: Path, anim_p: Path | None, nome: str | None, tempos: list[float],
+             tocos: bool = False) -> Image.Image:
     for p in (modelo_p, textura_p, anim_p):
         if p is not None and not p.is_file():
             raise FileNotFoundError(f"arquivo não encontrado: {p}")
     modelo = geo.ler_modelo(modelo_p)
+    if not tocos:
+        # Tocos só aparecem quando a parte quebra; o jogo os esconde por código.
+        modelo.ossos = {n: o for n, o in modelo.ossos.items() if not n.endswith("_toco")}
     textura = Image.open(textura_p).convert("RGBA")
     if textura.size != (modelo.largura_textura, modelo.altura_textura):
         raise ValueError(f"textura {textura.size} difere do modelo ({modelo.largura_textura}, {modelo.altura_textura})")
@@ -130,12 +134,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--anim", type=Path)
     ap.add_argument("--nome")
     ap.add_argument("--t", type=float, action="append", default=[])
+    ap.add_argument("--tocos", action="store_true", help="mostra os ossos *_toco (parte quebrada)")
     ap.add_argument("-o", "--saida", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.anim is not None and a.nome is None:
         ap.error("--anim exige --nome")
     try:
-        folha = conferir(a.modelo, a.textura, a.anim, a.nome, a.t)
+        folha = conferir(a.modelo, a.textura, a.anim, a.nome, a.t, a.tocos)
     except (FileNotFoundError, ValueError, KeyError) as e:
         print(f"conferir: {e}", file=sys.stderr)
         return 2

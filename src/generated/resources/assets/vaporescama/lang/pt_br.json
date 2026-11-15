@@ -1,4 +1,6 @@
 {
   "entity.vaporescama.boneco_teste": "Boneco de teste",
-  "item.vaporescama.boneco_teste_spawn_egg": "Ovo gerador de boneco de teste"
+  "entity.vaporescama.caldrax": "Caldrax",
+  "item.vaporescama.boneco_teste_spawn_egg": "Ovo gerador de boneco de teste",
+  "item.vaporescama.caldrax_spawn_egg": "Ovo gerador de Caldrax"
 }

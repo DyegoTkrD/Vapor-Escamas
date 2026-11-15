@@ -73,10 +73,12 @@ def _escama(rampa: str, w: int, h: int, rng: random.Random) -> Grade:
         desloc = 2 if linha % 2 else 0
         for x in range(w):
             dx = (x + desloc) % 4
-            if dy == 2 or dx == 3:
-                g[y][x] = sombra
-            elif dy == 0 and dx in (1, 2):
+            # Arco de escama: luz no topo, sombra só nas pontas de baixo; em fileiras desencontradas vira
+            # zigue-zague, e não a linha contínua de um tijolo.
+            if dy == 0 and dx in (1, 2):
                 g[y][x] = luz
+            elif dy == 2 and dx in (0, 3):
+                g[y][x] = sombra
     return g
 
 

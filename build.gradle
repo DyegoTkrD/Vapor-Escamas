@@ -111,6 +111,12 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Testes JUnit enxergam as classes do jogo (constantes de entidade, Gson); sem isto só compilam Java puro.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.

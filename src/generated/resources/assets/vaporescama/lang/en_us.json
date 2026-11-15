@@ -1,4 +1,6 @@
 {
   "entity.vaporescama.boneco_teste": "Test Dummy",
-  "item.vaporescama.boneco_teste_spawn_egg": "Test Dummy Spawn Egg"
+  "entity.vaporescama.caldrax": "Caldrax",
+  "item.vaporescama.boneco_teste_spawn_egg": "Test Dummy Spawn Egg",
+  "item.vaporescama.caldrax_spawn_egg": "Caldrax Spawn Egg"
 }
