@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "tag": "c:raw_materials/orichalcum" },
+  "resultado": { "id": "vaporescama:orichalcum_dust", "count": 2 }
+}

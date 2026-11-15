@@ -9,6 +9,8 @@
     "vaporescama:fornalha_vapor",
     "vaporescama:tanque_vapor",
     "vaporescama:bancada_de_dissecacao",
-    "vaporescama:respiradouro"
+    "vaporescama:respiradouro",
+    "vaporescama:orichalcum_ore",
+    "vaporescama:deepslate_orichalcum_ore"
   ]
 }

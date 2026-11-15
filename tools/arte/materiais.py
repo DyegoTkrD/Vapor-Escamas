@@ -29,6 +29,9 @@ RAMPAS = {
     "ventre": ("#A3836A", "#8A6A55", "#6A4E46"),
     # Parte quebrável: um tom mais claro que o corpo.
     "parte": ("#857462", "#66574C", "#4A3F3C"),
+    # Fundo dos minérios (PLAN-0008): próximas da pedra e da ardósia do jogo base, sem copiar a textura dele.
+    "pedra": ("#908F8C", "#7E7E80", "#66666C"),
+    "ardosia": ("#67666A", "#4F4F53", "#34343B"),
 }
 FULIGEM = hexa("#1C1A19")
 BRASA = (hexa("#C23A0E"), hexa("#FF7A1A"), hexa("#FFD27A"))
@@ -115,6 +118,31 @@ def _brasa(w: int, h: int) -> Grade:
     return g
 
 
+def _pedra(w: int, h: int, rng: random.Random) -> Grade:
+    """Pedra: manchas curtas de luz e sombra, deitadas, sem padrão que se repita."""
+    luz, base, sombra = (hexa(c) for c in RAMPAS["pedra"])
+    g = _vazia(w, h, base)
+    for _ in range(max(1, (w * h) // 12)):
+        x, y, cor = rng.randrange(w), rng.randrange(h), rng.choice((luz, sombra, sombra))
+        for dx in range(rng.choice((1, 2, 3))):
+            g[y][(x + dx) % w] = cor
+    return g
+
+
+def _ardosia(w: int, h: int, rng: random.Random) -> Grade:
+    """Ardósia: estratos deitados (veios longos de sombra), com luz rala em cima de cada um."""
+    luz, base, sombra = (hexa(c) for c in RAMPAS["ardosia"])
+    g = _vazia(w, h, base)
+    for y in range(h):
+        if rng.random() < 0.45:
+            x0, n = rng.randrange(w), rng.randrange(3, max(4, w - 2))
+            for dx in range(n):
+                g[y][(x0 + dx) % w] = sombra
+                if y > 0 and rng.random() < 0.3 and g[y - 1][(x0 + dx) % w] == base:
+                    g[y - 1][(x0 + dx) % w] = luz
+    return g
+
+
 def face(material: str, w: int, h: int, *chave: str) -> Grade:
     rng = semente(material, *chave)
     if material in ("latao", "cobre", "ferro"):
@@ -127,6 +155,10 @@ def face(material: str, w: int, h: int, *chave: str) -> Grade:
         return _couro(w, h, rng)
     if material == "parte":
         return _parte(w, h)
+    if material == "pedra":
+        return _pedra(w, h, rng)
+    if material == "ardosia":
+        return _ardosia(w, h, rng)
     if material == "brasa":
         return _brasa(w, h)
     if material == "olho":
@@ -139,4 +171,4 @@ def face(material: str, w: int, h: int, *chave: str) -> Grade:
     raise KeyError(f"material desconhecido: {material}")
 
 
-MATERIAIS = ("latao", "cobre", "ferro", "escama", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem")
+MATERIAIS = ("latao", "cobre", "ferro", "escama", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem", "pedra", "ardosia")

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "orichalcum_ingot",
+  "ingredient": { "tag": "c:raw_materials/orichalcum" },
+  "result": { "id": "vaporescama:orichalcum_ingot" }
+}

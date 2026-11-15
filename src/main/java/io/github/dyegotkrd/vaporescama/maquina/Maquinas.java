@@ -103,6 +103,7 @@ public final class Maquinas {
                 saida.accept(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
+                io.github.dyegotkrd.vaporescama.mundo.Minerios.ITENS.getEntries().forEach(i -> saida.accept(i.get()));
             }).build());
 
     public static void registrar(IEventBus modBus) {

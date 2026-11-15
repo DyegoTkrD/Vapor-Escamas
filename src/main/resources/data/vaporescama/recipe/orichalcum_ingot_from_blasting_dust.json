@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "group": "orichalcum_ingot",
+  "ingredient": { "tag": "c:dusts/orichalcum" },
+  "result": { "id": "vaporescama:orichalcum_ingot" }
+}

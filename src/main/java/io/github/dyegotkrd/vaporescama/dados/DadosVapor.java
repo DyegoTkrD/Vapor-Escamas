@@ -7,6 +7,7 @@ import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.ManometroBlock;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.maquina.ValvulaBlock;
+import io.github.dyegotkrd.vaporescama.mundo.Minerios;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -17,6 +18,11 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -46,7 +52,8 @@ final class DadosVapor {
         gerador.addProvider(event.includeClient(), new Estados(saida, event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new LootTableProvider(saida, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK)), registros));
-        gerador.addProvider(event.includeServer(), new Ferramentas(saida, registros, event.getExistingFileHelper()));
+        Ferramentas ferramentas = gerador.addProvider(event.includeServer(), new Ferramentas(saida, registros, event.getExistingFileHelper()));
+        gerador.addProvider(event.includeServer(), new TagsItens(saida, registros, ferramentas.contentsGetter(), event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new Receitas(saida, registros));
     }
 
@@ -66,6 +73,7 @@ final class DadosVapor {
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
             simpleBlockWithItem(Maquinas.TANQUE.get(), cubeAll(Maquinas.TANQUE.get()));
+            Minerios.BLOCOS.getEntries().forEach(b -> simpleBlockWithItem(b.get(), cubeAll(b.get())));
 
             getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
                 int p = e.getValue(ManometroBlock.PONTEIRO);
@@ -95,6 +103,9 @@ final class DadosVapor {
             simpleBlockItem(Maquinas.TUBO.get(), centro);
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
+            itemModels().basicItem(Minerios.ORICALCO_BRUTO.get());
+            itemModels().basicItem(Minerios.ORICALCO_PO.get());
+            itemModels().basicItem(Minerios.ORICALCO_LINGOTE.get());
         }
 
         private void porEstado(Block bloco, String nome) {
@@ -115,11 +126,15 @@ final class DadosVapor {
         protected void generate() {
             Maquinas.TODOS.forEach(b -> dropSelf(b.get()));
             dropSelf(EstruturaCovil.RESPIRADOURO.get()); // o núcleo do covil não tem drop (noLootTable)
+            // fortuna e toque de seda, como o minério de ferro
+            add(Minerios.ORICALCO.get(), b -> createOreDrop(b, Minerios.ORICALCO_BRUTO.get()));
+            add(Minerios.ORICALCO_ARDOSIA.get(), b -> createOreDrop(b, Minerios.ORICALCO_BRUTO.get()));
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
-            return Maquinas.BLOCOS.getEntries().stream().map(h -> (Block) h.get()).toList();
+            return java.util.stream.Stream.concat(Maquinas.BLOCOS.getEntries().stream(), Minerios.BLOCOS.getEntries().stream())
+                    .map(h -> (Block) h.get()).toList();
         }
     }
 
@@ -134,6 +149,43 @@ final class DadosVapor {
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(todos);
             tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
+
+            TagKey<Block> oricalco = net.minecraft.tags.BlockTags.create(c("ores/orichalcum"));
+            tag(oricalco).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
+            tag(Tags.Blocks.ORES).addTag(oricalco);
+            tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(Minerios.ORICALCO.get());
+            tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(Minerios.ORICALCO_ARDOSIA.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
+            tag(BlockTags.NEEDS_STONE_TOOL).add(Minerios.ORICALCO.get(), Minerios.ORICALCO_ARDOSIA.get());
+        }
+    }
+
+    static ResourceLocation c(String caminho) {
+        return ResourceLocation.fromNamespaceAndPath("c", caminho);
+    }
+
+    /** Tags de item dos minérios: cópia das de bloco (c:ores/*) mais bruto, pó e lingote, cada uma dentro da tag-pai. */
+    private static final class TagsItens extends ItemTagsProvider {
+        TagsItens(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros,
+                  CompletableFuture<net.minecraft.data.tags.TagsProvider.TagLookup<Block>> blocos, ExistingFileHelper existentes) {
+            super(saida, registros, blocos, VaporEscama.MODID, existentes);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider registros) {
+            copy(net.minecraft.tags.BlockTags.create(c("ores/orichalcum")), ItemTags.create(c("ores/orichalcum")));
+            copy(Tags.Blocks.ORES, Tags.Items.ORES);
+            copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
+            copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
+            filha(Tags.Items.RAW_MATERIALS, "raw_materials/orichalcum", Minerios.ORICALCO_BRUTO.get());
+            filha(Tags.Items.DUSTS, "dusts/orichalcum", Minerios.ORICALCO_PO.get());
+            filha(Tags.Items.INGOTS, "ingots/orichalcum", Minerios.ORICALCO_LINGOTE.get());
+        }
+
+        private void filha(TagKey<Item> pai, String caminho, Item item) {
+            TagKey<Item> t = ItemTags.create(c(caminho));
+            tag(t).add(item);
+            tag(pai).addTag(t);
         }
     }
 
