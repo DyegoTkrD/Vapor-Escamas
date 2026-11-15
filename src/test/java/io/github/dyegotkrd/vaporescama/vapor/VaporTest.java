@@ -1,0 +1,87 @@
+package io.github.dyegotkrd.vaporescama.vapor;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class VaporTest {
+    private static final double E = 1e-9;
+
+    @Test
+    void pressaoEVaporDivididoPeloVolume() {
+        assertEquals(2.5, new RedeVapor(4, 10).pressao(), E);
+        assertEquals(0, new RedeVapor(0, 10).pressao(), E);
+    }
+
+    @Test
+    void fundirConservaVaporEVolume() {
+        RedeVapor r = RedeVapor.fundir(List.of(new RedeVapor(2, 10), new RedeVapor(6, 2)));
+        assertEquals(8, r.volume(), E);
+        assertEquals(12, r.vapor(), E);
+        assertEquals(1.5, r.pressao(), E);
+    }
+
+    @Test
+    void dividirRepartePeloVolumeEMantemAPressao() {
+        List<RedeVapor> partes = new RedeVapor(8, 16).dividir(List.of(2.0, 6.0));
+        assertEquals(4, partes.get(0).vapor(), E);
+        assertEquals(12, partes.get(1).vapor(), E);
+        assertEquals(2, partes.get(0).pressao(), E);
+        assertEquals(2, partes.get(1).pressao(), E);
+    }
+
+    @Test
+    void retirarNaoPassaDoQueExiste() {
+        RedeVapor r = new RedeVapor(1, 3);
+        assertEquals(3, r.retirar(5), E);
+        assertEquals(0, r.vapor(), E);
+    }
+
+    @Test
+    void valvulaSeguraAPressaoNoLimite() {
+        RedeVapor r = new RedeVapor(4, 40);
+        assertEquals(20, r.aliviarAcima(5), E);
+        assertEquals(5, r.pressao(), E);
+        assertEquals(0, r.aliviarAcima(5), E);
+    }
+
+    @Test
+    void faixaNasBordas() {
+        FaixaTrabalho f = new FaixaTrabalho(1, 4, 6);
+        assertEquals(FaixaTrabalho.Estado.PARADA, f.estado(0.99));
+        assertEquals(FaixaTrabalho.Estado.FUNCIONANDO, f.estado(1));
+        assertEquals(FaixaTrabalho.Estado.FUNCIONANDO, f.estado(4));
+        assertEquals(FaixaTrabalho.Estado.VAZANDO, f.estado(4.01));
+        assertEquals(FaixaTrabalho.Estado.ESTOURO, f.estado(6));
+        assertThrows(IllegalArgumentException.class, () -> new FaixaTrabalho(5, 4, 6));
+    }
+
+    @Test
+    void caldeiraSemCombustivelEsfria() {
+        SimCaldeira c = new SimCaldeira(2, 1, 10, 4);
+        c.abastecer(5);
+        for (int i = 0; i < 5; i++) {
+            c.tick();
+        }
+        assertEquals(10, c.calor(), E);
+        assertEquals(3.6, c.tick(), E); // sem combustível: calor 9 de 10, produção 4 * 0.9
+        assertEquals(9, c.calor(), E);
+    }
+
+    @Test
+    void caldeiraComValvulaNaoPassaDoLimite() {
+        SimCaldeira c = new SimCaldeira(5, 1, 100, 10);
+        c.abastecer(10_000);
+        RedeVapor rede = new RedeVapor(10, 0);
+        for (int i = 0; i < 1_000; i++) {
+            rede.adicionar(c.tick());
+            rede.aliviarAcima(3);
+            assertTrue(rede.pressao() <= 3 + E);
+        }
+        assertEquals(3, rede.pressao(), E);
+    }
+}
