@@ -1,0 +1,108 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.ConfigServidor;
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE;
+import io.github.dyegotkrd.vaporescama.maquina.ConversorBE;
+import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
+import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
+import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesVapor {
+    private TestesVapor() {}
+
+    private static RedeVapor rede(GameTestHelper a, int x, int y, int z) {
+        return GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(new BlockPos(x, y, z)));
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void tubosSeparadosLigamEDesligam(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        a.setBlock(2, 1, 1, Maquinas.TUBO.get());
+        a.assertTrue(rede(a, 0, 1, 1) != rede(a, 2, 1, 1), "tubos separados deviam ser redes diferentes");
+        rede(a, 0, 1, 1).adicionar(10);
+        a.setBlock(1, 1, 1, Maquinas.TUBO.get());
+        a.assertTrue(rede(a, 0, 1, 1) == rede(a, 2, 1, 1), "ligar pelo meio devia fundir");
+        a.assertValueEqual(rede(a, 0, 1, 1).vapor(), 10.0, "vapor depois de fundir");
+        a.setBlock(1, 1, 1, Blocks.AIR);
+        a.assertTrue(rede(a, 0, 1, 1) != rede(a, 2, 1, 1), "tirar o meio devia dividir");
+        a.assertTrue(Math.abs(rede(a, 0, 1, 1).vapor() - rede(a, 2, 1, 1).vapor()) < 1e-9, "vapor repartido pelo volume");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void caldeiraAcesaSobeAPressao(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.CALDEIRA.get());
+        a.setBlock(1, 1, 1, Maquinas.TUBO.get());
+        CaldeiraBE be = a.getBlockEntity(new BlockPos(0, 1, 1));
+        be.itens().insertItem(0, new ItemStack(Items.COAL), false);
+        a.succeedWhen(() -> {
+            a.assertTrue(rede(a, 1, 1, 1).pressao() > 0.5, "pressão não subiu");
+            a.assertBlockProperty(new BlockPos(0, 1, 1), EstadoMaquina.PROPRIEDADE, EstadoMaquina.FUNCIONANDO);
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void trituradorParaAbaixoDaFaixa(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE), false);
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso sem vapor");
+            a.assertBlockProperty(new BlockPos(1, 1, 1), EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorComVaporTritura(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE), false);
+        rede(a, 1, 1, 1).adicionar(10); // volume 2: pressão 5, dentro da faixa
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(1)); // repõe o consumo
+        a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "sem cascalho na saída"));
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void valvulaSeguraAPressao(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.VALVULA.get());
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        rede(a, 1, 1, 1).adicionar(100); // volume 2: pressão 50
+        a.succeedWhen(() -> a.assertTrue(rede(a, 1, 1, 1).pressao() <= 8 + 1e-9, "válvula não aliviou"));
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void estouroComExplosaoDesligadaNaoQuebraBlocos(GameTestHelper a) {
+        boolean antes = ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get();
+        ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(false);
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        a.setBlock(2, 1, 1, Blocks.STONE);
+        rede(a, 1, 1, 1).adicionar(60); // volume 4: pressão 15, acima do estouro (12)
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
+            a.assertBlockPresent(Blocks.STONE, new BlockPos(2, 1, 1));
+            ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.set(antes);
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void conversorTransformaVaporEmFE(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CONVERSOR.get());
+        rede(a, 1, 1, 1).adicionar(10);
+        ConversorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        a.succeedWhen(() -> a.assertTrue(be.energia().getEnergyStored() > 0, "sem FE"));
+    }
+}

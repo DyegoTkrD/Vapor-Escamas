@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/caldeira_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/caldeira_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/caldeira_perigo"
+    }
+  }
+}

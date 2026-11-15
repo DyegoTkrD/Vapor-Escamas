@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "minecraft:bone" },
+  "resultado": { "id": "minecraft:bone_meal", "count": 5 }
+}

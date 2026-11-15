@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "ponteiro=0": {
+      "model": "vaporescama:block/manometro_0"
+    },
+    "ponteiro=1": {
+      "model": "vaporescama:block/manometro_1"
+    },
+    "ponteiro=2": {
+      "model": "vaporescama:block/manometro_2"
+    },
+    "ponteiro=3": {
+      "model": "vaporescama:block/manometro_3"
+    },
+    "ponteiro=4": {
+      "model": "vaporescama:block/manometro_4"
+    },
+    "ponteiro=5": {
+      "model": "vaporescama:block/manometro_5"
+    },
+    "ponteiro=6": {
+      "model": "vaporescama:block/manometro_6"
+    },
+    "ponteiro=7": {
+      "model": "vaporescama:block/manometro_7"
+    }
+  }
+}

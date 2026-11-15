@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "minecraft:cobblestone" },
+  "resultado": { "id": "minecraft:gravel", "count": 1 }
+}

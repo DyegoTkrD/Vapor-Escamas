@@ -1,6 +1,15 @@
 {
+  "block.vaporescama.caldeira": "Boiler",
+  "block.vaporescama.conversor": "Steam Converter",
+  "block.vaporescama.manometro": "Pressure Gauge",
+  "block.vaporescama.triturador": "Steam Crusher",
+  "block.vaporescama.tubo": "Steam Pipe",
+  "block.vaporescama.valvula": "Relief Valve",
   "entity.vaporescama.boneco_teste": "Test Dummy",
   "entity.vaporescama.caldrax": "Caldrax",
   "item.vaporescama.boneco_teste_spawn_egg": "Test Dummy Spawn Egg",
-  "item.vaporescama.caldrax_spawn_egg": "Caldrax Spawn Egg"
+  "item.vaporescama.caldrax_spawn_egg": "Caldrax Spawn Egg",
+  "item.vaporescama.glandula_de_pressao": "Pressure Gland",
+  "itemGroup.vaporescama": "Vapor & Escama",
+  "vaporescama.manometro.leitura": "Pressure %s (steam in network: %s)"
 }

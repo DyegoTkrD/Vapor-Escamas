@@ -1,0 +1,96 @@
+package io.github.dyegotkrd.vaporescama.maquina;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
+import java.util.function.Function;
+
+/** Registro do tier 1 de vapor (PLAN-0004): blocos, blocos-entidade, receita do triturador, glândula e aba criativa. */
+public final class Maquinas {
+    private Maquinas() {}
+
+    public static final DeferredRegister.Blocks BLOCOS = DeferredRegister.createBlocks(VaporEscama.MODID);
+    public static final DeferredRegister.Items ITENS = DeferredRegister.createItems(VaporEscama.MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, VaporEscama.MODID);
+    public static final DeferredRegister<RecipeType<?>> TIPOS = DeferredRegister.create(Registries.RECIPE_TYPE, VaporEscama.MODID);
+    public static final DeferredRegister<RecipeSerializer<?>> SERIALIZADORES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, VaporEscama.MODID);
+    public static final DeferredRegister<CreativeModeTab> ABAS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, VaporEscama.MODID);
+
+    private static BlockBehaviour.Properties metal(MapColor cor) {
+        return BlockBehaviour.Properties.of().mapColor(cor).strength(3.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.COPPER);
+    }
+
+    private static <B extends Block> DeferredBlock<B> bloco(String nome, Function<BlockBehaviour.Properties, B> fabrica, BlockBehaviour.Properties props) {
+        DeferredBlock<B> b = BLOCOS.register(nome, () -> fabrica.apply(props));
+        ITENS.register(nome, () -> new BlockItem(b.get(), new Item.Properties()));
+        return b;
+    }
+
+    public static final DeferredBlock<TuboBlock> TUBO = bloco("tubo", TuboBlock::new, metal(MapColor.COLOR_ORANGE).strength(1.5f, 6f).noOcclusion());
+    public static final DeferredBlock<ManometroBlock> MANOMETRO = bloco("manometro", ManometroBlock::new, metal(MapColor.GOLD));
+    public static final DeferredBlock<ValvulaBlock> VALVULA = bloco("valvula", ValvulaBlock::new, metal(MapColor.GOLD));
+    public static final DeferredBlock<CaldeiraBlock> CALDEIRA = bloco("caldeira", CaldeiraBlock::new,
+            metal(MapColor.COLOR_ORANGE).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
+    public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
+    public static final DeferredBlock<ConversorBlock> CONVERSOR = bloco("conversor", ConversorBlock::new, metal(MapColor.GOLD));
+
+    /** Núcleo da caldeira. Cai do Caldrax (PLAN-0003); no M2 vem por /give. */
+    public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",
+            () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrituradorBE>> TRITURADOR_BE = BES.register("triturador",
+            () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
+            () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaTriturador>> TIPO_TRITURADOR = TIPOS.register("triturador",
+            () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador")));
+    public static final DeferredHolder<RecipeSerializer<?>, ReceitaTriturador.Serializador> SERIALIZADOR_TRITURADOR =
+            SERIALIZADORES.register("triturador", ReceitaTriturador.Serializador::new);
+
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.vaporescama"))
+            .icon(() -> CALDEIRA.get().asItem().getDefaultInstance())
+            .displayItems((p, saida) -> {
+                TODOS.forEach(b -> saida.accept(b.get()));
+                saida.accept(GLANDULA_DE_PRESSAO.get());
+            }).build());
+
+    public static void registrar(IEventBus modBus) {
+        BLOCOS.register(modBus);
+        ITENS.register(modBus);
+        BES.register(modBus);
+        TIPOS.register(modBus);
+        SERIALIZADORES.register(modBus);
+        ABAS.register(modBus);
+        modBus.addListener(Maquinas::capacidades);
+    }
+
+    private static void capacidades(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CALDEIRA_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TRITURADOR_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
+    }
+}

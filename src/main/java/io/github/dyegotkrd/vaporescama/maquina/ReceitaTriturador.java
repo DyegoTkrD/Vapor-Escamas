@@ -1,0 +1,72 @@
+package io.github.dyegotkrd.vaporescama.maquina;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
+
+/** Um item entra, sai {@code resultado}; com {@code chance_extra}, sai mais um. JSON em data/vaporescama/recipe/triturador/. */
+public record ReceitaTriturador(Ingredient entrada, ItemStack resultado, float chanceExtra) implements Recipe<SingleRecipeInput> {
+    public static final MapCodec<ReceitaTriturador> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Ingredient.CODEC_NONEMPTY.fieldOf("entrada").forGetter(ReceitaTriturador::entrada),
+            ItemStack.STRICT_CODEC.fieldOf("resultado").forGetter(ReceitaTriturador::resultado),
+            Codec.floatRange(0, 1).optionalFieldOf("chance_extra", 0f).forGetter(ReceitaTriturador::chanceExtra)
+    ).apply(i, ReceitaTriturador::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ReceitaTriturador> STREAM = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, ReceitaTriturador::entrada,
+            ItemStack.STREAM_CODEC, ReceitaTriturador::resultado,
+            ByteBufCodecs.FLOAT, ReceitaTriturador::chanceExtra,
+            ReceitaTriturador::new);
+
+    @Override
+    public boolean matches(SingleRecipeInput entradaReceita, Level nivel) {
+        return entrada.test(entradaReceita.item());
+    }
+
+    @Override
+    public ItemStack assemble(SingleRecipeInput entradaReceita, HolderLookup.Provider registros) {
+        return resultado.copy();
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int largura, int altura) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registros) {
+        return resultado;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return Maquinas.SERIALIZADOR_TRITURADOR.get();
+    }
+
+    @Override
+    public RecipeType<?> getType() {
+        return Maquinas.TIPO_TRITURADOR.get();
+    }
+
+    public static final class Serializador implements RecipeSerializer<ReceitaTriturador> {
+        @Override
+        public MapCodec<ReceitaTriturador> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, ReceitaTriturador> streamCodec() {
+            return STREAM;
+        }
+    }
+}

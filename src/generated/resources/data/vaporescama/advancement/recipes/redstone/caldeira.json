@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:caldeira"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_glandula": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:glandula_de_pressao"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_glandula"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:caldeira"
+    ]
+  }
+}

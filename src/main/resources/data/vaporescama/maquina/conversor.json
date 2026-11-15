@@ -1,0 +1,7 @@
+{
+  "volume": 2,
+  "faixa": { "minima": 2, "maxima": 9, "estouro": 12 },
+  "consumo": 1,
+  "fe_por_vapor": 20,
+  "fe_por_tick": 200
+}

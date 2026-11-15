@@ -1,0 +1,10 @@
+{
+  "values": [
+    "vaporescama:tubo",
+    "vaporescama:manometro",
+    "vaporescama:valvula",
+    "vaporescama:caldeira",
+    "vaporescama:triturador",
+    "vaporescama:conversor"
+  ]
+}

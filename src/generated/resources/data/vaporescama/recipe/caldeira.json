@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "G": {
+      "item": "vaporescama:glandula_de_pressao"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "CGC",
+    "CFC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:caldeira"
+  }
+}

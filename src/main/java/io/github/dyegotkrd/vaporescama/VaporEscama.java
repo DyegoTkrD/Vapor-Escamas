@@ -3,15 +3,20 @@ package io.github.dyegotkrd.vaporescama;
 import io.github.dyegotkrd.vaporescama.dados.Dados;
 import io.github.dyegotkrd.vaporescama.entidade.BonecoTeste;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -37,7 +42,10 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_CALDRAX = ITENS.register(Caldrax.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(CALDRAX, 0x4A3F3C, 0xFF7A1A, new Item.Properties()));
 
-    public VaporEscama(IEventBus modBus) {
+    public VaporEscama(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
+        Maquinas.registrar(modBus);
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new DadosMaquinas()));
         ENTIDADES.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(VaporEscama::atributos);

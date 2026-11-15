@@ -1,0 +1,9 @@
+{
+  "volume": 4,
+  "faixa": { "minima": 0, "maxima": 9, "estouro": 12 },
+  "aquecimento": 1,
+  "resfriamento": 0.5,
+  "calor_maximo": 100,
+  "producao": 2,
+  "potencia_explosao": 3
+}

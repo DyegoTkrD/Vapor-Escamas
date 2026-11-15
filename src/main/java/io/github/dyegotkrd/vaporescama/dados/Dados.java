@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.dados;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -17,6 +18,7 @@ public final class Dados {
         event.getGenerator().addProvider(event.includeClient(), new Modelos(saida, existentes));
         event.getGenerator().addProvider(event.includeClient(), new PtBr(saida));
         event.getGenerator().addProvider(event.includeClient(), new EnUs(saida));
+        DadosVapor.gerar(event);
     }
 
     private static final class Modelos extends ItemModelProvider {
@@ -46,6 +48,15 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Ovo gerador de boneco de teste");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
+            add(Maquinas.TUBO.get(), "Tubo de vapor");
+            add(Maquinas.MANOMETRO.get(), "Manômetro");
+            add(Maquinas.VALVULA.get(), "Válvula de alívio");
+            add(Maquinas.CALDEIRA.get(), "Caldeira");
+            add(Maquinas.TRITURADOR.get(), "Triturador a vapor");
+            add(Maquinas.CONVERSOR.get(), "Conversor de vapor");
+            add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
+            add("itemGroup.vaporescama", "Vapor & Escama");
+            add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
         }
     }
 
@@ -60,6 +71,15 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
+            add(Maquinas.TUBO.get(), "Steam Pipe");
+            add(Maquinas.MANOMETRO.get(), "Pressure Gauge");
+            add(Maquinas.VALVULA.get(), "Relief Valve");
+            add(Maquinas.CALDEIRA.get(), "Boiler");
+            add(Maquinas.TRITURADOR.get(), "Steam Crusher");
+            add(Maquinas.CONVERSOR.get(), "Steam Converter");
+            add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
+            add("itemGroup.vaporescama", "Vapor & Escama");
+            add("vaporescama.manometro.leitura", "Pressure %s (steam in network: %s)");
         }
     }
 }

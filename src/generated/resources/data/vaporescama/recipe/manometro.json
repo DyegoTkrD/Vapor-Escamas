@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "R": {
+      "item": "minecraft:clock"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    " G ",
+    "CRC",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:manometro"
+  }
+}

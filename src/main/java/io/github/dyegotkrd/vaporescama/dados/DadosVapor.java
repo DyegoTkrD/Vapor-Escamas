@@ -1,0 +1,158 @@
+package io.github.dyegotkrd.vaporescama.dados;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
+import io.github.dyegotkrd.vaporescama.maquina.ManometroBlock;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.maquina.ValvulaBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+/** runData das máquinas de vapor: estados, modelos, drops, tags de ferramenta e receitas de fabricação. */
+final class DadosVapor {
+    private DadosVapor() {}
+
+    static void gerar(GatherDataEvent event) {
+        var gerador = event.getGenerator();
+        PackOutput saida = gerador.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> registros = event.getLookupProvider();
+        gerador.addProvider(event.includeClient(), new Estados(saida, event.getExistingFileHelper()));
+        gerador.addProvider(event.includeServer(), new LootTableProvider(saida, Set.of(),
+                List.of(new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK)), registros));
+        gerador.addProvider(event.includeServer(), new Ferramentas(saida, registros, event.getExistingFileHelper()));
+        gerador.addProvider(event.includeServer(), new Receitas(saida, registros));
+    }
+
+    private static final class Estados extends BlockStateProvider {
+        Estados(PackOutput saida, ExistingFileHelper existentes) {
+            super(saida, VaporEscama.MODID, existentes);
+        }
+
+        @Override
+        protected void registerStatesAndModels() {
+            porEstado(Maquinas.CALDEIRA.get(), "caldeira");
+            porEstado(Maquinas.TRITURADOR.get(), "triturador");
+            porEstado(Maquinas.CONVERSOR.get(), "conversor");
+
+            getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
+                int p = e.getValue(ManometroBlock.PONTEIRO);
+                return ConfiguredModel.builder().modelFile(models().cubeAll("manometro_" + p, modLoc("block/manometro_" + p))).build();
+            });
+            simpleBlockItem(Maquinas.MANOMETRO.get(), models().getExistingFile(modLoc("block/manometro_0")));
+
+            ModelFile fechada = models().cubeAll("valvula", modLoc("block/valvula"));
+            ModelFile aberta = models().cubeAll("valvula_aberta", modLoc("block/valvula_aberta"));
+            getVariantBuilder(Maquinas.VALVULA.get()).forAllStates(e ->
+                    ConfiguredModel.builder().modelFile(e.getValue(ValvulaBlock.ABERTA) ? aberta : fechada).build());
+            simpleBlockItem(Maquinas.VALVULA.get(), fechada);
+
+            ModelFile centro = models().withExistingParent("tubo_centro", mcLoc("block/block")).texture("t", modLoc("block/tubo"))
+                    .texture("particle", modLoc("block/tubo"))
+                    .element().from(5, 5, 5).to(11, 11, 11).allFaces((d, f) -> f.texture("#t")).end();
+            ModelFile lado = models().withExistingParent("tubo_lado", mcLoc("block/block")).texture("t", modLoc("block/tubo"))
+                    .texture("particle", modLoc("block/tubo"))
+                    .element().from(5, 5, 0).to(11, 11, 5).allFaces((d, f) -> f.texture("#t")).end();
+            var multi = getMultipartBuilder(Maquinas.TUBO.get()).part().modelFile(centro).addModel().end();
+            for (Direction d : Direction.values()) {
+                int rx = d == Direction.UP ? 270 : d == Direction.DOWN ? 90 : 0;
+                int ry = switch (d) { case EAST -> 90; case SOUTH -> 180; case WEST -> 270; default -> 0; };
+                multi.part().modelFile(lado).rotationX(rx).rotationY(ry).uvLock(true).addModel()
+                        .condition(PipeBlock.PROPERTY_BY_DIRECTION.get(d), true).end();
+            }
+            simpleBlockItem(Maquinas.TUBO.get(), centro);
+
+            itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
+        }
+
+        private void porEstado(Block bloco, String nome) {
+            getVariantBuilder(bloco).forAllStates(e -> {
+                String n = nome + "_" + e.getValue(EstadoMaquina.PROPRIEDADE).getSerializedName();
+                return ConfiguredModel.builder().modelFile(models().cubeAll(n, modLoc("block/" + n))).build();
+            });
+            simpleBlockItem(bloco, models().getExistingFile(modLoc("block/" + nome + "_parada")));
+        }
+    }
+
+    private static final class Drops extends BlockLootSubProvider {
+        Drops(HolderLookup.Provider registros) {
+            super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registros);
+        }
+
+        @Override
+        protected void generate() {
+            Maquinas.TODOS.forEach(b -> dropSelf(b.get()));
+        }
+
+        @Override
+        protected Iterable<Block> getKnownBlocks() {
+            return Maquinas.BLOCOS.getEntries().stream().map(h -> (Block) h.get()).toList();
+        }
+    }
+
+    private static final class Ferramentas extends BlockTagsProvider {
+        Ferramentas(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros, ExistingFileHelper existentes) {
+            super(saida, registros, VaporEscama.MODID, existentes);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider registros) {
+            Block[] todos = Maquinas.TODOS.stream().map(DeferredHolder::get).toArray(Block[]::new);
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(todos);
+            tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
+        }
+    }
+
+    private static final class Receitas extends RecipeProvider {
+        Receitas(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros) {
+            super(saida, registros);
+        }
+
+        @Override
+        protected void buildRecipes(RecipeOutput saida) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO.get(), 8).pattern("CCC")
+                    .define('C', Tags.Items.INGOTS_COPPER).unlockedBy("tem_cobre", has(Tags.Items.INGOTS_COPPER)).save(saida);
+            // A glândula de pressão é o núcleo da caldeira: sem caçar o Caldrax, não há vapor (GDD, seção 7).
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.CALDEIRA.get()).pattern("CTC").pattern("CGC").pattern("CFC")
+                    .define('C', Tags.Items.INGOTS_COPPER).define('T', Maquinas.TUBO.get())
+                    .define('G', Maquinas.GLANDULA_DE_PRESSAO.get()).define('F', Items.FURNACE)
+                    .unlockedBy("tem_glandula", has(Maquinas.GLANDULA_DE_PRESSAO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MANOMETRO.get()).pattern(" G ").pattern("CRC").pattern(" T ")
+                    .define('G', Tags.Items.GLASS_PANES).define('C', Tags.Items.INGOTS_COPPER).define('R', Items.CLOCK)
+                    .define('T', Maquinas.TUBO.get()).unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.VALVULA.get()).pattern(" L ").pattern("ITI")
+                    .define('L', Items.LEVER).define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get())
+                    .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TRITURADOR.get()).pattern("IPI").pattern("FTF").pattern("III")
+                    .define('I', Tags.Items.INGOTS_IRON).define('P', Items.PISTON).define('F', Items.FLINT)
+                    .define('T', Maquinas.TUBO.get()).unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.CONVERSOR.get()).pattern("CRC").pattern("RTR").pattern("III")
+                    .define('C', Tags.Items.INGOTS_COPPER).define('R', Tags.Items.DUSTS_REDSTONE).define('I', Tags.Items.INGOTS_IRON)
+                    .define('T', Maquinas.TUBO.get()).unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+        }
+    }
+}

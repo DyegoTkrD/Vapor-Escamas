@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "minecraft:raw_iron" },
+  "resultado": { "id": "minecraft:raw_iron", "count": 1 },
+  "chance_extra": 0.25
+}

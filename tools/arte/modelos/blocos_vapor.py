@@ -1,0 +1,123 @@
+"""Texturas 16x16 dos blocos de vapor do tier 1, pelo kit de materiais. Provisórias até a Fase 5 do PLAN-0002.
+
+    uv run modelos/blocos_vapor.py ../../src/main/resources/assets/vaporescama/textures
+"""
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import materiais as m  # noqa: E402
+
+FUL = m.FULIGEM
+MORNO, QUENTE, INCAND = m.BRASA
+VERDE = m.hexa("#4FA38A")
+
+
+def base(material, chave):
+    img = Image.new("RGBA", (16, 16))
+    g = m.face(material, 16, 16, chave)
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), g[y][x])
+    return img
+
+
+def ret(img, x0, y0, x1, y1, cor):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            img.putpixel((x, y), cor)
+
+
+def fornalha(estado):
+    """Caldeira: chapa de cobre, janela da fornalha que acende; perigo acende inteira e racha."""
+    img = base("cobre", "caldeira")
+    ret(img, 4, 8, 12, 13, FUL)
+    if estado == "funcionando":
+        ret(img, 5, 10, 11, 13, MORNO); ret(img, 6, 11, 10, 13, QUENTE)
+    if estado == "perigo":
+        ret(img, 5, 9, 11, 13, QUENTE); ret(img, 6, 10, 10, 13, INCAND)
+        for x, y in ((3, 3), (4, 4), (5, 4), (6, 5), (12, 2), (11, 3)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 6, 2, 10, 4, m.hexa("#7A5524"))  # boca da tubulação
+    return img
+
+
+def triturador(estado):
+    img = base("ferro", "triturador")
+    dentes = QUENTE if estado == "perigo" else m.hexa("#BDB8AC")
+    for i, x in enumerate(range(3, 13, 2)):
+        h = 4 if (i + (estado == "funcionando")) % 2 else 6
+        ret(img, x, 5, x + 1, 5 + h, dentes)
+    if estado == "funcionando":
+        ret(img, 3, 12, 13, 13, m.hexa("#E8E4DA"))
+    return img
+
+
+def conversor(estado):
+    img = base("latao", "conversor")
+    bobina = {"parada": m.hexa("#7A3B25"), "funcionando": m.hexa("#5CC8FF"), "perigo": INCAND}[estado]
+    for y in range(4, 12, 2):
+        ret(img, 4, y, 12, y + 1, bobina)
+    return img
+
+
+def manometro(ponteiro):
+    """Mostrador de vidro com ponteiro de 0 (esquerda) a 7 (direita, vermelho)."""
+    img = base("latao", "manometro")
+    cx, cy, r = 7.5, 8.5, 5.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r:
+                img.putpixel((x, y), m.hexa("#E8E4DA"))
+            if r < d <= r + 1:
+                img.putpixel((x, y), m.hexa("#7A5524"))
+    for x in range(10, 14):  # zona vermelha
+        img.putpixel((x, 6), MORNO)
+    ang = math.radians(210 - ponteiro * (240 / 7))
+    for t in range(0, 6):
+        img.putpixel((round(cx + math.cos(ang) * t), round(cy - math.sin(ang) * t)), FUL if ponteiro < 6 else MORNO)
+    return img
+
+
+def valvula(aberta):
+    img = base("latao", "valvula")
+    ret(img, 3, 7, 13, 9, m.hexa("#7A3B25"))
+    ret(img, 7, 3, 9, 13, m.hexa("#7A3B25"))
+    ret(img, 6, 6, 10, 10, VERDE if not aberta else m.hexa("#E8E4DA"))
+    return img
+
+
+def glandula():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 8)
+            if d < 6:
+                img.putpixel((x, y), m.hexa("#4A3F3C") if d > 4 else (QUENTE if d > 2 else INCAND))
+            if 5 < d < 6 and (x + y) % 3 == 0:
+                img.putpixel((x, y), m.hexa("#66574C"))
+    return img
+
+
+def main(raiz: Path):
+    b, i = raiz / "block", raiz / "item"
+    b.mkdir(parents=True, exist_ok=True); i.mkdir(parents=True, exist_ok=True)
+    for e in ("parada", "funcionando", "perigo"):
+        fornalha(e).save(b / f"caldeira_{e}.png")
+        triturador(e).save(b / f"triturador_{e}.png")
+        conversor(e).save(b / f"conversor_{e}.png")
+    for p in range(8):
+        manometro(p).save(b / f"manometro_{p}.png")
+    valvula(False).save(b / "valvula.png")
+    valvula(True).save(b / "valvula_aberta.png")
+    base("cobre", "tubo").save(b / "tubo.png")
+    glandula().save(i / "glandula_de_pressao.png")
+    print(f"blocos_vapor: texturas em {raiz}")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

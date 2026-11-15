@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:valvula"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_tubo": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:tubo"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_tubo"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:valvula"
+    ]
+  }
+}

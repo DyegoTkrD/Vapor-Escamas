@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/conversor_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/conversor_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/conversor_perigo"
+    }
+  }
+}

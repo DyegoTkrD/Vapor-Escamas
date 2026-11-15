@@ -1,0 +1,108 @@
+package io.github.dyegotkrd.vaporescama.maquina;
+
+import io.github.dyegotkrd.vaporescama.ConfigServidor;
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
+import io.github.dyegotkrd.vaporescama.vapor.FaixaTrabalho;
+import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
+import io.github.dyegotkrd.vaporescama.vapor.SimCaldeira;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+/** Queima combustível do jogo base, esquenta e põe vapor na rede. Pressão no estouro: explode. */
+public class CaldeiraBE extends BlockEntity implements BlocoMaquina.ComItens {
+    private final ItemStackHandler combustivel = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack item) {
+            return ehCombustivel(item);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private SimCaldeira sim;
+    private double calorSalvo;
+    private int combustivelSalvo;
+
+    public CaldeiraBE(BlockPos pos, BlockState estado) {
+        super(Maquinas.CALDEIRA_BE.get(), pos, estado);
+    }
+
+    public static boolean ehCombustivel(ItemStack item) {
+        return item.getBurnTime(RecipeType.SMELTING) > 0;
+    }
+
+    @Override
+    public ItemStackHandler itens() {
+        return combustivel;
+    }
+
+    public SimCaldeira sim() {
+        return sim;
+    }
+
+    public static void tick(Level nivel, BlockPos pos, BlockState estado, CaldeiraBE be) {
+        var dados = DadosMaquinas.de("caldeira");
+        RedeVapor rede = BlocoVapor.rede(nivel, pos);
+        if (dados.isEmpty() || rede == null) {
+            return;
+        }
+        var d = dados.get();
+        if (be.sim == null) {
+            be.sim = new SimCaldeira(d.numero("aquecimento"), d.numero("resfriamento"), d.numero("calor_maximo"), d.numero("producao"));
+            be.sim.carregar(be.calorSalvo, be.combustivelSalvo);
+        }
+        if (!be.sim.acesa()) {
+            ItemStack item = be.combustivel.getStackInSlot(0);
+            if (!item.isEmpty()) {
+                be.sim.abastecer(item.getBurnTime(RecipeType.SMELTING));
+                ItemStack resto = item.getCraftingRemainingItem();
+                be.combustivel.extractItem(0, 1, false);
+                if (!resto.isEmpty() && be.combustivel.getStackInSlot(0).isEmpty()) {
+                    be.combustivel.setStackInSlot(0, resto); // balde de lava devolve o balde
+                }
+            }
+        }
+        rede.adicionar(be.sim.tick());
+        be.setChanged();
+
+        FaixaTrabalho faixa = d.faixa().orElseThrow();
+        FaixaTrabalho.Estado situacao = faixa.estado(rede.pressao());
+        if (situacao == FaixaTrabalho.Estado.ESTOURO) {
+            nivel.removeBlock(pos, false);
+            nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.numero("potencia_explosao"),
+                    ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
+            return;
+        }
+        EstadoMaquina novo = situacao == FaixaTrabalho.Estado.VAZANDO ? EstadoMaquina.PERIGO
+                : (be.sim.calor() > 0 ? EstadoMaquina.FUNCIONANDO : EstadoMaquina.PARADA);
+        if (novo != estado.getValue(EstadoMaquina.PROPRIEDADE)) {
+            nivel.setBlock(pos, estado.setValue(EstadoMaquina.PROPRIEDADE, novo), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registros) {
+        super.saveAdditional(tag, registros);
+        tag.put("combustivel", combustivel.serializeNBT(registros));
+        tag.putDouble("calor", sim != null ? sim.calor() : calorSalvo);
+        tag.putInt("queimando", sim != null ? sim.combustivel() : combustivelSalvo);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registros) {
+        super.loadAdditional(tag, registros);
+        combustivel.deserializeNBT(registros, tag.getCompound("combustivel"));
+        calorSalvo = tag.getDouble("calor");
+        combustivelSalvo = tag.getInt("queimando");
+    }
+}

@@ -1,6 +1,15 @@
 {
+  "block.vaporescama.caldeira": "Caldeira",
+  "block.vaporescama.conversor": "Conversor de vapor",
+  "block.vaporescama.manometro": "Manômetro",
+  "block.vaporescama.triturador": "Triturador a vapor",
+  "block.vaporescama.tubo": "Tubo de vapor",
+  "block.vaporescama.valvula": "Válvula de alívio",
   "entity.vaporescama.boneco_teste": "Boneco de teste",
   "entity.vaporescama.caldrax": "Caldrax",
   "item.vaporescama.boneco_teste_spawn_egg": "Ovo gerador de boneco de teste",
-  "item.vaporescama.caldrax_spawn_egg": "Ovo gerador de Caldrax"
+  "item.vaporescama.caldrax_spawn_egg": "Ovo gerador de Caldrax",
+  "item.vaporescama.glandula_de_pressao": "Glândula de pressão",
+  "itemGroup.vaporescama": "Vapor & Escama",
+  "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)"
 }
