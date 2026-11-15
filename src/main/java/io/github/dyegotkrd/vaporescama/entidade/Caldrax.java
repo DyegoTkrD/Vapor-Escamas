@@ -38,8 +38,6 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -599,7 +597,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         entityData.set(nome.equals("chifre") ? ESTAGIO_CHIFRE : ESTAGIO_CAUDA, p.quebrada() ? QUEBRADA : p.estagio());
     }
 
-    private static Golpe golpe(DamageSource fonte, float dano) {
+    /** O golpe como a parte o recebe: tipo pela arma, corte pelo data map vaporescama:equipamento (público para os testes). */
+    public static Golpe golpe(DamageSource fonte, float dano) {
         boolean jogador = fonte.getEntity() instanceof Player;
         if (fonte.getDirectEntity() instanceof Projectile) {
             return new Golpe(dano, jogador, Golpe.Tipo.BALA, 0);
@@ -610,21 +609,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         ItemStack arma = p.getMainHandItem();
         Golpe.Tipo tipo = arma.getItem() instanceof SwordItem || arma.getItem() instanceof AxeItem ? Golpe.Tipo.LAMINA
                 : arma.getItem() instanceof MaceItem ? Golpe.Tipo.MARTELO : Golpe.Tipo.OUTRO;
-        return new Golpe(dano, true, tipo, corte(arma));
-    }
-
-    /** Nível de corte pelo material do jogo base: madeira e ouro 0, pedra 1, ferro 2, diamante 3, netherite 4. */
-    private static int corte(ItemStack arma) {
-        if (arma.getItem() instanceof TieredItem t && t.getTier() instanceof Tiers tier) {
-            return switch (tier) {
-                case WOOD, GOLD -> 0;
-                case STONE -> 1;
-                case IRON -> 2;
-                case DIAMOND -> 3;
-                case NETHERITE -> 4;
-            };
-        }
-        return 0;
+        return new Golpe(dano, true, tipo, io.github.dyegotkrd.vaporescama.equipamento.Equipamento.corte(arma));
     }
 
     @Override

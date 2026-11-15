@@ -56,8 +56,11 @@ public class VaporEscama {
             e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosChefe());
             e.addListener(new io.github.dyegotkrd.vaporescama.jogador.Esquiva.Dados());
         });
+        io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.iniciar();
         ENTIDADES.register(modBus);
         ITENS.register(modBus);
+        modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::aoCalcularAtributos);
         modBus.addListener(VaporEscama::atributos);
         modBus.addListener(VaporEscama::abaCriativa);
         modBus.addListener(Dados::gerar);

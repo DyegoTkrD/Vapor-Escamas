@@ -1,0 +1,175 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.combate.Parte;
+import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+/** Data map de equipamento e lâmina de chifre (PLAN-0007, Fase 3). */
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesEquipamento {
+    private TestesEquipamento() {}
+
+    private static ServerPlayer jogadorCom(GameTestHelper a, ItemStack arma) {
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 pos = a.absoluteVec(new Vec3(4.5, 1, 8));
+        p.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        p.setItemInHand(InteractionHand.MAIN_HAND, arma);
+        return p;
+    }
+
+    /** Corte do data map contra dureza: parte com dureza acima do corte da espada de ferro ricocheteia; igual, não. */
+    @GameTest(template = "piso_9x9")
+    public static void corteDaEspadaDeFerroVemDoDataMap(GameTestHelper a) {
+        ItemStack espada = new ItemStack(Items.IRON_SWORD);
+        ServerPlayer p = jogadorCom(a, espada);
+        int corte = Equipamento.corte(espada);
+        a.assertTrue(Equipamento.de(espada).isPresent(), "espada de ferro sem entrada no data map");
+        var fonte = a.getLevel().damageSources().playerAttack(p);
+        Parte dura = new Parte("teste", 100, corte + 1, false, 0);
+        Parte mole = new Parte("teste", 100, corte, false, 0);
+        a.assertTrue(dura.receber(Caldrax.golpe(fonte, 10)) == Parte.Resultado.RICOCHETE, "dureza " + (corte + 1) + " não ricocheteou");
+        a.assertTrue(mole.receber(Caldrax.golpe(fonte, 10)) != Parte.Resultado.RICOCHETE, "dureza " + corte + " ricocheteou");
+        a.assertTrue(Equipamento.corte(new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get())) > corte,
+                "a lâmina do mod devia cortar mais que o jogo base (GDD: jogo base até 1, T1 do mod 2)");
+        a.succeed();
+    }
+
+    /** Item sem entrada no data map (arma de outro mod, graveto): corte 0, sem erro. */
+    @GameTest(template = "piso_9x9")
+    public static void itemSemEntradaTemCorteZero(GameTestHelper a) {
+        a.assertTrue(Equipamento.de(new ItemStack(Items.STICK)).isEmpty(), "o graveto ganhou entrada");
+        a.assertValueEqual(Equipamento.corte(new ItemStack(Items.STICK)), 0, "corte do graveto");
+        a.assertValueEqual(Equipamento.corte(ItemStack.EMPTY), 0, "corte da mão vazia");
+        a.succeed();
+    }
+
+    /** A lâmina de chifre é lâmina: corta a cauda, que exige lâmina (GDD, seção 4). */
+    @GameTest(template = "piso_9x9")
+    public static void laminaDeChifreCortaACauda(GameTestHelper a) {
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.mirar(0);
+        c.ataqueEfetivo("investida"); // aplica os dados
+        ServerPlayer p = jogadorCom(a, new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get()));
+        var fonte = a.getLevel().damageSources().playerAttack(p);
+        for (int i = 0; i < 20 && !c.quebrada("cauda"); i++) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("cauda"), fonte, 100);
+        }
+        a.assertTrue(c.quebrada("cauda"), "a lâmina de chifre não cortou a cauda");
+        a.succeed();
+    }
+
+    private static double danoNaMao(ItemStack item) {
+        double[] soma = {Attributes.ATTACK_DAMAGE.value().getDefaultValue()};
+        item.forEachModifier(EquipmentSlot.MAINHAND, (atributo, mod) -> {
+            if (atributo.equals(Attributes.ATTACK_DAMAGE)) {
+                soma[0] += mod.amount();
+            }
+        });
+        return soma[0];
+    }
+
+    // ------------------------------------------------------------ /reload de verdade, num lote próprio
+
+    private static final String LOTE_RELOAD = "vaporescama_equipamento_reload";
+    private static final String PACOTE = "vaporescama_teste_equipamento";
+    private static final double DANO_DO_PACOTE = 12;
+    private static double danoAntes;
+    private static CompletableFuture<Void> recarga;
+
+    private static Path pasta(MinecraftServer s) {
+        return s.getWorldPath(LevelResource.DATAPACK_DIR).resolve(PACOTE);
+    }
+
+    private static void apagar(Path p) {
+        if (!Files.exists(p)) {
+            return;
+        }
+        try (Stream<Path> arquivos = Files.walk(p)) {
+            for (Path f : arquivos.sorted(Comparator.reverseOrder()).toList()) {
+                Files.delete(f);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Recarrega como o /reload: os pacotes ligados de agora, com ou sem o do teste. */
+    private static CompletableFuture<Void> recarregar(MinecraftServer s, boolean comPacote) {
+        s.getPackRepository().reload();
+        List<String> ligados = new ArrayList<>(s.getPackRepository().getSelectedIds());
+        ligados.remove("file/" + PACOTE);
+        if (comPacote) {
+            ligados.add("file/" + PACOTE);
+        }
+        return s.reloadResources(ligados);
+    }
+
+    @BeforeBatch(batch = LOTE_RELOAD)
+    public static void antes(ServerLevel nivel) {
+        MinecraftServer s = nivel.getServer();
+        danoAntes = danoNaMao(new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get()));
+        Path p = pasta(s);
+        apagar(p);
+        try {
+            Files.createDirectories(p.resolve("data/vaporescama/data_maps/item"));
+            Files.writeString(p.resolve("pack.mcmeta"), "{\"pack\": {\"pack_format\": 48, \"description\": \"teste\"}}");
+            Files.writeString(p.resolve("data/vaporescama/data_maps/item/equipamento.json"),
+                    "{\"values\": {\"vaporescama:lamina_de_chifre\": {\"corte\": 2, \"dano\": " + DANO_DO_PACOTE + "}}}");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        recarga = recarregar(s, true);
+    }
+
+    @AfterBatch(batch = LOTE_RELOAD)
+    public static void depois(ServerLevel nivel) {
+        apagar(pasta(nivel.getServer()));
+        recarregar(nivel.getServer(), false); // a lâmina volta ao dano do mod; nenhum outro teste depende dele
+    }
+
+    /** Um /reload com outro dano no data map muda o dano da lâmina, sem reiniciar (o mesmo item, sem cache). */
+    @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_RELOAD)
+    public static void reloadMudaODanoDaLamina(GameTestHelper a) {
+        a.succeedWhen(() -> {
+            a.assertTrue(recarga.isDone(), "recarga em andamento");
+            a.assertFalse(recarga.isCompletedExceptionally(), "a recarga falhou");
+            double depois = danoNaMao(new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get()));
+            a.assertTrue(Math.abs(danoAntes - DANO_DO_PACOTE) > 1e-9, "o dano do mod já era o do pacote: o teste não prova nada");
+            a.assertTrue(Math.abs(depois - DANO_DO_PACOTE) < 1e-9, "dano depois do /reload " + depois + ", esperado " + DANO_DO_PACOTE
+                    + " (antes " + danoAntes + ")");
+        });
+    }
+}

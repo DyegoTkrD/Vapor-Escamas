@@ -1,0 +1,76 @@
+package io.github.dyegotkrd.vaporescama.equipamento;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.datafixers.util.Pair;
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+
+import java.util.Optional;
+
+/**
+ * Números de uma arma no data map {@code vaporescama:equipamento}, em {@code data/<ns>/data_maps/item/equipamento.json}
+ * (PLAN-0007; Regras Invioláveis, regra 2): {@code corte} contra a dureza das partes, {@code dano} e
+ * {@code velocidade_ataque} como a dica do item mostra (o total, não o modificador). Recarrega com /reload, aceita item
+ * de outro mod e vai para o cliente (a dica do item usa). Item sem entrada: corte 0 e atributos do próprio item.
+ * Durabilidade e encantabilidade ficam no {@code Tier} em Java: são fixadas no registro do item.
+ */
+public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Optional<Double> velocidadeAtaque) {
+    public static final Codec<Equipamento> CODEC = RecordCodecBuilder.create(i -> i.group(
+            campo(Codec.intRange(0, Integer.MAX_VALUE), "corte").optionalFieldOf("corte").forGetter(Equipamento::corte),
+            campo(Codec.doubleRange(0, Double.MAX_VALUE), "dano").optionalFieldOf("dano").forGetter(Equipamento::dano),
+            campo(Codec.doubleRange(Double.MIN_VALUE, Double.MAX_VALUE), "velocidade_ataque").optionalFieldOf("velocidade_ataque")
+                    .forGetter(Equipamento::velocidadeAtaque)
+    ).apply(i, Equipamento::new));
+
+    public static final DataMapType<Item, Equipamento> TIPO = DataMapType
+            .builder(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "equipamento"), Registries.ITEM, CODEC)
+            .synced(CODEC, false).build();
+
+    /** O erro do codec do jogo não diz o campo; este diz ("campo 'corte': Not a number: dois"). */
+    private static <T> Codec<T> campo(Codec<T> codec, String nome) {
+        return Codec.of(codec, new Decoder<>() {
+            @Override
+            public <O> DataResult<Pair<T, O>> decode(DynamicOps<O> ops, O entrada) {
+                return codec.decode(ops, entrada).mapError(e -> "campo '" + nome + "': " + e);
+            }
+        });
+    }
+
+    public static void registrar(RegisterDataMapTypesEvent event) {
+        event.register(TIPO);
+    }
+
+    public static Optional<Equipamento> de(ItemStack item) {
+        return Optional.ofNullable(item.getItemHolder().getData(TIPO));
+    }
+
+    /** Nível de corte da arma; sem entrada no data map (arma de outro mod, mão vazia), 0. */
+    public static int corte(ItemStack item) {
+        return de(item).flatMap(Equipamento::corte).orElse(0);
+    }
+
+    /** Dano e velocidade do data map no lugar dos do item. O jogador tem base 1 de dano e 4 de velocidade. */
+    public static void aoCalcularAtributos(ItemAttributeModifierEvent event) {
+        de(event.getItemStack()).ifPresent(e -> aplicar(e, event));
+    }
+
+    static void aplicar(Equipamento e, ItemAttributeModifierEvent event) {
+        e.dano().ifPresent(d -> event.replaceModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
+                d - Attributes.ATTACK_DAMAGE.value().getDefaultValue(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND));
+        e.velocidadeAtaque().ifPresent(v -> event.replaceModifier(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID,
+                v - Attributes.ATTACK_SPEED.value().getDefaultValue(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND));
+    }
+}

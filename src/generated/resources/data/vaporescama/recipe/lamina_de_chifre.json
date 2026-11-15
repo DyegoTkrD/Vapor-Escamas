@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "vaporescama:chassi"
+    },
+    "H": {
+      "item": "vaporescama:chifre_incandescente"
+    }
+  },
+  "pattern": [
+    "H",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:lamina_de_chifre"
+  }
+}

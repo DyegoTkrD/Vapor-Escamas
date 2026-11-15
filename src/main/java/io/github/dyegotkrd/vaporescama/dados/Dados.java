@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.dados;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -33,6 +34,8 @@ public final class Dados {
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
+            basicItem(Equipamentos.CHASSI.get());
+            handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
         }
 
         private void ovo(String nome) {
@@ -54,6 +57,8 @@ public final class Dados {
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
+            add(Equipamentos.CHASSI.get(), "Chassi");
+            add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Lâmina de chifre");
             add(Maquinas.TUBO.get(), "Tubo de vapor");
             add(Maquinas.MANOMETRO.get(), "Manômetro");
             add(Maquinas.VALVULA.get(), "Válvula de alívio");
@@ -86,6 +91,8 @@ public final class Dados {
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
+            add(Equipamentos.CHASSI.get(), "Chassis");
+            add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Horn Blade");
             add(Maquinas.TUBO.get(), "Steam Pipe");
             add(Maquinas.MANOMETRO.get(), "Pressure Gauge");
             add(Maquinas.VALVULA.get(), "Relief Valve");

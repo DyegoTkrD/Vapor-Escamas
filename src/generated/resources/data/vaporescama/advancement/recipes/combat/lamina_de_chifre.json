@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:lamina_de_chifre"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_chifre": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:chifre_incandescente"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_chifre"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:lamina_de_chifre"
+    ]
+  }
+}

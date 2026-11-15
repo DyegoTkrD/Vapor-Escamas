@@ -88,6 +88,8 @@ public final class Maquinas {
                 saida.accept(VaporEscama.ESCAMA_TERMICA.get());
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
             }).build());
 
     public static void registrar(IEventBus modBus) {

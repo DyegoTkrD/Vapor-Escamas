@@ -39,4 +39,13 @@ class ReceitasTest {
     void caldeiraPedeAGlandula() throws Exception {
         assertTrue(pede(receita("caldeira"), "vaporescama:glandula_de_pressao"), "a caldeira deixou de pedir a glândula");
     }
+
+    /** PLAN-0007, Fase 3: o chassi sai de ferro e tubo; a lâmina, do chifre e do chassi (gerados pelo runData). */
+    @Test
+    void chassiELaminaDeChifre() throws Exception {
+        assertTrue(pede(receita("chassi"), "vaporescama:tubo"), "o chassi deixou de pedir o tubo");
+        JsonObject lamina = receita("lamina_de_chifre");
+        assertTrue(pede(lamina, "vaporescama:chifre_incandescente"), "a lâmina deixou de pedir o chifre");
+        assertTrue(pede(lamina, "vaporescama:chassi"), "a lâmina deixou de pedir o chassi");
+    }
 }
