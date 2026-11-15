@@ -57,7 +57,7 @@ public final class Maquinas {
             metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
 
-    /** Núcleo da caldeira. Cai do Caldrax (PLAN-0003); no M2 vem por /give. */
+    /** Núcleo da caldeira. Cai do Caldrax, na loot table dele (PLAN-0003). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",

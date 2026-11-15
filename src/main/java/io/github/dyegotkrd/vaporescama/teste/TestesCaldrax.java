@@ -209,6 +209,20 @@ public final class TestesCaldrax {
         });
     }
 
+    /** PLAN-0007, Fase 2: o Caldrax morto por um jogador entrega exatamente uma glândula de pressão a ele. */
+    @GameTest(template = "piso_9x9")
+    public static void mortoPorJogadorDaUmaGlandula(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        c.hurt(deJogador(a, p), 1);
+        c.die(a.getLevel().damageSources().generic());
+        a.runAfterDelay(2, () -> {
+            int n = p.getInventory().countItem(io.github.dyegotkrd.vaporescama.maquina.Maquinas.GLANDULA_DE_PRESSAO.get());
+            a.assertValueEqual(n, 1, "glândulas recebidas");
+            a.succeed();
+        });
+    }
+
     /** Fase 6: a arena tem piso, mureta e ar, e o Caldrax nasce no centro, que fica salvo como casa dele. */
     @GameTest(template = "piso_9x9")
     public static void arenaConstroiENasceOCaldraxNoCentro(GameTestHelper a) {
