@@ -21,7 +21,13 @@ import java.util.List;
 public class Caldrax extends Mob implements GeoEntity {
     public static final String ID = "caldrax";
     public static final String CONTROLADOR = "principal";
-    public static final List<String> DISPARAVEIS = List.of("telegraph.investida");
+    /** Toda animação além do idle: a luta (PLAN-0003) dispara estas; o comando de depuração também. */
+    public static final List<String> DISPARAVEIS = List.of("walk",
+            "telegraph.investida", "attack.investida", "recover.investida",
+            "telegraph.cauda", "attack.cauda", "recover.cauda",
+            "telegraph.jato", "attack.jato", "recover.jato",
+            "telegraph.superaquecimento", "attack.superaquecimento",
+            "stagger", "break.chifre", "break.cauda", "death");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 
