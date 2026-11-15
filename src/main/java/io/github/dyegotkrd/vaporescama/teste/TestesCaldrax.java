@@ -10,6 +10,7 @@ import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
+import io.github.dyegotkrd.vaporescama.ConfigServidor;
 import io.github.dyegotkrd.vaporescama.mundo.ArenaTeste;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -79,6 +80,7 @@ public final class TestesCaldrax {
     public static void golpeDeMobNaoQuebraChifre(GameTestHelper a) {
         Caldrax c = caldrax(a);
         for (int i = 0; i < 10; i++) {
+            c.invulnerableTime = 0; // golpes em ticks diferentes
             c.hurtParte(c.parteEntidade("chifre"), a.getLevel().damageSources().generic(), 100);
         }
         a.assertFalse(c.quebrada("chifre"), "chifre quebrou sem golpe de jogador");
@@ -92,6 +94,7 @@ public final class TestesCaldrax {
         double antes = ((Forma.Cone) c.ataqueEfetivo("jato").forma()).alcance();
         a.assertItemEntityNotPresent(VaporEscama.CHIFRE_INCANDESCENTE.get());
         for (int i = 0; i < 10 && !c.quebrada("chifre"); i++) {
+            c.invulnerableTime = 0; // golpes em ticks diferentes
             c.hurtParte(c.parteEntidade("chifre"), deJogador(a, p), 100); // o teto deixa passar 8% da vida por golpe
         }
         a.assertTrue(c.quebrada("chifre"), "o chifre não quebrou");
@@ -140,6 +143,7 @@ public final class TestesCaldrax {
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 8);
         for (int i = 0; i < 10; i++) {
+            c.invulnerableTime = 0; // golpes em ticks diferentes
             c.hurtParte(c.parteEntidade("cauda"), deJogador(a, p), 100); // mão vazia: nem lâmina nem martelo
         }
         a.assertFalse(c.quebrada("cauda"), "cauda cortada sem lâmina");
@@ -305,6 +309,73 @@ public final class TestesCaldrax {
         c.iniciar(s);
         a.runAfterDelay(s.aviso() + s.golpe() + 3, () -> {
             a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.TOMBO, "estado " + c.maquina().estado() + ", esperado tombo");
+            a.succeed();
+        });
+    }
+
+    private static void ate(Caldrax c, String parte, DamageSource fonte, int golpes) {
+        for (int i = 0; i < golpes && !c.quebrada(parte); i++) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade(parte), fonte, 100);
+        }
+    }
+
+    /** Revisão rodada 1: espada corta a cauda; maça não. */
+    @GameTest(template = "piso_9x9")
+    public static void laminaCortaCaudaEMacaNao(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.MACE));
+        ate(c, "cauda", deJogador(a, p), 20);
+        a.assertFalse(c.quebrada("cauda"), "maça cortou a cauda");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        ate(c, "cauda", deJogador(a, p), 20);
+        a.assertTrue(c.quebrada("cauda"), "espada de ferro não cortou a cauda");
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: o teto vale no corpo, e /kill passa por cima dele. */
+    @GameTest(template = "piso_9x9")
+    public static void tetoNoCorpoEKillMata(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        float antes = c.getHealth();
+        c.hurt(deJogador(a, p), 1000);
+        a.assertTrue(antes - c.getHealth() <= c.getMaxHealth() * ConfigServidor.TETO_DANO_CHEFE.get() + 1e-3,
+                "golpe de 1000 tirou " + (antes - c.getHealth()));
+        c.kill();
+        a.assertFalse(c.isAlive(), "/kill não matou o Caldrax");
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: cliques dentro da invulnerabilidade do corpo não contam para a parte. */
+    @GameTest(template = "piso_9x9")
+    public static void cliquesNaInvulnerabilidadeNaoContamNaParte(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        for (int i = 0; i < 50; i++) {
+            c.hurtParte(c.parteEntidade("chifre"), deJogador(a, p), 100); // mesmo tick: só o primeiro conta
+        }
+        a.assertFalse(c.quebrada("chifre"), "50 cliques no mesmo tick quebraram o chifre");
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: golpe pesado desativa o escudo pelo tempo do JSON. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void golpePesadoDesativaEscudo(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 6.5);
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        a.runAfterDelay(70, () -> {
+            p.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            for (int i = 0; i < 6; i++) {
+                p.doTick(); // o jogador simulado não é avançado pelo servidor; o escudo só bloqueia depois de 5 ticks
+            }
+            p.moveTo(a.absoluteVec(new Vec3(4.5, 1, 6.5))); // o doTick aplica gravidade e o tira da linha
+            a.assertTrue(p.isBlocking(), "o jogador simulado não está bloqueando: o teste não prova nada");
+            c.aplicarGolpe(c.ataqueEfetivo("investida"), d);
+            a.assertTrue(p.getCooldowns().isOnCooldown(net.minecraft.world.item.Items.SHIELD), "escudo não foi desativado");
             a.succeed();
         });
     }

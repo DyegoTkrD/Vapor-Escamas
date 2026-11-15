@@ -35,6 +35,9 @@
   "alto_altura": 3,
   "entocado_dureza_max": 1.5,
   "longe_distancia": 24,
+  "janela_alvo": 200,
+  "pausa_entre_ataques": 10,
+  "escamas_quebra_cauda": 2,
   "longe_ticks": 200,
   "longe_cura": 0.1
 }

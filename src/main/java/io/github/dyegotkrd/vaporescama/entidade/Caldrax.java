@@ -82,8 +82,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final EntityDataAccessor<Integer> ESTAGIO_CHIFRE = SynchedEntityData.defineId(Caldrax.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ESTAGIO_CAUDA = SynchedEntityData.defineId(Caldrax.class, EntityDataSerializers.INT);
-    private static final int JANELA_ALVO = 200; // ticks em que o dano recente decide o alvo (decisão do plano: 10 s)
-    private static final int PAUSA_ENTRE_ATAQUES = 10;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final CaldraxParte cabeca = new CaldraxParte(this, "cabeca", 1.4f, 1.2f);
@@ -314,7 +312,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             }
             return j;
         }
-        if (dy >= d.numero("alto_altura") || distanceTo(alvo) > getAttributeValue(Attributes.FOLLOW_RANGE)) {
+        if (dy >= d.numero("alto_altura") || !alvo.onGround() || distanceTo(alvo) > getAttributeValue(Attributes.FOLLOW_RANGE)) {
             return null; // fora do alcance da busca de caminho, "sem caminho" não quer dizer entocado
         }
         var caminho = getNavigation().createPath(alvo, 1);
@@ -326,7 +324,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
 
     /** Quebra o que está logo à frente com dureza até {@code entocado_dureza_max} (pedra), se a regra mobGriefing deixar. */
     public int quebrarAFrente(DadosChefe.Chefe d) {
-        if (!(level() instanceof ServerLevel nivel) || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(nivel, this)) {
+        if (!(level() instanceof ServerLevel nivel) || !ConfigServidor.CHEFE_QUEBRA_BLOCOS.get()
+                || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(nivel, this)) {
             return 0;
         }
         float r = yawGolpe * Mth.DEG_TO_RAD;
@@ -389,7 +388,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return;
         }
         if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
-            pausa = PAUSA_ENTRE_ATAQUES;
+            pausa = (int) d.numero("pausa_entre_ataques");
         }
         disparar(anim);
     }
@@ -446,6 +445,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             atingidos.add(p.getUUID());
             if (a.pesado() && p.isBlocking()) {
                 p.disableShield();
+                p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
             }
             p.hurt(damageSources().mobAttack(this), (float) a.dano());
         }
@@ -460,7 +460,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 continue;
             }
             double[] reg = danoPor.get(p.getUUID());
-            double dano = reg != null && agora - reg[1] <= JANELA_ALVO ? reg[0] : 0;
+            double dano = reg != null && agora - reg[1] <= d.numero("janela_alvo") ? reg[0] : 0;
             double dist = distanceToSqr(p);
             if (dano > melhorDano || (dano == melhorDano && dist < melhorDist)) {
                 melhor = p;
@@ -477,11 +477,15 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public boolean hurt(DamageSource fonte, float dano) {
         if (!level().isClientSide()) {
             // Teto por golpe contra arma forte de outro mod (opção do servidor, não balanceamento do chefão).
-            dano = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
+            // /kill e o vazio passam: o teto é contra arma forte, não contra o dono do servidor.
+            if (!fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                dano = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
+            }
             if (fonte.getEntity() instanceof Player p) {
                 double[] reg = danoPor.computeIfAbsent(p.getUUID(), k -> new double[2]);
                 long agora = level().getGameTime();
-                reg[0] = agora - reg[1] <= JANELA_ALVO ? reg[0] + dano : dano;
+                double janela = DadosChefe.de(ID).map(d -> d.numero("janela_alvo")).orElse(0.0);
+                reg[0] = agora - reg[1] <= janela ? reg[0] + dano : dano;
                 reg[1] = agora;
             }
         }
@@ -499,7 +503,11 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         DadosChefe.Chefe d = dados.get();
         aplicarDados(d);
+        if (invulnerableTime > 10) {
+            return hurt(fonte, dano); // dentro da invulnerabilidade do corpo, a parte também não sente o golpe
+        }
         boolean jogador = fonte.getEntity() instanceof Player;
+        float limitado = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
         if (parte.nome.equals("cabeca")) {
             boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
                     && maquina.ataque().nome().equals("superaquecimento");
@@ -507,7 +515,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 acumuloCabeca = 0;
                 disparar(maquina.tombar((int) d.numero("tombo_duracao")));
             } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO) {
-                acumuloCabeca += dano;
+                acumuloCabeca += limitado;
                 if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
                     acumuloCabeca = 0;
                     disparar(maquina.tombar((int) d.numero("tombo_duracao")));
@@ -520,7 +528,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return hurt(fonte, dano);
         }
         // O teto vale também para a parte: netherite não arranca o chifre de um golpe só.
-        Parte.Resultado r = p.receber(golpe(fonte, (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get())));
+        Parte.Resultado r = p.receber(golpe(fonte, limitado));
         sincronizarEstagio(parte.nome, p);
         if (r == Parte.Resultado.RICOCHETE) {
             if (level() instanceof ServerLevel s) {
@@ -531,18 +539,18 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
         }
         if (r == Parte.Resultado.QUEBROU) {
-            quebrar(parte);
+            quebrar(parte, d);
         }
         return hurt(fonte, dano);
     }
 
-    private void quebrar(CaldraxParte parte) {
+    private void quebrar(CaldraxParte parte, DadosChefe.Chefe d) {
         disparar("break." + parte.nome);
         level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
         // A parte cai na hora da quebra: o chifre incandescente só existe quebrando o chifre (GDD, seção 7).
         ItemStack drop = parte.nome.equals("chifre")
                 ? new ItemStack(VaporEscama.CHIFRE_INCANDESCENTE.get())
-                : new ItemStack(VaporEscama.ESCAMA_TERMICA.get(), 2);
+                : new ItemStack(VaporEscama.ESCAMA_TERMICA.get(), (int) d.numero("escamas_quebra_cauda"));
         spawnAtLocation(drop, (float) (parte.getY() - getY()));
     }
 

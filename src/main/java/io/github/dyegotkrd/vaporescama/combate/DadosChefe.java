@@ -26,7 +26,8 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
     /** Números soltos obrigatórios, além de vida, ataques, escolha e partes. */
     static final List<String> NUMEROS = List.of("fator_por_jogador", "velocidade", "velocidade_investida", "distancia_pausa",
             "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
-            "jato_sem_chifre", "cauda_sem_cauda", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura");
+            "jato_sem_chifre", "cauda_sem_cauda", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
+            "janela_alvo", "pausa_entre_ataques", "escamas_quebra_cauda");
 
     public record Parte(double vida, int dureza, boolean exigeLamina, int estagios) {}
 
@@ -40,6 +41,10 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
             return v;
         }
     }
+
+    /** Ataques e partes que a classe Java de cada chefão chama pelo nome: faltando no JSON, o tick quebraria. */
+    static final Map<String, List<String>> ATAQUES_DO_CODIGO = Map.of("caldrax", List.of("investida", "jato", "cauda", "superaquecimento"));
+    static final Map<String, List<String>> PARTES_DO_CODIGO = Map.of("caldrax", List.of("chifre", "cauda"));
 
     private static volatile Map<String, Chefe> atuais = Map.of();
 
@@ -59,12 +64,29 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
                 return;
             }
             try {
-                novos.put(id.getPath(), ler(json.getAsJsonObject()));
+                Chefe c = ler(json.getAsJsonObject());
+                exigirDoCodigo(id.getPath(), c);
+                novos.put(id.getPath(), c);
             } catch (RuntimeException e) {
-                LOGGER.error("Vapor & Escama: data/vaporescama/chefe/{}.json inválido: {}", id.getPath(), e.getMessage());
+                // NPE e ClassCastException vêm sem mensagem útil: o tipo da exceção ao menos diz que falta campo ou tipo
+                LOGGER.error("Vapor & Escama: data/vaporescama/chefe/{}.json inválido: {}", id.getPath(),
+                        e instanceof IllegalArgumentException ? e.getMessage() : "campo faltando ou de tipo errado (" + e + ")");
             }
         });
         atuais = Map.copyOf(novos);
+    }
+
+    static void exigirDoCodigo(String chefe, Chefe c) {
+        for (String a : ATAQUES_DO_CODIGO.getOrDefault(chefe, List.of())) {
+            if (!c.ataques().containsKey(a)) {
+                throw new IllegalArgumentException("ataques." + a + ": obrigatório para " + chefe);
+            }
+        }
+        for (String p : PARTES_DO_CODIGO.getOrDefault(chefe, List.of())) {
+            if (!c.partes().containsKey(p)) {
+                throw new IllegalArgumentException("partes." + p + ": obrigatória para " + chefe);
+            }
+        }
     }
 
     public static Chefe ler(JsonObject json) {

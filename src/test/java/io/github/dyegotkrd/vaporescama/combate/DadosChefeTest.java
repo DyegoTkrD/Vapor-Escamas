@@ -55,4 +55,15 @@ class DadosChefeTest {
         k.getAsJsonArray("escolha").get(0).getAsJsonObject().addProperty("ataque", "mordida");
         assertTrue(assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(k)).getMessage().contains("mordida"));
     }
+
+    /** Revisão rodada 1: sem um ataque que a classe Java chama pelo nome, o tick quebraria; a carga recusa antes. */
+    @Test
+    void ataqueQueOCodigoUsaEObrigatorio() throws Exception {
+        JsonObject j = json("/data/vaporescama/chefe/caldrax.json");
+        j.getAsJsonObject("ataques").remove("superaquecimento");
+        DadosChefe.Chefe c = DadosChefe.ler(j);
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosChefe.exigirDoCodigo("caldrax", c));
+        assertTrue(e.getMessage().contains("superaquecimento"), e.getMessage());
+        DadosChefe.exigirDoCodigo("caldrax", DadosChefe.ler(json("/data/vaporescama/chefe/caldrax.json")));
+    }
 }
