@@ -208,11 +208,14 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             centro = blockPosition();
         }
         if (!vidaAplicada) {
+            // Com covil e ninguém no raio (nasceu antes de o jogador descer), vida de um jogador por enquanto e conta
+            // de novo no próximo tick; fixa na primeira contagem com alguém (revisão do PLAN-0007, rodada 1).
             int jogadores = jogadoresNaLuta(d);
             double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadores), d.numero("fator_por_jogador"));
+            float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado com a vida provisória
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
-            setHealth((float) vida);
-            vidaAplicada = true;
+            setHealth((float) vida * fracao);
+            vidaAplicada = covil == null || jogadores > 0;
         }
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.numero("velocidade"));
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0); // chefão não é empurrado: mecânica, não balanceamento
@@ -668,37 +671,46 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     }
 
     /**
-     * Drop individual (GDD seção 4): cada jogador que causou dano tem a própria rolagem, entregue a ele.
-     * Sem jogador (morto por mob ou comando), uma rolagem no chão, como o jogo base.
+     * Drop individual (GDD seção 4): cada jogador que causou dano tem a própria rolagem. Vivo no servidor: vai para o
+     * inventário dele, com a primeira glândula se ainda não a recebeu. Morto na hora (inventário esvaziado, na tela de
+     * morte) ou fora do servidor: a rolagem cai no chão onde o Caldrax morreu (revisão do PLAN-0007, rodada 1). A
+     * glândula garantida cai junto para o morto, que está ali e volta para pegar; para o ausente não cai (outro a
+     * pegaria). Nos dois casos a marca não é gasta: a próxima morte com ele vivo entrega.
+     * Sem jogador nenhum (morto por mob ou comando), uma rolagem no chão, como o jogo base.
      */
     @Override
     protected void dropFromLootTable(DamageSource fonte, boolean porJogador) {
+        if (danoPor.isEmpty()) {
+            super.dropFromLootTable(fonte, porJogador);
+            return;
+        }
         var tabela = level().getServer().reloadableRegistries().getLootTable(getLootTable());
-        boolean algum = false;
+        int primeira = DadosChefe.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
         for (UUID id : danoPor.keySet()) {
             Player p = level().getPlayerByUUID(id);
-            if (p == null) {
-                continue; // shortcut: quem saiu do servidor perde a rolagem, e danoPor não é salvo; rever se jogadores reclamarem
-            }
-            algum = true;
-            LootParams params = new LootParams.Builder((ServerLevel) level())
+            boolean vivo = p != null && p.isAlive();
+            LootParams.Builder params = new LootParams.Builder((ServerLevel) level())
                     .withParameter(LootContextParams.THIS_ENTITY, this)
                     .withParameter(LootContextParams.ORIGIN, position())
-                    .withParameter(LootContextParams.DAMAGE_SOURCE, fonte)
-                    .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, p)
-                    .withLuck(p.getLuck())
-                    .create(LootContextParamSets.ENTITY);
-            tabela.getRandomItems(params, item -> {
-                if (!p.getInventory().add(item)) {
-                    p.drop(item, false);
-                }
-            });
-            // A glândula só sai da dissecação, menos a primeira de cada jogador (decisão do Dyego, PLAN-0007).
-            DadosChefe.de(ID).ifPresent(d -> io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregar(p,
-                    (int) d.numero("glandula_primeira_morte")));
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, fonte);
+            if (p != null) {
+                params.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, p).withLuck(p.getLuck());
+            }
+            tabela.getRandomItems(params.create(LootContextParamSets.ENTITY), item -> entregar(vivo ? p : null, item));
+            if (vivo) {
+                io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregar(p, primeira);
+            } else if (p != null && primeira > 0 && !io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p)) {
+                spawnAtLocation(new ItemStack(io.github.dyegotkrd.vaporescama.maquina.Maquinas.GLANDULA_DE_PRESSAO.get(), primeira));
+            }
         }
-        if (!algum) {
-            super.dropFromLootTable(fonte, porJogador);
+    }
+
+    /** No inventário do jogador vivo (cheio: aos pés dele); sem ele, no chão onde o Caldrax morreu. */
+    private void entregar(Player vivo, ItemStack item) {
+        if (vivo == null) {
+            spawnAtLocation(item);
+        } else if (!vivo.getInventory().add(item)) {
+            vivo.drop(item, false);
         }
     }
 
@@ -708,12 +720,29 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     @Override
     public void die(DamageSource fonte) {
         super.die(fonte);
-        if (covil != null && level() instanceof ServerLevel s) {
-            io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(s).morreu(covil, s.getGameTime());
-        }
+        liberarCovil();
         if (!level().isClientSide()) {
             getNavigation().stop();
             triggerAnim(CONTROLADOR, "death");
+        }
+    }
+
+    /**
+     * Saiu do mundo de vez sem passar por {@code die} ({@code discard}, outro mod) ou foi para outra dimensão: o covil
+     * fica livre para a isca e o retorno. Descarregar com o chunk não conta.
+     */
+    @Override
+    public void remove(RemovalReason motivo) {
+        if (motivo.shouldDestroy() || motivo == RemovalReason.CHANGED_DIMENSION) {
+            liberarCovil();
+        }
+        super.remove(motivo);
+    }
+
+    /** Marca o covil morto, se ele ainda aponta para este Caldrax (idempotente: a morte e a remoção chamam). */
+    private void liberarCovil() {
+        if (covil != null && level() instanceof ServerLevel s) {
+            io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(s).morreu(covil, s.getGameTime(), getUUID());
         }
     }
 
@@ -731,6 +760,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("vidaAplicada", vidaAplicada);
+        // Quem bateu tem direito à rolagem mesmo se o servidor reiniciar no meio da luta (revisão do PLAN-0007).
+        var quem = new net.minecraft.nbt.ListTag();
+        danoPor.keySet().forEach(id -> quem.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        tag.put("bateram", quem);
         tag.putBoolean("superaquecimentoUsado", superaquecimentoUsado);
         CompoundTag p = new CompoundTag();
         partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
@@ -747,6 +780,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         vidaAplicada = tag.getBoolean("vidaAplicada");
+        for (var t : tag.getList("bateram", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) {
+            danoPor.computeIfAbsent(net.minecraft.nbt.NbtUtils.loadUUID(t), k -> new double[2]);
+        }
         superaquecimentoUsado = tag.getBoolean("superaquecimentoUsado");
         partesSalvas = tag.getCompound("partes");
         centro = tag.contains("centro") ? net.minecraft.core.BlockPos.of(tag.getLong("centro")) : null;

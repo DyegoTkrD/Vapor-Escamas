@@ -61,7 +61,7 @@ public final class Maquinas {
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", BancadaBlock::new, metal(MapColor.METAL));
 
-    /** Núcleo da caldeira. Cai do Caldrax, na loot table dele (PLAN-0003). */
+    /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",

@@ -72,4 +72,42 @@ class CovilTest {
         assertEquals(a, r.covilEm(new BlockPos(5, 0, 0), c -> 20).orElseThrow().centro);
         assertTrue(r.covilEm(new BlockPos(0, 0, 100), c -> 20).isEmpty());
     }
+
+    /** Revisão, rodada 1: estado desconhecido volta como morto (tick 0), sem derrubar os outros covis. */
+    @Test
+    void estadoDesconhecidoVoltaMorto() {
+        RegistroCovis r = new RegistroCovis();
+        BlockPos a = new BlockPos(0, 0, 0), b = new BlockPos(40, 0, 0);
+        r.registrar(a, "caldrax");
+        r.nasceu(a, UUID.randomUUID());
+        r.registrar(b, "caldrax");
+        r.morreu(b, 77);
+        CompoundTag tag = r.save(new CompoundTag(), null);
+        for (var t : tag.getList("covis", 10)) {
+            CompoundTag c = (CompoundTag) t;
+            if (c.getLong("centro") == a.asLong()) {
+                c.putString("estado", "ADORMECIDO");
+                c.putLong("tickMorte", 555);
+            }
+        }
+        RegistroCovis lido = RegistroCovis.carregar(tag, null);
+        assertEquals(MORTO, lido.de(a).orElseThrow().estado());
+        assertEquals(0, lido.de(a).orElseThrow().tickMorte());
+        assertEquals(77, lido.de(b).orElseThrow().tickMorte());
+    }
+
+    /** A morte só conta para o chefão vivo do covil, uma vez: a remoção depois da morte não muda o tick. */
+    @Test
+    void morteDeOutroChefaoNaoContaEARepeticaoNaoMuda() {
+        RegistroCovis r = new RegistroCovis();
+        BlockPos a = new BlockPos(0, 0, 0);
+        UUID atual = UUID.randomUUID();
+        r.registrar(a, "caldrax");
+        r.nasceu(a, atual);
+        r.morreu(a, 10, UUID.randomUUID());
+        assertEquals(VIVO, r.de(a).orElseThrow().estado(), "um Caldrax antigo derrubou o atual");
+        r.morreu(a, 20, atual);
+        r.morreu(a, 60, atual);
+        assertEquals(20, r.de(a).orElseThrow().tickMorte());
+    }
 }

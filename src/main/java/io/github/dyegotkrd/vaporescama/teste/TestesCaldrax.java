@@ -186,7 +186,9 @@ public final class TestesCaldrax {
         c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
         int perto = a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32), Player::isAlive).size();
         a.assertTrue(perto >= 2, "os dois jogadores do teste não contaram");
-        double esperada = Regras.vidaParaJogadores(d.vida(), perto, d.numero("fator_por_jogador"));
+        // O jogo limita a vida máxima (1024): com muitos jogadores simulados de outros testes, a conta passa do teto.
+        double esperada = Math.min(Regras.vidaParaJogadores(d.vida(), perto, d.numero("fator_por_jogador")),
+                ((net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue());
         a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
         a.succeed();
     }

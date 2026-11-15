@@ -214,4 +214,69 @@ public final class TestesDissecacao {
         a.assertTrue(MarcaGlandula.recebeu(renascido), "a marca se perdeu na morte");
         a.succeed();
     }
+
+    private static ServerPlayer jogadorEm(GameTestHelper a, double x, double z) {
+        ServerPlayer p = jogador(a);
+        Vec3 pos = a.absoluteVec(new Vec3(x, 1, z));
+        p.moveTo(pos.x, pos.y, pos.z);
+        return p;
+    }
+
+    private static int noChao(GameTestHelper a, Caldrax c, net.minecraft.world.item.Item item) {
+        return a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, c.getBoundingBox().inflate(4),
+                e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /** Revisão, rodada 1: no mesmo abate, A (já marcado) e B (novo) bateram, C não: só B recebe a glândula. */
+    @GameTest(template = "piso_9x9")
+    public static void abateComMarcadoNovoEQuemNaoBateu(GameTestHelper a) {
+        ServerPlayer pa = jogadorEm(a, 1.5, 8), pb = jogadorEm(a, 7.5, 8), pc = jogadorEm(a, 4.5, 8);
+        pa.setData(MarcaGlandula.RECEBIDA, true);
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.hurt(a.getLevel().damageSources().playerAttack(pa), 1);
+        c.hurt(a.getLevel().damageSources().playerAttack(pb), 1);
+        c.die(a.getLevel().damageSources().generic());
+        var g = Maquinas.GLANDULA_DE_PRESSAO.get();
+        var carcaca = VaporEscama.CARCACA_DE_CALDRAX.get();
+        a.assertValueEqual(pa.getInventory().countItem(g), 0, "glândulas de A (já marcado)");
+        a.assertValueEqual(pa.getInventory().countItem(carcaca), 1, "carcaça de A");
+        a.assertValueEqual(pb.getInventory().countItem(g), 1, "glândulas de B (novo)");
+        a.assertValueEqual(pb.getInventory().countItem(carcaca), 1, "carcaça de B");
+        a.assertTrue(pc.getInventory().isEmpty(), "C, que não bateu, recebeu algo");
+        a.assertFalse(MarcaGlandula.recebeu(pc), "C ficou marcado");
+        a.succeed();
+    }
+
+    /** Revisão, rodada 1: jogador morto na hora do abate: a rolagem e a glândula caem no chão; a marca não é gasta. */
+    @GameTest(template = "piso_9x9")
+    public static void jogadorMortoNaHoraDoAbate(GameTestHelper a) {
+        ServerPlayer p = jogador(a);
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        p.setHealth(0);
+        p.die(a.getLevel().damageSources().generic());
+        a.assertFalse(p.isAlive(), "o jogador não morreu");
+        c.die(a.getLevel().damageSources().generic());
+        a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
+        a.assertValueEqual(noChao(a, c, Maquinas.GLANDULA_DE_PRESSAO.get()), 1, "glândula no chão");
+        a.assertFalse(MarcaGlandula.recebeu(p), "a marca foi gasta com o jogador morto");
+        a.succeed();
+    }
+
+    /** Revisão, rodada 1: quem bateu e saiu do servidor tem a rolagem no chão; a glândula garantida não cai (outro a pegaria). */
+    @GameTest(template = "piso_9x9")
+    public static void jogadorAusenteTemARolagemNoChao(GameTestHelper a) {
+        ServerPlayer p = jogador(a);
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        a.getLevel().getServer().getPlayerList().remove(p);
+        a.assertTrue(a.getLevel().getPlayerByUUID(p.getUUID()) == null, "o jogador ainda está no mundo");
+        c.die(a.getLevel().damageSources().generic());
+        a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
+        a.assertValueEqual(noChao(a, c, Maquinas.GLANDULA_DE_PRESSAO.get()), 0, "glândula no chão para o ausente");
+        a.succeed();
+    }
 }

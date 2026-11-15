@@ -23,11 +23,13 @@ import java.util.UUID;
  */
 public final class RegistroCovis extends SavedData {
     private static final String NOME = "vaporescama_covis";
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     public static final class Covil {
         public final BlockPos centro;
         public final String chefe;
-        private RegraCovil.Estado estado = RegraCovil.Estado.VIVO;
+        /** Nasce morto há muito (tick 0): sem chefão ligado, o retorno sozinho o traz quando alguém chegar. */
+        private RegraCovil.Estado estado = RegraCovil.Estado.MORTO;
         private long tickMorte;
         private UUID vivo;
         private long nasceEm;
@@ -49,7 +51,7 @@ public final class RegistroCovis extends SavedData {
         return nivel.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RegistroCovis::new, RegistroCovis::carregar, null), NOME);
     }
 
-    /** Registra um covil com o chefão vivo; se já existe no centro, nada muda (recarregar não registra de novo). */
+    /** Registra um covil sem chefão (morto no tick 0); quem o faz nascer chama {@link #nasceu}. Se já existe, nada muda. */
     public Covil registrar(BlockPos centro, String chefe) {
         Covil c = covis.computeIfAbsent(centro.asLong(), k -> new Covil(centro.immutable(), chefe));
         setDirty();
@@ -92,11 +94,29 @@ public final class RegistroCovis extends SavedData {
         });
     }
 
+    /**
+     * O chefão {@code chefao} morreu ou saiu do mundo: só conta se ele é o vivo do covil (um Caldrax antigo removido
+     * não derruba o atual) e o covil está vivo (a morte e a remoção chamam as duas; vale a primeira).
+     */
+    public void morreu(BlockPos centro, long tick, UUID chefao) {
+        de(centro).filter(c -> c.estado == RegraCovil.Estado.VIVO && (c.vivo == null || c.vivo.equals(chefao)))
+                .ifPresent(c -> morreu(centro, tick));
+    }
+
+    /** Marca morto sem conferir quem (arena e testes). */
     public void morreu(BlockPos centro, long tick) {
         de(centro).ifPresent(c -> {
             c.estado = RegraCovil.Estado.MORTO;
             c.tickMorte = tick;
             c.vivo = null;
+            setDirty();
+        });
+    }
+
+    /** O chamado pela isca não nasceu (o jogo recusou): volta a morto, com o tick da morte de antes. */
+    public void naoNasceu(BlockPos centro) {
+        de(centro).filter(c -> c.estado == RegraCovil.Estado.CHAMADO).ifPresent(c -> {
+            c.estado = RegraCovil.Estado.MORTO;
             setDirty();
         });
     }
@@ -129,13 +149,23 @@ public final class RegistroCovis extends SavedData {
         return tag;
     }
 
+    /** Estado gravado; desconhecido (mundo de outra versão, arquivo mexido): morto no tick 0, com log, sem derrubar os outros. */
+    private static RegraCovil.Estado estado(String nome, Covil c) {
+        try {
+            return RegraCovil.Estado.valueOf(nome);
+        } catch (IllegalArgumentException e) {
+            LOGGER.error("Vapor & Escama: covil em {} com estado desconhecido '{}'; volta como morto", c.centro.toShortString(), nome);
+            return RegraCovil.Estado.MORTO; // tickMorte lido do NBT é sobrescrito abaixo
+        }
+    }
+
     static RegistroCovis carregar(CompoundTag tag, HolderLookup.Provider registros) {
         RegistroCovis r = new RegistroCovis();
         for (Tag e : tag.getList("covis", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
             Covil c = new Covil(BlockPos.of(t.getLong("centro")), t.getString("chefe"));
-            c.estado = RegraCovil.Estado.valueOf(t.getString("estado"));
-            c.tickMorte = t.getLong("tickMorte");
+            c.estado = estado(t.getString("estado"), c);
+            c.tickMorte = c.estado.name().equals(t.getString("estado")) ? t.getLong("tickMorte") : 0;
             c.nasceEm = t.getLong("nasceEm");
             c.vivo = t.hasUUID("vivo") ? t.getUUID("vivo") : null;
             r.covis.put(c.centro.asLong(), c);

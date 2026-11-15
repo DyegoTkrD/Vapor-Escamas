@@ -61,6 +61,7 @@ public final class Covis {
     public static Caldrax nascer(ServerLevel nivel, RegistroCovis registro, RegistroCovis.Covil c) {
         Caldrax caldrax = VaporEscama.CALDRAX.get().spawn(nivel, c.centro, MobSpawnType.EVENT);
         if (caldrax == null) {
+            registro.naoNasceu(c.centro); // o covil nunca fica "vivo" sem chefão
             return null;
         }
         caldrax.definirCovil(c.centro);
