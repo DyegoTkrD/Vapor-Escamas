@@ -72,6 +72,8 @@ class DadosMaquinasTest {
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": -1}"));
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": \"um\"}"));
         assertEquals(1, ler("tubo", "{\"volume\": 1}").volume());
+        var erro = assertThrows(IllegalArgumentException.class, () -> ler("tanque_vapor", "{\"volume\": -16}"));
+        assertTrue(erro.getMessage().startsWith("campo 'volume' fora da faixa"), erro.getMessage());
     }
 
     @Test

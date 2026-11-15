@@ -53,6 +53,7 @@ public final class Maquinas {
             metal(MapColor.COLOR_ORANGE).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
     public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<ConversorBlock> CONVERSOR = bloco("conversor", ConversorBlock::new, metal(MapColor.GOLD));
+    public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
 
     /** Núcleo da caldeira. Cai do Caldrax (PLAN-0003); no M2 vem por /give. */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
@@ -72,7 +73,7 @@ public final class Maquinas {
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
 
-    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR);
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, TANQUE);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))

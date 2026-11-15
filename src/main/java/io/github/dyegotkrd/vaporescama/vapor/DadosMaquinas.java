@@ -36,6 +36,9 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     public record Tubo(double volume) implements Maquina {}
 
+    /** Só volume: amortece a pressão da rede (PLAN-0006). */
+    public record Tanque(double volume) implements Maquina {}
+
     /** {@code escala}: pressão que põe o ponteiro no fim; {@code intervalo}: ticks entre leituras. */
     public record Manometro(double volume, double escala, int intervalo) implements Maquina {}
 
@@ -53,6 +56,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.of(
             "tubo", j -> new Tubo(j.numero("volume")),
+            "tanque_vapor", j -> new Tanque(j.numero("volume")),
             "manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1)),
             "valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1)),
             "caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),

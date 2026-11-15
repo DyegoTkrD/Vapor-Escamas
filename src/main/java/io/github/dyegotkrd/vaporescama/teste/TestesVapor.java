@@ -402,4 +402,39 @@ public final class TestesVapor {
                 })
                 .thenSucceed();
     }
+
+    private static double volume(String maquina) {
+        return DadosMaquinas.de(maquina).orElseThrow().volume();
+    }
+
+    /** O mesmo vapor numa rede com tanque dá pressão menor: vapor ÷ (volume do tubo + volume do tanque). */
+    @GameTest(template = "piso_3x3")
+    public static void tanqueBaixaAPressao(GameTestHelper a) {
+        a.setBlock(0, 1, 0, Maquinas.TUBO.get());
+        rede(a, 0, 1, 0).adicionar(10);
+        a.assertValueEqual(rede(a, 0, 1, 0).pressao(), 10 / volume("tubo"), "pressão do tubo sozinho");
+        a.setBlock(0, 1, 2, Maquinas.TUBO.get());
+        a.setBlock(1, 1, 2, Maquinas.TANQUE.get());
+        rede(a, 0, 1, 2).adicionar(10);
+        double esperada = 10 / (volume("tubo") + volume("tanque_vapor"));
+        a.assertTrue(Math.abs(rede(a, 0, 1, 2).pressao() - esperada) < 1e-9, "pressão com tanque: " + rede(a, 0, 1, 2).pressao());
+        a.assertTrue(rede(a, 0, 1, 2).pressao() < rede(a, 0, 1, 0).pressao(), "o tanque devia baixar a pressão");
+        a.setBlock(2, 1, 0, Maquinas.TANQUE.get()); // isolado: rede própria, pressão 0
+        a.assertTrue(rede(a, 2, 1, 0) != null && rede(a, 2, 1, 0).pressao() == 0, "tanque isolado");
+        a.succeed();
+    }
+
+    /** Quebrar o tanque solta só a parte dele: sobra o vapor da rede menos pressão × volume do tanque. */
+    @GameTest(template = "piso_3x3")
+    public static void quebrarTanqueSoltaSuaParte(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        a.setBlock(1, 1, 1, Maquinas.TANQUE.get());
+        rede(a, 0, 1, 1).adicionar(34);
+        double pressao = rede(a, 0, 1, 1).pressao();
+        a.setBlock(1, 1, 1, Blocks.AIR);
+        a.assertTrue(rede(a, 1, 1, 1) == null, "a posição do tanque devia sair da rede");
+        double esperado = 34 - pressao * volume("tanque_vapor");
+        a.assertTrue(Math.abs(rede(a, 0, 1, 1).vapor() - esperado) < 1e-9, "vapor que sobrou: " + rede(a, 0, 1, 1).vapor());
+        a.succeed();
+    }
 }
