@@ -2,23 +2,23 @@ package io.github.dyegotkrd.vaporescama.maquina;
 
 import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.FaixaTrabalho;
-import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import java.util.Optional;
+
 /**
  * Consome vapor dentro da faixa e tritura. Acima da faixa, tritura e vaza o dobro; no estouro, quebra e solta o que tinha.
  */
-public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, MenuMaquina.ComTela {
+public class TrituradorBE extends MaquinaBE<DadosMaquinas.Triturador> implements BlocoMaquina.ComItens {
     public static final int ENTRADA = 0;
     public static final int SAIDA = 1;
 
@@ -49,7 +49,7 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
     private int progresso;
 
     public TrituradorBE(BlockPos pos, BlockState estado) {
-        super(Maquinas.TRITURADOR_BE.get(), pos, estado);
+        super(Maquinas.TRITURADOR_BE.get(), pos, estado, DadosMaquinas.Triturador.class);
     }
 
     @Override
@@ -69,11 +69,11 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
     }
 
     @Override
-    public int numero(int i) {
+    protected int numeroProprio(int i) {
         return switch (i) {
             case MenuMaquina.PROGRESSO -> progresso;
-            case MenuMaquina.DURACAO -> DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class).map(DadosMaquinas.Triturador::duracao).orElse(0);
-            default -> MenuMaquina.comum(level, worldPosition, "triturador", i);
+            case MenuMaquina.DURACAO -> dados().map(DadosMaquinas.Triturador::duracao).orElse(0);
+            default -> 0;
         };
     }
 
@@ -86,36 +86,26 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
         return progresso;
     }
 
-    public static void tick(Level nivel, BlockPos pos, BlockState estado, TrituradorBE be) {
-        var dados = DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class);
-        RedeVapor rede = BlocoVapor.ler(nivel, pos);
-        if (dados.isEmpty() || rede == null) {
-            return;
-        }
-        var d = dados.get();
-        FaixaTrabalho.Estado situacao = d.faixa().estado(rede.pressao());
-        if (situacao == FaixaTrabalho.Estado.ESTOURO) {
-            nivel.destroyBlock(pos, true);
-            return;
-        }
-        ItemStack entrada = be.interno.getStackInSlot(ENTRADA);
-        var receita = entrada.isEmpty() ? java.util.Optional.<net.minecraft.world.item.crafting.RecipeHolder<ReceitaTriturador>>empty()
+    @Override
+    protected boolean trabalhar(Level nivel, BlockPos pos, DadosMaquinas.Triturador d, FaixaTrabalho.Estado situacao) {
+        ItemStack entrada = interno.getStackInSlot(ENTRADA);
+        Optional<RecipeHolder<ReceitaTriturador>> receita = entrada.isEmpty() ? Optional.empty()
                 : nivel.getRecipeManager().getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(entrada), nivel);
         boolean trabalhando = false;
         if (receita.isPresent() && situacao != FaixaTrabalho.Estado.PARADA) {
             ReceitaTriturador r = receita.get().value();
             ItemStack resultado = r.resultado().copy();
-            if (be.interno.insertItem(SAIDA, resultado, true).isEmpty()) {
+            if (interno.insertItem(SAIDA, resultado, true).isEmpty()) {
                 double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;
-                    if (++be.progresso >= d.duracao()) {
-                        be.progresso = 0;
-                        be.interno.extractItem(ENTRADA, 1, false);
+                    if (++progresso >= d.duracao()) {
+                        progresso = 0;
+                        interno.extractItem(ENTRADA, 1, false);
                         if (nivel.random.nextFloat() < r.chanceExtra()) {
                             resultado.grow(1);
                         }
-                        ItemStack sobra = be.interno.insertItem(SAIDA, resultado, false);
+                        ItemStack sobra = interno.insertItem(SAIDA, resultado, false);
                         if (!sobra.isEmpty()) {
                             net.minecraft.world.Containers.dropItemStack(nivel, pos.getX(), pos.getY() + 1, pos.getZ(), sobra);
                         }
@@ -123,14 +113,11 @@ public class TrituradorBE extends BlockEntity implements BlocoMaquina.ComItens, 
                 }
             }
         }
-        if (!trabalhando && be.progresso > 0 && receita.isEmpty()) {
-            be.progresso = 0;
+        if (!trabalhando && progresso > 0 && receita.isEmpty()) {
+            progresso = 0;
+            alterou();
         }
-        EstadoMaquina novo = situacao == FaixaTrabalho.Estado.VAZANDO ? EstadoMaquina.PERIGO
-                : (trabalhando ? EstadoMaquina.FUNCIONANDO : EstadoMaquina.PARADA);
-        if (novo != estado.getValue(EstadoMaquina.PROPRIEDADE)) {
-            nivel.setBlock(pos, estado.setValue(EstadoMaquina.PROPRIEDADE, novo), Block.UPDATE_CLIENTS);
-        }
+        return trabalhando;
     }
 
     @Override

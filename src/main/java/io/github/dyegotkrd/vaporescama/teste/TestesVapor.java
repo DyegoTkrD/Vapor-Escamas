@@ -348,4 +348,19 @@ public final class TestesVapor {
             a.succeed();
         });
     }
+
+    /** Bloco-entidade salvo sem a tag de energia (ou montado à mão) carrega com o buffer vazio, sem quebrar o chunk. */
+    @GameTest(template = "piso_3x3")
+    public static void conversorCarregaSemTagDeEnergia(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CONVERSOR.get());
+        ConversorBE be = a.getBlockEntity(pos);
+        var registros = a.getLevel().registryAccess();
+        var tag = be.saveWithoutMetadata(registros);
+        a.assertTrue(tag.contains("energia"), "o conversor devia salvar a energia");
+        tag.remove("energia");
+        be.loadWithComponents(tag, registros);
+        a.assertValueEqual(be.energia().getEnergyStored(), 0, "energia depois de carregar sem a tag");
+        a.succeed();
+    }
 }

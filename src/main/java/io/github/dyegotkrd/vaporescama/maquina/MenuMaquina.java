@@ -1,7 +1,5 @@
 package io.github.dyegotkrd.vaporescama.maquina;
 
-import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
-import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,15 +27,13 @@ public class MenuMaquina extends AbstractContainerMenu {
     public record Compartimento(int x, int y, boolean saida) {}
 
     public enum Tipo {
-        CALDEIRA("caldeira", new Compartimento(80, 53, false)),
-        TRITURADOR("triturador", new Compartimento(56, 35, false), new Compartimento(116, 35, true)),
-        CONVERSOR("conversor");
+        CALDEIRA(new Compartimento(80, 53, false)),
+        TRITURADOR(new Compartimento(56, 35, false), new Compartimento(116, 35, true)),
+        CONVERSOR;
 
-        public final String maquina;
         public final Compartimento[] slots;
 
-        Tipo(String maquina, Compartimento... slots) {
-            this.maquina = maquina;
+        Tipo(Compartimento... slots) {
             this.slots = slots;
         }
     }
@@ -105,19 +101,6 @@ public class MenuMaquina extends AbstractContainerMenu {
 
     public int numero(int indice) {
         return dados.get(indice);
-    }
-
-    /** Pressão e faixa da rede, comuns às três máquinas. */
-    public static int comum(Level nivel, BlockPos pos, String maquina, int indice) {
-        RedeVapor rede = BlocoVapor.ler(nivel, pos);
-        var faixa = DadosMaquinas.de(maquina, DadosMaquinas.ComFaixa.class).map(DadosMaquinas.ComFaixa::faixa);
-        return switch (indice) {
-            case PRESSAO -> rede == null ? 0 : (int) Math.round(rede.pressao() * 100);
-            case MINIMA -> faixa.map(f -> (int) Math.round(f.minima() * 100)).orElse(0);
-            case MAXIMA -> faixa.map(f -> (int) Math.round(f.maxima() * 100)).orElse(0);
-            case ESTOURO -> faixa.map(f -> (int) Math.round(f.estouro() * 100)).orElse(0);
-            default -> 0;
-        };
     }
 
     @Override

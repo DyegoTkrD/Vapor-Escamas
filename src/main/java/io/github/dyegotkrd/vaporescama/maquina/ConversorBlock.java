@@ -34,6 +34,6 @@ public class ConversorBlock extends BlocoMaquina {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level nivel, BlockState estado, BlockEntityType<T> tipo) {
-        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.CONVERSOR_BE.get(), ConversorBE::tick);
+        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.CONVERSOR_BE.get(), MaquinaBE::tick);
     }
 }

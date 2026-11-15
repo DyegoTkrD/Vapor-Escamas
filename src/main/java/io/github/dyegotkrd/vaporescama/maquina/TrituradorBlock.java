@@ -42,7 +42,7 @@ public class TrituradorBlock extends BlocoMaquina {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level nivel, BlockState estado, BlockEntityType<T> tipo) {
-        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.TRITURADOR_BE.get(), TrituradorBE::tick);
+        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.TRITURADOR_BE.get(), MaquinaBE::tick);
     }
 
     @Override

@@ -40,7 +40,7 @@ public class CaldeiraBlock extends BlocoMaquina {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level nivel, BlockState estado, BlockEntityType<T> tipo) {
-        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.CALDEIRA_BE.get(), CaldeiraBE::tick);
+        return nivel.isClientSide() ? null : createTickerHelper(tipo, Maquinas.CALDEIRA_BE.get(), MaquinaBE::tick);
     }
 
     /** Combustível com a mão: entra o que couber no compartimento. */

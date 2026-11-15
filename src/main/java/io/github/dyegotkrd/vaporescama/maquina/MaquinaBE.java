@@ -1,0 +1,101 @@
+package io.github.dyegotkrd.vaporescama.maquina;
+
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
+import io.github.dyegotkrd.vaporescama.vapor.FaixaTrabalho;
+import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
+
+/**
+ * Molde dos blocos-entidade de vapor (PLAN-0005; Arquitetura, invariante 8): o lado do bloco-entidade, como
+ * {@link BlocoMaquina} é o do bloco. O tick busca o dado e a rede, sai sem os dois, calcula a situação na faixa,
+ * trata o estouro, chama {@link #trabalhar}, troca o estado do bloco e só grava quando algo mudou.
+ * Cada máquina fica só com a lógica própria. Também responde os números comuns da tela (pressão e faixa).
+ */
+public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockEntity implements MenuMaquina.ComTela {
+    private final Class<D> tipoDados;
+    private boolean alterado;
+
+    protected MaquinaBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados) {
+        super(tipo, pos, estado);
+        this.tipoDados = tipoDados;
+    }
+
+    /** Dados atuais da máquina; o nome vem do bloco ({@link BlocoVapor#maquina()}). */
+    protected Optional<D> dados() {
+        return getBlockState().getBlock() instanceof BlocoVapor b ? DadosMaquinas.de(b.maquina(), tipoDados) : Optional.empty();
+    }
+
+    /**
+     * Trabalho de um tick, já dentro da faixa e fora do estouro. Mexe no vapor com {@link BlocoVapor#mexer}.
+     * @return se trabalhou: decide entre os estados funcionando e parada, e grava o bloco-entidade
+     */
+    protected abstract boolean trabalhar(Level nivel, BlockPos pos, D dados, FaixaTrabalho.Estado situacao);
+
+    /** Pressão no estouro: quebra o bloco e solta os itens. A caldeira sobrescreve. */
+    protected void estourar(Level nivel, BlockPos pos, D dados) {
+        nivel.destroyBlock(pos, true);
+    }
+
+    /** Para quem mudou algo a salvar sem ter trabalhado (progresso zerado, FE entregue). */
+    protected void alterou() {
+        alterado = true;
+    }
+
+    public static void tick(Level nivel, BlockPos pos, BlockState estado, MaquinaBE<?> be) {
+        be.tickar(nivel, pos, estado);
+    }
+
+    private void tickar(Level nivel, BlockPos pos, BlockState estado) {
+        Optional<D> dados = dados();
+        RedeVapor rede = BlocoVapor.ler(nivel, pos);
+        if (dados.isEmpty() || rede == null) {
+            return;
+        }
+        D d = dados.get();
+        FaixaTrabalho.Estado situacao = d.faixa().estado(rede.pressao());
+        if (situacao == FaixaTrabalho.Estado.ESTOURO) {
+            estourar(nivel, pos, d);
+            return;
+        }
+        boolean trabalhou = trabalhar(nivel, pos, d, situacao);
+        if (trabalhou || alterado) {
+            alterado = false;
+            setChanged();
+        }
+        EstadoMaquina novo = EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
+                : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA);
+        if (novo != estado.getValue(EstadoMaquina.PROPRIEDADE)) {
+            nivel.setBlock(pos, estado.setValue(EstadoMaquina.PROPRIEDADE, novo), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Números próprios da tela; os comuns (pressão e faixa) o molde responde. */
+    protected abstract int numeroProprio(int indice);
+
+    @Override
+    public final int numero(int indice) {
+        return switch (indice) {
+            case MenuMaquina.PRESSAO, MenuMaquina.MINIMA, MenuMaquina.MAXIMA, MenuMaquina.ESTOURO -> comum(indice);
+            default -> numeroProprio(indice);
+        };
+    }
+
+    /** Pressão e faixa vão multiplicadas por 100 (o jogo sincroniza inteiros). */
+    private int comum(int indice) {
+        RedeVapor rede = BlocoVapor.ler(level, worldPosition);
+        Optional<FaixaTrabalho> faixa = dados().map(DadosMaquinas.ComFaixa::faixa);
+        return switch (indice) {
+            case MenuMaquina.PRESSAO -> rede == null ? 0 : (int) Math.round(rede.pressao() * 100);
+            case MenuMaquina.MINIMA -> faixa.map(f -> (int) Math.round(f.minima() * 100)).orElse(0);
+            case MenuMaquina.MAXIMA -> faixa.map(f -> (int) Math.round(f.maxima() * 100)).orElse(0);
+            default -> faixa.map(f -> (int) Math.round(f.estouro() * 100)).orElse(0);
+        };
+    }
+}
