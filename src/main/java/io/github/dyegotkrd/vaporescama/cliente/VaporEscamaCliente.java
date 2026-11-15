@@ -12,13 +12,24 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 // Só carrega no cliente; servidor dedicado nunca vê esta classe.
 @Mod(value = VaporEscama.MODID, dist = Dist.CLIENT)
 public class VaporEscamaCliente {
-    public VaporEscamaCliente(IEventBus modBus) {
+    public VaporEscamaCliente(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, io.github.dyegotkrd.vaporescama.ConfigCliente.SPEC);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(VaporEscamaCliente::barraDeChefe);
         modBus.addListener(VaporEscamaCliente::renderizadores);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
         modBus.addListener(EsquivaCliente::teclas);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::camera);
+    }
+
+    /** Sem barra de vida (GDD, D4), a menos que o jogador ligue a opção. */
+    private static void barraDeChefe(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress event) {
+        if (!io.github.dyegotkrd.vaporescama.ConfigCliente.BARRA_DE_VIDA.get()
+                && event.getBossEvent().getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().startsWith("entity." + VaporEscama.MODID + ".")) {
+            event.setCanceled(true);
+        }
     }
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {

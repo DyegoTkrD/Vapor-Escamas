@@ -15,7 +15,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -96,6 +103,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private int pausa;
     private float yawGolpe;
     private CompoundTag partesSalvas;
+    /** Barra de chefão: o servidor sempre manda; o cliente só desenha com a opção barraDeVida ligada (GDD, D4). */
+    private final ServerBossEvent barra = new ServerBossEvent(Component.translatable("entity.vaporescama." + ID),
+            BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     public Caldrax(EntityType<? extends Caldrax> tipo, Level nivel) {
         super(tipo, nivel);
@@ -209,6 +219,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         DadosChefe.Chefe d = dados.get();
         aplicarDados(d);
+        barra.setProgress(getHealth() / getMaxHealth());
         Player alvo = escolherAlvo(d);
 
         MaquinaEstadosChefe.Estado antes = maquina.estado();
@@ -483,6 +494,50 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             };
         }
         return 0;
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer jogador) {
+        super.startSeenByPlayer(jogador);
+        barra.addPlayer(jogador);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer jogador) {
+        super.stopSeenByPlayer(jogador);
+        barra.removePlayer(jogador);
+    }
+
+    /**
+     * Drop individual (GDD seção 4): cada jogador que causou dano tem a própria rolagem, entregue a ele.
+     * Sem jogador (morto por mob ou comando), uma rolagem no chão, como o jogo base.
+     */
+    @Override
+    protected void dropFromLootTable(DamageSource fonte, boolean porJogador) {
+        var tabela = level().getServer().reloadableRegistries().getLootTable(getLootTable());
+        boolean algum = false;
+        for (UUID id : danoPor.keySet()) {
+            Player p = level().getPlayerByUUID(id);
+            if (p == null) {
+                continue; // shortcut: quem saiu do servidor perde a rolagem, e danoPor não é salvo; rever se jogadores reclamarem
+            }
+            algum = true;
+            LootParams params = new LootParams.Builder((ServerLevel) level())
+                    .withParameter(LootContextParams.THIS_ENTITY, this)
+                    .withParameter(LootContextParams.ORIGIN, position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, fonte)
+                    .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, p)
+                    .withLuck(p.getLuck())
+                    .create(LootContextParamSets.ENTITY);
+            tabela.getRandomItems(params, item -> {
+                if (!p.getInventory().add(item)) {
+                    p.drop(item, false);
+                }
+            });
+        }
+        if (!algum) {
+            super.dropFromLootTable(fonte, porJogador);
+        }
     }
 
     // ------------------------------------------------------------------ salvar

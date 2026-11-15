@@ -6,6 +6,9 @@ import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
+import io.github.dyegotkrd.vaporescama.combate.Regras;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -147,6 +150,42 @@ public final class TestesCaldrax {
             p.moveTo(pos.x, pos.y, pos.z);
             c.aplicarGolpe(golpe, d);
             a.assertTrue(p.getHealth() < p.getMaxHealth(), "a esquiva durou mais que a invulnerabilidade");
+            a.succeed();
+        });
+    }
+
+    /**
+     * Fase 5: vida pelo número de jogadores perto. Os jogadores simulados de outros testes ficam no mundo e entram
+     * na conta, então o teste conta quantos há em volta, com pelo menos os dois dele.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void vidaEscalaComJogadores(GameTestHelper a) {
+        jogador(a, 1.5, 1.5);
+        jogador(a, 7.5, 7.5);
+        Caldrax c = caldrax(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
+        int perto = a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32), Player::isAlive).size();
+        a.assertTrue(perto >= 2, "os dois jogadores do teste não contaram");
+        double esperada = Regras.vidaParaJogadores(d.vida(), perto, d.numero("fator_por_jogador"));
+        a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
+        a.succeed();
+    }
+
+    /** Fase 5: cada jogador que bateu recebe a própria rolagem, no inventário. */
+    @GameTest(template = "piso_9x9")
+    public static void cadaJogadorRecebeOProprioDrop(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p1 = jogador(a, 1.5, 1.5), p2 = jogador(a, 7.5, 7.5);
+        c.hurt(deJogador(a, p1), 1);
+        c.hurt(deJogador(a, p2), 1);
+        c.die(a.getLevel().damageSources().generic()); // kill() passaria pelo teto de dano
+        a.runAfterDelay(2, () -> {
+            for (ServerPlayer p : List.of(p1, p2)) {
+                a.assertTrue(p.getInventory().contains(new ItemStack(VaporEscama.ESCAMA_TERMICA.get())),
+                        "um dos jogadores não recebeu escamas");
+            }
+            a.assertItemEntityNotPresent(VaporEscama.ESCAMA_TERMICA.get());
             a.succeed();
         });
     }
