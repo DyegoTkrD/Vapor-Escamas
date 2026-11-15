@@ -57,6 +57,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements Processo {}
 
+    /** {@code fatorVelocidade}: a receita de fundição leva o tempo dela dividido por isto. */
+    public record Fornalha(double volume, FaixaTrabalho faixa, double consumo, double fatorVelocidade, double fatorVazamento)
+            implements Processo {}
+
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
@@ -69,6 +73,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             "caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                     j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao")),
             "triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
+            "fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
             "conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE)));

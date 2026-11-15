@@ -1,0 +1,11 @@
+{
+  "volume": 2,
+  "faixa": {
+    "minima": 2,
+    "maxima": 9,
+    "estouro": 12
+  },
+  "consumo": 1,
+  "fator_velocidade": 2,
+  "fator_vazamento": 2
+}

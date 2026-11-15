@@ -53,6 +53,8 @@ public final class Maquinas {
             metal(MapColor.COLOR_ORANGE).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
     public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<ConversorBlock> CONVERSOR = bloco("conversor", ConversorBlock::new, metal(MapColor.GOLD));
+    public static final DeferredBlock<FornalhaBlock> FORNALHA = bloco("fornalha_vapor", FornalhaBlock::new,
+            metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
 
     /** Núcleo da caldeira. Cai do Caldrax (PLAN-0003); no M2 vem por /give. */
@@ -62,6 +64,8 @@ public final class Maquinas {
             () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrituradorBE>> TRITURADOR_BE = BES.register("triturador",
             () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FornalhaBE>> FORNALHA_BE = BES.register("fornalha_vapor",
+            () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 
@@ -73,7 +77,7 @@ public final class Maquinas {
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
 
-    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, TANQUE);
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -100,6 +104,7 @@ public final class Maquinas {
     private static void capacidades(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CALDEIRA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TRITURADOR_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FORNALHA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
     }
 }

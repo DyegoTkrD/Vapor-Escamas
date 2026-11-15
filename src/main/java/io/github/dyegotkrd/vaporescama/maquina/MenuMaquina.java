@@ -39,6 +39,8 @@ public class MenuMaquina extends AbstractContainerMenu {
         CALDEIRA(new Compartimento(80, 53, false, CaldeiraBE.COMBUSTIVEL_ACEITO)),
         TRITURADOR(new Compartimento(56, 35, false, TrituradorBE.ENTRADA_ACEITA),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
+        FORNALHA(new Compartimento(56, 35, false, FornalhaBE.ENTRADA_ACEITA),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         CONVERSOR;
 
         public final Compartimento[] slots;

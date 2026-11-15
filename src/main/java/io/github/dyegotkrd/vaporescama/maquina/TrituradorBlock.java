@@ -47,17 +47,7 @@ public class TrituradorBlock extends BlocoMaquina {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack item, BlockState estado, Level nivel, BlockPos pos, Player jogador, InteractionHand mao, BlockHitResult alvo) {
-        // Mão vazia ou item sem receita seguem para useWithoutItem, que abre a tela.
-        if (!(nivel.getBlockEntity(pos) instanceof TrituradorBE be) || !TrituradorBE.temReceita(nivel, item)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        if (!nivel.isClientSide()) {
-            ItemStack sobra = be.itens().insertItem(TrituradorBE.ENTRADA, item.copy(), false);
-            if (!jogador.getAbilities().instabuild) {
-                jogador.setItemInHand(mao, sobra);
-            }
-        }
-        return ItemInteractionResult.sidedSuccess(nivel.isClientSide());
+        return porNaEntrada(item, nivel, pos, jogador, mao);
     }
 
     @Override

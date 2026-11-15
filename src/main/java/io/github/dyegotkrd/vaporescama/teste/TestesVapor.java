@@ -437,4 +437,138 @@ public final class TestesVapor {
         a.assertTrue(Math.abs(rede(a, 0, 1, 1).vapor() - esperado) < 1e-9, "vapor que sobrou: " + rede(a, 0, 1, 1).vapor());
         a.succeed();
     }
+
+    private static final BlockPos FORNALHA = new BlockPos(1, 1, 1);
+
+    private static io.github.dyegotkrd.vaporescama.maquina.FornalhaBE fornalha(GameTestHelper a, ItemStack entrada) {
+        a.setBlock(FORNALHA, Maquinas.FORNALHA.get());
+        io.github.dyegotkrd.vaporescama.maquina.FornalhaBE be = a.getBlockEntity(FORNALHA);
+        if (!entrada.isEmpty()) {
+            a.assertTrue(be.itens().insertItem(TrituradorBE.ENTRADA, entrada, false).isEmpty(), "a entrada recusou " + entrada);
+        }
+        return be;
+    }
+
+    /** Pressão 5 (faixa 2 a 9), reposta a cada tick. */
+    private static void vaporNaFaixa(GameTestHelper a) {
+        rede(a, 1, 1, 1).adicionar(10);
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(10 - rede(a, 1, 1, 1).vapor()));
+    }
+
+    private static DadosMaquinas.Fornalha dadosFornalha() {
+        return DadosMaquinas.de("fornalha_vapor", DadosMaquinas.Fornalha.class).orElseThrow();
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void fornalhaFundeComVapor(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        vaporNaFaixa(a);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "sem lingote na saída");
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o minério devia ter saído da entrada");
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void fornalhaParaAbaixoDaFaixa(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        rede(a, 1, 1, 1).adicionar(2); // volume 2: pressão 1, abaixo da mínima 2
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso abaixo da faixa");
+            a.assertValueEqual(rede(a, 1, 1, 1).vapor(), 2.0, "vapor gasto abaixo da faixa");
+            a.assertBlockProperty(FORNALHA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void fornalhaRecusaItemSemReceita(GameTestHelper a) {
+        var be = fornalha(a, ItemStack.EMPTY);
+        ItemStack sobra = be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.DIRT), false);
+        a.assertTrue(sobra.is(Items.DIRT) && sobra.getCount() == 1, "terra entrou na fornalha");
+        a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "entrada devia continuar vazia");
+        a.succeed();
+    }
+
+    /** Receita de 200 ticks (ferro bruto) com fator 2: o lingote sai em 100 ticks, não em 200. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void fornalhaMaisRapidaQueADoJogo(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        int receita = a.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON)), a.getLevel()).orElseThrow()
+                .value().getCookingTime();
+        int esperado = (int) Math.round(receita / dadosFornalha().fatorVelocidade());
+        a.assertTrue(esperado < receita, "o fator do JSON devia acelerar a fundição");
+        vaporNaFaixa(a);
+        a.runAfterDelay(esperado - 2, () -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "pronto cedo demais"));
+        a.runAfterDelay(esperado + 2, () -> {
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "não ficou pronto em " + esperado + " ticks");
+            a.succeed();
+        });
+    }
+
+    /** Ouro bruto dá 1 de experiência na fornalha do jogo: a fornalha a vapor solta o mesmo, como orbe. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void fornalhaSoltaXp(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_GOLD));
+        vaporNaFaixa(a);
+        var caixa = new net.minecraft.world.phys.AABB(a.absolutePos(FORNALHA)).inflate(2);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GOLD_INGOT), "ainda sem lingote");
+            int xp = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, caixa).stream()
+                    .mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
+            a.assertValueEqual(xp, 1, "experiência solta");
+        });
+    }
+
+    /** Acima da máxima: funde, gasta consumo × fator_vazamento por tick e o bloco mostra perigo. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void fornalhaVazandoGastaMais(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON, 8));
+        double cheio = 22; // volume 2: pressão 11, entre a máxima (9) e o estouro (12)
+        rede(a, 1, 1, 1).adicionar(cheio);
+        double[] ultimo = {-1};
+        a.onEachTick(() -> {
+            ultimo[0] = cheio - rede(a, 1, 1, 1).vapor();
+            rede(a, 1, 1, 1).adicionar(ultimo[0]);
+        });
+        a.runAfterDelay(10, () -> {
+            var d = dadosFornalha();
+            a.assertTrue(Math.abs(ultimo[0] - d.consumo() * d.fatorVazamento()) < 1e-9, "gasto do tick vazando: " + ultimo[0]);
+            a.assertTrue(be.progresso() > 0, "vazando também devia fundir");
+            a.assertBlockProperty(FORNALHA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PERIGO);
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void telaDaFornalhaEntregaOProduto(GameTestHelper a) {
+        var be = fornalha(a, new ItemStack(Items.RAW_IRON));
+        vaporNaFaixa(a);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.IRON_INGOT), "ainda sem lingote");
+            var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(FORNALHA), a.getLevel());
+            a.assertFalse(menu.slots.get(TrituradorBE.SAIDA).mayPlace(new ItemStack(Items.RAW_IRON)), "a saída aceitou item");
+            a.assertFalse(menu.slots.get(TrituradorBE.ENTRADA).mayPlace(new ItemStack(Items.DIRT)), "a entrada aceitou terra pela tela");
+            menu.quickMoveStack(jogador, TrituradorBE.SAIDA);
+            a.assertTrue(jogador.getInventory().contains(new ItemStack(Items.IRON_INGOT)), "o lingote não foi para o jogador");
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "a saída devia esvaziar");
+        });
+    }
+
+    /** Funil (capability de itens): entra na entrada o que funde; terra não; nada sai da entrada. */
+    @GameTest(template = "piso_3x3")
+    public static void funilAbasteceAFornalha(GameTestHelper a) {
+        fornalha(a, ItemStack.EMPTY);
+        var itens = a.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                a.absolutePos(FORNALHA), Direction.UP);
+        a.assertTrue(itens != null, "a fornalha não expõe itens");
+        a.assertTrue(itens.insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.RAW_IRON, 3), false).isEmpty(), "o funil não pôs o minério");
+        a.assertTrue(itens.insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.DIRT), false).is(Items.DIRT), "o funil pôs terra");
+        a.assertTrue(itens.insertItem(TrituradorBE.SAIDA, new ItemStack(Items.RAW_IRON), false).is(Items.RAW_IRON), "o funil pôs na saída");
+        a.assertTrue(itens.extractItem(TrituradorBE.ENTRADA, 1, false).isEmpty(), "o funil tirou da entrada");
+        a.assertValueEqual(itens.getStackInSlot(TrituradorBE.ENTRADA).getCount(), 3, "minério na entrada");
+        a.succeed();
+    }
 }
