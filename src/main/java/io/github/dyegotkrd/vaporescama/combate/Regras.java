@@ -1,0 +1,51 @@
+package io.github.dyegotkrd.vaporescama.combate;
+
+import java.util.List;
+import java.util.Random;
+
+/** Regras numéricas da luta, puras. Os números vêm de dados ou da config, nunca daqui. */
+public final class Regras {
+    private Regras() {}
+
+    /** Teto de dano por golpe: fração da vida máxima (contra arma forte de outro mod). */
+    public static double comTeto(double dano, double vidaMaxima, double fracaoTeto) {
+        return Math.min(dano, vidaMaxima * fracaoTeto);
+    }
+
+    /** Dano que passa num ricochete: fração do golpe, e nada na parte. */
+    public static double ricochete(double dano, double fracao) {
+        return dano * fracao;
+    }
+
+    /** Vida do chefão conforme os jogadores na arena: base × (1 + fator × (n − 1)). */
+    public static double vidaParaJogadores(double base, int jogadores, double fator) {
+        return base * (1 + fator * Math.max(0, jogadores - 1));
+    }
+
+    /** Opção de ataque com peso por faixa de distância. */
+    public record Opcao(String ataque, double distMin, double distMax, double peso) {}
+
+    /**
+     * Escolhe o próximo ataque pelos pesos das opções que valem para a distância, sem repetir o mesmo três vezes seguidas.
+     * {@code ultimos} são os dois últimos ataques, o mais recente por último. Devolve null se nada vale.
+     */
+    public static String escolher(List<Opcao> opcoes, double distancia, List<String> ultimos, Random acaso) {
+        boolean repetido = ultimos.size() >= 2 && ultimos.get(ultimos.size() - 1).equals(ultimos.get(ultimos.size() - 2));
+        String proibido = repetido ? ultimos.get(ultimos.size() - 1) : null;
+        List<Opcao> validas = opcoes.stream()
+                .filter(o -> distancia >= o.distMin() && distancia < o.distMax() && o.peso() > 0 && !o.ataque().equals(proibido))
+                .toList();
+        double total = validas.stream().mapToDouble(Opcao::peso).sum();
+        if (total <= 0) {
+            return null;
+        }
+        double r = acaso.nextDouble() * total;
+        for (Opcao o : validas) {
+            r -= o.peso();
+            if (r < 0) {
+                return o.ataque();
+            }
+        }
+        return validas.get(validas.size() - 1).ataque();
+    }
+}
