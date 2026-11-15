@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongFunction;
 
 /**
  * Redes de vapor de um nível. Bloco de vapor vizinho de bloco de vapor está ligado.
@@ -55,6 +56,34 @@ public final class GerenciadorRedes extends SavedData {
         }
         // Sem dados carregados o volume é 0: a rede fica inerte e o erro já está no log (DadosMaquinas)
         return DadosMaquinas.de(maquina).map(DadosMaquinas.Maquina::volume).orElse(0.0);
+    }
+
+    private long ultimaNomeacao = Long.MIN_VALUE;
+
+    /**
+     * Mundo salvo antes do PLAN-0005: dá às posições sem nome o nome do bloco que está nelas, assim que o chunk
+     * estiver carregado, e daí em diante o volume vem do dado atual (o /reload as alcança). {@code nomeNoMundo}
+     * devolve o nome da máquina na posição, ou null se o chunk não está carregado. No máximo uma vez por tick.
+     */
+    public void nomearAntigas(long agora, LongFunction<String> nomeNoMundo) {
+        if (volumeAntigo.isEmpty() || agora == ultimaNomeacao) {
+            return;
+        }
+        ultimaNomeacao = agora;
+        boolean nomeou = false;
+        for (var it = volumeAntigo.keySet().iterator(); it.hasNext(); ) {
+            long pos = it.next();
+            String nome = nomeNoMundo.apply(pos);
+            if (nome != null) {
+                maquinaDe.put(pos, nome);
+                it.remove();
+                nomeou = true;
+            }
+        }
+        if (nomeou) {
+            versaoVista = -1;
+            setDirty();
+        }
     }
 
     /** Depois de um /reload, cada rede ganha o volume do dado atual e mantém o vapor. */

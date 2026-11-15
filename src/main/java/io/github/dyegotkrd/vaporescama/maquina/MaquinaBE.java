@@ -20,7 +20,6 @@ import java.util.Optional;
  */
 public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockEntity implements MenuMaquina.ComTela {
     private final Class<D> tipoDados;
-    private boolean alterado;
 
     protected MaquinaBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados) {
         super(tipo, pos, estado);
@@ -33,7 +32,8 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
     }
 
     /**
-     * Trabalho de um tick, já dentro da faixa e fora do estouro. Mexe no vapor com {@link BlocoVapor#mexer}.
+     * Trabalho de um tick, fora do estouro: chamado também em PARADA (abaixo da mínima) e VAZANDO, e cada máquina
+     * decide o que faz em cada uma. Mexe no vapor com {@link BlocoVapor#mexer}.
      * @return se trabalhou: decide entre os estados funcionando e parada, e grava o bloco-entidade
      */
     protected abstract boolean trabalhar(Level nivel, BlockPos pos, D dados, FaixaTrabalho.Estado situacao);
@@ -43,9 +43,13 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         nivel.destroyBlock(pos, true);
     }
 
-    /** Para quem mudou algo a salvar sem ter trabalhado (progresso zerado, FE entregue). */
+    /**
+     * Para quem mudou algo a salvar sem ter trabalhado (progresso zerado, FE entregue ou tirada). Grava na hora,
+     * então vale também fora do tick: FE que outro mod tira pela capability precisa marcar, ou recarregar o chunk a
+     * devolveria.
+     */
     protected void alterou() {
-        alterado = true;
+        setChanged();
     }
 
     public static void tick(Level nivel, BlockPos pos, BlockState estado, MaquinaBE<?> be) {
@@ -54,8 +58,10 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
 
     private void tickar(Level nivel, BlockPos pos, BlockState estado) {
         Optional<D> dados = dados();
-        RedeVapor rede = BlocoVapor.ler(nivel, pos);
+        RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
         if (dados.isEmpty() || rede == null) {
+            // Sem dado (erro no log) ou sem rede: inerte, e o bloco mostra que está parado.
+            trocarEstado(nivel, pos, estado, EstadoMaquina.PARADA);
             return;
         }
         D d = dados.get();
@@ -65,12 +71,14 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
             return;
         }
         boolean trabalhou = trabalhar(nivel, pos, d, situacao);
-        if (trabalhou || alterado) {
-            alterado = false;
+        if (trabalhou) {
             setChanged();
         }
-        EstadoMaquina novo = EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
-                : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA);
+        trocarEstado(nivel, pos, estado, EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
+                : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA));
+    }
+
+    private static void trocarEstado(Level nivel, BlockPos pos, BlockState estado, EstadoMaquina novo) {
         if (novo != estado.getValue(EstadoMaquina.PROPRIEDADE)) {
             nivel.setBlock(pos, estado.setValue(EstadoMaquina.PROPRIEDADE, novo), Block.UPDATE_CLIENTS);
         }
@@ -89,7 +97,7 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
 
     /** Pressão e faixa vão multiplicadas por 100 (o jogo sincroniza inteiros). */
     private int comum(int indice) {
-        RedeVapor rede = BlocoVapor.ler(level, worldPosition);
+        RedeVapor.Leitura rede = BlocoVapor.ler(level, worldPosition);
         Optional<FaixaTrabalho> faixa = dados().map(DadosMaquinas.ComFaixa::faixa);
         return switch (indice) {
             case MenuMaquina.PRESSAO -> rede == null ? 0 : (int) Math.round(rede.pressao() * 100);

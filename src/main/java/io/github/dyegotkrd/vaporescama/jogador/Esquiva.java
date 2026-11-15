@@ -148,18 +148,27 @@ public final class Esquiva {
             JsonElement json = arquivos.get(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "esquiva"));
             if (json == null) {
                 LOGGER.error("Vapor & Escama: data/vaporescama/combate/esquiva.json não encontrado; esquiva desligada");
+                numeros = null;
                 return;
             }
             try {
-                numeros = ler(json.getAsJsonObject());
+                numeros = ler(LeitorJson.de(json));
             } catch (RuntimeException e) {
                 LOGGER.error("Vapor & Escama: data/vaporescama/combate/esquiva.json: {}", e.getMessage());
             }
         }
     }
 
+    /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
+    public static void limpar() {
+        numeros = null;
+    }
+
     public static Numeros ler(JsonObject json) {
-        LeitorJson l = new LeitorJson(json);
+        return ler(new LeitorJson(json));
+    }
+
+    static Numeros ler(LeitorJson l) {
         int inv = l.inteiro("invulneravel", 1), rec = l.inteiro("recarga", 1), espera = l.inteiro("espera_regen", 0);
         double imp = l.positivo("impulso"), max = l.positivo("folego_max"), custo = l.positivo("custo"), regen = l.positivo("regen");
         if (rec < inv) {

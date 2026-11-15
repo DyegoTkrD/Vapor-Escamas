@@ -18,15 +18,26 @@ public interface BlocoVapor {
         }
     }
 
+    /** As redes do nível, com as posições de mundo antigo nomeadas pelo bloco que já estiver carregado. */
+    private static GerenciadorRedes redes(ServerLevel nivel) {
+        GerenciadorRedes redes = GerenciadorRedes.de(nivel);
+        redes.nomearAntigas(nivel.getGameTime(), p -> {
+            BlockPos bp = BlockPos.of(p);
+            return nivel.isLoaded(bp) && nivel.getBlockState(bp).getBlock() instanceof BlocoVapor b ? b.maquina() : null;
+        });
+        return redes;
+    }
+
     static void aoRemover(BlockState estado, Level nivel, BlockPos pos, BlockState novo) {
         if (nivel instanceof ServerLevel servidor && !novo.is(estado.getBlock())) {
             GerenciadorRedes.de(servidor).remover(pos);
         }
     }
 
-    /** A rede só para ler (manômetro, tela): não marca nada para salvar. */
-    static RedeVapor ler(Level nivel, BlockPos pos) {
-        return nivel instanceof ServerLevel servidor ? GerenciadorRedes.de(servidor).rede(pos) : null;
+    /** Retrato da rede só para ler (manômetro, tela): não marca nada para salvar e não deixa mexer no vapor. */
+    static RedeVapor.Leitura ler(Level nivel, BlockPos pos) {
+        RedeVapor rede = nivel instanceof ServerLevel servidor ? redes(servidor).rede(pos) : null;
+        return rede == null ? null : rede.leitura();
     }
 
     /** A rede para mexer no vapor. Marca as redes para salvar: o vapor muda fora da vista do SavedData. */
@@ -34,7 +45,7 @@ public interface BlocoVapor {
         if (!(nivel instanceof ServerLevel servidor)) {
             return null;
         }
-        GerenciadorRedes redes = GerenciadorRedes.de(servidor);
+        GerenciadorRedes redes = redes(servidor);
         redes.setDirty();
         return redes.rede(pos);
     }

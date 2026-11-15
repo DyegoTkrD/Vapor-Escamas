@@ -113,7 +113,7 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
         int altura = 50;
         g.fill(x - 1, y - 1, x + 7, y + altura + 1, LATAO_S);
         g.fill(x, y, x + 6, y + altura, FUL);
-        int cheio = maximo > 0 ? altura * Math.min(calor, maximo) / maximo : 0;
+        int cheio = maximo > 0 ? (int) ((long) altura * Math.min(calor, maximo) / maximo) : 0;
         int cor = cheio > altura * 2 / 3 ? INCAND : cheio > altura / 3 ? QUENTE : MORNO;
         g.fill(x + 1, y + altura - cheio, x + 5, y + altura, cor);
         g.fill(x - 2, y + altura, x + 8, y + altura + 7, LATAO_S);
@@ -131,14 +131,14 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
     private static void barra(GuiGraphics g, int x, int y, int w, int h, int valor, int maximo, int cor) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, LATAO_S);
         g.fill(x, y, x + w, y + h, FUL);
-        int cheio = maximo > 0 ? w * Math.min(valor, maximo) / maximo : 0;
+        int cheio = maximo > 0 ? (int) ((long) w * Math.min(valor, maximo) / maximo) : 0;
         g.fill(x, y, x + cheio, y + h, cor);
     }
 
     private static void coluna(GuiGraphics g, int x, int y, int w, int h, int valor, int maximo, int cor) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, LATAO_S);
         g.fill(x, y, x + w, y + h, FUL);
-        int cheio = maximo > 0 ? h * Math.min(valor, maximo) / maximo : 0;
+        int cheio = maximo > 0 ? (int) ((long) h * Math.min(valor, maximo) / maximo) : 0;
         g.fill(x, y + h - cheio, x + w, y + h, cor);
     }
 }

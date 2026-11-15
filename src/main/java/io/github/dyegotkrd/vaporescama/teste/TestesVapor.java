@@ -293,8 +293,9 @@ public final class TestesVapor {
         CaldeiraBE be = a.getBlockEntity(pos);
         var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var menu = new io.github.dyegotkrd.vaporescama.maquina.MenuMaquina(0, jogador.getInventory(), be, a.absolutePos(pos), a.getLevel());
-        GerenciadorRedes.de(a.getLevel()).setDirty(false);
+        // Sem tick no meio: caldeiras acesas de lotes anteriores continuam no mundo e marcam as redes (o SavedData é do nível).
         a.runAfterDelay(5, () -> {
+            GerenciadorRedes.de(a.getLevel()).setDirty(false);
             for (int i = 0; i < io.github.dyegotkrd.vaporescama.maquina.MenuMaquina.TOTAL; i++) {
                 menu.numero(i);
             }
@@ -377,5 +378,28 @@ public final class TestesVapor {
         menu.quickMoveStack(jogador, menu.slots.size() - 9); // shift-clique na barra rápida
         a.assertTrue(menu.slots.get(TrituradorBE.ENTRADA).getItem().isEmpty(), "shift-clique pôs terra na entrada, no cliente");
         a.succeed();
+    }
+
+    /** FE tirada por outro mod pela capability marca o chunk para salvar; senão recarregar o chunk devolveria a FE. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 100, batch = "vaporescama_fe_salvar")
+    public static void feTiradaPorOutroModMarcaParaSalvar(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CONVERSOR.get());
+        ConversorBE be = a.getBlockEntity(pos);
+        rede(a, 1, 1, 1).adicionar(6); // volume 2: pressão 3; gera até cair abaixo da mínima (2) e para
+        var chunk = a.getLevel().getChunkAt(a.absolutePos(pos));
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(be.energia().getEnergyStored() > 0 && rede(a, 1, 1, 1).pressao() < 2, "ainda gerando"))
+                .thenIdle(2)
+                .thenExecute(() -> chunk.setUnsaved(false))
+                .thenIdle(3)
+                .thenExecute(() -> a.assertFalse(chunk.isUnsaved(), "o conversor parado gravou sem mudar nada"))
+                .thenExecute(() -> {
+                    var cap = a.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                            a.absolutePos(pos), Direction.UP);
+                    a.assertTrue(cap.extractEnergy(10, false) > 0, "nada extraído");
+                    a.assertTrue(chunk.isUnsaved(), "FE tirada pela capability não marcou o chunk para salvar");
+                })
+                .thenSucceed();
     }
 }

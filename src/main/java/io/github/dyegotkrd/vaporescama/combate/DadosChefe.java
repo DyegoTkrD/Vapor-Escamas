@@ -63,6 +63,8 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
         Map<String, Chefe> novos = new HashMap<>(atuais);
+        // Arquivo inválido mantém o anterior; arquivo que sumiu leva o chefão junto (ele para de agir, como diz o log).
+        novos.keySet().removeIf(chefe -> !arquivos.containsKey(ResourceLocation.fromNamespaceAndPath("vaporescama", chefe)));
         arquivos.forEach((id, json) -> {
             if (!id.getNamespace().equals("vaporescama")) {
                 return;
@@ -75,12 +77,15 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
                 LOGGER.error("Vapor & Escama: data/vaporescama/chefe/{}.json: {}", id.getPath(), e.getMessage());
             }
         });
-        for (String chefe : ESPERADOS) {
-            if (!arquivos.containsKey(ResourceLocation.fromNamespaceAndPath("vaporescama", chefe))) {
-                LOGGER.error("Vapor & Escama: falta data/vaporescama/chefe/{}.json; o chefão não age", chefe);
-            }
+        for (String chefe : ausentes(arquivos.keySet())) {
+            LOGGER.error("Vapor & Escama: falta data/vaporescama/chefe/{}.json; o chefão não age", chefe);
         }
         atuais = Map.copyOf(novos);
+    }
+
+    /** Chefões esperados pelo código sem arquivo entre os carregados. */
+    static List<String> ausentes(java.util.Set<ResourceLocation> arquivos) {
+        return ESPERADOS.stream().filter(c -> !arquivos.contains(ResourceLocation.fromNamespaceAndPath("vaporescama", c))).toList();
     }
 
     /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */

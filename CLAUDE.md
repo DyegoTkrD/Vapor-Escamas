@@ -21,4 +21,4 @@ Sessão de trabalho com skills e agentes:
 
 ## Receptor de FE dos testes
 
-Com `neoforge.enabledGameTestNamespaces` contendo `vaporescama` (ligada em `runGameTestServer`, e também em `runClient` e `runServer` pelo `build.gradle`), a **magnetita** (`minecraft:lodestone`) aceita FE: é o receptor dos GameTests (`teste/ReceptorFeTeste.java`). No jar de quem joga, sem a propriedade, nada muda.
+Com `neoforge.enabledGameTestNamespaces` contendo `vaporescama`, a **magnetita** (`minecraft:lodestone`) aceita FE: é o receptor dos GameTests (`teste/ReceptorFeTeste.java`). O `build.gradle` liga a propriedade só no `runGameTestServer`; no `runClient`, no `runServer` e no jar de quem joga, a magnetita não aceita FE.

@@ -19,6 +19,13 @@ public final class RedeVapor {
         this.vapor = vapor;
     }
 
+    /** Retrato somente leitura, para quem só olha (manômetro, tela): mexer no vapor exige a rede. */
+    public record Leitura(double pressao, double vapor, double volume) {}
+
+    public Leitura leitura() {
+        return new Leitura(pressao(), vapor, volume);
+    }
+
     public double volume() {
         return volume;
     }

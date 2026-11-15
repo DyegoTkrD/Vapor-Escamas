@@ -14,8 +14,8 @@ import java.util.Map;
 /**
  * Receptor de FE para os GameTests (PLAN-0005, decisão "Receptor de FE nos testes"): a magnetita do jogo base aceita
  * FE e guarda, por posição, quanto recebeu e por qual lado foi pedida. Registrado só quando
- * {@code neoforge.enabledGameTestNamespaces} contém o mod, para não pôr bloco de teste no jogo distribuído
- * (TASK-0012). A propriedade também está ligada em runClient e runServer: lá a magnetita aceita FE.
+ * {@code neoforge.enabledGameTestNamespaces} contém o mod, o que o build.gradle liga só no runGameTestServer: no
+ * runClient, no runServer e no jar distribuído a magnetita não aceita FE (TASK-0012).
  */
 public final class ReceptorFeTeste {
     private ReceptorFeTeste() {}
@@ -24,7 +24,7 @@ public final class ReceptorFeTeste {
 
     public record Recebido(int fe, Direction lado) {}
 
-    /** Só a thread do servidor escreve e lê. */
+    /** Só a thread do servidor escreve e lê; limpo ao parar o servidor. */
     public static final Map<BlockPos, Recebido> RECEBIDO = new HashMap<>();
 
     public static boolean ligado() {

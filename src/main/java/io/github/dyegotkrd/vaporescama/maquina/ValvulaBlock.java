@@ -46,9 +46,9 @@ public class ValvulaBlock extends Block implements BlocoVapor {
         return DadosMaquinas.de(maquina(), DadosMaquinas.Valvula.class);
     }
 
-    /** Sem dados, tenta de novo no tick seguinte: o erro está no log e o /reload conserta. */
+    /** Sem dados, tenta de novo a cada segundo: o erro está no log e o /reload conserta. */
     private void agendar(Level nivel, BlockPos pos) {
-        nivel.scheduleTick(pos, this, dados().map(DadosMaquinas.Valvula::intervalo).orElse(1));
+        nivel.scheduleTick(pos, this, dados().map(DadosMaquinas.Valvula::intervalo).orElse(20));
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ValvulaBlock extends Block implements BlocoVapor {
 
     @Override
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource aleatorio) {
-        RedeVapor rede = BlocoVapor.ler(nivel, pos);
+        RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
         var dados = dados();
         // Lê antes; só marca para salvar quando de fato alivia.
         boolean abriu = rede != null && dados.isPresent() && rede.pressao() > dados.get().limite()

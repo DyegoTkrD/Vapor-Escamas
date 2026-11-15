@@ -63,14 +63,11 @@ neoForge {
     runs {
         client {
             client()
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -80,6 +77,7 @@ neoForge {
             type = "gameTestServer"
             // Pasta própria: não disputa o mundo de run/ com um runServer aberto.
             gameDirectory = project.file('run-gametest')
+            // Só aqui: com ela o mod liga o receptor de FE dos testes na magnetita (teste/ReceptorFeTeste).
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

@@ -110,7 +110,16 @@ class DadosChefeTest {
         assertSame(bom, DadosChefe.de("caldrax").orElseThrow(), "o erro devia manter o anterior");
         DadosChefe.limpar();
         assertTrue(DadosChefe.de("caldrax").isEmpty());
-        dados.apply(java.util.Map.of(), null, null); // chefão esperado sem arquivo: erro no log, nada carregado
-        assertTrue(DadosChefe.de("caldrax").isEmpty());
+        dados.apply(java.util.Map.of(id, json("/data/vaporescama/chefe/caldrax.json")), null, null);
+        dados.apply(java.util.Map.of(), null, null); // o arquivo sumiu num /reload: o chefão para de agir, como diz o log
+        assertTrue(DadosChefe.de("caldrax").isEmpty(), "arquivo sumido devia levar o dado junto");
+    }
+
+    /** O erro "falta caldrax.json" sai desta lista: sem o arquivo, o Caldrax aparece; com ele, nada. */
+    @Test
+    void chefaoEsperadoSemArquivoEApontado() {
+        assertEquals(java.util.List.of("caldrax"), DadosChefe.ausentes(java.util.Set.of()));
+        assertEquals(java.util.List.of(), DadosChefe.ausentes(java.util.Set.of(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax"))));
     }
 }

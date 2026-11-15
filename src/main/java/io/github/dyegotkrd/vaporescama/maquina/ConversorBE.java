@@ -33,7 +33,11 @@ public class ConversorBE extends MaquinaBE<DadosMaquinas.Conversor> {
         @Override
         public int extractEnergy(int maximo, boolean simular) {
             int vazao = dados().map(DadosMaquinas.Conversor::fePorTick).orElse(0);
-            return super.extractEnergy(Math.min(maximo, vazao), simular);
+            int extraido = super.extractEnergy(Math.min(maximo, vazao), simular);
+            if (!simular && extraido > 0) {
+                alterou();
+            }
+            return extraido;
         }
 
         int gerar(int fe, int capacidade) {
@@ -92,10 +96,7 @@ public class ConversorBE extends MaquinaBE<DadosMaquinas.Conversor> {
             IEnergyStorage alvo = nivel.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(dir), dir.getOpposite());
             if (alvo != null && alvo.canReceive()) {
                 int enviado = alvo.receiveEnergy(Math.min(d.fePorTick(), energia.getEnergyStored()), false);
-                if (enviado > 0) {
-                    energia.extractEnergy(enviado, false);
-                    alterou();
-                }
+                energia.extractEnergy(enviado, false); // marca para salvar se tirou algo
             }
         }
         return gerando;

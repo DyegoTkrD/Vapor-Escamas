@@ -92,9 +92,12 @@ class GerenciadorRedesTest {
         assertEquals(1, g.rede(A).volume(), 1e-9);
     }
 
-    /** Mundo salvo antes do PLAN-0005: só posições e volumes. Abre com a pressão de antes, mesmo com o JSON diferente. */
+    /**
+     * Mundo salvo antes do PLAN-0005: só posições e volumes. Abre com a pressão de antes; quando o bloco da posição
+     * está carregado, ganha o nome dele e daí o /reload o alcança. Posição com chunk descarregado espera.
+     */
     @Test
-    void saveAntigoAbreComOsVolumesAntigos() {
+    void saveAntigoAbreComOsVolumesAntigosEOReloadAlcancaQuemTemBloco() {
         CompoundTag rede = new CompoundTag();
         rede.putDouble("vapor", 30);
         rede.putLongArray("posicoes", List.of(A.asLong(), A.east().asLong()));
@@ -108,10 +111,18 @@ class GerenciadorRedesTest {
         tag.put("redes", lista);
 
         GerenciadorRedes lido = GerenciadorRedes.carregar(tag, SEM_REGISTROS);
-        dados(7); // um /reload depois não mexe em quem não tem nome
         assertEquals(5, lido.rede(A).volume(), 1e-9);
         assertEquals(6, lido.rede(A).pressao(), 1e-9);
-        assertEquals(5, salvarECarregar(lido).rede(A).volume(), 1e-9);
+        // A carregado com um tubo; A.east() num chunk ainda descarregado.
+        lido.nomearAntigas(1, p -> p == A.asLong() ? "tubo" : null);
+        dados(7);
+        assertEquals(7 + 4, lido.rede(A).volume(), 1e-9);
+        assertEquals(30, lido.rede(A).vapor(), 1e-9);
+        GerenciadorRedes deNovo = salvarECarregar(lido);
+        dados(2); // o nome foi salvo: o próximo /reload também alcança A
+        assertEquals(2 + 4, deNovo.rede(A).volume(), 1e-9);
+        lido.nomearAntigas(2, p -> "tubo"); // o chunk de A.east() carregou
+        assertEquals(2 + 2, lido.rede(A).volume(), 1e-9);
     }
 
     @Test

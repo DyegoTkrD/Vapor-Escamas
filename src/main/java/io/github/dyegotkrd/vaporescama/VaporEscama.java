@@ -68,6 +68,8 @@ public class VaporEscama {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             DadosMaquinas.limpar();
             io.github.dyegotkrd.vaporescama.combate.DadosChefe.limpar();
+            io.github.dyegotkrd.vaporescama.jogador.Esquiva.limpar();
+            io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste.RECEBIDO.clear();
         });
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoReceberDano);
