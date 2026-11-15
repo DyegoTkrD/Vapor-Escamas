@@ -22,21 +22,39 @@ class EsquivaTest {
 
     @Test
     void campoFaltandoDizQual() {
-        JsonObject j = new JsonObject();
-        j.addProperty("invulneravel", 6);
-        j.addProperty("impulso", 0.9);
+        JsonObject j = completo();
+        j.remove("recarga");
         var e = assertThrows(IllegalArgumentException.class, () -> Esquiva.ler(j));
         assertTrue(e.getMessage().startsWith("recarga"), e.getMessage());
     }
 
     @Test
     void recargaMenorQueInvulnerabilidadeRecusada() {
-        JsonObject j = new JsonObject();
+        JsonObject j = completo();
         j.addProperty("invulneravel", 10);
         j.addProperty("recarga", 5);
-        j.addProperty("impulso", 0.9);
         assertThrows(IllegalArgumentException.class, () -> Esquiva.ler(j));
         j.addProperty("recarga", 10);
         assertEquals(10, Esquiva.ler(j).recarga());
+    }
+
+    private static JsonObject completo() {
+        JsonObject j = new JsonObject();
+        j.addProperty("invulneravel", 6);
+        j.addProperty("recarga", 20);
+        j.addProperty("impulso", 0.9);
+        j.addProperty("folego_max", 100);
+        j.addProperty("custo", 35);
+        j.addProperty("espera_regen", 30);
+        j.addProperty("regen", 1.5);
+        return j;
+    }
+
+    @Test
+    void folegoVoltaSoDepoisDaEsperaENaoPassaDoMaximo() {
+        var n = Esquiva.ler(completo());
+        assertEquals(30, n.folego(30, 100, 130), 1e-9);       // ainda na espera
+        assertEquals(45, n.folego(30, 100, 140), 1e-9);       // 10 ticks recuperando × 1,5
+        assertEquals(100, n.folego(30, 100, 10_000), 1e-9);   // teto
     }
 }

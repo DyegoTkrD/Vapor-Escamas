@@ -26,6 +26,36 @@ public final class EsquivaCliente {
         event.register(TECLA);
     }
 
+    /** Barra de fôlego acima da fome; só aparece enquanto não está cheia. */
+    static void camadas(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.dyegotkrd.vaporescama.VaporEscama.MODID, "folego"),
+                EsquivaCliente::barra);
+    }
+
+    private static final int LARGURA = 81, ALTURA = 3; // a largura da fileira de fome do jogo base
+    private static final int FUNDO = 0xA0000000, LATAO = 0xFFE0B860, VAZIO = 0xFF7A5524;
+
+    private static void barra(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.DeltaTracker tempo) {
+        var mc = Minecraft.getInstance();
+        Esquiva.FolegoVisto visto = Esquiva.folegoVisto;
+        if (visto == null || mc.player == null || mc.options.hideGui || mc.player.isSpectator()) {
+            return;
+        }
+        var f = visto.estado();
+        var n = new Esquiva.Numeros(0, 0, 0, f.max(), 0, f.espera(), f.regen());
+        double agora = n.folego(f.valor(), visto.recebidoEm(), mc.player.level().getGameTime());
+        if (agora >= f.max()) {
+            return;
+        }
+        // shortcut: fica onde as bolhas de ar aparecem embaixo d'água; mover se atrapalhar
+        int x = g.guiWidth() / 2 + 10, y = g.guiHeight() - 49;
+        int cheio = (int) Math.round(LARGURA * agora / f.max());
+        g.fill(x - 1, y - 1, x + LARGURA + 1, y + ALTURA + 1, FUNDO);
+        g.fill(x, y, x + LARGURA, y + ALTURA, VAZIO);
+        g.fill(x, y, x + cheio, y + ALTURA, LATAO);
+    }
+
     static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (inclinacao > 0) {

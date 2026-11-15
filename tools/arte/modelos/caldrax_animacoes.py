@@ -159,10 +159,12 @@ ANIMACOES.update({
     }),
 
     # Tombo: cai de lado e fica exposto; levantar faz parte da mesma animação.
+    # Desaba de barriga e balança a cabeça, tonto. Não cai de lado: de lado é a morte (o Dyego confundiu os dois).
     "stagger": anim(2.5, {
-        "raiz": {"rotation": k((0, Z), (0.3, (0, 0, 70)), (2.0, (0, 0, 70)), (2.5, Z)),
-                 "position": k((0, Z), (0.3, (0, -6, 0)), (2.0, (0, -6, 0)), (2.5, Z))},
-        "pescoco": {"rotation": k((0, Z), (0.3, (10, 0, -20)), (2.0, (10, 0, -20)), (2.5, Z))},
+        "raiz": {"rotation": k((0, Z), (0.3, (0, 0, 10)), (2.0, (0, 0, 10)), (2.5, Z)),
+                 "position": k((0, Z), (0.3, (0, -5, 0)), (2.0, (0, -5, 0)), (2.5, Z))},
+        "pescoco": {"rotation": k((0, Z), (0.3, (30, 0, 0)), (0.8, (30, 18, 0)), (1.3, (30, -18, 0)), (1.8, (30, 12, 0)),
+                                  (2.0, (30, 0, 0)), (2.5, Z))},
         "mandibula": {"rotation": k((0, Z), (0.4, (20, 0, 0)), (1.9, (20, 0, 0)), (2.5, Z))},
         "coxa_esq": {"rotation": k((0, Z), (0.5, (-20, 0, 0)), (0.9, (15, 0, 0)), (1.3, (-20, 0, 0)), (2.5, Z))},
     }),

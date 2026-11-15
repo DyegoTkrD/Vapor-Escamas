@@ -239,6 +239,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             case OCIOSO -> ocioso(alvo, d);
             case AVISO -> {
                 getNavigation().stop();
+                if (maquina.ataque().nome().equals("jato") && tickCount % 4 == 0 && level() instanceof ServerLevel s) {
+                    // as válvulas do dorso cospem fumaça enquanto a pressão sobe
+                    s.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 2.4, getZ(), 3, 0.4, 0.1, 0.4, 0.02);
+                }
                 if (alvo != null) {
                     yawGolpe = (float) (Mth.atan2(alvo.getZ() - getZ(), alvo.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
                 }
@@ -256,7 +260,11 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                     }
                 }
                 if (maquina.janelaAtiva()) {
-                    aplicarGolpe(efetivo(a, d), d);
+                    RegistroAtaque ef = efetivo(a, d);
+                    if (a.nome().equals("jato") && ef.forma() instanceof Forma.Cone cone) {
+                        vapor(cone);
+                    }
+                    aplicarGolpe(ef, d);
                 }
             }
             case RECUPERACAO, TOMBO -> getNavigation().stop();
@@ -320,6 +328,23 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return d.ataques().get("investida");
         }
         return null;
+    }
+
+    /** O jato visível: vapor saindo da boca na direção do golpe, até o alcance e a altura do cone. */
+    private void vapor(Forma.Cone cone) {
+        if (!(level() instanceof ServerLevel s)) {
+            return;
+        }
+        float r = yawGolpe * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(r), fz = Mth.cos(r);
+        double bocaX = getX() + fx * 2.8, bocaY = getY() + 1.4, bocaZ = getZ() + fz * 2.8;
+        double subida = ((cone.alturaMin() + cone.alturaMax()) / 2 - 1.4) / cone.alcance(); // o cone erguido sobe
+        for (int i = 0; i < 6; i++) {
+            double v = 0.6 + acaso.nextDouble() * 0.4, abre = (acaso.nextDouble() - 0.5) * Math.toRadians(cone.abertura());
+            double dx = -Mth.sin((float) (r + abre)), dz = Mth.cos((float) (r + abre));
+            // contagem 0: os três números seguintes são a velocidade da partícula
+            s.sendParticles(ParticleTypes.CLOUD, bocaX, bocaY, bocaZ, 0, dx * v, subida * v, dz * v, 1.0);
+        }
     }
 
     /** Quebra o que está logo à frente com dureza até {@code entocado_dureza_max} (pedra), se a regra mobGriefing deixar. */
@@ -640,6 +665,26 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         if (!algum) {
             super.dropFromLootTable(fonte, porJogador);
+        }
+    }
+
+    /** Morte com a animação própria (2 s) em vez do 1 s do jogo base. */
+    private static final int DURACAO_MORTE = 40;
+
+    @Override
+    public void die(DamageSource fonte) {
+        super.die(fonte);
+        if (!level().isClientSide()) {
+            getNavigation().stop();
+            triggerAnim(CONTROLADOR, "death");
+        }
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (++deathTime >= DURACAO_MORTE && !level().isClientSide() && !isRemoved()) {
+            level().broadcastEntityEvent(this, (byte) 60); // fumaça de morte do jogo base
+            remove(RemovalReason.KILLED);
         }
     }
 

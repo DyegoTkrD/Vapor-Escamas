@@ -37,6 +37,12 @@ public class RenderizadorCaldrax extends GeoEntityRenderer<Caldrax> {
         shadowRadius = 1.5f;
     }
 
+    /** Sem o giro de lado do jogo base ao morrer: quem faz a queda é a animação death. */
+    @Override
+    protected float getDeathMaxRotation(Caldrax c) {
+        return 0;
+    }
+
     /** Camada transparente com as rachaduras do estágio atual da parte (tools/arte: caldrax_<parte>_rachado<N>.png). */
     private static final class Rachadura extends GeoRenderLayer<Caldrax> {
         private final ResourceLocation[] texturas;

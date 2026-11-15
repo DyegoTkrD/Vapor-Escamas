@@ -1,5 +1,9 @@
 {
   "invulneravel": 6,
   "recarga": 20,
-  "impulso": 0.9
+  "impulso": 0.9,
+  "folego_max": 100,
+  "custo": 35,
+  "espera_regen": 30,
+  "regen": 1.5
 }

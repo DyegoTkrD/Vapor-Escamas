@@ -379,4 +379,37 @@ public final class TestesCaldrax {
             a.succeed();
         });
     }
+
+    /** Relato do Dyego: cai de lado e não morre. Morto por jogador, toca a animação de morte (2 s) e some do mundo. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void mortoPorJogadorSomeDoMundo(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        c.setNoAi(false);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        c.setHealth(1);
+        c.hurt(deJogador(a, p), 5);
+        a.assertTrue(c.isDeadOrDying(), "o golpe final não matou");
+        a.runAfterDelay(60, () -> {
+            a.assertTrue(c.isRemoved(), "morto há 3 s e ainda no mundo; vida " + c.getHealth() + ", deathTime " + c.deathTime);
+            a.succeed();
+        });
+    }
+
+    /** Fôlego (pedido do Dyego): duas esquivas cabem, a terceira seguida não; depois de descansar, volta. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    public static void folegoLimitaEsquivasSeguidas(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 4.5, 4.5);
+        var n = Esquiva.numeros();
+        int passo = n.recarga() + 1;
+        a.assertTrue(n.folegoMax() >= 2 * n.custo() && n.folegoMax() < 3 * n.custo() && passo * 2 < n.esperaRegen() + passo,
+                "os números do JSON mudaram: refazer as contas deste teste");
+        a.runAfterDelay(10, () -> a.assertTrue(Esquiva.tentar(p, 0, 0), "primeira esquiva recusada"));
+        a.runAfterDelay(10 + passo, () -> a.assertTrue(Esquiva.tentar(p, 0, 0), "segunda esquiva recusada"));
+        a.runAfterDelay(10 + 2 * passo, () -> a.assertFalse(Esquiva.tentar(p, 0, 0), "terceira esquiva seguida passou sem fôlego"));
+        a.runAfterDelay(10 + passo + n.esperaRegen() + (int) Math.ceil(n.custo() / n.regen()) + 2,
+                () -> {
+                    a.assertTrue(Esquiva.tentar(p, 0, 0), "o fôlego não voltou depois de descansar");
+                    a.succeed();
+                });
+    }
 }
