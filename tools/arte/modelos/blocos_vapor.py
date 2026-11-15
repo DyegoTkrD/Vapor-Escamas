@@ -31,7 +31,7 @@ def ret(img, x0, y0, x1, y1, cor):
             img.putpixel((x, y), cor)
 
 
-def fornalha(estado):
+def caldeira(estado):
     """Caldeira: chapa de cobre, janela da fornalha que acende; perigo acende inteira e racha."""
     img = base("cobre", "caldeira")
     ret(img, 4, 8, 12, 13, FUL)
@@ -42,6 +42,37 @@ def fornalha(estado):
         for x, y in ((3, 3), (4, 4), (5, 4), (6, 5), (12, 2), (11, 3)):
             img.putpixel((x, y), INCAND)
     ret(img, 6, 2, 10, 4, m.hexa("#7A5524"))  # boca da tubulação
+    return img
+
+
+def fornalha_vapor(estado):
+    """Fornalha a vapor: chapa de ferro com boca larga em arco e grelha; acesa, brasa na boca; perigo, boca
+    incandescente e rachaduras. Ferro e boca grande a separam da caldeira (cobre, janela baixa)."""
+    img = base("ferro", "fornalha_vapor")
+    for y in range(5, 14):  # boca em arco: cantos de cima recortados
+        x0, x1 = (4, 12) if y > 5 else (5, 11)
+        ret(img, x0, y, x1, y + 1, FUL)
+    fogo = {"parada": None, "funcionando": (MORNO, QUENTE), "perigo": (QUENTE, INCAND)}[estado]
+    if fogo:
+        ret(img, 5, 9, 11, 13, fogo[0]); ret(img, 6, 10, 10, 13, fogo[1])
+    for x in (5, 7, 9):  # grelha
+        ret(img, x, 12, x + 1, 13, m.hexa("#5C6068"))
+    if estado == "perigo":
+        for x, y in ((2, 3), (3, 4), (13, 2), (12, 3), (12, 4), (2, 12)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 6, 1, 10, 3, m.hexa("#7A5524"))  # boca da tubulação de vapor
+    return img
+
+
+def tanque_vapor():
+    """Tanque de vapor: chapa de cobre rebitada, cintas de latão e visor de vidro."""
+    img = base("cobre", "tanque_vapor")
+    for y in (2, 13):  # cintas
+        ret(img, 0, y, 16, y + 1, m.hexa("#B8893A"))
+        ret(img, 0, y + 1, 16, y + 2, m.hexa("#7A5524"))
+    ret(img, 6, 4, 10, 12, m.hexa("#7A5524"))  # moldura do visor
+    ret(img, 7, 5, 9, 11, m.hexa("#BDB8AC"))
+    ret(img, 7, 5, 8, 8, m.hexa("#E8E4DA"))  # brilho do vidro
     return img
 
 
@@ -107,7 +138,8 @@ def main(raiz: Path):
     b, i = raiz / "block", raiz / "item"
     b.mkdir(parents=True, exist_ok=True); i.mkdir(parents=True, exist_ok=True)
     for e in ("parada", "funcionando", "perigo"):
-        fornalha(e).save(b / f"caldeira_{e}.png")
+        caldeira(e).save(b / f"caldeira_{e}.png")
+        fornalha_vapor(e).save(b / f"fornalha_vapor_{e}.png")
         triturador(e).save(b / f"triturador_{e}.png")
         conversor(e).save(b / f"conversor_{e}.png")
     for p in range(8):
@@ -115,6 +147,7 @@ def main(raiz: Path):
     valvula(False).save(b / "valvula.png")
     valvula(True).save(b / "valvula_aberta.png")
     base("cobre", "tubo").save(b / "tubo.png")
+    tanque_vapor().save(b / "tanque_vapor.png")
     glandula().save(i / "glandula_de_pressao.png")
     print(f"blocos_vapor: texturas em {raiz}")
 

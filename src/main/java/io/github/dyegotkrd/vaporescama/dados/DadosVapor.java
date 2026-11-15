@@ -58,6 +58,8 @@ final class DadosVapor {
             porEstado(Maquinas.CALDEIRA.get(), "caldeira");
             porEstado(Maquinas.TRITURADOR.get(), "triturador");
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
+            porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
+            simpleBlockWithItem(Maquinas.TANQUE.get(), cubeAll(Maquinas.TANQUE.get()));
 
             getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
                 int p = e.getValue(ManometroBlock.PONTEIRO);
@@ -153,6 +155,13 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.CONVERSOR.get()).pattern("CRC").pattern("RTR").pattern("III")
                     .define('C', Tags.Items.INGOTS_COPPER).define('R', Tags.Items.DUSTS_REDSTONE).define('I', Tags.Items.INGOTS_IRON)
                     .define('T', Maquinas.TUBO.get()).unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            // Provisórias (PLAN-0006): o Dyego ajusta o custo na avaliação.
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.FORNALHA.get()).pattern("III").pattern("IFI").pattern("ITI")
+                    .define('I', Tags.Items.INGOTS_IRON).define('F', Items.FURNACE).define('T', Maquinas.TUBO.get())
+                    .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TANQUE.get()).pattern("CCC").pattern("CTC").pattern("CCC")
+                    .define('C', Tags.Items.INGOTS_COPPER).define('T', Maquinas.TUBO.get())
+                    .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
         }
     }
 }

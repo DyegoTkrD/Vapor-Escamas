@@ -1,7 +1,9 @@
 {
   "block.vaporescama.caldeira": "Caldeira",
   "block.vaporescama.conversor": "Conversor de vapor",
+  "block.vaporescama.fornalha_vapor": "Fornalha a vapor",
   "block.vaporescama.manometro": "Manômetro",
+  "block.vaporescama.tanque_vapor": "Tanque de vapor",
   "block.vaporescama.triturador": "Triturador a vapor",
   "block.vaporescama.tubo": "Tubo de vapor",
   "block.vaporescama.valvula": "Válvula de alívio",

@@ -5,6 +5,8 @@
     "vaporescama:valvula",
     "vaporescama:caldeira",
     "vaporescama:triturador",
-    "vaporescama:conversor"
+    "vaporescama:conversor",
+    "vaporescama:fornalha_vapor",
+    "vaporescama:tanque_vapor"
   ]
 }

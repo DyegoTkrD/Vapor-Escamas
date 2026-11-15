@@ -60,6 +60,8 @@ public final class Dados {
             add(Maquinas.CALDEIRA.get(), "Caldeira");
             add(Maquinas.TRITURADOR.get(), "Triturador a vapor");
             add(Maquinas.CONVERSOR.get(), "Conversor de vapor");
+            add(Maquinas.FORNALHA.get(), "Fornalha a vapor");
+            add(Maquinas.TANQUE.get(), "Tanque de vapor");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
@@ -90,6 +92,8 @@ public final class Dados {
             add(Maquinas.CALDEIRA.get(), "Boiler");
             add(Maquinas.TRITURADOR.get(), "Steam Crusher");
             add(Maquinas.CONVERSOR.get(), "Steam Converter");
+            add(Maquinas.FORNALHA.get(), "Steam Furnace");
+            add(Maquinas.TANQUE.get(), "Steam Tank");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressure %s (steam in network: %s)");

@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-/** Receitas do triturador no JEI. Só carrega quando o JEI está instalado. */
+/** Receitas do triturador no JEI e a fornalha a vapor como catalisador da fundição. Só carrega quando o JEI está instalado. */
 @JeiPlugin
 public class PluginJei implements IModPlugin {
     static final RecipeType<ReceitaTriturador> TRITURADOR = RecipeType.create(VaporEscama.MODID, "triturador", ReceitaTriturador.class);
@@ -51,6 +51,8 @@ public class PluginJei implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registro) {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR.get()), TRITURADOR);
+        // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
     }
 
     private record Categoria(IDrawable icone) implements IRecipeCategory<ReceitaTriturador> {

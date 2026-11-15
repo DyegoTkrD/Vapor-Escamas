@@ -1,7 +1,9 @@
 {
   "block.vaporescama.caldeira": "Boiler",
   "block.vaporescama.conversor": "Steam Converter",
+  "block.vaporescama.fornalha_vapor": "Steam Furnace",
   "block.vaporescama.manometro": "Pressure Gauge",
+  "block.vaporescama.tanque_vapor": "Steam Tank",
   "block.vaporescama.triturador": "Steam Crusher",
   "block.vaporescama.tubo": "Steam Pipe",
   "block.vaporescama.valvula": "Relief Valve",
