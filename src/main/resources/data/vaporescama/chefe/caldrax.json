@@ -1,0 +1,39 @@
+{
+  "vida": 200,
+  "fator_por_jogador": 0.5,
+  "velocidade": 0.25,
+  "velocidade_investida": 0.6,
+  "distancia_pausa": 40,
+  "ataques": {
+    "investida": { "aviso": 20, "golpe": 16, "recuperacao": 24, "janela": [0, 16], "dano": 10, "pesado": true,
+                   "forma": { "tipo": "linha", "comprimento": 3, "largura": 3, "altura": 3 } },
+    "cauda": { "aviso": 16, "golpe": 4, "recuperacao": 20, "janela": [1, 4], "dano": 8, "pesado": false,
+               "forma": { "tipo": "arco", "raio_interno": 1, "raio_externo": 5, "direcao": 180, "abertura": 140, "altura": 2.5 } },
+    "jato": { "aviso": 30, "golpe": 20, "recuperacao": 24, "janela": [2, 20], "dano": 9, "pesado": false,
+              "forma": { "tipo": "cone", "alcance": 8, "abertura": 40, "altura_min": -1, "altura_max": 4 } },
+    "superaquecimento": { "aviso": 40, "golpe": 6, "recuperacao": 0, "janela": [0, 3], "dano": 25, "pesado": true,
+                          "forma": { "tipo": "caixa", "frente": 0, "cima": 1, "direita": 0, "meia_frente": 6, "meia_altura": 3, "meia_lado": 6 } }
+  },
+  "escolha": [
+    { "ataque": "cauda", "dist_min": 0, "dist_max": 4, "peso": 3 },
+    { "ataque": "investida", "dist_min": 0, "dist_max": 4, "peso": 1 },
+    { "ataque": "investida", "dist_min": 4, "dist_max": 24, "peso": 2 },
+    { "ataque": "jato", "dist_min": 4, "dist_max": 10, "peso": 2 }
+  ],
+  "partes": {
+    "chifre": { "vida": 40, "dureza": 0, "exige_lamina": false, "estagios": 2 },
+    "cauda": { "vida": 50, "dureza": 0, "exige_lamina": true, "estagios": 2 }
+  },
+  "tombo_dano_cabeca": 40,
+  "tombo_duracao": 50,
+  "tombo_curto": 30,
+  "superaquecimento_vida": 0.3,
+  "escudo_desativado": 100,
+  "fracao_ricochete": 0.1,
+  "jato_sem_chifre": 0.5,
+  "cauda_sem_cauda": 0.6,
+  "alto_altura": 3,
+  "entocado_dureza_max": 1.5,
+  "longe_ticks": 200,
+  "longe_cura": 0.1
+}

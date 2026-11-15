@@ -45,7 +45,10 @@ public class VaporEscama {
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
         Maquinas.registrar(modBus);
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new DadosMaquinas()));
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
+            e.addListener(new DadosMaquinas());
+            e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosChefe());
+        });
         ENTIDADES.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(VaporEscama::atributos);
