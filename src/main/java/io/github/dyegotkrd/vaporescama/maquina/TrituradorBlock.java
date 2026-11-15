@@ -47,6 +47,7 @@ public class TrituradorBlock extends BlocoMaquina {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack item, BlockState estado, Level nivel, BlockPos pos, Player jogador, InteractionHand mao, BlockHitResult alvo) {
+        // Mão vazia ou item sem receita seguem para useWithoutItem, que tira o produto.
         if (!(nivel.getBlockEntity(pos) instanceof TrituradorBE be) || !TrituradorBE.temReceita(nivel, item)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

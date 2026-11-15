@@ -76,6 +76,25 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL), "sem cascalho na saída"));
     }
 
+    /** Mão vazia tira o produto. Na primeira versão o clique vazio era consumido pelo useItemOn (relato do Dyego). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void maoVaziaTiraOProdutoDoTriturador(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE), false);
+        rede(a, 1, 1, 1).adicionar(10);
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(1));
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(Items.GRAVEL) || a.getLevel().getGameTime() < 0,
+                    "ainda sem cascalho");
+            var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            a.useBlock(pos, jogador);
+            a.assertTrue(jogador.getInventory().contains(new ItemStack(Items.GRAVEL)), "o cascalho não foi para o jogador");
+            a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "a saída devia esvaziar");
+        });
+    }
+
     @GameTest(template = "piso_3x3")
     public static void trituradorRecusaItemSemReceita(GameTestHelper a) {
         a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
