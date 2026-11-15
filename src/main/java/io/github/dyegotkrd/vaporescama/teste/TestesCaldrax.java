@@ -5,6 +5,7 @@ import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
 import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -125,5 +126,28 @@ public final class TestesCaldrax {
         }
         a.assertFalse(c.quebrada("cauda"), "cauda cortada sem lâmina");
         a.succeed();
+    }
+
+    /** Fase 4: esquiva dentro da janela não leva dano; quando a invulnerabilidade acaba, o mesmo golpe pega. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void esquivaNaJanelaEvitaInvestidaEDepoisNao(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 6.5); // na linha da investida
+        Vec3 pos = p.position();
+        var golpe = c.ataqueEfetivo("investida");
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        a.runAfterDelay(70, () -> {
+            a.assertTrue(Esquiva.tentar(p, 0, 0), "esquiva recusada");
+            a.assertFalse(Esquiva.tentar(p, 0, 0), "a recarga não segurou a segunda esquiva");
+            p.moveTo(pos.x, pos.y, pos.z); // o teste não deixa o impulso tirar o jogador da linha
+            c.aplicarGolpe(golpe, d);
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "levou dano esquivando");
+        });
+        a.runAfterDelay(80, () -> {
+            p.moveTo(pos.x, pos.y, pos.z);
+            c.aplicarGolpe(golpe, d);
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "a esquiva durou mais que a invulnerabilidade");
+            a.succeed();
+        });
     }
 }

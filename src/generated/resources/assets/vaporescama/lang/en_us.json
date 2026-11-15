@@ -14,5 +14,7 @@
   "item.vaporescama.glandula_de_pressao": "Pressure Gland",
   "item.vaporescama.oleo_de_caldrax": "Caldrax Oil",
   "itemGroup.vaporescama": "Vapor & Escama",
+  "key.categories.vaporescama": "Vapor & Escama",
+  "key.vaporescama.esquiva": "Dodge",
   "vaporescama.manometro.leitura": "Pressure %s (steam in network: %s)"
 }

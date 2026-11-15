@@ -14,5 +14,7 @@
   "item.vaporescama.glandula_de_pressao": "Glândula de pressão",
   "item.vaporescama.oleo_de_caldrax": "Óleo de Caldrax",
   "itemGroup.vaporescama": "Vapor & Escama",
+  "key.categories.vaporescama": "Vapor & Escama",
+  "key.vaporescama.esquiva": "Esquiva",
   "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)"
 }

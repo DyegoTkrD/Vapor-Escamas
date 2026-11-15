@@ -53,6 +53,7 @@ public class VaporEscama {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new DadosMaquinas());
             e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosChefe());
+            e.addListener(new io.github.dyegotkrd.vaporescama.jogador.Esquiva.Dados());
         });
         ENTIDADES.register(modBus);
         ITENS.register(modBus);
@@ -60,6 +61,8 @@ public class VaporEscama {
         modBus.addListener(VaporEscama::abaCriativa);
         modBus.addListener(Dados::gerar);
         NeoForge.EVENT_BUS.addListener(Comandos::registrar);
+        modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoReceberDano);
     }
 
     private static void atributos(EntityAttributeCreationEvent event) {

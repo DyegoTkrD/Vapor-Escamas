@@ -63,6 +63,8 @@ public final class Dados {
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
+            add("key.vaporescama.esquiva", "Esquiva");
+            add("key.categories.vaporescama", "Vapor & Escama");
         }
     }
 
@@ -73,6 +75,8 @@ public final class Dados {
 
         @Override
         protected void addTranslations() {
+            add("key.vaporescama.esquiva", "Dodge");
+            add("key.categories.vaporescama", "Vapor & Escama");
             add(VaporEscama.BONECO_TESTE.get(), "Test Dummy");
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
             add(VaporEscama.CALDRAX.get(), "Caldrax");

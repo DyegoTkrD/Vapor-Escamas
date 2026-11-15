@@ -16,6 +16,9 @@ public class VaporEscamaCliente {
         modBus.addListener(VaporEscamaCliente::renderizadores);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
+        modBus.addListener(EsquivaCliente::teclas);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::tick);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::camera);
     }
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {

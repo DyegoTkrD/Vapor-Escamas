@@ -338,8 +338,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public void aplicarGolpe(RegistroAtaque a, DadosChefe.Chefe d) {
         Vetor origem = new Vetor(getX(), getY(), getZ());
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(12), Player::isAlive)) {
-            if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())) {
-                continue;
+            if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())
+                    || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
+                continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
             if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ()))) {
                 continue;
