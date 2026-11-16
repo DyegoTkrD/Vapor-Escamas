@@ -269,4 +269,70 @@ public final class TestesRpg {
         a.assertTrue(io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p), "a marca da glândula foi zerada");
         a.succeed();
     }
+
+    /** Jogador no nível 10 com a classe como principal (todos os degraus). */
+    static ServerPlayer comClasse(GameTestHelper a, double x, double z, String classe) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, x, z);
+        int dez = DadosRpg.regras().progressao().inicio(10);
+        p.setData(ProgressoJogador.TIPO, new ProgressoJogador(dez, List.of(), classe, "", true));
+        return p;
+    }
+
+    /** dano_parte: o chifre perde mais vida com o perk; com golpe alto, a perda não passa do teto; sem a classe, normal. */
+    @GameTest(template = "piso_9x9")
+    public static void danoParteAntesDoTeto(GameTestHelper a) {
+        ServerPlayer cacador = comClasse(a, 4.5, 8, "cacador"), comum = Jogadores.sobrevivencia(a, 3.5, 8);
+        double perk = ProgressoJogador.perk(cacador, "dano_parte");
+        a.assertTrue(perk > 0, "o Caçador no 10 sem dano_parte");
+        Caldrax c1 = caldrax(a), c2 = caldrax(a), c3 = caldrax(a);
+        double vida = c1.parte("chifre").vida();
+        c1.hurtParte(c1.parteEntidade("chifre"), de(a, comum), 10);
+        c2.hurtParte(c2.parteEntidade("chifre"), de(a, cacador), 10);
+        c3.hurtParte(c3.parteEntidade("chifre"), de(a, cacador), 1000);
+        double teto = c3.getMaxHealth() * io.github.dyegotkrd.vaporescama.ConfigServidor.TETO_DANO_CHEFE.get(); // depois do golpe: a vida pode ter escalado
+        a.assertTrue(Math.abs(vida - c1.parte("chifre").vida() - 10) < 1e-4, "sem a classe o chifre perdeu " + (vida - c1.parte("chifre").vida()));
+        a.assertTrue(Math.abs(vida - c2.parte("chifre").vida() - 10 * (1 + perk)) < 1e-4, "com o perk o chifre perdeu " + (vida - c2.parte("chifre").vida()));
+        a.assertTrue(vida - c3.parte("chifre").vida() <= teto + 1e-4, "com o perk o golpe alto passou do teto: perdeu "
+                + (vida - c3.parte("chifre").vida()) + ", teto " + teto);
+        List.of(c1, c2, c3).forEach(Caldrax::discard);
+        a.succeed();
+    }
+
+    /** tombo_extra: três golpes de 12 na cabeça (36, abaixo dos 40 do tombo) derrubam com o perk e não derrubam sem. */
+    @GameTest(template = "piso_9x9")
+    public static void tomboExtraDerrubaComMenosGolpes(GameTestHelper a) {
+        ServerPlayer cacador = comClasse(a, 4.5, 8, "cacador"), comum = Jogadores.sobrevivencia(a, 3.5, 8);
+        double limite = DadosMonstro.de(Caldrax.ID).orElseThrow().numero("tombo_dano_cabeca");
+        double golpe = 12;
+        a.assertTrue(3 * golpe < limite && 3 * golpe * (1 + ProgressoJogador.perk(cacador, "tombo_extra")) >= limite,
+                "os números do teste não cabem mais no JSON (tombo_dano_cabeca " + limite + ")");
+        Caldrax sem = caldrax(a), com = caldrax(a);
+        for (int i = 0; i < 3; i++) {
+            sem.invulnerableTime = 0;
+            com.invulnerableTime = 0;
+            sem.hurtParte(sem.parteEntidade("cabeca"), de(a, comum), (float) golpe);
+            com.hurtParte(com.parteEntidade("cabeca"), de(a, cacador), (float) golpe);
+        }
+        a.assertTrue(sem.maquina().estado() != io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe.Estado.TOMBO, "sem o perk tombou");
+        a.assertTrue(com.maquina().estado() == io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe.Estado.TOMBO, "com o perk não tombou");
+        sem.discard();
+        com.discard();
+        a.succeed();
+    }
+
+    /** recarga_esquiva: a segunda esquiva é aceita, para o Caçador, no tick em que a de quem não tem o perk é recusada. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 60)
+    public static void recargaDaEsquivaMenorComPerk(GameTestHelper a) {
+        ServerPlayer cacador = comClasse(a, 2.5, 4.5, "cacador"), comum = Jogadores.sobrevivencia(a, 6.5, 4.5);
+        var jogador = io.github.dyegotkrd.vaporescama.jogador.Esquiva.numeros(comum);
+        var comPerk = io.github.dyegotkrd.vaporescama.jogador.Esquiva.numeros(cacador);
+        a.assertTrue(comPerk.recarga() < jogador.recarga(), "recarga com o perk " + comPerk.recarga() + ", sem " + jogador.recarga());
+        a.assertTrue(io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(cacador, 1, 0) && io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(comum, 1, 0),
+                "a primeira esquiva foi recusada");
+        a.runAfterDelay(comPerk.recarga(), () -> {
+            a.assertTrue(io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(cacador, 1, 0), "o Caçador não esquivou depois da recarga com o perk");
+            a.assertFalse(io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(comum, 1, 0), "quem não tem o perk esquivou antes da recarga");
+            a.succeed();
+        });
+    }
 }

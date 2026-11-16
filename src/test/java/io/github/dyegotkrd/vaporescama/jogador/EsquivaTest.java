@@ -72,4 +72,16 @@ class EsquivaTest {
         assertEquals(48.75, forrada.folego(30, 0, 40), 1e-9);
         assertEquals(n, n.comFatores(1, 1), "fatores neutros não mudam nada");
     }
+
+    /** PLAN-0011: o perk {@code recarga_esquiva} tira uma fração da recarga, para baixo, nunca abaixo da invulnerabilidade. */
+    @Test
+    void recargaComPerkArredondaParaBaixoENaoPassaDaInvulnerabilidade() {
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        assertEquals(20, n.comRecarga(1).recarga());
+        assertEquals(16, n.comRecarga(1 - 0.2).recarga());
+        assertEquals(12, n.comRecarga(1 - 0.4).recarga());
+        assertEquals(13, new Esquiva.Numeros(6, 19, 0.9, 100, 35, 30, 1.5).comRecarga(0.7).recarga(), "19 × 0,7 = 13,3 → 13");
+        assertEquals(6, n.comRecarga(0).recarga(), "perk 1 não zera a recarga: fica na invulnerabilidade");
+        assertEquals(6, n.comRecarga(0.6).invulneravel(), "a invulnerabilidade não muda");
+    }
 }

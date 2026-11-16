@@ -533,7 +533,9 @@ public class Caldrax extends Monstro {
             // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
             double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
                     ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
-            acumuloCabeca += limitado * fator;
+            // tombo_extra do Caçador (PLAN-0011) multiplica junto do atordoar; a imunidade de tombo continua valendo
+            double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
+            acumuloCabeca += limitado * fator * (1 + perk);
             if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
                 acumuloCabeca = 0;
                 disparar(tombar((int) d.numero("tombo_duracao"), d));

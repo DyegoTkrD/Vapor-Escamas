@@ -52,6 +52,14 @@ public final class Esquiva {
             return new Numeros(invulneravel, recarga, impulso, folegoMax, custo * fatorCusto, esperaRegen, regen * fatorRegen);
         }
 
+        /**
+         * Recarga vezes {@code fator} (o perk {@code recarga_esquiva} do Caçador, PLAN-0011), arredondada para baixo e nunca
+         * abaixo da invulnerabilidade: recarga menor que ela deixaria encadear esquivas sem intervalo vulnerável.
+         */
+        public Numeros comRecarga(double fator) {
+            return new Numeros(invulneravel, Math.max(invulneravel, (int) Math.floor(recarga * fator)), impulso, folegoMax, custo, esperaRegen, regen);
+        }
+
         Numeros comRegen(double r) {
             return new Numeros(invulneravel, recarga, impulso, folegoMax, custo, esperaRegen, r);
         }
@@ -111,7 +119,8 @@ public final class Esquiva {
     public static Numeros numeros(Player p) {
         Numeros n = numeros;
         return n == null ? null : n.comFatores(Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_custo")),
-                Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_regen")));
+                Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_regen")))
+                .comRecarga(1 - io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "recarga_esquiva"));
     }
 
     /** Esquiva se a recarga deixar. Direção nula: para trás de onde o jogador olha. */
