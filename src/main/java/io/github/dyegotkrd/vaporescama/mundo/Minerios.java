@@ -69,6 +69,23 @@ public final class Minerios {
     /** Reforço térmico: máquinas novas e resistência a fogo e vapor. Alto, nas montanhas ("caiu do céu"). */
     public static final Minerio FERRO_ESTELAR = minerio("star_iron", BlockTags.NEEDS_STONE_TOOL, "ferro estelar", "Star Iron");
 
+    /** Pó de um metal do jogo base (PLAN-0014): o triturador dá 2 por bruto, e ele funde no lingote do jogo base. */
+    public record PoBase(String id, String nomePt, String nomeEn, DeferredItem<Item> po, Item lingote) {
+        /** {@code c:<grupo>/<id>}: raw_materials, dusts. */
+        public TagKey<Item> tagItem(String grupo) {
+            return ItemTags.create(c(grupo + "/" + id));
+        }
+    }
+
+    private static PoBase poBase(String id, String nomePt, String nomeEn, Item lingote) {
+        return new PoBase(id, nomePt, nomeEn, ITENS.registerSimpleItem(id + "_dust"), lingote);
+    }
+
+    public static final List<PoBase> POS_DO_JOGO_BASE = List.of(
+            poBase("iron", "ferro", "Iron", net.minecraft.world.item.Items.IRON_INGOT),
+            poBase("copper", "cobre", "Copper", net.minecraft.world.item.Items.COPPER_INGOT),
+            poBase("gold", "ouro", "Gold", net.minecraft.world.item.Items.GOLD_INGOT));
+
     public static void registrar(IEventBus modBus) {
         BLOCOS.register(modBus);
         ITENS.register(modBus);

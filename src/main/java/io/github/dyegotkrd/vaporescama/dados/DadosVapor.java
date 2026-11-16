@@ -110,6 +110,7 @@ final class DadosVapor {
                 itemModels().basicItem(m.po().get());
                 itemModels().basicItem(m.lingote().get());
             }
+            Minerios.POS_DO_JOGO_BASE.forEach(p -> itemModels().basicItem(p.po().get()));
         }
 
         private void porEstado(Block bloco, String nome) {
@@ -205,6 +206,7 @@ final class DadosVapor {
                 filha(Tags.Items.DUSTS, m.tagItem("dusts"), m.po().get());
                 filha(Tags.Items.INGOTS, m.tagItem("ingots"), m.lingote().get());
             }
+            Minerios.POS_DO_JOGO_BASE.forEach(p -> filha(Tags.Items.DUSTS, p.tagItem("dusts"), p.po().get()));
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

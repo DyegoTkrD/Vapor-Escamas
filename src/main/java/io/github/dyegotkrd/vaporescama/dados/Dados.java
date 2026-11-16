@@ -128,6 +128,7 @@ public final class Dados {
             add(Maquinas.TANQUE.get(), "Tanque de vapor");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
+            Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
             add("key.vaporescama.esquiva", "Esquiva");
@@ -228,6 +229,7 @@ public final class Dados {
             add(Maquinas.TANQUE.get(), "Steam Tank");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
+            Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressure %s (steam in network: %s)");
         }

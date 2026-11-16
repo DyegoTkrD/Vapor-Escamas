@@ -21,6 +21,13 @@ MINERIOS = {
     "star_iron": ("#77727E", "#4C4954", "#2C2A33"),  # ferro escuro; as pintas de brasa vêm de PINTAS_BRASA
 }
 
+# Pós dos metais do jogo base (PLAN-0014): só o ícone do pó, nas cores do lingote do jogo base.
+POS_BASE = {
+    "iron": ("#E8E8E8", "#B4B4B4", "#6E6E6E"),
+    "copper": ("#FC9982", "#E77C56", "#9C4529"),
+    "gold": ("#FDF55F", "#E9B115", "#A35B07"),
+}
+
 # Pintas de brasa (calor: o ferro estelar é o reforço térmico, e a brasa é a cor reservada ao calor).
 PINTAS_BRASA = {"star_iron"}
 MORNO, QUENTE = m.BRASA[0], m.BRASA[1]
@@ -37,7 +44,7 @@ GRUMOS = (
 
 
 def _rampa(nome):
-    return tuple(m.hexa(c) for c in MINERIOS[nome])
+    return tuple(m.hexa(c) for c in (MINERIOS.get(nome) or POS_BASE[nome]))
 
 
 def _grade(img, g):
@@ -133,6 +140,8 @@ def main(raiz: Path):
         bruto(nome).save(i / f"raw_{nome}.png")
         po(nome).save(i / f"{nome}_dust.png")
         lingote(nome).save(i / f"{nome}_ingot.png")
+    for nome in POS_BASE:
+        po(nome).save(i / f"{nome}_dust.png")
     print(f"minerios: texturas em {raiz}")
 
 

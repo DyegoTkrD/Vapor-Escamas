@@ -2,6 +2,9 @@
   "values": [
     "#c:dusts/orichalcum",
     "#c:dusts/adamantine",
-    "#c:dusts/star_iron"
+    "#c:dusts/star_iron",
+    "#c:dusts/iron",
+    "#c:dusts/copper",
+    "#c:dusts/gold"
   ]
 }

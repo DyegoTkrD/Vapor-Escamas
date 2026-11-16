@@ -127,6 +127,9 @@ public final class TestesMundo {
             fundeEmLingote(a, new ItemStack(m.bruto().get()), m.lingote().get().getDefaultInstance());
             fundeEmLingote(a, new ItemStack(m.po().get()), m.lingote().get().getDefaultInstance());
         }
+        for (var p : Minerios.POS_DO_JOGO_BASE) {
+            fundeEmLingote(a, new ItemStack(p.po().get()), p.lingote().getDefaultInstance());
+        }
         a.succeed();
     }
 
@@ -153,6 +156,35 @@ public final class TestesMundo {
     @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void trituradorDaDoisPosDeFerroEstelar(GameTestHelper a) {
         trituraDoisPos(a, new ItemStack(Minerios.FERRO_ESTELAR.bruto().get()), Minerios.FERRO_ESTELAR.po().get().asItem());
+    }
+
+    /** Pó do jogo base (PLAN-0014): o bruto vira 2 pós, não o próprio bruto. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeFerro(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Items.RAW_IRON), Minerios.POS_DO_JOGO_BASE.get(0).po().get());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeCobre(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Items.RAW_COPPER), Minerios.POS_DO_JOGO_BASE.get(1).po().get());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeOuro(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Items.RAW_GOLD), Minerios.POS_DO_JOGO_BASE.get(2).po().get());
+    }
+
+    /** Nenhuma receita do triturador aceita o próprio resultado: um funil da saída para a entrada não gera nada do nada. */
+    @GameTest(template = "piso_3x3")
+    public static void trituradorNuncaDevolveAEntrada(GameTestHelper a) {
+        var nivel = a.getLevel();
+        var receitas = nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_TRITURADOR.get());
+        a.assertTrue(!receitas.isEmpty(), "nenhuma receita do triturador carregada");
+        for (var r : receitas) {
+            a.assertFalse(r.value().entrada().test(r.value().getResultItem(nivel.registryAccess())),
+                    "a receita " + r.id() + " devolve a própria entrada");
+        }
+        a.succeed();
     }
 
     static void trituraDoisPos(GameTestHelper a, ItemStack bruto, net.minecraft.world.item.Item po) {
@@ -242,6 +274,10 @@ public final class TestesMundo {
             a.assertTrue(new ItemStack(m.po().get()).is(m.tagItem("dusts")), m.id() + ": pó fora de c:dusts/");
             a.assertTrue(new ItemStack(m.lingote().get()).is(m.tagItem("ingots")), m.id() + ": lingote fora de c:ingots/" + m.id());
             a.assertTrue(new ItemStack(m.lingote().get()).is(net.neoforged.neoforge.common.Tags.Items.INGOTS), m.id() + ": lingote fora de c:ingots");
+        }
+        for (var p : Minerios.POS_DO_JOGO_BASE) {
+            a.assertTrue(new ItemStack(p.po().get()).is(p.tagItem("dusts")), p.id() + ": pó fora de c:dusts/" + p.id());
+            a.assertTrue(new ItemStack(p.po().get()).is(net.neoforged.neoforge.common.Tags.Items.DUSTS), p.id() + ": pó fora de c:dusts");
         }
         a.assertValueEqual(Minerios.BLOCOS.getEntries().size(), 2 * Minerios.TODOS.size(), "blocos de minério para os minérios da lista");
         a.succeed();

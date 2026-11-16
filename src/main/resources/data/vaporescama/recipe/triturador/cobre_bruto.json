@@ -1,6 +1,5 @@
 {
   "type": "vaporescama:triturador",
-  "entrada": { "item": "minecraft:raw_copper" },
-  "resultado": { "id": "minecraft:raw_copper", "count": 1 },
-  "chance_extra": 0.25
+  "entrada": { "tag": "c:raw_materials/copper" },
+  "resultado": { "id": "vaporescama:copper_dust", "count": 2 }
 }

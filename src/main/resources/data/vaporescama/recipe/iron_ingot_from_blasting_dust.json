@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "group": "iron_ingot",
+  "ingredient": { "tag": "c:dusts/iron" },
+  "result": { "id": "minecraft:iron_ingot" }
+}
