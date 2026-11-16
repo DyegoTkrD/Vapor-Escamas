@@ -150,6 +150,17 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
 
     /** Teto da soma de {@code protecao_termica.reducao} das peças vestidas, de {@code combate/habilidades.json}; sem o arquivo, 0. */
     private static volatile double tetoProtecao;
+    /** Piso e teto de cada fator combinado de {@code folego} (custo, recuperação); sem o arquivo, sem limite. */
+    private static volatile double pisoFolego = 0, tetoFolego = Double.MAX_VALUE;
+
+    public static double pisoFolego() {
+        return pisoFolego;
+    }
+
+    /** O fator combinado de {@code folego} entre o piso e o teto de {@code combate/habilidades.json}. */
+    public static double limitarFolego(double fator) {
+        return Math.min(Math.max(fator, pisoFolego), tetoFolego);
+    }
 
     /** Soma de um parâmetro de habilidade nas peças vestidas (o fator multiplica, o resto soma). */
     public static double vestido(LivingEntity quem, String habilidade, String parametro) {
@@ -174,6 +185,8 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
 
     public static void limpar() {
         tetoProtecao = 0;
+        pisoFolego = 0;
+        tetoFolego = Double.MAX_VALUE;
     }
 
     public static final class Dados extends SimpleJsonResourceReloadListener {
@@ -186,11 +199,16 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
             JsonElement json = arquivos.get(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "habilidades"));
             if (json == null) {
                 LOGGER.error("Vapor & Escama: data/vaporescama/combate/habilidades.json não encontrado; proteção térmica desligada");
-                tetoProtecao = 0;
+                limpar();
                 return;
             }
             try {
-                tetoProtecao = LeitorJson.de(json).numero("protecao_termica_teto", 0, 1);
+                LeitorJson l = LeitorJson.de(json);
+                double teto = l.numero("protecao_termica_teto", 0, 1);
+                double piso = l.numero("folego_fator_piso", 0, 1), tetoF = l.numero("folego_fator_teto", 1, 100);
+                tetoProtecao = teto;
+                pisoFolego = piso;
+                tetoFolego = tetoF;
             } catch (RuntimeException e) {
                 LOGGER.error("Vapor & Escama: data/vaporescama/combate/habilidades.json: {}", e.getMessage());
             }

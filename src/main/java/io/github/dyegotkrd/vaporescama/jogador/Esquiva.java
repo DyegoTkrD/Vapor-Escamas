@@ -18,6 +18,8 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import io.github.dyegotkrd.vaporescama.equipamento.Habilidades;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
@@ -38,6 +40,8 @@ public final class Esquiva {
     private static final String RECARGA_ATE = "vaporescama:esquiva_recarga_ate";
     private static final String FOLEGO = "vaporescama:folego";
     private static final String FOLEGO_EM = "vaporescama:folego_em";
+    /** Recuperação em vigor desde {@link #FOLEGO_EM}: a armadura trocada depois não muda o que já se recuperou. */
+    private static final String FOLEGO_REGEN = "vaporescama:folego_regen";
 
     public record Numeros(int invulneravel, int recarga, double impulso, double folegoMax, double custo, int esperaRegen, double regen) {
         /**
@@ -46,6 +50,10 @@ public final class Esquiva {
          */
         public Numeros comFatores(double fatorCusto, double fatorRegen) {
             return new Numeros(invulneravel, recarga, impulso, folegoMax, custo * fatorCusto, esperaRegen, regen * fatorRegen);
+        }
+
+        Numeros comRegen(double r) {
+            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo, esperaRegen, r);
         }
 
         /** Fôlego agora, a partir do que sobrou na última esquiva e de quanto tempo passou. */
@@ -96,11 +104,14 @@ public final class Esquiva {
                 (f, ctx) -> folegoVisto = new FolegoVisto(f, ctx.player().level().getGameTime()));
     }
 
-    /** Os números do jogador: os do JSON com os fatores de {@code folego} da armadura vestida; nulo sem o JSON. */
+    /**
+     * Os números do jogador: os do JSON com os fatores de {@code folego} da armadura vestida, cada produto entre o piso
+     * e o teto de {@code combate/habilidades.json}; nulo sem o JSON.
+     */
     public static Numeros numeros(Player p) {
         Numeros n = numeros;
-        return n == null ? null : n.comFatores(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.vestido(p, "folego", "fator_custo"),
-                io.github.dyegotkrd.vaporescama.equipamento.Habilidades.vestido(p, "folego", "fator_regen"));
+        return n == null ? null : n.comFatores(Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_custo")),
+                Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_regen")));
     }
 
     /** Esquiva se a recarga deixar. Direção nula: para trás de onde o jogador olha. */
@@ -125,17 +136,50 @@ public final class Esquiva {
         p.getPersistentData().putLong(RECARGA_ATE, agora + n.recarga());
         p.getPersistentData().putDouble(FOLEGO, folego - n.custo());
         p.getPersistentData().putLong(FOLEGO_EM, agora);
-        if (p.connection != null && p.connection.hasChannel(Pedido.Folego.TIPO)) { // o jogador simulado dos testes não negocia canal
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
-                    new Pedido.Folego((float) (folego - n.custo()), (float) n.folegoMax(), n.esperaRegen(), (float) n.regen()));
-        }
+        p.getPersistentData().putDouble(FOLEGO_REGEN, n.regen());
+        enviar(p, folego - n.custo(), n, n.esperaRegen());
         return true;
     }
 
-    /** Fôlego atual; quem nunca esquivou está cheio. */
+    private static void enviar(ServerPlayer p, double valor, Numeros n, int espera) {
+        if (p.connection != null && p.connection.hasChannel(Pedido.Folego.TIPO)) { // o jogador simulado dos testes não negocia canal
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
+                    new Pedido.Folego((float) valor, (float) n.folegoMax(), espera, (float) n.regen()));
+        }
+    }
+
+    /** Fôlego atual, com a recuperação gravada na última esquiva ou troca de armadura; quem nunca esquivou está cheio. */
     public static double folego(Player p, Numeros n, long agora) {
         var dados = p.getPersistentData();
-        return dados.contains(FOLEGO) ? n.folego(dados.getDouble(FOLEGO), dados.getLong(FOLEGO_EM), agora) : n.folegoMax();
+        if (!dados.contains(FOLEGO)) {
+            return n.folegoMax();
+        }
+        Numeros vigente = dados.contains(FOLEGO_REGEN) ? n.comRegen(dados.getDouble(FOLEGO_REGEN)) : n;
+        return vigente.folego(dados.getDouble(FOLEGO), dados.getLong(FOLEGO_EM), agora);
+    }
+
+    /**
+     * Troca de peça de armadura (revisão do PLAN-0009, rodada 1): fecha o que se recuperou até agora com a recuperação
+     * antiga, passa a valer a nova daqui em diante e manda o estado à barra do cliente.
+     */
+    public static void aoTrocarEquipamento(LivingEquipmentChangeEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !event.getSlot().isArmor() || !p.getPersistentData().contains(FOLEGO)) {
+            return;
+        }
+        Numeros n = numeros(p);
+        if (n == null) {
+            return;
+        }
+        var dados = p.getPersistentData();
+        long agora = p.level().getGameTime(), em = dados.getLong(FOLEGO_EM);
+        double atual = folego(p, n, agora);
+        if (agora - em >= n.esperaRegen()) {
+            em = agora - n.esperaRegen(); // já recuperando: segue de agora, com a recuperação nova
+            dados.putDouble(FOLEGO, atual);
+            dados.putLong(FOLEGO_EM, em);
+        }
+        dados.putDouble(FOLEGO_REGEN, n.regen());
+        enviar(p, dados.getDouble(FOLEGO), n, (int) Math.max(0, em + n.esperaRegen() - agora));
     }
 
     public static Numeros numeros() {

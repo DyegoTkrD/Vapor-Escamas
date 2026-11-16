@@ -82,4 +82,54 @@ public final class TestesFolego {
             a.succeed();
         });
     }
+
+    /**
+     * Revisão rodada 1: o que se recuperou antes de trocar a armadura fica com a recuperação de então. Esquiva sem
+     * reforço, recupera 10 ticks, veste o peitoral forrado: o fôlego na hora da troca não muda, e daí em diante sobe
+     * mais rápido.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    public static void trocarAArmaduraNaoMudaOFolegoJaRecuperado(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 4.5, ItemStack.EMPTY);
+        p.doTick(); // o primeiro tick registra o que está vestido
+        Esquiva.Numeros n = Esquiva.numeros();
+        folego(a, p, n.custo() + 10);
+        a.assertTrue(Esquiva.tentar(p, 0, 0), "esquiva recusada");
+        double[] naTroca = new double[1];
+        a.startSequence()
+                .thenIdle(n.esperaRegen() + 10)
+                .thenExecute(() -> {
+                    long agora = a.getLevel().getGameTime();
+                    double antes = Esquiva.folego(p, Esquiva.numeros(p), agora);
+                    a.assertTrue(antes > 10, "não recuperou nada antes da troca: " + antes);
+                    p.setItemSlot(EquipmentSlot.CHEST, TestesAjuste.comReforcos(new ItemStack(Equipamentos.PEITORAL_DE_ADAMANTINO.get()),
+                            VaporEscama.ESCAMA_TERMICA.get()));
+                    p.doTick(); // dispara a troca de equipamento
+                    a.assertTrue(Esquiva.numeros(p).regen() > n.regen(), "o peitoral forrado não mudou a recuperação");
+                    naTroca[0] = Esquiva.folego(p, Esquiva.numeros(p), agora);
+                    a.assertTrue(Math.abs(naTroca[0] - antes) < 1e-9, "trocar a armadura mudou o fôlego já recuperado: " + antes + " → " + naTroca[0]);
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    double depois = Esquiva.folego(p, Esquiva.numeros(p), a.getLevel().getGameTime());
+                    a.assertTrue(depois > naTroca[0] + 10 * n.regen() + 1e-9, "depois da troca subiu " + (depois - naTroca[0]) + " em 10 ticks");
+                })
+                .thenSucceed();
+    }
+
+    /** Revisão rodada 1: com as quatro peças engraxadas, o custo fica no piso de {@code combate/habilidades.json}, não no produto. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 20)
+    public static void fatoresDoFolegoTemPiso(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 4.5, ItemStack.EMPTY);
+        for (var peca : Equipamentos.ARMADURA_DE_ADAMANTINO) {
+            ItemStack s = TestesAjuste.comReforcos(new ItemStack(peca.get()), VaporEscama.OLEO_DE_CALDRAX.get());
+            p.setItemSlot(((net.minecraft.world.item.ArmorItem) s.getItem()).getEquipmentSlot(), s);
+        }
+        double produto = io.github.dyegotkrd.vaporescama.equipamento.Habilidades.vestido(p, "folego", "fator_custo");
+        double piso = io.github.dyegotkrd.vaporescama.equipamento.Habilidades.pisoFolego();
+        a.assertTrue(produto < piso, "o produto " + produto + " não passa do piso " + piso + ": o teste não prova nada");
+        a.assertTrue(Math.abs(Esquiva.numeros(p).custo() - Esquiva.numeros().custo() * piso) < 1e-9,
+                "custo " + Esquiva.numeros(p).custo() + ", piso dá " + Esquiva.numeros().custo() * piso);
+        a.succeed();
+    }
 }

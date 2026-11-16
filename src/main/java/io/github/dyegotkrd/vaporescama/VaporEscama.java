@@ -94,6 +94,7 @@ public class VaporEscama {
         });
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoReceberDano);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::aoTrocarEquipamento);
     }
 
     private static void atributos(EntityAttributeCreationEvent event) {
