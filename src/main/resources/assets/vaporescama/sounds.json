@@ -178,5 +178,9 @@
   "covil.nascer": {
     "subtitle": "subtitles.vaporescama.covil.nascer",
     "sounds": [{"name": "vaporescama:covil/nascer", "volume": 2.0, "attenuation_distance": 35}]
+  },
+  "musica.caldrax": {
+    "subtitle": "subtitles.vaporescama.musica.caldrax",
+    "sounds": [{"name": "vaporescama:musica/caldrax_a", "stream": true}, {"name": "vaporescama:musica/caldrax_b", "stream": true}]
   }
 }

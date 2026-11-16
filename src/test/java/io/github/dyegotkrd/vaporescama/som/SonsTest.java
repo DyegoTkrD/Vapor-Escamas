@@ -165,6 +165,27 @@ class SonsTest {
         }
     }
 
+    /**
+     * Música é {@code "stream": true} (PLAN-0019): sem isso o laço não passa pelo {@code LoopingAudioStream} e ~1 min
+     * descomprimido fica na memória. O evento da luta existe e tem ao menos uma variante.
+     */
+    @Test
+    void musicaEmStream() throws Exception {
+        JsonObject sons = sons();
+        assertTrue(sons.has("musica.caldrax"), "sem musica.caldrax no sounds.json");
+        for (var e : sons.entrySet()) {
+            if (!e.getKey().startsWith("musica.")) {
+                continue;
+            }
+            var lista = e.getValue().getAsJsonObject().getAsJsonArray("sounds");
+            assertTrue(lista.size() > 0, e.getKey() + ": sem arquivo");
+            for (JsonElement s : lista) {
+                JsonObject o = s.getAsJsonObject();
+                assertTrue(o.has("stream") && o.get("stream").getAsBoolean(), e.getKey() + ": " + o.get("name").getAsString() + " sem \"stream\": true");
+            }
+        }
+    }
+
     /** Arquivo citado no sounds.json existe (o jogo só avisa no log e toca silêncio). */
     @Test
     void todoArquivoCitadoExiste() throws Exception {

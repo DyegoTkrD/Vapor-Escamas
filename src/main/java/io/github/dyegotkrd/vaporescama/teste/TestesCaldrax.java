@@ -950,4 +950,21 @@ public final class TestesCaldrax {
         a.assertTrue(martelo < maca, "martelo de cauda " + martelo + " golpes, maça " + maca);
         a.succeed();
     }
+
+    /** A barra do Caldrax pede música ao cliente desde que ele nasce (PLAN-0019): é o gatilho da {@code MusicaLuta}. */
+    @GameTest(template = "piso_9x9")
+    public static void barraPedeMusica(GameTestHelper a) {
+        a.assertTrue(caldrax(a).barraTocaMusica(), "a barra do Caldrax recém-criado não pede música");
+        a.succeed();
+    }
+
+    /** Na morte a música sai, ainda com a barra na animação de morte (o golpe letal passaria pelo teto: {@code die}, como no drop). */
+    @GameTest(template = "piso_9x9")
+    public static void musicaSaiNaMorte(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        c.die(a.getLevel().damageSources().generic());
+        a.assertFalse(c.isRemoved(), "removido na hora: o teste não prova a animação de morte");
+        a.assertFalse(c.barraTocaMusica(), "a barra ainda pede música com o Caldrax morto");
+        a.succeed();
+    }
 }

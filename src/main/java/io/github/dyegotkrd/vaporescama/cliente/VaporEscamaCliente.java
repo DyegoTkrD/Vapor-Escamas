@@ -26,6 +26,8 @@ public class VaporEscamaCliente {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::camera);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(DicaEquipamento::aoDica);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MusicaLuta::tick);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MusicaLuta::musicaDoJogo);
     }
 
     /** Sem barra de vida (GDD, D4), a menos que o jogador ligue a opção. */

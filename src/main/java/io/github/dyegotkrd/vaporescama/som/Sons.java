@@ -115,6 +115,11 @@ public final class Sons {
     /** Tocados no centro do covil, com o jogador a até {@code raio_covil} dele: alcance fixo, como os avisos do Caldrax. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ISCA = fixo("covil.isca", "Isca chama do covil", "Lure calls from the lair");
     public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");
+    /**
+     * Música da luta com o Caldrax (PLAN-0019): tocada só no cliente por {@code cliente.MusicaLuta}, sem posição, em laço.
+     * Duas variantes no {@code sounds.json} (estilos A e B); o jogo sorteia uma a cada luta.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_CALDRAX = som("musica.caldrax", "Música da luta com o Caldrax", "Caldrax battle music");
 
     private static DeferredHolder<SoundEvent, SoundEvent> fixo(String nome, String pt, String en) {
         LISTA.add(new Legenda(nome, pt, en));

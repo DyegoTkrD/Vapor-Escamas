@@ -57,9 +57,22 @@ def test_todo_som_do_script_esta_no_mod():
 @pytest.mark.parametrize("arquivo", ARQUIVOS, ids=lambda p: str(p.relative_to(PASTA)))
 def test_arquivo_do_mod_mono_e_sem_silencio(arquivo):
     info = sf.info(arquivo)
-    assert info.channels == 1, f"{arquivo.name}: {info.channels} canais (o jogo só posiciona som mono)"
+    if arquivo.parent.name != "musica":  # a música não é posicional e é estéreo de propósito (test_musica_estereo_em_stream)
+        assert info.channels == 1, f"{arquivo.name}: {info.channels} canais (o jogo só posiciona som mono)"
     x, taxa = sf.read(arquivo)
     assert rms_inicio(x, taxa) > LIMIAR, f"{arquivo.name}: silêncio no começo"
+
+
+def test_musica_estereo_em_stream():
+    """Tudo em ``musica/`` é estéreo e tocado em ``"stream": true`` (laço sem buraco no ``LoopingAudioStream``, PLAN-0019)."""
+    sons_json = json.loads((MOD / "assets/vaporescama/sounds.json").read_text(encoding="utf-8"))
+    citados = {s["name"].split(":", 1)[1]: s.get("stream", False) for e in sons_json.values() for s in e["sounds"]}
+    musicas = [p for p in ARQUIVOS if p.parent.name == "musica"]
+    assert musicas, "sem música em sounds/musica/"
+    for p in musicas:
+        nome = str(p.relative_to(PASTA).with_suffix(""))
+        assert sf.info(p).channels == 2, f"{nome}: não é estéreo"
+        assert citados.get(nome) is True, f"{nome}: sem \"stream\": true no sounds.json"
 
 
 @pytest.mark.parametrize("aviso", avisos())

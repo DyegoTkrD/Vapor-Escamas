@@ -89,6 +89,7 @@ public class Caldrax extends Monstro {
         super(tipo, nivel);
         setPersistenceRequired();
         definirPartes(cabeca, chifre, cauda);
+        barra.setPlayBossMusic(true); // o sinal que o cliente lê para tocar a música da luta (PLAN-0019, MusicaLuta)
     }
 
     @Override
@@ -599,6 +600,11 @@ public class Caldrax extends Monstro {
         return barra.getPlayers().contains(jogador);
     }
 
+    /** A barra pede música ao cliente (PLAN-0019)? Público para os testes. */
+    public boolean barraTocaMusica() {
+        return barra.shouldPlayBossMusic();
+    }
+
     @Override
     public void stopSeenByPlayer(ServerPlayer jogador) {
         super.stopSeenByPlayer(jogador);
@@ -677,6 +683,7 @@ public class Caldrax extends Monstro {
     @Override
     public void die(DamageSource fonte) {
         super.die(fonte);
+        barra.setPlayBossMusic(false); // a barra segue na animação de morte; a música já sai
         liberarCovil();
         marcarCovilVisitado();
         registrarChefe();
