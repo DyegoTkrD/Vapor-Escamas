@@ -28,4 +28,15 @@ public class LagartoDeFuligem extends Monstro implements Enemy {
     public List<String> disparaveis() {
         return DISPARAVEIS;
     }
+
+    // shortcut: sons do jogo base, provisórios; o som próprio vem no PLAN-0012
+    @Override
+    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
+        return net.minecraft.sounds.SoundEvents.SILVERFISH_AMBIENT;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent somGolpe(String ataque) {
+        return net.minecraft.sounds.SoundEvents.EVOKER_FANGS_ATTACK;
+    }
 }

@@ -12,6 +12,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -239,7 +240,12 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             perseguir(alvo, d);
             return;
         }
-        String escolhido = Regras.escolher(d.escolha(), distanciaDeEscolha(alvo), List.copyOf(ultimos), acaso);
+        double dist = distanciaDeEscolha(alvo);
+        String escolhido = Regras.escolher(d.escolha(), dist, List.copyOf(ultimos), acaso);
+        if (escolhido == null) {
+            // Nulo também quando o único ataque da distância foi proibido por repetição: aí ele repete (revisão, rodada 1).
+            escolhido = Regras.escolher(d.escolha(), dist, List.of(), acaso);
+        }
         if (escolhido == null) {
             perseguir(alvo, d);
         } else {
@@ -293,12 +299,33 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             yawGolpe = getYRot();
             getNavigation().stop();
             disparar(anim);
+            tocar(somAviso(a.nome()));
+        }
+    }
+
+    /**
+     * Som do aviso de cada ataque: o telegraph é pose, som e brasa (Estilo Visual). Nulo: sem som (o Caldrax tem os
+     * seus). Públicos para os testes.
+     */
+    public SoundEvent somAviso(String ataque) {
+        return null;
+    }
+
+    /** Som da entrada no golpe de cada ataque. */
+    public SoundEvent somGolpe(String ataque) {
+        return null;
+    }
+
+    protected void tocar(SoundEvent som) {
+        if (som != null) {
+            level().playSound(null, getX(), getY(), getZ(), som, SoundSource.HOSTILE, 1f, 0.9f + acaso.nextFloat() * 0.2f);
         }
     }
 
     protected void aoMudar(String anim, MaquinaEstadosChefe.Estado antes, RegistroAtaque ataqueAntes, DadosMonstro.Criatura d) {
         if (maquina.estado() == MaquinaEstadosChefe.Estado.GOLPE) {
             atingidos.clear();
+            tocar(somGolpe(maquina.ataque().nome()));
         }
         if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
             pausa = d.pausaEntreAtaques();

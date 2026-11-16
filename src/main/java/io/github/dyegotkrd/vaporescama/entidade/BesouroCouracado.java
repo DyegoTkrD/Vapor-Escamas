@@ -69,4 +69,15 @@ public class BesouroCouracado extends Monstro implements Enemy {
     protected void aoQuebrar(ParteMonstro parte, DadosMonstro.Criatura d) {
         soltar(parte, new ItemStack(Mobs.CARAPACA_DE_BESOURO.get(), (int) d.numero("carapacas_quebra")));
     }
+
+    // shortcut: sons do jogo base, provisórios; o som próprio vem no PLAN-0012
+    @Override
+    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
+        return net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent somGolpe(String ataque) {
+        return ataque.equals("investida") ? net.minecraft.sounds.SoundEvents.SPIDER_STEP : net.minecraft.sounds.SoundEvents.EVOKER_FANGS_ATTACK;
+    }
 }

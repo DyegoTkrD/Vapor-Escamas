@@ -122,4 +122,15 @@ public class SoldadoAutomato extends Monstro implements Enemy {
     protected void aoQuebrar(ParteMonstro parte, DadosMonstro.Criatura d) {
         soltar(parte, new ItemStack(Mobs.PLACA_REBITADA.get(), (int) d.numero("placas_quebra_caldeira")));
     }
+
+    // shortcut: sons do jogo base, provisórios; o som próprio vem no PLAN-0012
+    @Override
+    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
+        return ataque.equals("pistao") ? net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH : net.minecraft.sounds.SoundEvents.PISTON_CONTRACT;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent somGolpe(String ataque) {
+        return ataque.equals("pistao") ? net.minecraft.sounds.SoundEvents.PISTON_EXTEND : net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK;
+    }
 }

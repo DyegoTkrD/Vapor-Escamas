@@ -43,7 +43,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /** Mobs do Overworld tier 1 (PLAN-0010): golpe por forma, partes, drops e regra de spawn. O mob olha para +Z. */
@@ -519,6 +521,98 @@ public final class TestesMonstros {
             desmontar(a, new BlockPos(0, 1, 0));
             a.succeed();
         });
+    }
+
+    // ------------------------------------------------------------ IA ligada
+
+    private static final String LOTE_IA = "vaporescama_monstro_ia";
+    private static final List<Monstro> COM_IA = new CopyOnWriteArrayList<>();
+
+    record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som) {}
+
+    private static final List<Ouvido> SONS = new CopyOnWriteArrayList<>();
+
+    static {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition.class, e -> {
+            if (e.getSound() != null && !e.getLevel().isClientSide()) {
+                SONS.add(new Ouvido(e.getPosition(), e.getSound().value()));
+            }
+        });
+    }
+
+    @BeforeBatch(batch = LOTE_IA)
+    public static void antesIa(ServerLevel n) {
+        Jogadores.nenhum(n); // só o jogador de cada teste: o mob escolhe o mais perto
+        SONS.clear();
+    }
+
+    @AfterBatch(batch = LOTE_IA)
+    public static void depoisIa(ServerLevel n) {
+        COM_IA.forEach(net.minecraft.world.entity.Entity::discard);
+        COM_IA.clear();
+        SONS.clear();
+        Jogadores.nenhum(n);
+    }
+
+    /**
+     * IA ligada e jogador parado no alcance: o mob bate de novo e de novo (revisão, rodada 1: com um ataque só para a
+     * distância, a regra "não repetir três vezes" devolvia nada para sempre e ele parava no segundo golpe); cada aviso e
+     * cada golpe tocam o som.
+     */
+    static void bateSemParar(GameTestHelper a, EntityType<? extends Monstro> tipo, Vec3 ondeMob, double jx, double jz) {
+        Monstro m = mob(a, tipo, ondeMob);
+        m.setNoAi(false);
+        COM_IA.add(m);
+        ServerPlayer p = Jogadores.sobrevivencia(a, jx, jz);
+        Vec3 chao = a.absoluteVec(new Vec3(jx, 2, jz)); // em cima do piso do molde, que ocupa o y 1 (o jogador simulado não cai sozinho)
+        p.moveTo(chao.x, chao.y, chao.z, 0, 0);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+        p.setHealth(500);
+        List<String> ataques = m.disparaveis().stream().filter(n -> n.startsWith("telegraph.")).map(n -> n.substring("telegraph.".length())).toList();
+        var avisos = ataques.stream().map(m::somAviso).toList();
+        var golpesSom = ataques.stream().map(m::somGolpe).toList();
+        int[] golpes = {0};
+        float[] vida = {p.getHealth()};
+        a.onEachTick(() -> {
+            p.invulnerableTime = 0; // o servidor não avança o jogador simulado: sem isto, o golpe igual ao anterior não entra
+            if (p.getHealth() < vida[0]) {
+                golpes[0]++;
+            }
+            vida[0] = p.getHealth();
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(golpes[0] >= 3, m.id() + ": " + golpes[0] + " golpes recebidos (esperado 3 ou mais) (estado " + m.maquina().estado() + ", alvo " + (m.getTarget() == p) + ")");
+            long nAvisos = SONS.stream().filter(o -> o.onde().distanceTo(m.position()) < 6 && avisos.contains(o.som())).count();
+            long nGolpes = SONS.stream().filter(o -> o.onde().distanceTo(m.position()) < 6 && golpesSom.contains(o.som())).count();
+            a.assertTrue(nAvisos >= 3, m.id() + ": " + nAvisos + " sons de aviso em 3 ataques");
+            a.assertTrue(nGolpes >= 3, m.id() + ": " + nGolpes + " sons de golpe em 3 ataques");
+        });
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 600)
+    public static void soldadoBateSemParar(GameTestHelper a) {
+        bateSemParar(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 2, 4.5), 4.5, 5.8);
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 600)
+    public static void besouroBateSemParar(GameTestHelper a) {
+        bateSemParar(a, Mobs.BESOURO_COURACADO.get(), new Vec3(4.5, 2, 4.5), 4.5, 5.3);
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 600)
+    public static void lagartoBateSemParar(GameTestHelper a) {
+        bateSemParar(a, Mobs.LAGARTO_DE_FULIGEM.get(), new Vec3(4.5, 2, 4.5), 4.5, 5.4);
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 600)
+    public static void caoBateSemParar(GameTestHelper a) {
+        bateSemParar(a, Mobs.CAO_MECANICO.get(), new Vec3(4.5, 2, 4.5), 4.5, 5.3);
+    }
+
+    /** A ave 3 blocos acima do jogador, sem nada entre os dois (a busca de alvo do jogo base olha só 4 blocos para cima e para baixo). */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 800)
+    public static void aveBateSemParar(GameTestHelper a) {
+        bateSemParar(a, Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 5, 4.5), 4.5, 4.5);
     }
 
     // ------------------------------------------------------------ drops no equipamento (PLAN-0009, Fase 8)

@@ -102,4 +102,15 @@ public class AveDeFole extends Monstro implements Enemy {
 
     @Override
     protected void checkFallDamage(double y, boolean noChao, BlockState estado, BlockPos pos) {}
+
+    // shortcut: sons do jogo base, provisórios; o som próprio vem no PLAN-0012
+    @Override
+    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
+        return net.minecraft.sounds.SoundEvents.PHANTOM_SWOOP;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent somGolpe(String ataque) {
+        return net.minecraft.sounds.SoundEvents.BLAZE_SHOOT;
+    }
 }
