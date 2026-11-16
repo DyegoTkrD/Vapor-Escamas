@@ -40,3 +40,12 @@ def test_bota_e_cinto_deixam_o_resto_vazio():
     c2 = armadura.camada_2()
     assert c2.getpixel((x, y))[3] == 0, "a calça pintou o peito"
     assert c2.getpixel((x, y + h - 1))[3] > 0, "a calça não pintou o cinto"
+
+
+def test_elmo_deixa_os_olhos_de_fora():
+    x, y, w, h = armadura.regioes("cabeca")["north"]
+    c1 = armadura.camada_1()
+    for dx in range(1, w - 1):
+        assert c1.getpixel((x + dx, y + armadura.OLHOS))[3] == 0, f"a viseira cobre o olho em x={dx}"
+    assert c1.getpixel((x, y + armadura.OLHOS))[3] > 0, "a fresta vazou a borda do elmo"
+    assert c1.getpixel((x + 1, y + armadura.OLHOS - 1))[3] > 0, "sem a aba acima da fresta"

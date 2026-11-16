@@ -29,6 +29,8 @@ PARTES = {
 }
 # Linhas de baixo da perna que a bota cobre, e do corpo que o cinto da calça cobre.
 BOTA, CINTO = 4, 3
+# Linha dos olhos na face da cabeça (pele do jogo base): a fresta da viseira fica vazada nela.
+OLHOS = 4
 
 
 def regioes(parte):
@@ -55,9 +57,10 @@ def camada_1():
     for parte in ("cabeca", "corpo", "braco"):
         _chapa(img, parte)
     _chapa(img, "perna", so_de_baixo=BOTA)
-    x, y, w, h = regioes("cabeca")["north"]  # viseira
+    x, y, w, h = regioes("cabeca")["north"]  # viseira: aba de fuligem e a fresta dos olhos vazada (linha dos olhos da pele)
     for dx in range(1, w - 1):
-        img.putpixel((x + dx, y + 3), FUL)
+        img.putpixel((x + dx, y + OLHOS - 1), FUL)
+        img.putpixel((x + dx, y + OLHOS), VAZIO)
     x, y, w, h = regioes("corpo")["north"]  # cinta de ferro estelar no peito, com a brasa da proteção térmica
     for dx in range(w):
         img.putpixel((x + dx, y + 4), EST)
