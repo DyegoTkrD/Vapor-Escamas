@@ -234,9 +234,22 @@ public final class TestesCaldrax {
     @GameTest(template = "piso_9x9")
     public static void avisoTemOAlcanceFixo(GameTestHelper a) {
         for (String ataque : DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().keySet()) {
-            a.assertValueEqual(io.github.dyegotkrd.vaporescama.som.Sons.aviso(ataque).getRange(1f),
+            a.assertValueEqual(io.github.dyegotkrd.vaporescama.som.Sons.aviso(Caldrax.ID, ataque).getRange(1f),
                     io.github.dyegotkrd.vaporescama.som.Sons.ALCANCE_AVISO, ataque + ": alcance do aviso");
         }
+        // Isca e nascer tocam no centro do covil, com o jogador a até raio_covil dele (PLAN-0016).
+        double raio = io.github.dyegotkrd.vaporescama.covil.Covis.raio(Caldrax.ID);
+        for (var som : List.of(io.github.dyegotkrd.vaporescama.som.Sons.ISCA, io.github.dyegotkrd.vaporescama.som.Sons.NASCER)) {
+            float alcance = som.get().getRange(1f);
+            a.assertTrue(raio > 0 && alcance >= raio, som.getId() + ": alcance " + alcance + " < raio_covil " + raio);
+        }
+        a.succeed();
+    }
+
+    /** Caldrax ferido e morto toca o dele (PLAN-0016, pergunta 4), em HOSTILE. */
+    @GameTest(template = "piso_9x9")
+    public static void danoEMorteTemSomProprio(GameTestHelper a) {
+        TestesMonstros.danoEMorte(a, caldrax(a));
         a.succeed();
     }
 

@@ -8,6 +8,7 @@ import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.combate.Vetor;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -318,16 +319,49 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     }
 
     /**
-     * Som do aviso de cada ataque: o telegraph é pose, som e brasa (Estilo Visual). Nulo: sem som. O Caldrax usa os
-     * de {@code Sons}. Públicos para os testes.
+     * Som do aviso de cada ataque: o telegraph é pose, som e brasa (Estilo Visual). O evento sai do nome,
+     * {@code <id>.aviso.<ataque>} em {@link Sons}; nulo: sem som. Públicos para os testes.
      */
     public SoundEvent somAviso(String ataque) {
-        return null;
+        return Sons.aviso(id(), ataque);
     }
 
-    /** Som da entrada no golpe de cada ataque. */
+    /** Som da entrada no golpe de cada ataque, {@code <id>.golpe.<ataque>}. */
     public SoundEvent somGolpe(String ataque) {
-        return null;
+        return Sons.golpe(id(), ataque);
+    }
+
+    /** Ambiente, dano e morte por nome ({@code <id>.ambiente} etc.); sem evento, o do jogo base. Públicos para os testes. */
+    @Override
+    public SoundEvent getAmbientSound() {
+        SoundEvent s = Sons.de(id() + ".ambiente");
+        return s != null ? s : super.getAmbientSound();
+    }
+
+    @Override
+    public SoundEvent getHurtSound(DamageSource fonte) {
+        SoundEvent s = Sons.de(id() + ".dano");
+        return s != null ? s : super.getHurtSound(fonte);
+    }
+
+    @Override
+    public SoundEvent getDeathSound() {
+        SoundEvent s = Sons.de(id() + ".morte");
+        return s != null ? s : super.getDeathSound();
+    }
+
+    /** Hostil como {@code Monster} do jogo base: o {@code PathfinderMob} tocaria dano e morte em "Criaturas amigáveis". */
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
+    }
+
+    /** Ambiente só parado: aviso, golpe e recuperação ficam limpos para o telegraph. */
+    @Override
+    public void playAmbientSound() {
+        if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
+            super.playAmbientSound();
+        }
     }
 
     protected void tocar(SoundEvent som) {
@@ -476,12 +510,12 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             if (level() instanceof ServerLevel s) {
                 s.sendParticles(ParticleTypes.CRIT, parte.getX(), parte.getY() + 0.5, parte.getZ(), 8, 0.2, 0.2, 0.2, 0.2);
             }
-            level().playSound(null, parte.blockPosition(), io.github.dyegotkrd.vaporescama.som.Sons.RICOCHETE.get(), SoundSource.HOSTILE, 1f, 1f);
+            level().playSound(null, parte.blockPosition(), Sons.RICOCHETE.get(), SoundSource.HOSTILE, 1f, 1f);
             return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
         }
         if (r == Parte.Resultado.QUEBROU) {
             disparar("break." + parte.nome);
-            level().playSound(null, parte.blockPosition(), io.github.dyegotkrd.vaporescama.som.Sons.QUEBRA_PARTE.get(), SoundSource.HOSTILE, 1f, 1f);
+            level().playSound(null, parte.blockPosition(), Sons.QUEBRA_PARTE.get(), SoundSource.HOSTILE, 1f, 1f);
             aoQuebrar(parte, d);
             if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem) {
                 io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(quem, "parte:" + id() + "/" + parte.nome); // quem deu o golpe que quebrou

@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -15,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Ataque, evento, legenda e tradução casam (PLAN-0012): som esquecido não dá erro em jogo, só silêncio. */
+/** Ataque, evento, legenda e tradução casam (PLAN-0012; todo monstro no PLAN-0016): som esquecido não dá erro em jogo, só silêncio. */
 class SonsTest {
     private static JsonObject ler(String caminho) throws Exception {
         var recurso = SonsTest.class.getResourceAsStream(caminho);
@@ -29,15 +32,39 @@ class SonsTest {
         return ler("/assets/vaporescama/sounds.json");
     }
 
+    /**
+     * Todo monstro de {@code data/vaporescama/monstro/} tem os sons pelo nome que o {@code Monstro} procura (PLAN-0016):
+     * aviso de cada ataque, dano e morte; os mobs também golpe de cada ataque e ambiente (o Caldrax não tem golpe nem
+     * ambiente). Ataque novo no JSON sem som falha aqui, em vez de ficar mudo no jogo.
+     */
     @Test
-    void todoAtaqueDoCaldraxTemAviso() throws Exception {
+    void todoMonstroTemSeusSons() throws Exception {
         JsonObject sons = sons();
         Set<String> registrados = new TreeSet<>();
         Sons.LEGENDAS.forEach(l -> registrados.add(l.nome()));
-        for (String ataque : ler("/data/vaporescama/monstro/caldrax.json").getAsJsonObject("ataques").keySet()) {
-            String nome = "caldrax.aviso." + ataque;
-            assertTrue(registrados.contains(nome), "ataque '" + ataque + "' sem evento '" + nome + "' em Sons");
-            assertTrue(sons.has(nome), "ataque '" + ataque + "' sem '" + nome + "' no sounds.json");
+        Set<String> exigidos = new TreeSet<>(List.of("covil.isca", "covil.nascer"));
+        Path pasta = Path.of(SonsTest.class.getResource("/data/vaporescama/monstro").toURI());
+        try (var arquivos = Files.list(pasta)) {
+            for (Path arquivo : arquivos.toList()) {
+                String id = arquivo.getFileName().toString().replace(".json", "");
+                boolean mob = !id.equals("caldrax");
+                exigidos.add(id + ".dano");
+                exigidos.add(id + ".morte");
+                if (mob) {
+                    exigidos.add(id + ".ambiente");
+                }
+                for (String ataque : ler("/data/vaporescama/monstro/" + arquivo.getFileName()).getAsJsonObject("ataques").keySet()) {
+                    exigidos.add(id + ".aviso." + ataque);
+                    if (mob) {
+                        exigidos.add(id + ".golpe." + ataque);
+                    }
+                }
+            }
+        }
+        assertTrue(exigidos.contains("caldrax.aviso.jato") && exigidos.contains("lagarto_de_fuligem.golpe.mordida"), "monstros não lidos: " + exigidos);
+        for (String nome : exigidos) {
+            assertTrue(registrados.contains(nome), "sem evento '" + nome + "' em Sons");
+            assertTrue(sons.has(nome), "sem '" + nome + "' no sounds.json");
         }
     }
 
@@ -62,22 +89,26 @@ class SonsTest {
     }
 
     /**
-     * O servidor manda o aviso até {@link Sons#ALCANCE_AVISO}; o cliente precisa atenuar na mesma distância. Só nas entradas
-     * de arquivo: a de {@code "type": "event"} usa o alcance do som do jogo base e ignora o campo.
+     * Os avisos do Caldrax e os sons do covil são de alcance fixo ({@link Sons#ALCANCE_AVISO}): o cliente precisa atenuar na
+     * mesma distância. O resto é de alcance variável (16 com volume 1): {@code attenuation_distance} maior que 16 seria
+     * promessa que o servidor não cumpre. Só nas entradas de arquivo: a de {@code "type": "event"} usa o alcance do som do
+     * jogo base e ignora o campo.
      */
     @Test
     void avisoTemOAlcanceDoServidor() throws Exception {
         for (var e : sons().entrySet()) {
-            if (!e.getKey().startsWith("caldrax.aviso.")) {
-                continue;
-            }
+            boolean fixo = e.getKey().startsWith("caldrax.aviso.") || e.getKey().startsWith("covil.");
             for (JsonElement s : e.getValue().getAsJsonObject().getAsJsonArray("sounds")) {
                 if (evento(s.getAsJsonObject())) {
                     continue;
                 }
                 JsonElement d = s.getAsJsonObject().get("attenuation_distance");
-                assertNotNull(d, e.getKey() + ": sem attenuation_distance");
-                assertEquals(Sons.ALCANCE_AVISO, d.getAsFloat(), e.getKey() + ": attenuation_distance");
+                if (fixo) {
+                    assertNotNull(d, e.getKey() + ": sem attenuation_distance");
+                    assertEquals(Sons.ALCANCE_AVISO, d.getAsFloat(), e.getKey() + ": attenuation_distance");
+                } else {
+                    assertTrue(d == null || d.getAsFloat() <= 16, e.getKey() + ": attenuation_distance " + d + ", mas o servidor só manda a 16");
+                }
             }
         }
     }

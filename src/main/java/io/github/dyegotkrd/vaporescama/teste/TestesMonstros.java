@@ -598,14 +598,14 @@ public final class TestesMonstros {
     private static final String LOTE_IA = "vaporescama_monstro_ia";
     private static final List<Monstro> COM_IA = new CopyOnWriteArrayList<>();
 
-    record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som) {}
+    record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som, net.minecraft.sounds.SoundSource fonte) {}
 
     static final List<Ouvido> SONS = new CopyOnWriteArrayList<>(); // também lido por TestesCaldrax
 
     static {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition.class, e -> {
             if (e.getSound() != null && !e.getLevel().isClientSide()) {
-                SONS.add(new Ouvido(e.getPosition(), e.getSound().value()));
+                SONS.add(new Ouvido(e.getPosition(), e.getSound().value(), e.getSource()));
             }
         });
     }
@@ -683,6 +683,91 @@ public final class TestesMonstros {
     @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 800)
     public static void aveBateSemParar(GameTestHelper a) {
         bateSemParar(a, Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 5, 4.5), 4.5, 4.5);
+    }
+
+    // ------------------------------------------------------------ sons de cada mob (PLAN-0016)
+
+    private static final List<EntityType<? extends Monstro>> CINCO = List.of(Mobs.SOLDADO_AUTOMATO.get(), Mobs.BESOURO_COURACADO.get(),
+            Mobs.CAO_MECANICO.get(), Mobs.LAGARTO_DE_FULIGEM.get(), Mobs.AVE_DE_FOLE.get());
+
+    /** Sons tocados a até meio bloco de {@code m}, a partir do índice {@code desde} (lotes reaproveitam a posição). */
+    private static List<Ouvido> ouvidos(Monstro m, int desde) {
+        return SONS.subList(desde, SONS.size()).stream().filter(o -> o.onde().distanceTo(m.position()) < 0.5).toList();
+    }
+
+    private static List<String> ataques(Monstro m) {
+        return m.disparaveis().stream().filter(n -> n.startsWith("telegraph.")).map(n -> n.substring("telegraph.".length())).toList();
+    }
+
+    /** Cada ataque toca o aviso dele, nenhum outro; os dois ataques do mesmo mob têm aviso e golpe diferentes. */
+    @GameTest(template = "piso_9x9")
+    public static void avisoEGolpeDeCadaAtaqueSaoDele(GameTestHelper a) {
+        for (var tipo : CINCO) {
+            List<net.minecraft.sounds.SoundEvent> avisos = new java.util.ArrayList<>(), golpes = new java.util.ArrayList<>();
+            for (String ataque : ataques(mob(a, tipo))) {
+                Monstro m = mob(a, tipo);
+                var aviso = io.github.dyegotkrd.vaporescama.som.Sons.aviso(m.id(), ataque);
+                var golpe = io.github.dyegotkrd.vaporescama.som.Sons.golpe(m.id(), ataque);
+                a.assertTrue(aviso != null && golpe != null, m.id() + "." + ataque + ": sem aviso ou golpe em Sons");
+                int desde = SONS.size();
+                m.iniciar(m.ataqueEfetivo(ataque));
+                a.assertValueEqual(ouvidos(m, desde).stream().map(Ouvido::som).toList(), List.of(aviso), m.id() + "." + ataque + ": sons ao iniciar");
+                a.assertTrue(m.somGolpe(ataque) == golpe, m.id() + "." + ataque + ": golpe " + m.somGolpe(ataque));
+                avisos.add(aviso);
+                golpes.add(golpe);
+                m.discard();
+            }
+            a.assertValueEqual(new java.util.HashSet<>(avisos).size(), avisos.size(), tipo + ": avisos repetidos " + avisos);
+            a.assertValueEqual(new java.util.HashSet<>(golpes).size(), golpes.size(), tipo + ": golpes repetidos " + golpes);
+        }
+        a.getLevel().getEntitiesOfClass(Monstro.class, new AABB(a.absolutePos(BlockPos.ZERO)).inflate(12)).forEach(Monstro::discard);
+        a.succeed();
+    }
+
+    /** Ferido toca {@code <id>.dano} e morto {@code <id>.morte}, os dois em HOSTILE (também usado por TestesCaldrax). */
+    static void danoEMorte(GameTestHelper a, Monstro m) {
+        var dano = io.github.dyegotkrd.vaporescama.som.Sons.de(m.id() + ".dano");
+        var morte = io.github.dyegotkrd.vaporescama.som.Sons.de(m.id() + ".morte");
+        a.assertTrue(dano != null && morte != null, m.id() + ": sem dano ou morte em Sons");
+        var fonte = a.getLevel().damageSources().generic();
+        int desde = SONS.size();
+        m.hurt(fonte, 1);
+        a.assertValueEqual(ouvidos(m, desde), List.of(new Ouvido(m.position(), dano, net.minecraft.sounds.SoundSource.HOSTILE)), m.id() + ": ferido");
+        m.invulnerableTime = 0; // dentro da invulnerabilidade o jogo não toca o som
+        m.setHealth(1);
+        Vec3 onde = m.position();
+        desde = SONS.size();
+        m.hurt(fonte, 5);
+        a.assertTrue(m.isDeadOrDying(), m.id() + " não morreu");
+        var mortos = SONS.subList(desde, SONS.size()).stream().filter(o -> o.onde().distanceTo(onde) < 0.5).toList();
+        a.assertValueEqual(mortos, List.of(new Ouvido(onde, morte, net.minecraft.sounds.SoundSource.HOSTILE)), m.id() + ": morto");
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void danoEMorteTemSomProprio(GameTestHelper a) {
+        for (var tipo : CINCO) {
+            danoEMorte(a, mob(a, tipo));
+        }
+        a.succeed();
+    }
+
+    /** O ambiente toca parado e cala no aviso; o lagarto, que vem em bando, espaça mais que o jogo base (80). */
+    @GameTest(template = "piso_9x9")
+    public static void ambienteSoParado(GameTestHelper a) {
+        for (var tipo : CINCO) {
+            Monstro m = mob(a, tipo);
+            int desde = SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(new Ouvido(m.position(), io.github.dyegotkrd.vaporescama.som.Sons.de(m.id() + ".ambiente"),
+                    net.minecraft.sounds.SoundSource.HOSTILE)), m.id() + ": ambiente parado");
+            m.iniciar(m.ataqueEfetivo(ataques(m).get(0)));
+            desde = SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(), m.id() + ": ambiente no " + m.maquina().estado());
+            m.discard();
+        }
+        a.assertTrue(Mobs.LAGARTO_DE_FULIGEM.get().create(a.getLevel()).getAmbientSoundInterval() > 80, "o bando de lagartos fala como mob comum");
+        a.succeed();
     }
 
     // ------------------------------------------------------------ partes: NBT e ids

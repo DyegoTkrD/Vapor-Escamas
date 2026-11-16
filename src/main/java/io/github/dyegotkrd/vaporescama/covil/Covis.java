@@ -3,10 +3,10 @@ package io.github.dyegotkrd.vaporescama.covil;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -79,8 +79,7 @@ public final class Covis {
         }
         caldrax.definirCovil(c.centro);
         registro.nasceu(c.centro, caldrax.getUUID());
-        // shortcut: rugido provisório do jogo base; som próprio na TASK-0011
-        nivel.playSound(null, c.centro, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.7f);
+        nivel.playSound(null, c.centro, Sons.NASCER.get(), SoundSource.HOSTILE, 1f, 1f);
         return caldrax;
     }
 }

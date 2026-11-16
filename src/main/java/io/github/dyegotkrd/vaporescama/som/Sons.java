@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sons próprios do mod (PLAN-0012). O arquivo, o volume e o alcance de cada um ficam em {@code assets/vaporescama/sounds.json};
+ * Sons próprios do mod (PLAN-0012; mobs e covil no PLAN-0016). O arquivo, o volume e o alcance de cada um ficam em {@code assets/vaporescama/sounds.json};
  * aqui, só o evento e a legenda. Evento novo: uma linha aqui e a entrada no {@code sounds.json} ({@code SonsTest} confere).
  */
 public final class Sons {
@@ -53,11 +53,57 @@ public final class Sons {
     public static final List<Legenda> LEGENDAS = Collections.unmodifiableList(LISTA);
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> POR_NOME = new LinkedHashMap<>();
 
+    /**
+     * Intervalo mínimo do ambiente de quem nasce em bando (o lagarto, 3 a 5 por grupo), em ticks: 3× os 80 do jogo base,
+     * para o bando não afogar o aviso da mordida. Apresentação, como {@link #CHANCE_MAQUINA} (PLAN-0016).
+     */
+    public static final int INTERVALO_BANDO = 240;
+
     static {
-        aviso("investida", "Caldrax ruge para investir", "Caldrax roars to charge");
-        aviso("cauda", "Caldrax arma a cauda", "Caldrax coils its tail");
-        aviso("jato", "Caldrax assobia", "Caldrax whistles");
-        aviso("superaquecimento", "Caldeira do Caldrax ferve", "Caldrax's boiler seethes");
+        fixo("caldrax.aviso.investida", "Caldrax ruge para investir", "Caldrax roars to charge");
+        fixo("caldrax.aviso.cauda", "Caldrax arma a cauda", "Caldrax coils its tail");
+        fixo("caldrax.aviso.jato", "Caldrax assobia", "Caldrax whistles");
+        fixo("caldrax.aviso.superaquecimento", "Caldeira do Caldrax ferve", "Caldrax's boiler seethes");
+        som("caldrax.dano", "Caldrax ferido", "Caldrax hurts");
+        som("caldrax.morte", "Caldrax morre", "Caldrax dies");
+
+        // Mobs (PLAN-0016): <id>.ambiente, .dano, .morte, .aviso.<ataque> e .golpe.<ataque>; alcance variável (16 sobra
+        // para ataque de até 3 blocos). O SonsTest exige um de cada para todo ataque de monstro/<id>.json.
+        som("soldado_automato.ambiente", "Soldado autômato range", "Automaton Soldier whirs");
+        som("soldado_automato.dano", "Soldado autômato ferido", "Automaton Soldier hurts");
+        som("soldado_automato.morte", "Soldado autômato para", "Automaton Soldier dies");
+        som("soldado_automato.aviso.estocada", "Soldado arma a baioneta", "Soldier cocks its bayonet");
+        som("soldado_automato.aviso.pistao", "Caldeira do soldado pressuriza", "Soldier's boiler builds pressure");
+        som("soldado_automato.golpe.estocada", "Soldado estoca", "Soldier thrusts");
+        som("soldado_automato.golpe.pistao", "Pistão do soldado dispara", "Soldier's piston fires");
+
+        som("besouro_couracado.ambiente", "Besouro couraçado estala", "Armored Beetle clicks");
+        som("besouro_couracado.dano", "Besouro couraçado ferido", "Armored Beetle hurts");
+        som("besouro_couracado.morte", "Besouro couraçado morre", "Armored Beetle dies");
+        som("besouro_couracado.aviso.investida", "Besouro raspa as patas", "Beetle scrapes its legs");
+        som("besouro_couracado.aviso.mordida", "Besouro estala as mandíbulas", "Beetle clacks its mandibles");
+        som("besouro_couracado.golpe.investida", "Besouro investe", "Beetle charges");
+        som("besouro_couracado.golpe.mordida", "Besouro morde", "Beetle bites");
+
+        som("cao_mecanico.ambiente", "Cão mecânico tiquetaqueia", "Mechanical Hound ticks");
+        som("cao_mecanico.dano", "Cão mecânico ferido", "Mechanical Hound hurts");
+        som("cao_mecanico.morte", "Cão mecânico para", "Mechanical Hound dies");
+        som("cao_mecanico.aviso.mordida", "Cão arma a mandíbula", "Hound cocks its jaw");
+        som("cao_mecanico.aviso.bote", "Motor do cão acelera", "Hound's motor revs");
+        som("cao_mecanico.golpe.mordida", "Cão morde", "Hound bites");
+        som("cao_mecanico.golpe.bote", "Cão dá o bote", "Hound pounces");
+
+        som("lagarto_de_fuligem.ambiente", "Lagarto de fuligem sibila", "Soot Lizard hisses");
+        som("lagarto_de_fuligem.dano", "Lagarto de fuligem ferido", "Soot Lizard hurts");
+        som("lagarto_de_fuligem.morte", "Lagarto de fuligem morre", "Soot Lizard dies");
+        som("lagarto_de_fuligem.aviso.mordida", "Lagarto sibila para morder", "Lizard hisses to bite");
+        som("lagarto_de_fuligem.golpe.mordida", "Lagarto morde", "Lizard bites");
+
+        som("ave_de_fole.ambiente", "Ave de fole respira", "Bellows Bird breathes");
+        som("ave_de_fole.dano", "Ave de fole ferida", "Bellows Bird hurts");
+        som("ave_de_fole.morte", "Ave de fole morre", "Bellows Bird dies");
+        som("ave_de_fole.aviso.rajada", "Ave de fole puxa ar", "Bellows Bird draws air");
+        som("ave_de_fole.golpe.rajada", "Ave de fole sopra", "Bellows Bird blasts");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");
@@ -66,11 +112,15 @@ public final class Sons {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRITURADOR = som("maquina.triturador", "Triturador mói", "Crusher grinds");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONVERSOR = som("maquina.conversor", "Conversor zumbe", "Converter hums");
     public static final DeferredHolder<SoundEvent, SoundEvent> VALVULA = som("maquina.valvula", "Válvula apita", "Valve whistles");
+    /** Tocados no centro do covil, com o jogador a até {@code raio_covil} dele: alcance fixo, como os avisos do Caldrax. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ISCA = fixo("covil.isca", "Isca chama do covil", "Lure calls from the lair");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");
 
-    private static void aviso(String ataque, String pt, String en) {
-        String nome = "caldrax.aviso." + ataque;
+    private static DeferredHolder<SoundEvent, SoundEvent> fixo(String nome, String pt, String en) {
         LISTA.add(new Legenda(nome, pt, en));
-        POR_NOME.put(nome, REGISTRO.register(nome, () -> SoundEvent.createFixedRangeEvent(id(nome), ALCANCE_AVISO)));
+        var h = REGISTRO.register(nome, () -> SoundEvent.createFixedRangeEvent(id(nome), ALCANCE_AVISO));
+        POR_NOME.put(nome, h);
+        return h;
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> som(String nome, String pt, String en) {
@@ -84,10 +134,20 @@ public final class Sons {
         return ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, nome);
     }
 
-    /** O aviso do ataque do Caldrax; nulo se o ataque não tem som (o {@code SonsTest} não deixa isso chegar ao jogo). */
-    public static SoundEvent aviso(String ataque) {
-        var h = POR_NOME.get("caldrax.aviso." + ataque);
+    /** O evento pelo nome sem o domínio ({@code "lagarto_de_fuligem.dano"}); nulo se não existe. */
+    public static SoundEvent de(String nome) {
+        var h = POR_NOME.get(nome);
         return h == null ? null : h.get();
+    }
+
+    /** O aviso do ataque da criatura (o {@code id()} do monstro); nulo se não tem (o {@code SonsTest} não deixa chegar ao jogo). */
+    public static SoundEvent aviso(String criatura, String ataque) {
+        return de(criatura + ".aviso." + ataque);
+    }
+
+    /** O som da entrada no golpe do ataque da criatura; nulo se não tem (o Caldrax não tem). */
+    public static SoundEvent golpe(String criatura, String ataque) {
+        return de(criatura + ".golpe." + ataque);
     }
 
     /** A máquina neste estado faz som? Só funcionando; a caldeira também em perigo, que é quando ela vai estourar. */

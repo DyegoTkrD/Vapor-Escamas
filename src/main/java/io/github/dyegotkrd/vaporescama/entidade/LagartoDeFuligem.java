@@ -29,14 +29,9 @@ public class LagartoDeFuligem extends Monstro implements Enemy {
         return DISPARAVEIS;
     }
 
-    // shortcut: sons do jogo base, provisórios; o som próprio vem no PLAN-0012
+    /** Nasce em bando de 3 a 5: o ambiente de cada um espaça mais, para o bando não afogar o aviso da mordida. */
     @Override
-    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
-        return net.minecraft.sounds.SoundEvents.SILVERFISH_AMBIENT;
-    }
-
-    @Override
-    public net.minecraft.sounds.SoundEvent somGolpe(String ataque) {
-        return net.minecraft.sounds.SoundEvents.EVOKER_FANGS_ATTACK;
+    public int getAmbientSoundInterval() {
+        return io.github.dyegotkrd.vaporescama.som.Sons.INTERVALO_BANDO;
     }
 }

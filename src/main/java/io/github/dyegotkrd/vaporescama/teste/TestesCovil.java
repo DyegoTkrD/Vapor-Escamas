@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.covil.RegistroCovis;
@@ -182,6 +183,13 @@ public final class TestesCovil {
         return p;
     }
 
+    /** Sons do covil tocados no centro, a partir do índice {@code desde} (PLAN-0016). */
+    private static List<net.minecraft.sounds.SoundEvent> noCentro(GameTestHelper a, int desde) {
+        var sons = TestesMonstros.SONS;
+        return sons.subList(desde, sons.size()).stream().filter(o -> o.onde().distanceTo(Vec3.atCenterOf(centro(a))) < 1)
+                .map(TestesMonstros.Ouvido::som).filter(s -> s.getLocation().getPath().startsWith("covil.")).toList();
+    }
+
     private static void usar(GameTestHelper a, ServerPlayer p) {
         VaporEscama.ISCA_DE_CALDRAX.get().use(a.getLevel(), p, InteractionHand.MAIN_HAND);
     }
@@ -192,13 +200,16 @@ public final class TestesCovil {
         ServerPlayer p = comIsca(a);
         registro(a).registrar(centro(a), Caldrax.ID);
         registro(a).morreu(centro(a), a.getLevel().getGameTime());
+        int desde = TestesMonstros.SONS.size();
         usar(a, p);
         a.assertTrue(p.getMainHandItem().isEmpty(), "a isca não foi consumida");
+        a.assertValueEqual(noCentro(a, desde), List.of(Sons.ISCA.get()), "sons no centro ao usar a isca");
         a.assertTrue(registro(a).de(centro(a)).orElseThrow().estado() == RegraCovil.Estado.CHAMADO, "o covil não foi chamado");
         int aviso = (int) dados().numero("isca_aviso");
         a.runAfterDelay(aviso - 5, () -> a.assertTrue(caldraxNoCentro(a).isEmpty(), "nasceu antes do aviso"));
         a.runAfterDelay(aviso + 5, () -> {
             a.assertValueEqual(caldraxNoCentro(a).size(), 1, "Caldrax no centro depois do aviso");
+            a.assertTrue(noCentro(a, desde).contains(Sons.NASCER.get()), "o nascer não tocou no centro: " + noCentro(a, desde));
             a.assertTrue(registro(a).de(centro(a)).orElseThrow().estado() == RegraCovil.Estado.VIVO, "o covil não ficou vivo");
             limpar(a);
             a.succeed();
