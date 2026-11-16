@@ -40,6 +40,14 @@ public final class Esquiva {
     private static final String FOLEGO_EM = "vaporescama:folego_em";
 
     public record Numeros(int invulneravel, int recarga, double impulso, double folegoMax, double custo, int esperaRegen, double regen) {
+        /**
+         * Com os fatores da habilidade {@code folego} da armadura vestida (PLAN-0009): custo vezes {@code fatorCusto},
+         * recuperação vezes {@code fatorRegen}. Pública para o PLAN-0011 somar a classe aos mesmos números.
+         */
+        public Numeros comFatores(double fatorCusto, double fatorRegen) {
+            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo * fatorCusto, esperaRegen, regen * fatorRegen);
+        }
+
         /** Fôlego agora, a partir do que sobrou na última esquiva e de quanto tempo passou. */
         public double folego(double guardado, long desde, long agora) {
             long recuperando = agora - desde - esperaRegen;
@@ -88,9 +96,16 @@ public final class Esquiva {
                 (f, ctx) -> folegoVisto = new FolegoVisto(f, ctx.player().level().getGameTime()));
     }
 
+    /** Os números do jogador: os do JSON com os fatores de {@code folego} da armadura vestida; nulo sem o JSON. */
+    public static Numeros numeros(Player p) {
+        Numeros n = numeros;
+        return n == null ? null : n.comFatores(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.vestido(p, "folego", "fator_custo"),
+                io.github.dyegotkrd.vaporescama.equipamento.Habilidades.vestido(p, "folego", "fator_regen"));
+    }
+
     /** Esquiva se a recarga deixar. Direção nula: para trás de onde o jogador olha. */
     public static boolean tentar(ServerPlayer p, double x, double z) {
-        Numeros n = numeros;
+        Numeros n = numeros(p);
         long agora = p.level().getGameTime();
         if (n == null || !p.isAlive() || p.isSpectator() || agora < p.getPersistentData().getLong(RECARGA_ATE)) {
             return false;

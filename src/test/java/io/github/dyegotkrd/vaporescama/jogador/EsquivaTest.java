@@ -57,4 +57,19 @@ class EsquivaTest {
         assertEquals(45, n.folego(30, 100, 140), 1e-9);       // 10 ticks recuperando × 1,5
         assertEquals(100, n.folego(30, 100, 10_000), 1e-9);   // teto
     }
+
+    /** PLAN-0009, Fase 7: fatores da habilidade folego. Custo 0,8 gasta 20% menos; regen 1,25 devolve o fôlego antes. */
+    @Test
+    void fatoresDoFolego() {
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        var engraxada = n.comFatores(0.8, 1);
+        assertEquals(28, engraxada.custo(), 1e-9);
+        assertEquals(1.5, engraxada.regen(), 1e-9);
+        var forrada = n.comFatores(1, 1.25);
+        assertEquals(35, forrada.custo(), 1e-9);
+        // 40 ticks depois da esquiva (10 recuperando, depois da espera de 30), a partir de 30 de fôlego
+        assertEquals(45, n.folego(30, 0, 40), 1e-9);
+        assertEquals(48.75, forrada.folego(30, 0, 40), 1e-9);
+        assertEquals(n, n.comFatores(1, 1), "fatores neutros não mudam nada");
+    }
 }
