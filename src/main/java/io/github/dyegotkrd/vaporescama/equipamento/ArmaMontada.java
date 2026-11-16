@@ -1,7 +1,6 @@
 package io.github.dyegotkrd.vaporescama.equipamento;
 
 import io.github.dyegotkrd.vaporescama.mundo.Minerios;
-import net.minecraft.core.Holder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,8 +13,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.common.Tags;
 
-import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -39,11 +36,9 @@ public final class ArmaMontada {
         return new Item.Properties().setNoRepair();
     }
 
-    /** Soma das partes; sem o componente, a do registro. */
+    /** Soma das partes; sem o componente ou com partes inválidas, a do registro. */
     static int durabilidade(ItemStack pilha, int doRegistro) {
-        List<Holder<Item>> partes = pilha.get(Componentes.PARTES.get());
-        return partes == null ? doRegistro
-                : ParteArma.somar(partes.stream().map(h -> h.getData(ParteArma.TIPO)).filter(Objects::nonNull).toList()).durabilidade();
+        return ParteArma.daArma(pilha).map(ParteArma.Soma::durabilidade).orElse(doRegistro);
     }
 
     /** Lâmina montada: espada (golpe em varredura, encantamentos de espada). */

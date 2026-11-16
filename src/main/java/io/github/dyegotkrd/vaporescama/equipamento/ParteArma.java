@@ -76,6 +76,45 @@ public record ParteArma(Tipo parte, Optional<ArmaMontadaTipo.Golpe> golpe, Optio
         return Optional.ofNullable(item.getItemHolder().getData(TIPO));
     }
 
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    /** Armas inválidas já avisadas no log (a soma roda a cada leitura: dica, atributos). */
+    private static final java.util.Set<String> AVISADAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Soma das partes da arma montada (revisão do PLAN-0009, rodada 1): vazio sem o componente {@code partes}, com
+     * parte sem entrada no data map ou com sequência que não forma o tipo da arma ({@code /give}, loot, item de outro
+     * mod removido); nesses dois casos, aviso no log uma vez. Vazio: a arma vale como sem partes (corte 0, durabilidade
+     * do registro).
+     */
+    public static Optional<Soma> daArma(ItemStack arma) {
+        List<net.minecraft.core.Holder<Item>> itens = arma.get(Componentes.PARTES.get());
+        if (itens == null) {
+            return Optional.empty();
+        }
+        List<ParteArma> partes = new java.util.ArrayList<>();
+        for (var h : itens) {
+            ParteArma p = h.getData(TIPO);
+            if (p == null) {
+                avisar(arma, itens, "a parte " + h.getRegisteredName() + " não tem entrada no data map vaporescama:parte_arma");
+                return Optional.empty();
+            }
+            partes.add(p);
+        }
+        ArmaMontadaTipo tipo = arma.getItemHolder().getData(ArmaMontadaTipo.TIPO);
+        if (tipo == null || !tipo.aceita(partes)) {
+            avisar(arma, itens, "as partes não formam o tipo da arma em vaporescama:arma_montada");
+            return Optional.empty();
+        }
+        return Optional.of(somar(partes));
+    }
+
+    private static void avisar(ItemStack arma, List<net.minecraft.core.Holder<Item>> itens, String motivo) {
+        String chave = arma.getItemHolder().getRegisteredName() + " " + itens.stream().map(net.minecraft.core.Holder::getRegisteredName).toList();
+        if (AVISADAS.add(chave)) {
+            LOGGER.warn("Vapor & Escama: arma montada {}: {}; vale como arma sem partes", chave, motivo);
+        }
+    }
+
     /** Números de uma arma montada. */
     public record Soma(int corte, double dano, double velocidadeAtaque, int durabilidade, Habilidades habilidades) {}
 

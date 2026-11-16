@@ -37,7 +37,7 @@ public class MontadoraBE extends MaquinaBancadaBE<DadosMaquinas.Montadora> {
 
     /** A arma que as partes postas montam agora (com o componente), ou vazio. */
     @Override
-    public Optional<ItemStack> resultado() {
+    protected Optional<ItemStack> calcularResultado() {
         int n = 0;
         while (n < PARTES && !interno.getStackInSlot(n).isEmpty()) {
             n++;
@@ -70,6 +70,28 @@ public class MontadoraBE extends MaquinaBancadaBE<DadosMaquinas.Montadora> {
             r.set(Componentes.PARTES.get(), List.copyOf(partes));
             return r;
         });
+    }
+
+    /**
+     * Funil (revisão do PLAN-0009, rodada 1): só põe a parte no primeiro compartimento livre de cima e se ela mantém a
+     * sequência como começo de algum tipo de arma; parte em ordem errada travaria a montadora sem ninguém ver.
+     */
+    @Override
+    protected boolean aceitaPeloFunil(int slot, ItemStack item) {
+        List<ParteArma> sequencia = new ArrayList<>();
+        for (int i = 0; i < slot; i++) {
+            Optional<ParteArma> p = ParteArma.de(interno.getStackInSlot(i));
+            if (p.isEmpty()) {
+                return false;
+            }
+            sequencia.add(p.get());
+        }
+        Optional<ParteArma> nova = ParteArma.de(item);
+        if (nova.isEmpty()) {
+            return false;
+        }
+        sequencia.add(nova.get());
+        return ArmaMontadaTipo.comecoValido(sequencia);
     }
 
     @Override

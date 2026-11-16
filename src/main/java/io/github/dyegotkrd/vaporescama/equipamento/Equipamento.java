@@ -72,16 +72,16 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
 
     /**
      * Porta única dos números efetivos de uma pilha (PLAN-0009): arma montada (componente {@code partes}) soma as
-     * partes ({@link ParteArma#somar}), com encaixes e habilidades do item; sem o componente, o data map do item. Nos
+     * partes ({@link ParteArma#daArma}; partes que não formam o tipo da arma valem como sem partes), com encaixes e habilidades do item; sem o componente, o data map do item. Nos
      * dois casos, mais o lado certo de cada reforço do componente {@code reforcos}. Calculado a cada leitura: /reload
      * muda as peças já feitas.
      */
     public static Optional<Equipamento> de(ItemStack item) {
         Equipamento base = item.getItemHolder().getData(TIPO);
-        List<Holder<Item>> partes = item.get(Componentes.PARTES.get());
         Equipamento e = base;
-        if (partes != null) {
-            ParteArma.Soma s = ParteArma.somar(partes.stream().map(h -> h.getData(ParteArma.TIPO)).filter(java.util.Objects::nonNull).toList());
+        Optional<ParteArma.Soma> soma = ParteArma.daArma(item);
+        if (soma.isPresent()) {
+            ParteArma.Soma s = soma.get();
             Optional<Integer> encaixes = base == null ? Optional.empty() : base.encaixes();
             Habilidades h = base == null ? s.habilidades() : s.habilidades().mais(base.habilidades());
             e = new Equipamento(Optional.of(s.corte()), Optional.of(s.dano()), Optional.of(s.velocidadeAtaque()), Optional.empty(), Optional.empty(), encaixes, h);

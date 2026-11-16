@@ -262,6 +262,69 @@ public final class TestesMontagem {
         a.succeed();
     }
 
+    /** Onde o funil põe o item: o primeiro compartimento que aceita, como o funil do jogo; -1 se nenhum. */
+    private static int funil(MontadoraBE be, Item item) {
+        for (int i = 0; i < be.itens().getSlots(); i++) {
+            if (be.itens().insertItem(i, new ItemStack(item), false).isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Revisão rodada 1: o funil só põe a parte que mantém a sequência como começo de algum tipo de arma, no primeiro
+     * compartimento livre de cima; fora de ordem, a parte fica no funil em vez de travar a montadora.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void funilSoPoeParteQueMantemASequencia(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA);
+        a.assertValueEqual(funil(be, Equipamentos.CHASSI.get()), -1, "compartimento do chassi antes da cabeça");
+        a.assertValueEqual(funil(be, VaporEscama.CHIFRE_INCANDESCENTE.get()), 0, "compartimento do chifre");
+        a.assertValueEqual(funil(be, Items.STICK), -1, "compartimento do graveto antes do chassi");
+        a.assertValueEqual(funil(be, Equipamentos.CHASSI.get()), 1, "compartimento do chassi");
+        a.assertValueEqual(funil(be, Equipamentos.CHASSI.get()), 1, "compartimento do segundo chassi (empilha)");
+        a.assertValueEqual(funil(be, Items.STICK), 2, "compartimento do graveto");
+        a.assertValueEqual(funil(be, VaporEscama.PONTA_DE_CAUDA.get()), -1, "compartimento de uma segunda cabeça");
+        a.assertTrue(be.resultado().map(r -> r.is(Equipamentos.LAMINA.get())).orElse(false), "o funil não deixou a lâmina pronta");
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: o resultado guardado acompanha o inventário (tirar uma parte desfaz a arma; repor refaz). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void resultadoGuardadoAcompanhaOInventario(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        a.assertTrue(be.resultado().isPresent(), "sem resultado com as três partes");
+        var tela = (IItemHandlerModifiable) be.itensDaTela();
+        tela.setStackInSlot(2, ItemStack.EMPTY);
+        a.assertTrue(be.resultado().isEmpty(), "resultado guardado depois de tirar o graveto: " + be.resultado());
+        tela.setStackInSlot(2, new ItemStack(Items.STICK));
+        a.assertTrue(be.resultado().isPresent(), "sem resultado depois de repor o graveto");
+        a.succeed();
+    }
+
+    /**
+     * Revisão rodada 1: arma com partes que não formam o tipo dela ({@code /give}, loot, parte que perdeu a entrada no
+     * data map) vale como sem partes: corte 0, sem dano somado, durabilidade do registro.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void partesQueNaoFormamOTipoValemComoSemPartes(GameTestHelper a) {
+        var chifre = VaporEscama.CHIFRE_INCANDESCENTE.get();
+        var lamina = Equipamentos.LAMINA.get();
+        List<ItemStack> invalidas = List.of(montada(lamina, chifre, chifre, chifre, chifre, chifre),
+                montada(lamina, chifre, Items.STICK),
+                montada(lamina, chifre, Items.DIAMOND, Items.STICK),
+                montada(Equipamentos.MARTELO.get(), chifre, Equipamentos.CHASSI.get(), Items.STICK));
+        for (ItemStack arma : invalidas) {
+            String caso = arma.getItem() + " " + arma.get(Componentes.PARTES.get());
+            a.assertValueEqual(Equipamento.corte(arma), 0, "corte de " + caso);
+            a.assertTrue(Equipamento.de(arma).flatMap(Equipamento::dano).isEmpty(), "dano somado em " + caso);
+            a.assertValueEqual(arma.getMaxDamage(), new ItemStack(arma.getItem()).getMaxDamage(), "durabilidade de " + caso);
+        }
+        a.assertValueEqual(Equipamento.corte(laminaMontada()), 2, "corte da lâmina válida");
+        a.succeed();
+    }
+
     /** Revisão rodada 1: tags comuns (outros mods acham as armas e a picareta) e Afiação no martelo. */
     @GameTest(template = "piso_3x3", timeoutTicks = 20)
     public static void tagsComunsEAfiacaoNoMartelo(GameTestHelper a) {

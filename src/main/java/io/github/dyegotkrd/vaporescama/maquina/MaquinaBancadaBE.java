@@ -30,6 +30,11 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
     private double progresso;
     /** O resultado a que o progresso pertence; outro zera. Nulo depois de carregar: adota o primeiro que vir. */
     private ItemStack doProgresso = ItemStack.EMPTY;
+    /** {@link #resultado()} guardado até o inventário mudar ou os data maps recarregarem; nulo: refazer. */
+    private Optional<ItemStack> guardado;
+    private int geracaoGuardada;
+    /** Sobe a cada recarga dos data maps de item: o resultado guardado de toda estação fica velho. */
+    private static volatile int geracao;
 
     /** {@code aceitas}: o que cada entrada guarda, na ordem (as mesmas constantes que a tela usa). */
     protected MaquinaBancadaBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados,
@@ -44,6 +49,7 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
 
             @Override
             protected void onContentsChanged(int slot) {
+                guardado = null;
                 setChanged();
             }
         };
@@ -51,18 +57,36 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
             public int getSlots() { return interno.getSlots(); }
             public ItemStack getStackInSlot(int slot) { return interno.getStackInSlot(slot); }
             public ItemStack insertItem(int slot, ItemStack item, boolean simular) {
-                return slot < entradas ? interno.insertItem(slot, item, simular) : item;
+                return slot < entradas && aceitaPeloFunil(slot, item) ? interno.insertItem(slot, item, simular) : item;
             }
             public ItemStack extractItem(int slot, int qtd, boolean simular) {
                 return slot == entradas ? interno.extractItem(slot, qtd, simular) : ItemStack.EMPTY;
             }
             public int getSlotLimit(int slot) { return interno.getSlotLimit(slot); }
-            public boolean isItemValid(int slot, ItemStack item) { return slot < entradas && interno.isItemValid(slot, item); }
+            public boolean isItemValid(int slot, ItemStack item) { return slot < entradas && interno.isItemValid(slot, item) && aceitaPeloFunil(slot, item); }
         };
     }
 
-    /** O que as entradas fazem agora, ou vazio (não começa). */
-    public abstract Optional<ItemStack> resultado();
+    /** O que as entradas fazem agora, ou vazio (não começa). Calculado só quando algo muda ({@link #resultado()}). */
+    protected abstract Optional<ItemStack> calcularResultado();
+
+    /** O que as entradas fazem agora, ou vazio: guardado até o inventário mudar ou os data maps recarregarem. */
+    public Optional<ItemStack> resultado() {
+        if (guardado == null || geracaoGuardada != geracao) {
+            guardado = calcularResultado();
+            geracaoGuardada = geracao;
+        }
+        return guardado;
+    }
+
+    public static void aoAtualizarDados(net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent event) {
+        event.ifRegistry(net.minecraft.core.registries.Registries.ITEM, r -> geracao++);
+    }
+
+    /** Além do que o compartimento guarda, o que o funil pode pôr nele; a tela não passa por aqui. */
+    protected boolean aceitaPeloFunil(int slot, ItemStack item) {
+        return true;
+    }
 
     public int saida() {
         return entradas;
@@ -100,7 +124,7 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
             for (int i = 0; i < entradas; i++) {
                 interno.extractItem(i, 1, false);
             }
-            interno.setStackInSlot(entradas, resultado.get());
+            interno.setStackInSlot(entradas, resultado.get().copy());
         }
         return true;
     }
@@ -137,5 +161,6 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
         interno.deserializeNBT(registros, tag.getCompound("itens"));
         progresso = tag.getDouble("progresso");
         doProgresso = null;
+        guardado = null;
     }
 }

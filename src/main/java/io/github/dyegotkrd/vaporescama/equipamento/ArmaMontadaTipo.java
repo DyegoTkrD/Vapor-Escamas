@@ -70,6 +70,30 @@ public record ArmaMontadaTipo(Golpe golpe, List<ParteArma.Tipo> partes) {
         return achados.size() == 1 ? BuiltInRegistries.ITEM.getOptional(achados.get(0)) : Optional.empty();
     }
 
+    /** Se {@code sequencia} começa este tipo: os tipos de parte na ordem, e a cabeça (se veio) com o golpe dele. */
+    boolean comeca(List<ParteArma> sequencia) {
+        if (sequencia.size() > partes.size()) {
+            return false;
+        }
+        for (int i = 0; i < sequencia.size(); i++) {
+            ParteArma p = sequencia.get(i);
+            if (p.parte() != partes.get(i) || p.golpe().map(g -> g != golpe).orElse(false)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Se as partes formam este tipo inteiro (a arma montada que um /give ou loot trouxe pode não formar). */
+    public boolean aceita(List<ParteArma> sequencia) {
+        return sequencia.size() == partes.size() && comeca(sequencia);
+    }
+
+    /** Se a sequência é o começo de algum tipo de arma: o funil da montadora só põe a parte que a mantém assim. */
+    public static boolean comecoValido(List<ParteArma> sequencia) {
+        return BuiltInRegistries.ITEM.getDataMap(TIPO).values().stream().anyMatch(t -> t.comeca(sequencia));
+    }
+
     /** Dois tipos com o mesmo golpe e a mesma sequência: erro no log (a montadora não monta nenhum dos dois). */
     public static void aoAtualizar(DataMapsUpdatedEvent event) {
         event.ifRegistry(Registries.ITEM, r -> repetidos(r.getDataMap(TIPO)).forEach((t, itens) ->

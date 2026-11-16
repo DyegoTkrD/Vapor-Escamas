@@ -41,7 +41,7 @@ public class BancadaAjusteBE extends MaquinaBancadaBE<DadosMaquinas.Ajuste> {
     }
 
     @Override
-    public Optional<ItemStack> resultado() {
+    protected Optional<ItemStack> calcularResultado() {
         ItemStack equipamento = interno.getStackInSlot(EQUIPAMENTO), material = interno.getStackInSlot(MATERIAL);
         Optional<Reforco> reforco = Reforco.de(material);
         if (equipamento.isEmpty() || reforco.isEmpty()) {
