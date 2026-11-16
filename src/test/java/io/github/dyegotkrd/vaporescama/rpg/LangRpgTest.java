@@ -41,7 +41,7 @@ class LangRpgTest {
         var reforcos = JsonParser.parseString(Files.readString(AlcanceNivelTest.recurso("/data/vaporescama/data_maps/item/reforco.json")))
                 .getAsJsonObject().getAsJsonObject("values");
         var chaves = new java.util.TreeSet<String>(java.util.List.of("vaporescama.uso.titulo", "vaporescama.uso.reforco", "vaporescama.uso.parte",
-                "vaporescama.uso.receita", "vaporescama.uso.receita.parte", "vaporescama.uso.combustivel"));
+                "vaporescama.uso.receita", "vaporescama.uso.receita.parte", "vaporescama.uso.combustivel", "vaporescama.uso.quantidade", "vaporescama.uso.chance"));
         for (var r : reforcos.entrySet()) {
             for (String lado : new String[] {"arma", "armadura"}) {
                 var l = r.getValue().getAsJsonObject().getAsJsonObject(lado);

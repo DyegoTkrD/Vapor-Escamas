@@ -157,6 +157,8 @@ public final class Dados {
             add("vaporescama.uso.receita", " %s → %s");
             add("vaporescama.uso.receita.parte", " %s → %s (%s de arma)");
             add("vaporescama.uso.combustivel", " Combustível: %s s");
+            add("vaporescama.uso.quantidade", "%s (gasta %s)");
+            add("vaporescama.uso.chance", "%s (+1 com %s%% de chance)");
             add("vaporescama.efeito.dano", "%s de dano");
             add("vaporescama.efeito.velocidade_ataque", "%s de velocidade de ataque");
             add("vaporescama.efeito.armadura", "%s de armadura");
@@ -301,6 +303,8 @@ public final class Dados {
             add("vaporescama.uso.receita", " %s → %s");
             add("vaporescama.uso.receita.parte", " %s → %s (weapon %s)");
             add("vaporescama.uso.combustivel", " Fuel: %s s");
+            add("vaporescama.uso.quantidade", "%s (uses %s)");
+            add("vaporescama.uso.chance", "%s (+1 at %s%% chance)");
             add("vaporescama.efeito.dano", "%s damage");
             add("vaporescama.efeito.velocidade_ataque", "%s attack speed");
             add("vaporescama.efeito.armadura", "%s armor");

@@ -1,6 +1,8 @@
 package io.github.dyegotkrd.vaporescama.equipamento;
 
+import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.maquina.ReceitaTriturador;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +31,8 @@ public final class Usos {
         /** {@code lado}: "arma" ou "armadura", o sufixo da chave {@code vaporescama.lado.*}. */
         record Reforco(String nome, String lado, io.github.dyegotkrd.vaporescama.equipamento.Reforco.Lado numeros) implements Uso {}
         record Parte(ParteArma.Tipo tipo) implements Uso {}
-        record Receita(ItemStack estacao, ItemStack resultado) implements Uso {}
+        /** {@code quantidade}: quantos do item a receita gasta; {@code chanceExtra}: a do triturador (0 sem). */
+        record Receita(ItemStack estacao, int quantidade, ItemStack resultado, float chanceExtra) implements Uso {}
         record Combustivel(int ticks) implements Uso {}
     }
 
@@ -55,10 +58,21 @@ public final class Usos {
 
     private static <I extends net.minecraft.world.item.crafting.RecipeInput, R extends Recipe<I>> void receitas(List<Uso> usos, Set<String> vistas, ItemStack item, Level nivel, RecipeType<R> tipo, ItemLike estacao) {
         for (var h : nivel.getRecipeManager().getAllRecipesFor(tipo)) {
-            if (h.value().getIngredients().stream().anyMatch(i -> i.test(item))) {
-                ItemStack resultado = h.value().getResultItem(nivel.registryAccess());
-                if (!resultado.isEmpty() && vistas.add(tipo + " " + resultado.getItemHolder().getRegisteredName() + " " + resultado.getCount())) {
-                    usos.add(new Uso.Receita(new ItemStack(estacao), resultado.copy()));
+            Recipe<I> receita = h.value();
+            int quantidade = (int) receita.getIngredients().stream().filter(i -> i.test(item)).count();
+            if (quantidade == 0) {
+                continue;
+            }
+            float chance = 0;
+            if (receita instanceof ReceitaTriturador t) {
+                quantidade = t.quantidade();
+                chance = t.chanceExtra();
+            }
+            // a dissecação rende vários itens: um uso por resultado
+            List<ItemStack> resultados = receita instanceof ReceitaDissecacao d ? d.resultados() : List.of(receita.getResultItem(nivel.registryAccess()));
+            for (ItemStack resultado : resultados) {
+                if (!resultado.isEmpty() && vistas.add(tipo + " " + quantidade + " " + resultado.getItemHolder().getRegisteredName() + " " + resultado.getCount() + " " + chance)) {
+                    usos.add(new Uso.Receita(new ItemStack(estacao), quantidade, resultado.copy(), chance));
                 }
             }
         }
@@ -74,9 +88,14 @@ public final class Usos {
             case Uso.Receita r -> {
                 Component resultado = r.resultado().getCount() > 1
                         ? Component.literal(r.resultado().getCount() + " ").append(r.resultado().getHoverName()) : r.resultado().getHoverName();
+                if (r.chanceExtra() > 0) {
+                    resultado = Component.translatable("vaporescama.uso.chance", resultado, numero(r.chanceExtra() * 100.0));
+                }
+                Component estacao = r.quantidade() > 1
+                        ? Component.translatable("vaporescama.uso.quantidade", r.estacao().getHoverName(), String.valueOf(r.quantidade())) : r.estacao().getHoverName();
                 ParteArma parte = r.resultado().getItemHolder().getData(ParteArma.TIPO);
-                yield parte == null ? Component.translatable("vaporescama.uso.receita", r.estacao().getHoverName(), resultado)
-                        : Component.translatable("vaporescama.uso.receita.parte", r.estacao().getHoverName(), resultado,
+                yield parte == null ? Component.translatable("vaporescama.uso.receita", estacao, resultado)
+                        : Component.translatable("vaporescama.uso.receita.parte", estacao, resultado,
                         Component.translatable("vaporescama.parte." + parte.parte().getSerializedName()));
             }
             case Uso.Combustivel c -> Component.translatable("vaporescama.uso.combustivel", numero(c.ticks() / 20.0));

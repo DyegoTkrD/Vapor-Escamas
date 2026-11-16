@@ -6,7 +6,9 @@ import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
 import io.github.dyegotkrd.vaporescama.equipamento.Reforco;
 import io.github.dyegotkrd.vaporescama.equipamento.Usos;
 import io.github.dyegotkrd.vaporescama.equipamento.Usos.Uso;
+import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.maquina.ReceitaTriturador;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -119,6 +121,41 @@ public final class TestesUsos {
                 && reforcos.get(1).lado().equals("armadura") && reforcos.get(1).numeros().equals(dado.armadura().orElseThrow()), "reforços do óleo: " + reforcos);
         var tritura = naEstacao(usos, Maquinas.TRITURADOR.get());
         a.assertTrue(tritura.size() == 1 && tritura.get(0).resultado().is(VaporEscama.ISCA_DE_CALDRAX.get()), "triturador do óleo: " + tritura);
+        var isca = (ReceitaTriturador) a.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador/isca_de_caldrax")).orElseThrow().value();
+        a.assertTrue(isca.quantidade() > 1 && tritura.get(0).quantidade() == isca.quantidade(), "quantidade do óleo na isca: " + tritura.get(0).quantidade() + ", receita pede " + isca.quantidade());
+        var q = traduzivel(Usos.texto(tritura.get(0)), "vaporescama.uso.quantidade");
+        a.assertTrue(q != null && String.valueOf(isca.quantidade()).equals(String.valueOf(q.getArgs()[1])),
+                "linha da isca sem a quantidade: " + (q == null ? "sem a chave" : List.of(q.getArgs())));
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: a dissecação rende vários itens, e cada um vira uma linha. */
+    @GameTest(template = "piso_3x3")
+    public static void usosDaCarcaca(GameTestHelper a) {
+        var receita = (ReceitaDissecacao) a.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao/caldrax")).orElseThrow().value();
+        var bancada = naEstacao(usos(a, VaporEscama.CARCACA_DE_CALDRAX.get()), Maquinas.BANCADA.get());
+        a.assertTrue(receita.resultados().size() == 3 && bancada.size() == receita.resultados().size(), "dissecação da carcaça: " + bancada + ", receita " + receita.resultados());
+        for (int i = 0; i < bancada.size(); i++) {
+            a.assertTrue(ItemStack.matches(bancada.get(i).resultado(), receita.resultados().get(i)), "resultado " + i + ": " + bancada.get(i).resultado() + " ≠ " + receita.resultados().get(i));
+        }
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: o texto montado, não só o número (placa com "+", glândula com fator de custo negativo). */
+    @GameTest(template = "piso_3x3")
+    public static void textoDosReforcos(GameTestHelper a) {
+        var placa = doTipo(usos(a, Mobs.PLACA_REBITADA.get()), Uso.Reforco.class).get(0);
+        double armadura = Reforco.de(new ItemStack(Mobs.PLACA_REBITADA.get())).orElseThrow().armadura().orElseThrow().armadura();
+        String esperadoPlaca = "+" + net.minecraft.world.item.component.ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(armadura);
+        var tp = traduzivel(Usos.texto(placa), "vaporescama.efeito.armadura");
+        a.assertTrue(armadura > 0 && tp != null && esperadoPlaca.equals(String.valueOf(tp.getArgs()[0])),
+                "armadura da placa na linha: " + (tp == null ? "sem a chave" : List.of(tp.getArgs())) + ", esperado " + esperadoPlaca);
+        var glandula = doTipo(usos(a, Mobs.GLANDULA_DE_OLEO.get()), Uso.Reforco.class).get(0);
+        double custo = glandula.numeros().habilidades().mapa().get("folego").get("fator_custo");
+        String esperadoGlandula = "-" + Math.round((1 - custo) * 100);
+        var tg = traduzivel(Usos.texto(glandula), "vaporescama.efeito.folego.fator_custo");
+        a.assertTrue(custo < 1 && tg != null && esperadoGlandula.equals(String.valueOf(tg.getArgs()[0])),
+                "custo do fôlego da glândula na linha: " + (tg == null ? "sem a chave" : List.of(tg.getArgs())) + ", esperado " + esperadoGlandula);
         a.succeed();
     }
 
