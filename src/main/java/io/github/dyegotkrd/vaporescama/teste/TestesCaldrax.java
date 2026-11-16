@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
@@ -35,7 +35,7 @@ public final class TestesCaldrax {
      */
     private static Caldrax caldrax(GameTestHelper a) {
         Caldrax c = caldraxSemAjuste(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
         c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(d.vida());
         c.setHealth((float) d.vida());
@@ -68,7 +68,7 @@ public final class TestesCaldrax {
         ServerPlayer dentro = jogador(a, 4.5, 6.5);  // 2 blocos à frente
         ServerPlayer fora = jogador(a, 7.5, 6.5);    // 3 blocos para o lado: a linha tem 3 de largura
         a.runAfterDelay(70, () -> {
-            var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+            var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
             c.aplicarGolpe(c.ataqueEfetivo("investida"), d);
             a.assertTrue(dentro.getHealth() < dentro.getMaxHealth(), "quem estava na linha não levou dano");
             a.assertTrue(fora.getHealth() == fora.getMaxHealth(), "quem estava fora levou dano");
@@ -82,7 +82,7 @@ public final class TestesCaldrax {
         Caldrax c = caldrax(a);
         ServerPlayer atras = jogador(a, 4.5, 2), lado = jogador(a, 7, 4.5), frente = jogador(a, 4.5, 7);
         a.runAfterDelay(70, () -> {
-            c.aplicarGolpe(c.ataqueEfetivo("cauda"), DadosChefe.de(Caldrax.ID).orElseThrow());
+            c.aplicarGolpe(c.ataqueEfetivo("cauda"), DadosMonstro.de(Caldrax.ID).orElseThrow());
             a.assertTrue(atras.getHealth() < atras.getMaxHealth(), "quem estava atrás não levou a varrida");
             a.assertTrue(lado.getHealth() < lado.getMaxHealth(), "quem estava do lado não levou a varrida");
             a.assertTrue(frente.getHealth() == frente.getMaxHealth(), "quem estava na frente da cabeça levou a varrida");
@@ -98,7 +98,7 @@ public final class TestesCaldrax {
     public static void varridaPegaQuemProvocou(GameTestHelper a) {
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 7); // 2,5 blocos à frente da cabeça
-        RegistroAtaque cauda = DadosChefe.de(Caldrax.ID).orElseThrow().ataques().get("cauda");
+        RegistroAtaque cauda = DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().get("cauda");
         a.runAfterDelay(70, () -> {
             c.hurt(deJogador(a, p), 1); // o maior dano recente: é o alvo, mesmo com jogadores de outros testes perto
             c.invulnerableTime = 0;
@@ -119,7 +119,7 @@ public final class TestesCaldrax {
     public static void varridaTravadaDeixaEscaparQuemSaiDoArco(GameTestHelper a) {
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 7);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         RegistroAtaque cauda = d.ataques().get("cauda");
         int trava = (int) d.numero("cauda_travar_aviso");
         a.assertTrue(trava > 0 && trava < cauda.aviso(), "cauda_travar_aviso fora do aviso: o teste não prova nada");
@@ -194,7 +194,7 @@ public final class TestesCaldrax {
     public static void golpeNaCabecaInterrompeSuperaquecimento(GameTestHelper a) {
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 8);
-        c.iniciar(DadosChefe.de(Caldrax.ID).orElseThrow().ataques().get("superaquecimento"));
+        c.iniciar(DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().get("superaquecimento"));
         a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.AVISO, "superaquecimento não começou");
         c.hurtParte(c.parteEntidade("cabeca"), deJogador(a, p), 1);
         a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.TOMBO, "golpe na cabeça não interrompeu");
@@ -220,7 +220,7 @@ public final class TestesCaldrax {
         ServerPlayer p = jogador(a, 4.5, 6.5); // na linha da investida
         Vec3 pos = p.position();
         var golpe = c.ataqueEfetivo("investida");
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         a.runAfterDelay(70, () -> {
             a.assertTrue(Esquiva.tentar(p, 0, 0), "esquiva recusada");
             a.assertFalse(Esquiva.tentar(p, 0, 0), "a recarga não segurou a segunda esquiva");
@@ -245,7 +245,7 @@ public final class TestesCaldrax {
         Jogadores.sobrevivencia(a, 1.5, 1.5);
         Jogadores.sobrevivencia(a, 7.5, 7.5);
         Caldrax c = caldraxSemAjuste(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
         double esperada = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
         a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
@@ -304,7 +304,7 @@ public final class TestesCaldrax {
         jogador(a, 1.5, 7.5); // makeMockServerPlayerInLevel: criativo
         Jogadores.sobrevivencia(a, 7.5, 7.5).setGameMode(GameType.SPECTATOR);
         Caldrax c = caldraxSemAjuste(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida");
         double esperada = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
         a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada a de 2 jogadores, " + esperada);
@@ -317,7 +317,7 @@ public final class TestesCaldrax {
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 600, batch = LOTE_JANELA)
     public static void vidaRecontaDuranteALutaSoParaCima(GameTestHelper a) {
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         int recontagem = (int) d.numero("vida_recontagem") + 1;
         double um = d.vida(), dois = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador")),
                 tres = Regras.vidaParaJogadores(d.vida(), 3, d.numero("fator_por_jogador"));
@@ -382,7 +382,7 @@ public final class TestesCaldrax {
         Jogadores.sobrevivencia(a, 1.5, 7.5);
         Jogadores.sobrevivencia(a, 7.5, 7.5);
         Caldrax c = caldraxSemAjuste(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida");
         a.assertTrue(Math.abs(c.vidaFator() - 2.5) < 1e-9, "fator " + c.vidaFator() + ", esperado 2,5");
         a.assertTrue(Math.abs(c.parte("chifre").vidaMaxima() - d.partes().get("chifre").vida() * 2.5) < 1e-9,
@@ -495,7 +495,7 @@ public final class TestesCaldrax {
         ServerPlayer p = jogador(a, 4.5, 7.5);
         Vec3 alto = a.absoluteVec(new Vec3(4.5, 6, 7.5));
         p.moveTo(alto.x, alto.y, alto.z);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         a.runAfterDelay(70, () -> {
             c.aplicarGolpe(c.ataqueEfetivo("jato"), d);
             a.assertTrue(p.getHealth() == p.getMaxHealth(), "o jato normal já alcançava: o teste não prova a resposta");
@@ -511,7 +511,7 @@ public final class TestesCaldrax {
     @GameTest(template = "piso_9x9")
     public static void investidaQuebraTerraENaoObsidiana(GameTestHelper a) {
         Caldrax c = caldrax(a); // olha para +Z; a caixa dele vai de z 3 a 6, a frente vai até 7
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         BlockPos terra = new BlockPos(4, 1, 6), obsidiana = new BlockPos(4, 2, 6);
         a.setBlock(terra, net.minecraft.world.level.block.Blocks.DIRT);
         a.setBlock(obsidiana, net.minecraft.world.level.block.Blocks.OBSIDIAN);
@@ -525,7 +525,7 @@ public final class TestesCaldrax {
     @GameTest(template = "piso_9x9")
     public static void alvoLongeCuraEVoltaAoCentro(GameTestHelper a) {
         Caldrax c = caldrax(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida"); // aplica os dados e fixa o centro onde nasceu
         BlockPos centro = c.centro();
         c.setHealth(c.getMaxHealth() / 2);
@@ -552,7 +552,7 @@ public final class TestesCaldrax {
     public static void superaquecimentoPegaNaAreaEEsquivaEvita(GameTestHelper a) {
         Caldrax c = caldrax(a);
         ServerPlayer parado = jogador(a, 2.5, 4.5), esquivando = jogador(a, 6.5, 4.5);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         a.runAfterDelay(70, () -> {
             Esquiva.tentar(esquivando, 0, 0);
             esquivando.moveTo(a.absoluteVec(new Vec3(6.5, 1, 4.5)));
@@ -571,7 +571,7 @@ public final class TestesCaldrax {
     public static void superaquecimentoSemInterrupcaoCaiEmTombo(GameTestHelper a) {
         Caldrax c = caldrax(a);
         c.setNoAi(false);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         RegistroAtaque s = d.ataques().get("superaquecimento");
         c.iniciar(s);
         a.runAfterDelay(s.aviso() + s.golpe() + 3, () -> {
@@ -633,7 +633,7 @@ public final class TestesCaldrax {
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 6.5);
         p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.SHIELD));
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         a.runAfterDelay(70, () -> {
             p.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
             for (int i = 0; i < 6; i++) {
@@ -745,7 +745,7 @@ public final class TestesCaldrax {
     @GameTest(template = "piso_9x9")
     public static void quebrarACaudaSoltaPontaEEscamas(GameTestHelper a) {
         Caldrax c = caldrax(a);
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         int pontas = (int) d.numero("pontas_quebra_cauda"), escamas = (int) d.numero("escamas_quebra_cauda");
         a.assertTrue(pontas > 0, "pontas_quebra_cauda 0 no JSON: o teste não prova nada");
         ServerPlayer p = jogador(a, 4.5, 8);
@@ -799,7 +799,7 @@ public final class TestesCaldrax {
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 400)
     public static void marteloNaoEncadeiaTombos(GameTestHelper a) {
-        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
         Caldrax c = caldrax(a);
         ServerPlayer p = jogador(a, 4.5, 8);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());

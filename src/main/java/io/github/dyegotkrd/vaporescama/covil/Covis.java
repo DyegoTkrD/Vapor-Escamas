@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.covil;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,7 +23,7 @@ public final class Covis {
 
     /** Raio do covil do chefão, do JSON dele; sem dado, 0 (o covil não alcança ninguém e o erro já está no log). */
     public static double raio(String chefe) {
-        return DadosChefe.de(chefe).map(d -> d.numero("raio_covil")).orElse(0.0);
+        return DadosMonstro.de(chefe).map(d -> d.numero("raio_covil")).orElse(0.0);
     }
 
     public static boolean jogadorPerto(ServerLevel nivel, BlockPos centro, double raio) {
@@ -47,7 +47,7 @@ public final class Covis {
         long agora = nivel.getGameTime();
         RegistroCovis registro = RegistroCovis.de(nivel);
         for (RegistroCovis.Covil c : registro.todos()) {
-            var dados = DadosChefe.de(c.chefe);
+            var dados = DadosMonstro.de(c.chefe);
             if (dados.isEmpty()) {
                 continue;
             }

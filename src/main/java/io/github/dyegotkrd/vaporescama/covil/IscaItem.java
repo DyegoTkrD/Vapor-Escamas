@@ -1,6 +1,6 @@
 package io.github.dyegotkrd.vaporescama.covil;
 
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -35,7 +35,7 @@ public class IscaItem extends Item {
             return InteractionResultHolder.fail(item);
         }
         var c = covil.get();
-        double aviso = DadosChefe.de(c.chefe).map(d -> d.numero("isca_aviso")).orElse(0.0);
+        double aviso = DadosMonstro.de(c.chefe).map(d -> d.numero("isca_aviso")).orElse(0.0);
         registro.chamar(c.centro, servidor.getGameTime() + (long) aviso);
         // shortcut: som provisório do jogo base; som próprio na TASK-0011
         servidor.playSound(null, c.centro, SoundEvents.WARDEN_NEARBY_CLOSER, SoundSource.HOSTILE, 2f, 0.6f);

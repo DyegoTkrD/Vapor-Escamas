@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.covil;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -78,7 +78,7 @@ public class BussolaItem extends Item {
     @Override
     public void inventoryTick(ItemStack item, Level nivel, Entity dono, int compartimento, boolean naMao) {
         if (nivel instanceof ServerLevel servidor && dono instanceof Player jogador) {
-            DadosChefe.de(Caldrax.ID).ifPresent(d -> {
+            DadosMonstro.de(Caldrax.ID).ifPresent(d -> {
                 long intervalo = Math.max(1, (long) d.numero("bussola_intervalo"));
                 if ((servidor.getGameTime() + jogador.getId()) % intervalo == 0) {
                     atualizar(servidor, item, jogador, d.numero("bussola_raio"), false);
@@ -92,7 +92,7 @@ public class BussolaItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level nivel, Player jogador, InteractionHand mao) {
         ItemStack item = jogador.getItemInHand(mao);
         if (nivel instanceof ServerLevel servidor) {
-            DadosChefe.de(Caldrax.ID).ifPresent(d -> {
+            DadosMonstro.de(Caldrax.ID).ifPresent(d -> {
                 atualizar(servidor, item, jogador, d.numero("bussola_raio"), true);
                 jogador.getCooldowns().addCooldown(this, (int) d.numero("bussola_recarga"));
             });

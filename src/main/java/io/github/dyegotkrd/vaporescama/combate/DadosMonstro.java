@@ -1,0 +1,192 @@
+package io.github.dyegotkrd.vaporescama.combate;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import io.github.dyegotkrd.vaporescama.LeitorJson;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Números de cada criatura do mod, chefão ou mob, em {@code data/vaporescama/monstro/<criatura>.json} (Regras
+ * Invioláveis, regra 2; PLAN-0010). Campos comuns obrigatórios: vida, velocidade, pausa entre ataques, ataques, escolha e
+ * partes ({@code {}} sem parte). Os números exclusivos de cada criatura estão em {@link #CRIATURAS} e são validados na
+ * carga. Recarrega com /reload. Inválido: erro no log com arquivo e campo; a criatura mantém os números anteriores.
+ */
+public final class DadosMonstro extends SimpleJsonResourceReloadListener {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final String PASTA = "monstro";
+
+    /**
+     * O que o código Java de uma criatura lê pelo nome: números soltos (e quais deles são fração entre 0 e 1), ataques e
+     * partes. Faltando no JSON, o tick quebraria; a carga recusa antes.
+     */
+    record Declaracao(List<String> numeros, List<String> fracoes, List<String> ataques, List<String> partes) {}
+
+    /** Criaturas que o código registra: sem o arquivo, é erro no log e a criatura não age. */
+    static final Map<String, Declaracao> CRIATURAS = Map.of(
+            "caldrax", new Declaracao(
+                    List.of("fator_por_jogador", "vida_recontagem", "velocidade_investida", "distancia_pausa",
+                            "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "tombo_imunidade", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
+                            "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "cauda_travar_aviso", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
+                            "janela_alvo", "escamas_quebra_cauda", "pontas_quebra_cauda",
+                            "raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura", "glandula_primeira_morte", "isca_primeira_morte",
+                            "bussola_raio", "bussola_intervalo", "bussola_recarga"),
+                    List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura", "fora_cura"),
+                    List.of("investida", "jato", "cauda", "superaquecimento"),
+                    List.of("chifre", "cauda")));
+    /** Teto de {@code bussola_raio}: custo da busca no servidor, não balanceamento (PLAN-0014, rodada 1). */
+    static final double BUSSOLA_RAIO_MAX = 3200;
+
+    public record Parte(double vida, int dureza, boolean exigeLamina, int estagios) {}
+
+    public record Criatura(double vida, double velocidade, int pausaEntreAtaques, Map<String, RegistroAtaque> ataques,
+                           List<Regras.Opcao> escolha, Map<String, Parte> partes, Map<String, Double> numeros) {
+        public double numero(String campo) {
+            Double v = numeros.get(campo);
+            if (v == null) {
+                throw new IllegalStateException("campo não declarado em DadosMonstro.CRIATURAS: " + campo);
+            }
+            return v;
+        }
+    }
+
+    private static volatile Map<String, Criatura> atuais = Map.of();
+
+    public DadosMonstro() {
+        super(new Gson(), PASTA);
+    }
+
+    public static Optional<Criatura> de(String criatura) {
+        return Optional.ofNullable(atuais.get(criatura));
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
+        Map<String, Criatura> novos = new HashMap<>(atuais);
+        // Arquivo inválido mantém o anterior; arquivo que sumiu leva a criatura junto (ela para de agir, como diz o log).
+        novos.keySet().removeIf(c -> !arquivos.containsKey(ResourceLocation.fromNamespaceAndPath("vaporescama", c)));
+        arquivos.forEach((id, json) -> {
+            if (!id.getNamespace().equals("vaporescama")) {
+                return;
+            }
+            try {
+                Criatura c = ler(id.getPath(), LeitorJson.de(json));
+                exigirDoCodigo(id.getPath(), c);
+                novos.put(id.getPath(), c);
+            } catch (RuntimeException e) {
+                LOGGER.error("Vapor & Escama: data/vaporescama/{}/{}.json: {}", PASTA, id.getPath(), e.getMessage());
+            }
+        });
+        for (String c : ausentes(arquivos.keySet())) {
+            LOGGER.error("Vapor & Escama: falta data/vaporescama/{}/{}.json; a criatura não age", PASTA, c);
+        }
+        atuais = Map.copyOf(novos);
+    }
+
+    /** Criaturas esperadas pelo código sem arquivo entre os carregados. */
+    static List<String> ausentes(java.util.Set<ResourceLocation> arquivos) {
+        return CRIATURAS.keySet().stream().sorted()
+                .filter(c -> !arquivos.contains(ResourceLocation.fromNamespaceAndPath("vaporescama", c))).toList();
+    }
+
+    /** Volta a vazio ao parar o servidor: o próximo mundo carrega os seus. */
+    public static void limpar() {
+        atuais = Map.of();
+    }
+
+    /** Ataques e partes que a classe Java da criatura chama pelo nome. */
+    static void exigirDoCodigo(String criatura, Criatura c) {
+        Declaracao decl = CRIATURAS.get(criatura);
+        for (String a : decl.ataques()) {
+            if (!c.ataques().containsKey(a)) {
+                throw new IllegalArgumentException("campo 'ataques." + a + "' faltando (obrigatório para " + criatura + ")");
+            }
+        }
+        for (String p : decl.partes()) {
+            if (!c.partes().containsKey(p)) {
+                throw new IllegalArgumentException("campo 'partes." + p + "' faltando (obrigatória para " + criatura + ")");
+            }
+        }
+    }
+
+    public static Criatura ler(String criatura, JsonObject json) {
+        return ler(criatura, new LeitorJson(json));
+    }
+
+    static Criatura ler(String criatura, LeitorJson json) {
+        Declaracao decl = CRIATURAS.get(criatura);
+        if (decl == null) {
+            throw new IllegalArgumentException("criatura desconhecida: '" + criatura + "' (nenhuma classe a lê; conhecidas: "
+                    + new java.util.TreeSet<>(CRIATURAS.keySet()) + ")");
+        }
+        Map<String, RegistroAtaque> ataques = new HashMap<>();
+        LeitorJson ja = json.objeto("ataques");
+        for (String nome : ja.chaves()) {
+            LeitorJson a = ja.objeto(nome);
+            int aviso = a.inteiro("aviso", 0), golpe = a.inteiro("golpe", 1), recuperacao = a.inteiro("recuperacao", 0);
+            int[] janela = a.inteiros("janela", 2, 0);
+            Forma forma = forma(a.objeto("forma"));
+            double dano = a.numero("dano");
+            boolean pesado = a.booleano("pesado");
+            if (janela[1] < janela[0] || janela[1] > golpe) {
+                throw a.erro("janela", "precisa caber no golpe: 0 ≤ início ≤ fim ≤ " + golpe);
+            }
+            ataques.put(nome, new RegistroAtaque(nome, aviso, golpe, recuperacao, janela[0], janela[1], forma, dano, pesado));
+        }
+        List<Regras.Opcao> escolha = new ArrayList<>();
+        for (LeitorJson o : json.lista("escolha")) {
+            String ataque = o.texto("ataque");
+            if (!ataques.containsKey(ataque)) {
+                throw o.erro("ataque", "desconhecido: '" + ataque + "'");
+            }
+            escolha.add(new Regras.Opcao(ataque, o.numero("dist_min"), o.numero("dist_max"), o.numero("peso")));
+        }
+        Map<String, Parte> partes = new HashMap<>();
+        LeitorJson jp = json.objeto("partes");
+        for (String nome : jp.chaves()) {
+            LeitorJson p = jp.objeto(nome);
+            partes.put(nome, new Parte(p.numero("vida"), p.inteiro("dureza", 0), p.booleano("exige_lamina"), p.inteiro("estagios", 0)));
+        }
+        Map<String, Double> numeros = new HashMap<>();
+        for (String campo : decl.numeros()) {
+            numeros.put(campo, decl.fracoes().contains(campo) ? json.fracao(campo) : json.numero(campo));
+        }
+        if (numeros.containsKey("bussola_raio") && numeros.get("bussola_raio") > BUSSOLA_RAIO_MAX) {
+            throw json.erro("bussola_raio", "no máximo " + (int) BUSSOLA_RAIO_MAX + " blocos (cada busca da bússola confere as células do covil no raio)");
+        }
+        // A base de monstro lê estes dois só quando o caso existe (golpe pesado contra escudo; parte com dureza): exigidos
+        // aqui para um JSON que liga o caso não derrubar o tick.
+        if (ataques.values().stream().anyMatch(RegistroAtaque::pesado) && !numeros.containsKey("escudo_desativado")) {
+            throw new IllegalArgumentException("campo 'escudo_desativado' faltando (há ataque pesado; declare-o em DadosMonstro.CRIATURAS)");
+        }
+        if (partes.values().stream().anyMatch(p -> p.dureza() > 0) && !numeros.containsKey("fracao_ricochete")) {
+            throw new IllegalArgumentException("campo 'fracao_ricochete' faltando (há parte com dureza; declare-o em DadosMonstro.CRIATURAS)");
+        }
+        return new Criatura(json.numero("vida"), json.numero("velocidade"), json.inteiro("pausa_entre_ataques", 0),
+                Map.copyOf(ataques), List.copyOf(escolha), Map.copyOf(partes), Map.copyOf(numeros));
+    }
+
+    private static Forma forma(LeitorJson f) {
+        String tipo = f.texto("tipo");
+        return switch (tipo) {
+            case "cone" -> new Forma.Cone(f.numero("alcance"), f.numero("abertura"), f.real("altura_min"), f.numero("altura_max"));
+            case "arco" -> new Forma.Arco(f.numero("raio_interno"), f.numero("raio_externo"), f.real("direcao"),
+                    f.numero("abertura"), f.numero("altura"));
+            case "linha" -> new Forma.Linha(f.numero("comprimento"), f.numero("largura"), f.numero("altura"));
+            case "caixa" -> new Forma.Caixa(f.real("frente"), f.real("cima"), f.real("direita"),
+                    f.numero("meia_frente"), f.numero("meia_altura"), f.numero("meia_lado"));
+            default -> throw f.erro("tipo", "desconhecido: '" + tipo + "' (cone, arco, linha ou caixa)");
+        };
+    }
+}

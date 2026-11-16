@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE;
 import io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula;
 import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
@@ -178,7 +178,7 @@ public final class TestesDissecacao {
     private static Caldrax caldrax(GameTestHelper a) {
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true);
-        double vida = DadosChefe.de(Caldrax.ID).orElseThrow().vida();
+        double vida = DadosMonstro.de(Caldrax.ID).orElseThrow().vida();
         c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(vida);
         c.setHealth((float) vida);
         return c;
@@ -203,7 +203,7 @@ public final class TestesDissecacao {
     @GameTest(template = "piso_9x9", timeoutTicks = 60)
     public static void primeiraMorteDaAGlandulaESegundaNao(GameTestHelper a) {
         ServerPlayer p = jogador(a);
-        int primeira = (int) DadosChefe.de(Caldrax.ID).orElseThrow().numero("glandula_primeira_morte");
+        int primeira = (int) DadosMonstro.de(Caldrax.ID).orElseThrow().numero("glandula_primeira_morte");
         a.assertTrue(primeira > 0, "glandula_primeira_morte desligada no JSON: o teste não prova nada");
         a.assertFalse(MarcaGlandula.recebeu(p), "jogador novo já marcado");
         matar(a, p);
@@ -299,7 +299,7 @@ public final class TestesDissecacao {
         a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
         a.assertValueEqual(noChao(a, c, Maquinas.GLANDULA_DE_PRESSAO.get()), 1, "glândula no chão");
         a.assertFalse(MarcaGlandula.recebeu(p), "a marca foi gasta com o jogador morto");
-        a.assertTrue(DadosChefe.de(Caldrax.ID).orElseThrow().numero("isca_primeira_morte") > 0, "isca_primeira_morte desligada: o teste não prova nada");
+        a.assertTrue(DadosMonstro.de(Caldrax.ID).orElseThrow().numero("isca_primeira_morte") > 0, "isca_primeira_morte desligada: o teste não prova nada");
         a.assertValueEqual(noChao(a, c, VaporEscama.ISCA_DE_CALDRAX.get()), 0, "iscas no chão para o jogador morto");
         a.assertFalse(p.getData(MarcaGlandula.ISCA_RECEBIDA), "a marca da isca foi gasta com o jogador morto");
         a.succeed();

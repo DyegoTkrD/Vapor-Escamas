@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.covil.RegistroCovis;
 import io.github.dyegotkrd.vaporescama.covil.RegraCovil;
@@ -39,8 +39,8 @@ public final class TestesCovil {
         return RegistroCovis.de(a.getLevel());
     }
 
-    private static DadosChefe.Chefe dados() {
-        return DadosChefe.de(Caldrax.ID).orElseThrow();
+    private static DadosMonstro.Criatura dados() {
+        return DadosMonstro.de(Caldrax.ID).orElseThrow();
     }
 
     private static ServerPlayer jogador(GameTestHelper a, double x, double z) {

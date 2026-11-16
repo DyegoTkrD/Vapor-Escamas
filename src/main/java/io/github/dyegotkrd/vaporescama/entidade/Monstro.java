@@ -1,0 +1,514 @@
+package io.github.dyegotkrd.vaporescama.entidade;
+
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
+import io.github.dyegotkrd.vaporescama.combate.Golpe;
+import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.Parte;
+import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
+import io.github.dyegotkrd.vaporescama.combate.Regras;
+import io.github.dyegotkrd.vaporescama.combate.Vetor;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.entity.PartEntity;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Base de todo monstro com telegraph (PLAN-0010; Arquitetura, invariante 8: saiu do Caldrax no segundo monstro). O
+ * servidor decide por tempo e forma ({@link MaquinaEstadosChefe}); a animação só acompanha (invariante 1). Os números
+ * vêm de {@code data/vaporescama/monstro/<id>.json} ({@link DadosMonstro}).
+ *
+ * <p>Aqui fica o que o Caldrax e os mobs usam os dois: o laço da máquina de estados, o golpe por forma, o golpe que
+ * a parte recebe (só jogador quebra, ricochete, estágio sincronizado) e o controlador GeckoLib. O padrão é o de mob do
+ * jogo base (alvo pelo {@code targetSelector}, some longe, sem teto de dano); o Caldrax sobrescreve o que é de chefão.
+ */
+public abstract class Monstro extends PathfinderMob implements GeoEntity {
+    public static final String CONTROLADOR = "principal";
+    /** Estágio sincronizado que marca parte quebrada (o renderizador troca a parte pelo toco). */
+    public static final int QUEBRADA = 99;
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    protected final MaquinaEstadosChefe maquina = new MaquinaEstadosChefe();
+    protected final Map<String, Parte> partes = new HashMap<>();
+    protected final Deque<String> ultimos = new ArrayDeque<>();
+    protected final Set<UUID> atingidos = new HashSet<>();
+    protected final Random acaso = new Random();
+    protected int pausa;
+    protected float yawGolpe;
+    /** Vida das partes lida do NBT, aplicada quando os dados chegam. */
+    protected CompoundTag partesSalvas;
+    private ParteMonstro[] partesEntidade = new ParteMonstro[0];
+
+    protected Monstro(EntityType<? extends Monstro> tipo, Level nivel) {
+        super(tipo, nivel);
+    }
+
+    /** Nome do arquivo em {@code monstro/}, do modelo e das animações. */
+    public abstract String id();
+
+    /** Toda animação além do idle e do walk que a luta dispara (registrada no controlador). */
+    public abstract List<String> disparaveis();
+
+    /** {@code telegraph}/{@code attack}/{@code recover} de cada ataque, {@code break} de cada parte e {@code death}. */
+    protected static List<String> animacoesDeLuta(List<String> ataques, List<String> partes) {
+        List<String> nomes = new ArrayList<>();
+        for (String a : ataques) {
+            nomes.addAll(List.of("telegraph." + a, "attack." + a, "recover." + a));
+        }
+        partes.forEach(p -> nomes.add("break." + p));
+        nomes.add("death");
+        return List.copyOf(nomes);
+    }
+
+    /** O estágio sincronizado da parte; a criatura que tem parte declara um por parte. */
+    protected EntityDataAccessor<Integer> estagioDe(String parte) {
+        throw new IllegalArgumentException("sem parte: " + parte);
+    }
+
+    /** O efeito da parte quebrada que é da criatura (drop na hora, por exemplo). Animação e som já foram. */
+    protected void aoQuebrar(ParteMonstro parte, DadosMonstro.Criatura d) {}
+
+    /** Caixas das partes posicionadas pelo servidor por estado: ele não sabe a pose da animação. */
+    protected void posicionarPartes() {}
+
+    /** As caixas de acerto da criatura (no construtor). */
+    protected void definirPartes(ParteMonstro... caixas) {
+        partesEntidade = caixas;
+    }
+
+    // ------------------------------------------------------------------ alvo e metas de mob
+
+    /** Mob do jogo base: anda à toa e escolhe o jogador mais perto como alvo; a máquina de estados faz o resto. */
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8f));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /** O jogador a atacar: o alvo do {@code targetSelector}. O Caldrax escolhe pelo dano recente. */
+    protected Player escolherAlvo(DadosMonstro.Criatura d) {
+        return getTarget() instanceof Player p && p.isAlive() && !p.isSpectator() && !p.getAbilities().invulnerable ? p : null;
+    }
+
+    @Override
+    public boolean shouldDespawnInPeaceful() {
+        return true;
+    }
+
+    // ------------------------------------------------------------------ dados e laço
+
+    public MaquinaEstadosChefe maquina() {
+        return maquina;
+    }
+
+    public Parte parte(String nome) {
+        return partes.get(nome);
+    }
+
+    public ParteMonstro parteEntidade(String nome) {
+        for (ParteMonstro p : partesEntidade) {
+            if (p.nome.equals(nome)) {
+                return p;
+            }
+        }
+        throw new IllegalArgumentException(nome);
+    }
+
+    public boolean quebrada(String nome) {
+        Parte p = partes.get(nome);
+        return p != null && p.quebrada();
+    }
+
+    public int estagio(String parte) {
+        return entityData.get(estagioDe(parte));
+    }
+
+    protected void sincronizarEstagio(String nome, Parte p) {
+        entityData.set(estagioDe(nome), p.quebrada() ? QUEBRADA : p.estagio());
+    }
+
+    /** Partes na primeira vez (com a vida salva), vida e velocidade do JSON a cada tick: o /reload vale para o mob vivo. */
+    protected void aplicarDados(DadosMonstro.Criatura d) {
+        criarPartes(d);
+        var vida = getAttribute(Attributes.MAX_HEALTH);
+        if (vida.getBaseValue() != d.vida()) {
+            float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado
+            vida.setBaseValue(d.vida());
+            setHealth(getMaxHealth() * fracao);
+        }
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.velocidade());
+        xpReward = (int) (double) d.numeros().getOrDefault("xp", 0.0);
+    }
+
+    protected void criarPartes(DadosMonstro.Criatura d) {
+        if (!partes.isEmpty()) {
+            return;
+        }
+        d.partes().forEach((nome, p) -> partes.put(nome, new Parte(nome, p.vida(), p.dureza(), p.exigeLamina(), p.estagios())));
+        if (partesSalvas != null) {
+            partes.forEach((nome, p) -> {
+                if (partesSalvas.contains(nome)) {
+                    p.restaurar(partesSalvas.getDouble(nome));
+                    sincronizarEstagio(nome, p);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        var dados = DadosMonstro.de(id());
+        if (dados.isEmpty()) {
+            return; // o erro já está no log (DadosMonstro)
+        }
+        DadosMonstro.Criatura d = dados.get();
+        aplicarDados(d);
+        antesDaLuta(d);
+        Player alvo = escolherAlvo(d);
+
+        MaquinaEstadosChefe.Estado antes = maquina.estado();
+        RegistroAtaque ataqueAntes = maquina.ataque();
+        String anim = maquina.tick();
+        if (anim != null) {
+            aoMudar(anim, antes, ataqueAntes, d);
+        }
+
+        switch (maquina.estado()) {
+            case OCIOSO -> ocioso(alvo, d);
+            case AVISO -> aviso(alvo, d);
+            case GOLPE -> golpe(d);
+            case RECUPERACAO, TOMBO -> getNavigation().stop();
+        }
+    }
+
+    /** O que roda a cada tick antes da máquina de estados (o Caldrax: barra e respostas de chefão). */
+    protected void antesDaLuta(DadosMonstro.Criatura d) {}
+
+    /** Sem ataque: persegue o alvo e, fora da pausa, escolhe um ataque pela distância. Sem alvo, as metas de mob agem. */
+    protected void ocioso(Player alvo, DadosMonstro.Criatura d) {
+        if (alvo == null) {
+            return;
+        }
+        getLookControl().setLookAt(alvo, 30f, 30f);
+        if (pausa > 0) {
+            pausa--;
+            perseguir(alvo);
+            return;
+        }
+        String escolhido = Regras.escolher(d.escolha(), distanceTo(alvo), List.copyOf(ultimos), acaso);
+        if (escolhido == null) {
+            perseguir(alvo);
+        } else {
+            iniciar(d.ataques().get(escolhido));
+        }
+    }
+
+    /** Caminho novo a cada 10 ticks ou quando o anterior acaba: busca de caminho por tick, com vários mobs, pesa no servidor. */
+    protected void perseguir(Player alvo) {
+        if (getNavigation().isDone() || tickCount % 10 == 0) {
+            getNavigation().moveTo(alvo, 1.0);
+        }
+    }
+
+    /** No aviso: parado, virado para o alvo. */
+    protected void aviso(Player alvo, DadosMonstro.Criatura d) {
+        getNavigation().stop();
+        if (alvo != null) {
+            yawGolpe = direcao(alvo);
+        }
+        virar(yawGolpe);
+    }
+
+    /** No golpe: acerta quem está na forma, uma vez, na janela. */
+    protected void golpe(DadosMonstro.Criatura d) {
+        getNavigation().stop();
+        virar(yawGolpe);
+        if (maquina.janelaAtiva()) {
+            aplicarGolpe(efetivo(maquina.ataque(), d), d);
+        }
+    }
+
+    /** O yaw que aponta deste monstro para o alvo. */
+    protected float direcao(Entity alvo) {
+        return (float) (Mth.atan2(alvo.getZ() - getZ(), alvo.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
+    }
+
+    /** Começa um ataque (público para os testes). */
+    public void iniciar(RegistroAtaque a) {
+        String anim = maquina.iniciar(a);
+        if (anim != null) {
+            ultimos.addLast(a.nome());
+            while (ultimos.size() > 2) {
+                ultimos.removeFirst();
+            }
+            yawGolpe = getYRot();
+            getNavigation().stop();
+            disparar(anim);
+        }
+    }
+
+    protected void aoMudar(String anim, MaquinaEstadosChefe.Estado antes, RegistroAtaque ataqueAntes, DadosMonstro.Criatura d) {
+        if (maquina.estado() == MaquinaEstadosChefe.Estado.GOLPE) {
+            atingidos.clear();
+        }
+        if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
+            pausa = d.pausaEntreAtaques();
+        }
+        disparar(anim);
+    }
+
+    protected void disparar(String anim) {
+        if (!anim.equals("idle")) {
+            triggerAnim(CONTROLADOR, anim);
+        }
+    }
+
+    protected void virar(float yaw) {
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+    }
+
+    /** Fixa para onde o golpe vai (testes). */
+    public void mirar(float yaw) {
+        yawGolpe = yaw;
+        virar(yaw);
+    }
+
+    /** O ataque com os efeitos das partes quebradas; sem efeito, o do JSON. */
+    protected RegistroAtaque efetivo(RegistroAtaque a, DadosMonstro.Criatura d) {
+        return a;
+    }
+
+    /** O ataque como está agora, com partes quebradas (testes). */
+    public RegistroAtaque ataqueEfetivo(String nome) {
+        var d = DadosMonstro.de(id()).orElseThrow();
+        aplicarDados(d);
+        return efetivo(d.ataques().get(nome), d);
+    }
+
+    /** Dano a quem está na forma, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. */
+    public void aplicarGolpe(RegistroAtaque a, DadosMonstro.Criatura d) {
+        Vetor origem = new Vetor(getX(), getY(), getZ());
+        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(12), Player::isAlive)) {
+            if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())
+                    || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
+                continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
+            }
+            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ()))) {
+                continue;
+            }
+            atingidos.add(p.getUUID());
+            if (a.pesado() && p.isBlocking()) {
+                p.disableShield();
+                p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
+            }
+            p.hurt(fonteDano(a), (float) a.dano());
+        }
+    }
+
+    /** O tipo de dano de cada ataque: ataque de mob, salvo o que a criatura diz ser vapor. */
+    protected DamageSource fonteDano(RegistroAtaque a) {
+        return damageSources().mobAttack(this);
+    }
+
+    // ------------------------------------------------------------------ partes
+
+    @Override
+    public boolean isMultipartEntity() {
+        return partesEntidade.length > 0;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return partesEntidade;
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < partesEntidade.length; i++) {
+            partesEntidade[i].setId(id + i + 1);
+        }
+    }
+
+    protected void colocar(ParteMonstro p, double fx, double fz, double frente, double cima) {
+        p.setOldPosAndRot();
+        p.setPos(getX() + fx * frente, getY() + cima, getZ() + fz * frente);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        posicionarPartes();
+    }
+
+    /** Dano por golpe na parte (o Caldrax aplica o teto de chefão). */
+    protected float limitarParte(float dano) {
+        return dano;
+    }
+
+    /** Golpe numa caixa sem vida própria (a cabeça do Caldrax, que acumula tombo). */
+    protected void golpeEmCaixa(ParteMonstro parte, DamageSource fonte, float limitado, DadosMonstro.Criatura d) {}
+
+    /** Golpe numa parte: decide parte e ricochete; o corpo leva o dano que sobra. Só golpe de jogador danifica a parte. */
+    public boolean hurtParte(ParteMonstro parte, DamageSource fonte, float dano) {
+        if (level().isClientSide() || isInvulnerableTo(fonte)) {
+            return false;
+        }
+        var dados = DadosMonstro.de(id());
+        if (dados.isEmpty()) {
+            return hurt(fonte, dano);
+        }
+        DadosMonstro.Criatura d = dados.get();
+        aplicarDados(d);
+        if (invulnerableTime > 10) {
+            return hurt(fonte, dano); // dentro da invulnerabilidade do corpo, a parte também não sente o golpe
+        }
+        float limitado = limitarParte(dano);
+        Parte p = partes.get(parte.nome);
+        if (p == null) {
+            golpeEmCaixa(parte, fonte, limitado, d);
+            return hurt(fonte, dano);
+        }
+        Parte.Resultado r = p.receber(golpe(fonte, limitado));
+        sincronizarEstagio(parte.nome, p);
+        if (r == Parte.Resultado.RICOCHETE) {
+            if (level() instanceof ServerLevel s) {
+                s.sendParticles(ParticleTypes.CRIT, parte.getX(), parte.getY() + 0.5, parte.getZ(), 8, 0.2, 0.2, 0.2, 0.2);
+            }
+            // shortcut: som de metal provisório do jogo base; som próprio na TASK-0011
+            level().playSound(null, parte.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5f, 1.6f);
+            return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
+        }
+        if (r == Parte.Resultado.QUEBROU) {
+            disparar("break." + parte.nome);
+            level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
+            aoQuebrar(parte, d);
+        }
+        return hurt(fonte, dano);
+    }
+
+    /** Solta um drop na altura da parte (a parte cai na hora da quebra). */
+    protected void soltar(ParteMonstro parte, ItemStack drop) {
+        if (!drop.isEmpty()) {
+            spawnAtLocation(drop, (float) (parte.getY() - getY()));
+        }
+    }
+
+    /** O golpe como a parte o recebe: tipo pelas tags vaporescama:laminas e martelos, corte pelo data map vaporescama:equipamento (público para os testes). */
+    public static Golpe golpe(DamageSource fonte, float dano) {
+        boolean jogador = fonte.getEntity() instanceof Player;
+        if (fonte.getDirectEntity() instanceof Projectile) {
+            return new Golpe(dano, jogador, Golpe.Tipo.BALA, 0);
+        }
+        if (!(fonte.getEntity() instanceof Player p)) {
+            return new Golpe(dano, false, Golpe.Tipo.OUTRO, 0);
+        }
+        ItemStack arma = p.getMainHandItem();
+        // Por tag (PLAN-0009): arma de outro mod entra por dado; fora das duas tags é OUTRO.
+        Golpe.Tipo tipo = arma.is(Equipamento.LAMINAS) ? Golpe.Tipo.LAMINA
+                : arma.is(Equipamento.MARTELOS) ? Golpe.Tipo.MARTELO : Golpe.Tipo.OUTRO;
+        return new Golpe(dano, true, tipo, Equipamento.corte(arma));
+    }
+
+    // ------------------------------------------------------------------ morte e salvar
+
+    /** Ticks da morte; a animação {@code death} cabe neles. */
+    protected int duracaoMorte() {
+        return 20;
+    }
+
+    @Override
+    public void die(DamageSource fonte) {
+        super.die(fonte);
+        if (!level().isClientSide()) {
+            getNavigation().stop();
+            triggerAnim(CONTROLADOR, "death");
+        }
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (++deathTime >= duracaoMorte() && !level().isClientSide() && !isRemoved()) {
+            level().broadcastEntityEvent(this, (byte) 60); // fumaça de morte do jogo base
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        CompoundTag p = new CompoundTag();
+        partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
+        tag.put("partes", p);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        partesSalvas = tag.getCompound("partes");
+    }
+
+    // ------------------------------------------------------------------ animação
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
+        var controlador = new AnimationController<>(this, CONTROLADOR, 4,
+                estado -> estado.setAndContinue(estado.isMoving() ? WALK : IDLE));
+        for (String nome : disparaveis()) {
+            // DEFAULT: vale o "loop" do .animation.json (death segura); fonte única do tipo de loop.
+            controlador.triggerableAnim(nome, RawAnimation.begin().then(nome, Animation.LoopType.DEFAULT));
+        }
+        controladores.add(controlador);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

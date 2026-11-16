@@ -38,11 +38,11 @@ class CombateTest {
     /** A varrida do caldrax.json do mod (PLAN-0014): pega atrás e dos dois lados, e não na frente da cabeça. */
     @Test
     void varridaPegaLadosETrasENaoAFrente() throws Exception {
-        var r = CombateTest.class.getResourceAsStream("/data/vaporescama/chefe/caldrax.json");
+        var r = CombateTest.class.getResourceAsStream("/data/vaporescama/monstro/caldrax.json");
         assertNotNull(r);
-        DadosChefe.Chefe c;
+        DadosMonstro.Criatura c;
         try (var leitor = new java.io.InputStreamReader(r, java.nio.charset.StandardCharsets.UTF_8)) {
-            c = DadosChefe.ler(com.google.gson.JsonParser.parseReader(leitor).getAsJsonObject());
+            c = DadosMonstro.ler("caldrax", com.google.gson.JsonParser.parseReader(leitor).getAsJsonObject());
         }
         Forma cauda = c.ataques().get("cauda").forma();
         assertTrue(em(cauda, 0, 0.5, -3), "atrás");

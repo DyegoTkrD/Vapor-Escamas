@@ -8,12 +8,15 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/** Caixa de acerto de uma parte do Caldrax (cabeça, chifre, cauda), como as do Ender Dragon. O golpe vai para o Caldrax. */
-public class CaldraxParte extends PartEntity<Caldrax> {
+/**
+ * Caixa de acerto de uma parte de um monstro (cabeça, chifre e cauda do Caldrax; caldeira do soldado; carapaça do besouro),
+ * como as do Ender Dragon. O golpe vai para o monstro ({@link Monstro#hurtParte}). Era a CaldraxParte (PLAN-0010).
+ */
+public class ParteMonstro extends PartEntity<Monstro> {
     public final String nome;
     private final EntityDimensions dimensoes;
 
-    public CaldraxParte(Caldrax pai, String nome, float largura, float altura) {
+    public ParteMonstro(Monstro pai, String nome, float largura, float altura) {
         super(pai);
         this.nome = nome;
         this.dimensoes = EntityDimensions.scalable(largura, altura);

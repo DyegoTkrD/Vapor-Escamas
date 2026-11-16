@@ -66,7 +66,7 @@ public class VaporEscama {
         io.github.dyegotkrd.vaporescama.mundo.Minerios.registrar(modBus);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new DadosMaquinas());
-            e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosChefe());
+            e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosMonstro());
             e.addListener(new io.github.dyegotkrd.vaporescama.jogador.Esquiva.Dados());
             e.addListener(new io.github.dyegotkrd.vaporescama.equipamento.Habilidades.Dados());
         });
@@ -92,7 +92,7 @@ public class VaporEscama {
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.covil.Covis::aoTick);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             DadosMaquinas.limpar();
-            io.github.dyegotkrd.vaporescama.combate.DadosChefe.limpar();
+            io.github.dyegotkrd.vaporescama.combate.DadosMonstro.limpar();
             io.github.dyegotkrd.vaporescama.jogador.Esquiva.limpar();
             io.github.dyegotkrd.vaporescama.equipamento.Habilidades.limpar();
             io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste.RECEBIDO.clear();

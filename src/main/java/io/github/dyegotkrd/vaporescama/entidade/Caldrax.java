@@ -2,14 +2,13 @@ package io.github.dyegotkrd.vaporescama.entidade;
 
 import io.github.dyegotkrd.vaporescama.ConfigServidor;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.Golpe;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.combate.Parte;
 import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
-import io.github.dyegotkrd.vaporescama.combate.Vetor;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -24,46 +23,30 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.entity.PartEntity;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 
 /**
  * O Caldrax lutável (PLAN-0003). O servidor decide tudo por tempo e forma ({@link MaquinaEstadosChefe}, {@link Forma});
- * a animação só acompanha (Arquitetura, invariante 1). Todo número vem de {@code data/vaporescama/chefe/caldrax.json}.
+ * a animação só acompanha (Arquitetura, invariante 1). Todo número vem de {@code data/vaporescama/monstro/caldrax.json}.
+ * O comum a todo monstro está em {@link Monstro} (PLAN-0010); aqui fica o que é de chefão: teto de dano, vida por
+ * jogadores, alvo por dano recente, superaquecimento, respostas obrigatórias, covil e persistência.
  */
-public class Caldrax extends PathfinderMob implements GeoEntity {
+public class Caldrax extends Monstro {
     public static final String ID = "caldrax";
-    public static final String CONTROLADOR = "principal";
     /** Toda animação além do idle e do walk: a luta dispara estas; o comando de depuração também. */
     public static final List<String> DISPARAVEIS = List.of(
             "telegraph.investida", "attack.investida", "recover.investida",
@@ -71,26 +54,14 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             "telegraph.jato", "attack.jato", "recover.jato",
             "telegraph.superaquecimento", "attack.superaquecimento",
             "stagger", "break.chifre", "break.cauda", "death");
-    /** Estágio sincronizado que marca parte quebrada (o renderizador troca a parte pelo toco). */
-    public static final int QUEBRADA = 99;
-
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final EntityDataAccessor<Integer> ESTAGIO_CHIFRE = SynchedEntityData.defineId(Caldrax.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ESTAGIO_CAUDA = SynchedEntityData.defineId(Caldrax.class, EntityDataSerializers.INT);
 
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final CaldraxParte cabeca = new CaldraxParte(this, "cabeca", 1.4f, 0.9f);
-    private final CaldraxParte chifre = new CaldraxParte(this, "chifre", 0.9f, 0.9f);
-    private final CaldraxParte cauda = new CaldraxParte(this, "cauda", 1.4f, 1.0f);
-    private final CaldraxParte[] partesEntidade = {cabeca, chifre, cauda};
+    private final ParteMonstro cabeca = new ParteMonstro(this, "cabeca", 1.4f, 0.9f);
+    private final ParteMonstro chifre = new ParteMonstro(this, "chifre", 0.9f, 0.9f);
+    private final ParteMonstro cauda = new ParteMonstro(this, "cauda", 1.4f, 1.0f);
 
-    private final MaquinaEstadosChefe maquina = new MaquinaEstadosChefe();
-    private final Map<String, Parte> partes = new HashMap<>();
     private final Map<UUID, double[]> danoPor = new HashMap<>(); // jogador → {dano recente, tick}
-    private final Deque<String> ultimos = new ArrayDeque<>();
-    private final Set<UUID> atingidos = new HashSet<>();
-    private final Random acaso = new Random();
     /** Dano que tirou vida de fato, por jogador, na luta inteira: decide quem contribuiu para o drop (PLAN-0014). */
     private final Map<UUID, Double> danoTotal = new HashMap<>();
     /** Tempo de jogo do primeiro golpe de jogador que tirou vida; −1: ninguém bateu. Depois dele a vida só sobe. */
@@ -104,9 +75,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private double acumuloCabeca;
     /** Até quando a cabeça não acumula tombo (revisão do PLAN-0009: o martelo encadeava tombos). Tempo de jogo. */
     private long imuneTomboAte;
-    private int pausa;
-    private float yawGolpe;
-    private CompoundTag partesSalvas;
     private net.minecraft.core.BlockPos centro; // para onde volta quando o alvo foge (Fase 7); padrão: onde nasceu
     private net.minecraft.core.BlockPos covil; // centro do covil (PLAN-0007); nulo: nascido por ovo ou comando, não volta
     private int ticksFora;
@@ -117,6 +85,26 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public Caldrax(EntityType<? extends Caldrax> tipo, Level nivel) {
         super(tipo, nivel);
         setPersistenceRequired();
+        definirPartes(cabeca, chifre, cauda);
+    }
+
+    @Override
+    public String id() {
+        return ID;
+    }
+
+    @Override
+    public List<String> disparaveis() {
+        return DISPARAVEIS;
+    }
+
+    /** Sem metas de mob: a IA do chefão é toda própria (alvo por dano, respostas obrigatórias). */
+    @Override
+    protected void registerGoals() {}
+
+    @Override
+    public boolean shouldDespawnInPeaceful() {
+        return false;
     }
 
     /** Valores padrão do jogo; vida e velocidade de verdade vêm do JSON no primeiro tick ({@link #aplicarDados}). */
@@ -131,49 +119,16 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         dados.define(ESTAGIO_CAUDA, 0);
     }
 
-    public int estagio(String parte) {
-        return entityData.get(parte.equals("chifre") ? ESTAGIO_CHIFRE : ESTAGIO_CAUDA);
-    }
-
-    public MaquinaEstadosChefe maquina() {
-        return maquina;
-    }
-
-    public Parte parte(String nome) {
-        return partes.get(nome);
-    }
-
-    public CaldraxParte parteEntidade(String nome) {
-        for (CaldraxParte p : partesEntidade) {
-            if (p.nome.equals(nome)) {
-                return p;
-            }
-        }
-        throw new IllegalArgumentException(nome);
+    @Override
+    protected EntityDataAccessor<Integer> estagioDe(String parte) {
+        return parte.equals("chifre") ? ESTAGIO_CHIFRE : ESTAGIO_CAUDA;
     }
 
     // ------------------------------------------------------------------ multiparte
 
-    @Override
-    public boolean isMultipartEntity() {
-        return true;
-    }
-
-    @Override
-    public PartEntity<?>[] getParts() {
-        return partesEntidade;
-    }
-
-    @Override
-    public void setId(int id) {
-        super.setId(id);
-        for (int i = 0; i < partesEntidade.length; i++) {
-            partesEntidade[i].setId(id + i + 1);
-        }
-    }
-
     /** Caixas das partes posicionadas pelo estado: o servidor não sabe a pose da animação (decisão do plano). */
-    private void posicionarPartes() {
+    @Override
+    protected void posicionarPartes() {
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         boolean caido = maquina.estado() == MaquinaEstadosChefe.Estado.TOMBO;
@@ -185,20 +140,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         colocar(cauda, fx, fz, -2.1, caido ? 0.3 : 0.9);
     }
 
-    private void colocar(CaldraxParte p, double fx, double fz, double frente, double cima) {
-        p.setOldPosAndRot();
-        p.setPos(getX() + fx * frente, getY() + cima, getZ() + fz * frente);
-    }
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        posicionarPartes();
-    }
-
     // ------------------------------------------------------------------ luta
 
-    private void aplicarDados(DadosChefe.Chefe d) {
+    @Override
+    protected void aplicarDados(DadosMonstro.Criatura d) {
         if (partes.isEmpty()) {
             d.partes().forEach((nome, p) -> partes.put(nome, new Parte(nome, p.vida(), p.dureza(), p.exigeLamina(), p.estagios())));
             if (partesSalvas != null) {
@@ -232,12 +177,12 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             vidaFator = getMaxHealth() / d.vida();
             partes.values().forEach(p -> p.escalar(vidaFator));
         }
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.numero("velocidade"));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.velocidade());
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0); // chefão não é empurrado: mecânica, não balanceamento
     }
 
     /** Jogadores que contam para a vida: vivos, nem criativo nem espectador; no raio do covil, ou sem covil a 32 blocos (PLAN-0003). */
-    private int jogadoresNaLuta(DadosChefe.Chefe d) {
+    private int jogadoresNaLuta(DadosMonstro.Criatura d) {
         if (covil == null) {
             return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Caldrax::contaNaVida).size();
         }
@@ -250,73 +195,60 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         return p.isAlive() && !p.isSpectator() && !p.isCreative();
     }
 
+    /** Barra e as respostas de chefão "alvo longe" e "fora do covil", antes da máquina de estados. */
     @Override
-    protected void customServerAiStep() {
-        var dados = DadosChefe.de(ID);
-        if (dados.isEmpty()) {
-            return; // o erro já está no log (DadosChefe)
-        }
-        DadosChefe.Chefe d = dados.get();
-        aplicarDados(d);
+    protected void antesDaLuta(DadosMonstro.Criatura d) {
         barra.setProgress(getHealth() / getMaxHealth());
         Player maisPerto = level().getNearestPlayer(this, -1);
         respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanceTo(maisPerto));
         if (covil != null) {
             respostaFora(d, position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(covil)));
         }
-        Player alvo = escolherAlvo(d);
+    }
 
-        MaquinaEstadosChefe.Estado antes = maquina.estado();
-        RegistroAtaque ataqueAntes = maquina.ataque();
-        String anim = maquina.tick();
-        if (anim != null) {
-            aoMudar(anim, antes, ataqueAntes, d);
+    @Override
+    protected void aviso(Player alvo, DadosMonstro.Criatura d) {
+        getNavigation().stop();
+        if (maquina.ataque().nome().equals("jato") && tickCount % 4 == 0 && level() instanceof ServerLevel s) {
+            // as válvulas do dorso cospem fumaça enquanto a pressão sobe
+            s.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 2.4, getZ(), 3, 0.4, 0.1, 0.4, 0.02);
         }
+        boolean cauda = maquina.ataque().nome().equals("cauda");
+        // Nos últimos cauda_travar_aviso ticks do aviso a mira congela: quem sai do arco aí escapa (PLAN-0014, rodada 1).
+        boolean travada = cauda && maquina.ataque().aviso() - maquina.ticksNoEstado() <= d.numero("cauda_travar_aviso");
+        if (alvo != null && !travada) {
+            yawGolpe = direcao(alvo);
+            if (cauda) {
+                // A varrida tem a fresta na frente: no aviso ele vira o flanco para o alvo, e quem provocou leva (PLAN-0014).
+                yawGolpe += (float) d.numero("cauda_desvio_aviso");
+            }
+        }
+        virar(yawGolpe);
+    }
 
-        switch (maquina.estado()) {
-            case OCIOSO -> ocioso(alvo, d);
-            case AVISO -> {
-                getNavigation().stop();
-                if (maquina.ataque().nome().equals("jato") && tickCount % 4 == 0 && level() instanceof ServerLevel s) {
-                    // as válvulas do dorso cospem fumaça enquanto a pressão sobe
-                    s.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 2.4, getZ(), 3, 0.4, 0.1, 0.4, 0.02);
-                }
-                boolean cauda = maquina.ataque().nome().equals("cauda");
-                // Nos últimos cauda_travar_aviso ticks do aviso a mira congela: quem sai do arco aí escapa (PLAN-0014, rodada 1).
-                boolean travada = cauda && maquina.ataque().aviso() - maquina.ticksNoEstado() <= d.numero("cauda_travar_aviso");
-                if (alvo != null && !travada) {
-                    yawGolpe = (float) (Mth.atan2(alvo.getZ() - getZ(), alvo.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
-                    if (cauda) {
-                        // A varrida tem a fresta na frente: no aviso ele vira o flanco para o alvo, e quem provocou leva (PLAN-0014).
-                        yawGolpe += (float) d.numero("cauda_desvio_aviso");
-                    }
-                }
-                virar(yawGolpe);
+    @Override
+    protected void golpe(DadosMonstro.Criatura d) {
+        virar(yawGolpe);
+        RegistroAtaque a = maquina.ataque();
+        if (a.nome().equals("investida")) {
+            double v = d.numero("velocidade_investida");
+            float r = yawGolpe * Mth.DEG_TO_RAD;
+            setDeltaMovement(-Mth.sin(r) * v, getDeltaMovement().y, Mth.cos(r) * v);
+            if (investidaQuebra) {
+                quebrarAFrente(d);
             }
-            case GOLPE -> {
-                virar(yawGolpe);
-                RegistroAtaque a = maquina.ataque();
-                if (a.nome().equals("investida")) {
-                    double v = d.numero("velocidade_investida");
-                    float r = yawGolpe * Mth.DEG_TO_RAD;
-                    setDeltaMovement(-Mth.sin(r) * v, getDeltaMovement().y, Mth.cos(r) * v);
-                    if (investidaQuebra) {
-                        quebrarAFrente(d);
-                    }
-                }
-                if (maquina.janelaAtiva()) {
-                    RegistroAtaque ef = efetivo(a, d);
-                    if (a.nome().equals("jato") && ef.forma() instanceof Forma.Cone cone) {
-                        vapor(cone);
-                    }
-                    aplicarGolpe(ef, d);
-                }
+        }
+        if (maquina.janelaAtiva()) {
+            RegistroAtaque ef = efetivo(a, d);
+            if (a.nome().equals("jato") && ef.forma() instanceof Forma.Cone cone) {
+                vapor(cone);
             }
-            case RECUPERACAO, TOMBO -> getNavigation().stop();
+            aplicarGolpe(ef, d);
         }
     }
 
-    private void ocioso(Player alvo, DadosChefe.Chefe d) {
+    @Override
+    protected void ocioso(Player alvo, DadosMonstro.Criatura d) {
         if (alvo == null) {
             getNavigation().stop();
             return;
@@ -352,7 +284,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
      * Alvo no alto: jato com o cone erguido até ele. Alvo entocado (no chão, sem caminho): investida que quebra
      * blocos fracos. Os outros casos: null, e vale a tabela de escolha.
      */
-    public RegistroAtaque respostaPara(Player alvo, DadosChefe.Chefe d) {
+    public RegistroAtaque respostaPara(Player alvo, DadosMonstro.Criatura d) {
         double dy = alvo.getY() - getY();
         double plano = Math.hypot(alvo.getX() - getX(), alvo.getZ() - getZ());
         RegistroAtaque j = d.ataques().get("jato");
@@ -393,7 +325,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     }
 
     /** Quebra o que está logo à frente com dureza até {@code entocado_dureza_max} (pedra), se a regra mobGriefing deixar. */
-    public int quebrarAFrente(DadosChefe.Chefe d) {
+    public int quebrarAFrente(DadosMonstro.Criatura d) {
         if (!(level() instanceof ServerLevel nivel) || !ConfigServidor.CHEFE_QUEBRA_BLOCOS.get()
                 || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(nivel, this)) {
             return 0;
@@ -417,7 +349,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
      * Alvo longe por {@code longe_ticks}: cura {@code longe_cura} da vida e volta ao centro. Teleporta em vez de andar:
      * o caminho de volta pode não existir, e o centro é a arena dele.
      */
-    public void respostaLonge(DadosChefe.Chefe d, double distanciaMaisPerto) {
+    public void respostaLonge(DadosMonstro.Criatura d, double distanciaMaisPerto) {
         if (distanciaMaisPerto <= d.numero("longe_distancia")) {
             ticksLonge = 0;
             return;
@@ -437,7 +369,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
      * Arrastado para fora do covil (GDD, seção 4): além de {@code raio_covil} por {@code fora_ticks} seguidos, volta ao
      * centro do covil e cura {@code fora_cura} da vida. Teleporta, como a resposta "alvo longe".
      */
-    public void respostaFora(DadosChefe.Chefe d, double distanciaDoCentro) {
+    public void respostaFora(DadosMonstro.Criatura d, double distanciaDoCentro) {
         if (covil == null || distanciaDoCentro <= d.numero("raio_covil")) {
             ticksFora = 0;
             return;
@@ -452,61 +384,32 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     }
 
     /** Começa um ataque (público para os testes). */
+    @Override
     public void iniciar(RegistroAtaque a) {
         investidaQuebra = false;
-        String anim = maquina.iniciar(a);
-        if (anim != null) {
-            ultimos.addLast(a.nome());
-            while (ultimos.size() > 2) {
-                ultimos.removeFirst();
-            }
-            yawGolpe = getYRot();
-            getNavigation().stop();
-            disparar(anim);
-        }
+        super.iniciar(a);
     }
 
-    private void aoMudar(String anim, MaquinaEstadosChefe.Estado antes, RegistroAtaque ataqueAntes, DadosChefe.Chefe d) {
-        if (maquina.estado() == MaquinaEstadosChefe.Estado.GOLPE) {
-            atingidos.clear();
-        }
+    @Override
+    protected void aoMudar(String anim, MaquinaEstadosChefe.Estado antes, RegistroAtaque ataqueAntes, DadosMonstro.Criatura d) {
         // Superaquecimento que não foi interrompido: explode e cai num tombo curto (resposta do Dyego, 2026-11-15).
+        // Sai do golpe para o ocioso: o "limpar atingidos" da base (entrada no golpe) não se aplica aqui.
         if (antes == MaquinaEstadosChefe.Estado.GOLPE && ataqueAntes != null && ataqueAntes.nome().equals("superaquecimento")) {
             disparar(tombar((int) d.numero("tombo_curto"), d));
             return;
         }
-        if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
-            pausa = (int) d.numero("pausa_entre_ataques");
-        }
-        disparar(anim);
+        super.aoMudar(anim, antes, ataqueAntes, d);
     }
 
     /** Tomba por {@code duracao} ticks; a cabeça só volta a acumular tombo {@code tombo_imunidade} ticks depois do fim. */
-    private String tombar(int duracao, DadosChefe.Chefe d) {
+    private String tombar(int duracao, DadosMonstro.Criatura d) {
         imuneTomboAte = level().getGameTime() + duracao + (long) d.numero("tombo_imunidade");
         return maquina.tombar(duracao);
     }
 
-    private void disparar(String anim) {
-        if (!anim.equals("idle")) {
-            triggerAnim(CONTROLADOR, anim);
-        }
-    }
-
-    private void virar(float yaw) {
-        setYRot(yaw);
-        yBodyRot = yaw;
-        yHeadRot = yaw;
-    }
-
-    /** Fixa para onde o golpe vai (testes). */
-    public void mirar(float yaw) {
-        yawGolpe = yaw;
-        virar(yaw);
-    }
-
     /** O ataque com os efeitos das partes quebradas (GDD, seção 7). */
-    private RegistroAtaque efetivo(RegistroAtaque a, DadosChefe.Chefe d) {
+    @Override
+    protected RegistroAtaque efetivo(RegistroAtaque a, DadosMonstro.Criatura d) {
         Forma f = a.forma();
         if (a.nome().equals("jato") && quebrada("chifre") && f instanceof Forma.Cone c) {
             f = new Forma.Cone(c.alcance() * d.numero("jato_sem_chifre"), c.abertura(), c.alturaMin(), c.alturaMax());
@@ -518,37 +421,16 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         return new RegistroAtaque(a.nome(), a.aviso(), a.golpe(), a.recuperacao(), a.janelaInicio(), a.janelaFim(), f, a.dano(), a.pesado());
     }
 
-    /** O ataque como está agora, com partes quebradas (testes). */
-    public RegistroAtaque ataqueEfetivo(String nome) {
-        var d = DadosChefe.de(ID).orElseThrow();
-        aplicarDados(d);
-        return efetivo(d.ataques().get(nome), d);
+    /** Jato e superaquecimento são dano de vapor (PLAN-0009): a proteção térmica reduz; os outros golpes são ataque de mob. */
+    @Override
+    protected DamageSource fonteDano(RegistroAtaque a) {
+        boolean vapor = a.nome().equals("jato") || a.nome().equals("superaquecimento");
+        return vapor ? damageSources().source(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.VAPOR, this)
+                : damageSources().mobAttack(this);
     }
 
-    /** Dano a quem está na forma, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. */
-    public void aplicarGolpe(RegistroAtaque a, DadosChefe.Chefe d) {
-        Vetor origem = new Vetor(getX(), getY(), getZ());
-        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(12), Player::isAlive)) {
-            if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())
-                    || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
-                continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
-            }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ()))) {
-                continue;
-            }
-            atingidos.add(p.getUUID());
-            if (a.pesado() && p.isBlocking()) {
-                p.disableShield();
-                p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
-            }
-            // Jato e superaquecimento são dano de vapor (PLAN-0009): a proteção térmica reduz; os outros golpes são ataque de mob.
-            boolean vapor = a.nome().equals("jato") || a.nome().equals("superaquecimento");
-            p.hurt(vapor ? damageSources().source(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.VAPOR, this)
-                    : damageSources().mobAttack(this), (float) a.dano());
-        }
-    }
-
-    private Player escolherAlvo(DadosChefe.Chefe d) {
+    @Override
+    protected Player escolherAlvo(DadosMonstro.Criatura d) {
         long agora = level().getGameTime();
         Player melhor = null;
         double melhorDano = -1, melhorDist = Double.MAX_VALUE;
@@ -581,7 +463,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             if (fonte.getEntity() instanceof Player p) {
                 double[] reg = danoPor.computeIfAbsent(p.getUUID(), k -> new double[2]);
                 long agora = level().getGameTime();
-                double janela = DadosChefe.de(ID).map(d -> d.numero("janela_alvo")).orElse(0.0);
+                double janela = DadosMonstro.de(ID).map(d -> d.numero("janela_alvo")).orElse(0.0);
                 reg[0] = agora - reg[1] <= janela ? reg[0] + dano : dano;
                 reg[1] = agora;
             }
@@ -618,76 +500,48 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         return vidaFator;
     }
 
-    /** Golpe numa parte: decide parte, tombo e ricochete; o corpo leva o dano que sobra. */
-    public boolean hurtParte(CaldraxParte parte, DamageSource fonte, float dano) {
-        if (level().isClientSide() || isInvulnerableTo(fonte)) {
-            return false;
-        }
-        var dados = DadosChefe.de(ID);
-        if (dados.isEmpty()) {
-            return hurt(fonte, dano);
-        }
-        DadosChefe.Chefe d = dados.get();
-        aplicarDados(d);
-        if (invulnerableTime > 10) {
-            return hurt(fonte, dano); // dentro da invulnerabilidade do corpo, a parte também não sente o golpe
-        }
-        boolean jogador = fonte.getEntity() instanceof Player;
-        float limitado = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
-        if (parte.nome.equals("cabeca")) {
-            boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
-                    && maquina.ataque().nome().equals("superaquecimento");
-            if (jogador && superaquecendo) {
-                // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
-                acumuloCabeca = 0;
-                disparar(tombar((int) d.numero("tombo_duracao"), d));
-            } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO && level().getGameTime() >= imuneTomboAte) {
-                // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
-                double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
-                        ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
-                acumuloCabeca += limitado * fator;
-                if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
-                    acumuloCabeca = 0;
-                    disparar(tombar((int) d.numero("tombo_duracao"), d));
-                }
-            }
-            return hurt(fonte, dano);
-        }
-        Parte p = partes.get(parte.nome);
-        if (p == null) {
-            return hurt(fonte, dano);
-        }
-        // O teto vale também para a parte: netherite não arranca o chifre de um golpe só.
-        Parte.Resultado r = p.receber(golpe(fonte, limitado));
-        sincronizarEstagio(parte.nome, p);
-        if (r == Parte.Resultado.RICOCHETE) {
-            if (level() instanceof ServerLevel s) {
-                s.sendParticles(ParticleTypes.CRIT, parte.getX(), parte.getY() + 0.5, parte.getZ(), 8, 0.2, 0.2, 0.2, 0.2);
-            }
-            // shortcut: som de metal provisório do jogo base; som próprio na TASK-0011
-            level().playSound(null, parte.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5f, 1.6f);
-            return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
-        }
-        if (r == Parte.Resultado.QUEBROU) {
-            quebrar(parte, d);
-        }
-        return hurt(fonte, dano);
+    /** O teto de chefão vale também para a parte: netherite não arranca o chifre de um golpe só. */
+    @Override
+    protected float limitarParte(float dano) {
+        return (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
     }
 
-    private void quebrar(CaldraxParte parte, DadosChefe.Chefe d) {
-        disparar("break." + parte.nome);
-        level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
-        // A parte cai na hora da quebra: o chifre incandescente só existe quebrando o chifre (GDD, seção 7).
-        // A cauda solta a ponta (cabeça do martelo, PLAN-0009) junto das escamas.
+    /** Golpe na cabeça: acumula tombo; no aviso do superaquecimento, derruba. */
+    @Override
+    protected void golpeEmCaixa(ParteMonstro parte, DamageSource fonte, float limitado, DadosMonstro.Criatura d) {
+        if (!parte.nome.equals("cabeca")) {
+            return;
+        }
+        boolean jogador = fonte.getEntity() instanceof Player;
+        boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
+                && maquina.ataque().nome().equals("superaquecimento");
+        if (jogador && superaquecendo) {
+            // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
+            acumuloCabeca = 0;
+            disparar(tombar((int) d.numero("tombo_duracao"), d));
+        } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO && level().getGameTime() >= imuneTomboAte) {
+            // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
+            double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
+                    ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
+            acumuloCabeca += limitado * fator;
+            if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
+                acumuloCabeca = 0;
+                disparar(tombar((int) d.numero("tombo_duracao"), d));
+            }
+        }
+    }
+
+    /**
+     * A parte cai na hora da quebra: o chifre incandescente só existe quebrando o chifre (GDD, seção 7).
+     * A cauda solta a ponta (cabeça do martelo, PLAN-0009) junto das escamas.
+     */
+    @Override
+    protected void aoQuebrar(ParteMonstro parte, DadosMonstro.Criatura d) {
         List<ItemStack> drops = parte.nome.equals("chifre")
                 ? List.of(new ItemStack(VaporEscama.CHIFRE_INCANDESCENTE.get()))
                 : List.of(new ItemStack(VaporEscama.ESCAMA_TERMICA.get(), (int) d.numero("escamas_quebra_cauda")),
                         new ItemStack(VaporEscama.PONTA_DE_CAUDA.get(), (int) d.numero("pontas_quebra_cauda")));
-        for (ItemStack drop : drops) {
-            if (!drop.isEmpty()) {
-                spawnAtLocation(drop, (float) (parte.getY() - getY()));
-            }
-        }
+        drops.forEach(drop -> soltar(parte, drop));
     }
 
     public void definirCentro(net.minecraft.core.BlockPos pos) {
@@ -706,31 +560,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
 
     public net.minecraft.core.BlockPos covil() {
         return covil;
-    }
-
-    public boolean quebrada(String nome) {
-        Parte p = partes.get(nome);
-        return p != null && p.quebrada();
-    }
-
-    private void sincronizarEstagio(String nome, Parte p) {
-        entityData.set(nome.equals("chifre") ? ESTAGIO_CHIFRE : ESTAGIO_CAUDA, p.quebrada() ? QUEBRADA : p.estagio());
-    }
-
-    /** O golpe como a parte o recebe: tipo pelas tags vaporescama:laminas e martelos, corte pelo data map vaporescama:equipamento (público para os testes). */
-    public static Golpe golpe(DamageSource fonte, float dano) {
-        boolean jogador = fonte.getEntity() instanceof Player;
-        if (fonte.getDirectEntity() instanceof Projectile) {
-            return new Golpe(dano, jogador, Golpe.Tipo.BALA, 0);
-        }
-        if (!(fonte.getEntity() instanceof Player p)) {
-            return new Golpe(dano, false, Golpe.Tipo.OUTRO, 0);
-        }
-        ItemStack arma = p.getMainHandItem();
-        // Por tag (PLAN-0009): arma de outro mod entra por dado; fora das duas tags é OUTRO.
-        Golpe.Tipo tipo = arma.is(Equipamento.LAMINAS) ? Golpe.Tipo.LAMINA
-                : arma.is(Equipamento.MARTELOS) ? Golpe.Tipo.MARTELO : Golpe.Tipo.OUTRO;
-        return new Golpe(dano, true, tipo, Equipamento.corte(arma));
     }
 
     @Override
@@ -762,8 +591,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return;
         }
         var tabela = level().getServer().reloadableRegistries().getLootTable(getLootTable());
-        int primeira = DadosChefe.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
-        int iscas = DadosChefe.de(ID).map(d -> (int) d.numero("isca_primeira_morte")).orElse(0);
+        int primeira = DadosMonstro.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
+        int iscas = DadosMonstro.de(ID).map(d -> (int) d.numero("isca_primeira_morte")).orElse(0);
         double minima = ConfigServidor.CONTRIBUICAO_MINIMA.get();
         boolean alguem = false;
         for (UUID id : danoPor.keySet()) {
@@ -808,17 +637,17 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     }
 
     /** Morte com a animação própria (2 s) em vez do 1 s do jogo base. */
-    private static final int DURACAO_MORTE = 40;
+    @Override
+    protected int duracaoMorte() {
+        return 40;
+    }
 
+    /** A base para a navegação e dispara {@code death}. */
     @Override
     public void die(DamageSource fonte) {
         super.die(fonte);
         liberarCovil();
         marcarCovilVisitado();
-        if (!level().isClientSide()) {
-            getNavigation().stop();
-            triggerAnim(CONTROLADOR, "death");
-        }
     }
 
     /**
@@ -856,14 +685,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
     }
 
-    @Override
-    protected void tickDeath() {
-        if (++deathTime >= DURACAO_MORTE && !level().isClientSide() && !isRemoved()) {
-            level().broadcastEntityEvent(this, (byte) 60); // fumaça de morte do jogo base
-            remove(RemovalReason.KILLED);
-        }
-    }
-
     // ------------------------------------------------------------------ salvar
 
     @Override
@@ -879,9 +700,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         danoPor.keySet().forEach(id -> quem.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
         tag.put("bateram", quem);
         tag.putBoolean("superaquecimentoUsado", superaquecimentoUsado);
-        CompoundTag p = new CompoundTag();
-        partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
-        tag.put("partes", p);
         if (centro != null) {
             tag.putLong("centro", centro.asLong());
         }
@@ -906,7 +724,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             }
         }
         superaquecimentoUsado = tag.getBoolean("superaquecimentoUsado");
-        partesSalvas = tag.getCompound("partes");
         centro = tag.contains("centro") ? net.minecraft.core.BlockPos.of(tag.getLong("centro")) : null;
         covil = tag.contains("covil") ? net.minecraft.core.BlockPos.of(tag.getLong("covil")) : null;
     }
@@ -920,23 +737,5 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     @Override
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(2.0, 1.0, 2.0);
-    }
-
-    // ------------------------------------------------------------------ animação
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
-        var controlador = new AnimationController<>(this, CONTROLADOR, 4,
-                estado -> estado.setAndContinue(estado.isMoving() ? WALK : IDLE));
-        for (String nome : DISPARAVEIS) {
-            // DEFAULT: vale o "loop" do .animation.json (death segura); fonte única do tipo de loop.
-            controlador.triggerableAnim(nome, RawAnimation.begin().then(nome, Animation.LoopType.DEFAULT));
-        }
-        controladores.add(controlador);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return cache;
     }
 }

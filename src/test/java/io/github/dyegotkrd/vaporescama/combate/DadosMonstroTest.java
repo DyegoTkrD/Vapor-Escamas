@@ -1,0 +1,192 @@
+package io.github.dyegotkrd.vaporescama.combate;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DadosMonstroTest {
+    private static JsonObject json(String caminho) throws Exception {
+        var r = DadosMonstroTest.class.getResourceAsStream(caminho);
+        assertNotNull(r, caminho);
+        try (var leitor = new InputStreamReader(r, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(leitor).getAsJsonObject();
+        }
+    }
+
+    /**
+     * O servidor decide pelo registro; a animação só acompanha. Se um lado mudar sozinho, o golpe deixa de bater com o que
+     * se vê. Vale para toda criatura de {@code monstro/} (PLAN-0010), contra {@code animations/entity/<criatura>.animation.json}.
+     */
+    @Test
+    void duracaoDeCadaAnimacaoBateComORegistroDoAtaque() throws Exception {
+        var pasta = java.nio.file.Path.of(DadosMonstroTest.class.getResource("/data/vaporescama/monstro").toURI());
+        java.util.List<String> criaturas;
+        try (var arquivos = java.nio.file.Files.list(pasta)) {
+            criaturas = arquivos.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".json"))
+                    .map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+        }
+        assertEquals(new java.util.TreeSet<>(DadosMonstro.CRIATURAS.keySet()), new java.util.TreeSet<>(criaturas),
+                "toda criatura do código tem arquivo, e todo arquivo tem criatura");
+        for (String criatura : criaturas) {
+            DadosMonstro.Criatura c = DadosMonstro.ler(criatura, json("/data/vaporescama/monstro/" + criatura + ".json"));
+            JsonObject anims = json("/assets/vaporescama/animations/entity/" + criatura + ".animation.json").getAsJsonObject("animations");
+            assertFalse(c.ataques().isEmpty(), criatura);
+            for (RegistroAtaque a : c.ataques().values()) {
+                assertEquals(a.aviso(), ticks(anims, "telegraph." + a.nome()), criatura + ": telegraph." + a.nome());
+                assertEquals(a.golpe(), ticks(anims, "attack." + a.nome()), criatura + ": attack." + a.nome());
+                assertEquals(a.recuperacao(), ticks(anims, "recover." + a.nome()), criatura + ": recover." + a.nome());
+            }
+        }
+    }
+
+    /** PLAN-0010: número exclusivo da criatura faltando é erro com o campo na carga, e a carga mantém o anterior. */
+    @Test
+    void numeroExclusivoFaltandoEErroNaCarga() throws Exception {
+        JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+        j.remove("jato_sem_chifre");
+        recusa(j, "jato_sem_chifre");
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax");
+        DadosMonstro dados = new DadosMonstro();
+        dados.apply(java.util.Map.of(id, json("/data/vaporescama/monstro/caldrax.json")), null, null);
+        var bom = DadosMonstro.de("caldrax").orElseThrow();
+        dados.apply(java.util.Map.of(id, j), null, null); // não lança: loga e mantém
+        assertSame(bom, DadosMonstro.de("caldrax").orElseThrow());
+        DadosMonstro.limpar();
+    }
+
+    /** Arquivo de criatura que nenhuma classe lê é recusado (um erro de digitação no nome não vira criatura muda). */
+    @Test
+    void criaturaDesconhecidaERecusada() throws Exception {
+        var e = assertThrows(IllegalArgumentException.class,
+                () -> DadosMonstro.ler("caldrx", json("/data/vaporescama/monstro/caldrax.json")));
+        assertTrue(e.getMessage().contains("caldrx"), e.getMessage());
+    }
+
+    private static int ticks(JsonObject anims, String nome) {
+        if (!anims.has(nome)) {
+            return 0; // sem animação: duração zero (ex.: superaquecimento não tem recuperação própria)
+        }
+        return (int) Math.round(anims.getAsJsonObject(nome).get("animation_length").getAsDouble() * 20);
+    }
+
+    @Test
+    void campoFaltandoDizQualCampo() throws Exception {
+        JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+        j.remove("tombo_duracao");
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", j));
+        assertTrue(e.getMessage().contains("tombo_duracao"), e.getMessage());
+        JsonObject g = json("/data/vaporescama/monstro/caldrax.json");
+        g.remove("vida_recontagem");
+        var eg = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", g));
+        assertTrue(eg.getMessage().contains("vida_recontagem"), eg.getMessage());
+        JsonObject b = json("/data/vaporescama/monstro/caldrax.json");
+        b.remove("bussola_raio");
+        var eb = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", b));
+        assertTrue(eb.getMessage().contains("bussola_raio"), eb.getMessage());
+        JsonObject r = json("/data/vaporescama/monstro/caldrax.json");
+        r.remove("bussola_recarga");
+        var er = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", r));
+        assertTrue(er.getMessage().contains("bussola_recarga"), er.getMessage());
+    }
+
+    @Test
+    void formaDesconhecidaEEscolhaComAtaqueInexistenteSaoRecusadas() throws Exception {
+        JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+        j.getAsJsonObject("ataques").getAsJsonObject("cauda").getAsJsonObject("forma").addProperty("tipo", "estrela");
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", j)).getMessage().contains("cauda.forma"));
+        JsonObject k = json("/data/vaporescama/monstro/caldrax.json");
+        k.getAsJsonArray("escolha").get(0).getAsJsonObject().addProperty("ataque", "mordida");
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", k)).getMessage().contains("mordida"));
+    }
+
+    /** Revisão rodada 1: sem um ataque que a classe Java chama pelo nome, o tick quebraria; a carga recusa antes. */
+    @Test
+    void ataqueQueOCodigoUsaEObrigatorio() throws Exception {
+        JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+        j.getAsJsonObject("ataques").remove("superaquecimento");
+        DadosMonstro.Criatura c = DadosMonstro.ler("caldrax", j);
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("caldrax", c));
+        assertTrue(e.getMessage().contains("superaquecimento"), e.getMessage());
+        DadosMonstro.exigirDoCodigo("caldrax", DadosMonstro.ler("caldrax", json("/data/vaporescama/monstro/caldrax.json")));
+    }
+
+    private static void recusa(JsonObject j, String campo) {
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", j));
+        assertTrue(e.getMessage().startsWith("campo '" + campo + "'"), e.getMessage());
+    }
+
+    /** Cada recusa nova diz o caminho do campo (TASK-0007). */
+    @Test
+    void recusasNovasDizemOCaminho() throws Exception {
+        JsonObject a = json("/data/vaporescama/monstro/caldrax.json");
+        a.getAsJsonObject("partes").getAsJsonObject("cauda").remove("exige_lamina");
+        recusa(a, "partes.cauda.exige_lamina");
+        JsonObject b = json("/data/vaporescama/monstro/caldrax.json");
+        b.getAsJsonObject("ataques").getAsJsonObject("jato").remove("pesado");
+        recusa(b, "ataques.jato.pesado");
+        JsonObject c = json("/data/vaporescama/monstro/caldrax.json");
+        c.getAsJsonObject("ataques").getAsJsonObject("cauda").remove("janela");
+        recusa(c, "ataques.cauda.janela");
+        JsonObject d = json("/data/vaporescama/monstro/caldrax.json");
+        d.getAsJsonArray("escolha").get(2).getAsJsonObject().remove("ataque");
+        recusa(d, "escolha[2].ataque");
+        JsonObject e = json("/data/vaporescama/monstro/caldrax.json");
+        e.getAsJsonObject("ataques").getAsJsonObject("jato").getAsJsonObject("forma").remove("alcance");
+        recusa(e, "ataques.jato.forma.alcance");
+        JsonObject f = json("/data/vaporescama/monstro/caldrax.json");
+        f.addProperty("fracao_ricochete", 2);
+        recusa(f, "fracao_ricochete");
+        JsonObject g = json("/data/vaporescama/monstro/caldrax.json");
+        g.getAsJsonObject("ataques").getAsJsonObject("cauda").add("janela", JsonParser.parseString("[1, 9]"));
+        recusa(g, "ataques.cauda.janela");
+        JsonObject h = json("/data/vaporescama/monstro/caldrax.json");
+        h.addProperty("bussola_raio", DadosMonstro.BUSSOLA_RAIO_MAX + 1); // a busca gera células demais (PLAN-0014, rodada 1)
+        recusa(h, "bussola_raio");
+        JsonObject k = json("/data/vaporescama/monstro/caldrax.json");
+        k.addProperty("bussola_raio", DadosMonstro.BUSSOLA_RAIO_MAX);
+        assertEquals(DadosMonstro.BUSSOLA_RAIO_MAX, DadosMonstro.ler("caldrax", k).numero("bussola_raio"));
+    }
+
+    @Test
+    void cargaComErroMantemOAnteriorELimparZera() throws Exception {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax");
+        DadosMonstro dados = new DadosMonstro();
+        dados.apply(java.util.Map.of(id, json("/data/vaporescama/monstro/caldrax.json")), null, null);
+        var bom = DadosMonstro.de("caldrax").orElseThrow();
+        JsonObject quebrado = json("/data/vaporescama/monstro/caldrax.json");
+        quebrado.remove("vida");
+        dados.apply(java.util.Map.of(id, quebrado), null, null);
+        assertSame(bom, DadosMonstro.de("caldrax").orElseThrow(), "o erro devia manter o anterior");
+        DadosMonstro.limpar();
+        assertTrue(DadosMonstro.de("caldrax").isEmpty());
+        dados.apply(java.util.Map.of(id, json("/data/vaporescama/monstro/caldrax.json")), null, null);
+        dados.apply(java.util.Map.of(), null, null); // o arquivo sumiu num /reload: o chefão para de agir, como diz o log
+        assertTrue(DadosMonstro.de("caldrax").isEmpty(), "arquivo sumido devia levar o dado junto");
+    }
+
+    /** O erro "falta caldrax.json" sai desta lista: sem o arquivo, o Caldrax aparece; com ele, nada. */
+    @Test
+    void chefaoEsperadoSemArquivoEApontado() {
+        assertEquals(java.util.List.of("caldrax"), DadosMonstro.ausentes(java.util.Set.of()));
+        assertEquals(java.util.List.of(), DadosMonstro.ausentes(java.util.Set.of(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax"))));
+    }
+
+    /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */
+    @Test
+    void camposDoCovilSaoObrigatorios() throws Exception {
+        for (String campo : java.util.List.of("raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura", "glandula_primeira_morte")) {
+            JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+            j.remove(campo);
+            recusa(j, campo);
+        }
+        JsonObject f = json("/data/vaporescama/monstro/caldrax.json");
+        f.addProperty("fora_cura", 1.5);
+        recusa(f, "fora_cura");
+    }
+}

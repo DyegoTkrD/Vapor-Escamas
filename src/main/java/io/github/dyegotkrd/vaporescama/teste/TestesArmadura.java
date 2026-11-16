@@ -1,7 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
-import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
@@ -84,7 +84,7 @@ public final class TestesArmadura {
         c.mirar(0); // olha para +Z
         ServerPlayer p = jogador(a, 4.5, 7.5, false);
         a.runAfterDelay(70, () -> {
-            c.aplicarGolpe(c.ataqueEfetivo("jato"), DadosChefe.de(Caldrax.ID).orElseThrow());
+            c.aplicarGolpe(c.ataqueEfetivo("jato"), DadosMonstro.de(Caldrax.ID).orElseThrow());
             DamageSource ultimo = p.getLastDamageSource();
             a.assertTrue(ultimo != null && ultimo.is(Habilidades.VAPOR), "o jato não foi dano de vapor: " + (ultimo == null ? "nenhum" : ultimo.typeHolder()));
             a.assertTrue(ultimo.getEntity() == c, "o causador do vapor não é o Caldrax");
