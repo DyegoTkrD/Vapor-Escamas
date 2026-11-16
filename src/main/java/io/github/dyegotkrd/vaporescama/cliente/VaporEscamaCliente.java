@@ -21,6 +21,7 @@ public class VaporEscamaCliente {
                 e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
         modBus.addListener(EsquivaCliente::teclas);
         DiarioCliente.iniciar(modBus);
+        modBus.addListener(CamadaBroche::registrar);
         modBus.addListener(EsquivaCliente::camadas);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::camera);
