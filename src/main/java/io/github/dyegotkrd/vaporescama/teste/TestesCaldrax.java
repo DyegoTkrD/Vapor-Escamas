@@ -111,6 +111,34 @@ public final class TestesCaldrax {
         });
     }
 
+    /**
+     * PLAN-0014, rodada 1: nos últimos {@code cauda_travar_aviso} ticks do aviso a mira congela. O alvo que, depois da
+     * trava, vai para a frente da cabeça (a fresta) escapa; sem a trava, o Caldrax o seguiria e a varrida pegaria.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void varridaTravadaDeixaEscaparQuemSaiDoArco(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 7);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        RegistroAtaque cauda = d.ataques().get("cauda");
+        int trava = (int) d.numero("cauda_travar_aviso");
+        a.assertTrue(trava > 0 && trava < cauda.aviso(), "cauda_travar_aviso fora do aviso: o teste não prova nada");
+        a.runAfterDelay(70, () -> {
+            c.hurt(deJogador(a, p), 1); // o maior dano recente: é o alvo
+            c.invulnerableTime = 0;
+            c.setNoAi(false);
+            c.iniciar(cauda);
+        });
+        a.runAfterDelay(70 + cauda.aviso() - trava + 1, () -> {
+            float r = c.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD; // para onde a cabeça aponta, já travada
+            p.moveTo(c.getX() - net.minecraft.util.Mth.sin(r) * 3, p.getY(), c.getZ() + net.minecraft.util.Mth.cos(r) * 3);
+        });
+        a.runAfterDelay(70 + cauda.aviso() + cauda.golpe() + 2, () -> {
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "quem foi para a frente da cabeça depois da trava levou a varrida");
+            a.succeed();
+        });
+    }
+
     @GameTest(template = "piso_9x9")
     public static void golpeDeMobNaoQuebraChifre(GameTestHelper a) {
         Caldrax c = caldrax(a);
