@@ -156,6 +156,7 @@ final class DadosVapor {
             tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
 
+            tag(io.github.dyegotkrd.vaporescama.equipamento.TiersFerramenta.INCORRETO_ORICALCO).addTag(BlockTags.INCORRECT_FOR_IRON_TOOL);
             for (var m : Minerios.TODOS) {
                 Block pedra = m.pedra().get(), ardosia = m.ardosia().get();
                 tag(m.tagBloco()).add(pedra, ardosia);
@@ -184,6 +185,10 @@ final class DadosVapor {
             tag(ItemTags.SWORDS).add(Equipamentos.LAMINA.get());
             tag(Equipamento.MARTELOS).add(Items.MACE).add(Equipamentos.MARTELO.get());
             tag(ItemTags.WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
+            tag(ItemTags.PICKAXES).add(Equipamentos.PICARETA_DE_ORICALCO.get());
+            tag(ItemTags.AXES).add(Equipamentos.MACHADO_DE_ORICALCO.get());
+            tag(ItemTags.SHOVELS).add(Equipamentos.PA_DE_ORICALCO.get());
+            tag(ItemTags.HOES).add(Equipamentos.ENXADA_DE_ORICALCO.get());
             tag(ItemTags.DURABILITY_ENCHANTABLE).add(Equipamentos.MARTELO.get());
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
@@ -202,6 +207,15 @@ final class DadosVapor {
     private static final class Receitas extends RecipeProvider {
         Receitas(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros) {
             super(saida, registros);
+        }
+
+        /** Ferramenta na forma do jogo base: O é o lingote, S o graveto. */
+        private static void ferramenta(RecipeOutput saida, Item item, TagKey<Item> lingote, String... linhas) {
+            var r = ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, item);
+            for (String l : linhas) {
+                r.pattern(l);
+            }
+            r.define('O', lingote).define('S', Items.STICK).unlockedBy("tem_lingote", has(lingote)).save(saida);
         }
 
         @Override
@@ -245,6 +259,16 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MONTADORA.get()).pattern("TIT").pattern("ICI").pattern("III")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get()).define('C', Equipamentos.CHASSI.get())
                     .unlockedBy("tem_chassi", has(Equipamentos.CHASSI.get())).save(saida);
+            // PLAN-0009, Fase 5: partes e ferramentas de oricalco, sempre pela tag do lingote.
+            var oricalco = Minerios.ORICALCO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.CHASSI_DE_ORICALCO.get()).pattern(" O ").pattern("OTO").pattern(" O ")
+                    .define('O', oricalco).define('T', Maquinas.TUBO.get()).unlockedBy("tem_oricalco", has(oricalco)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.EMPUNHADURA_DE_ORICALCO.get()).pattern("O").pattern("S").pattern("O")
+                    .define('O', oricalco).define('S', Items.STICK).unlockedBy("tem_oricalco", has(oricalco)).save(saida);
+            ferramenta(saida, Equipamentos.PICARETA_DE_ORICALCO.get(), oricalco, "OOO", " S ", " S ");
+            ferramenta(saida, Equipamentos.MACHADO_DE_ORICALCO.get(), oricalco, "OO", "OS", " S");
+            ferramenta(saida, Equipamentos.PA_DE_ORICALCO.get(), oricalco, "O", "S", "S");
+            ferramenta(saida, Equipamentos.ENXADA_DE_ORICALCO.get(), oricalco, "OO", " S", " S");
             // Proposta: lingotes de oricalco, um tubo e uma bigorna.
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.AJUSTE.get()).pattern("OTO").pattern("OBO").pattern("OOO")
                     .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)

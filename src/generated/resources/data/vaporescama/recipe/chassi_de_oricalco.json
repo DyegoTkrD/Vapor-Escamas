@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": {
+      "tag": "c:ingots/orichalcum"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    " O ",
+    "OTO",
+    " O "
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:chassi_de_oricalco"
+  }
+}

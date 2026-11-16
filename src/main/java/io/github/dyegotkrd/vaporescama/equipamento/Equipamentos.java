@@ -34,6 +34,20 @@ public final class Equipamentos {
     public static final DeferredItem<ArmaMontada.Martelo> MARTELO = VaporEscama.ITENS.register("martelo",
             () -> new ArmaMontada.Martelo(ArmaMontada.propriedades()));
 
+    /** Partes de oricalco (PLAN-0009): mais durabilidade e velocidade que as de ferro e madeira. */
+    public static final DeferredItem<Item> CHASSI_DE_ORICALCO = VaporEscama.ITENS.registerSimpleItem("chassi_de_oricalco");
+    public static final DeferredItem<Item> EMPUNHADURA_DE_ORICALCO = VaporEscama.ITENS.registerSimpleItem("empunhadura_de_oricalco");
+
+    /** Ferramentas de oricalco (PLAN-0009): receita fixa da mesa, sobre {@link TiersFerramenta#ORICALCO}. */
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> PICARETA_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_pickaxe",
+            () -> new net.minecraft.world.item.PickaxeItem(TiersFerramenta.ORICALCO, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.AxeItem> MACHADO_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_axe",
+            () -> new net.minecraft.world.item.AxeItem(TiersFerramenta.ORICALCO, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.ShovelItem> PA_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_shovel",
+            () -> new net.minecraft.world.item.ShovelItem(TiersFerramenta.ORICALCO, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.HoeItem> ENXADA_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_hoe",
+            () -> new net.minecraft.world.item.HoeItem(TiersFerramenta.ORICALCO, new Item.Properties()));
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

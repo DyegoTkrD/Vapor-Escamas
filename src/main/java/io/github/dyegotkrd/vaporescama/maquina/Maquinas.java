@@ -113,6 +113,12 @@ public final class Maquinas {
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MARTELO.get());
                 saida.accept(VaporEscama.PONTA_DE_CAUDA.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI_DE_ORICALCO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.EMPUNHADURA_DE_ORICALCO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PICARETA_DE_ORICALCO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MACHADO_DE_ORICALCO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PA_DE_ORICALCO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.ENXADA_DE_ORICALCO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
                 io.github.dyegotkrd.vaporescama.mundo.Minerios.ITENS.getEntries().forEach(i -> saida.accept(i.get()));
             }).build());

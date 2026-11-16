@@ -102,12 +102,156 @@ def martelo():
     return img
 
 
+# Oricalco: a mesma rampa do minério (modelos/minerios.py).
+ORI = {"L": m.hexa("#F2CC7A"), "B": m.hexa("#D29A4A"), "S": m.hexa("#8E5A2C")}
+CORES = dict(ORI, M=MAD, m=MAD_S, C=COB, F=FER, f=FER_S)
+
+
+def grade(desenho):
+    """Ícone a partir de uma grade de letras (CORES); '.' é vazio. A grade fica encostada embaixo."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    y0 = 16 - len(desenho)
+    for dy, linha in enumerate(desenho):
+        for x, ch in enumerate(linha):
+            if ch != ".":
+                img.putpixel((x, y0 + dy), CORES[ch])
+    return img
+
+
+def chassi_oricalco():
+    """Chassi de oricalco: a armação em H do chassi de ferro, em oricalco, com o tubo de cobre no meio."""
+    return grade((
+        "..LLLLLLLLLLLL..",
+        "..LB........BL..",
+        "..LB........BL..",
+        "..LB........BL..",
+        "..LBCCCCCCCCBL..",
+        "..LBCCCCCCCCBL..",
+        "..LB........BL..",
+        "..LB........BL..",
+        "..LB........BL..",
+        "..SSSSSSSSSSSS..",
+    ))
+
+
+def empunhadura_oricalco():
+    """Empunhadura de oricalco: graveto na diagonal com duas cintas e o pomo de oricalco."""
+    return grade((
+        "...........Mm",
+        "..........Mm.",
+        ".........LB..",
+        "........MS...",
+        ".......Mm....",
+        "......Mm.....",
+        ".....LB......",
+        "....MS.......",
+        "...Mm........",
+        "..LB.........",
+        ".LBS.........",
+        "..S..........",
+    ))
+
+
+def picareta_oricalco():
+    """Picareta de oricalco: arco largo de oricalco sobre o cabo de madeira."""
+    return grade((
+        "....SLLLLLL.....",
+        "...SBBBBBBBL....",
+        "..SBS.....SBL...",
+        "..S.......MSBL..",
+        "..........Mm.BL.",
+        "..........MmSBL.",
+        ".........Mm.SB..",
+        "........Mm..S...",
+        ".......Mm.......",
+        "......Mm........",
+        ".....Mm.........",
+        "....Mm..........",
+        "...Mm...........",
+        "..Mm............",
+        ".Mm.............",
+        "Mm..............",
+    ))
+
+
+def machado_oricalco():
+    """Machado de oricalco: lâmina larga à esquerda do topo do cabo."""
+    return grade((
+        "......LLL.......",
+        ".....LBBBL......",
+        "....LBBBBBL..Mm.",
+        "....LBBBBBBMm...",
+        "....LBBBBBMm....",
+        ".....SBBSMm.....",
+        "......SSMm......",
+        ".......Mm.......",
+        "......Mm........",
+        ".....Mm.........",
+        "....Mm..........",
+        "...Mm...........",
+        "..Mm............",
+        ".Mm.............",
+        "Mm..............",
+        "................",
+    ))
+
+
+def pa_oricalco():
+    """Pá de oricalco: lâmina em gota na ponta do cabo."""
+    return grade((
+        "..........LLL...",
+        ".........LBBBL..",
+        ".........LBBBS..",
+        "..........SBS...",
+        "...........S....",
+        "..........Mm....",
+        ".........Mm.....",
+        "........Mm......",
+        ".......Mm.......",
+        "......Mm........",
+        ".....Mm.........",
+        "....Mm..........",
+        "...Mm...........",
+        "..Mm............",
+        ".Mm.............",
+        "Mm..............",
+    ))
+
+
+def enxada_oricalco():
+    """Enxada de oricalco: lâmina chata atravessada na ponta do cabo."""
+    return grade((
+        ".......LLLLL....",
+        "......SBBBBBS...",
+        "..........SS....",
+        "................",
+        "................",
+        "..........Mm....",
+        ".........Mm.....",
+        "........Mm......",
+        ".......Mm.......",
+        "......Mm........",
+        ".....Mm.........",
+        "....Mm..........",
+        "...Mm...........",
+        "..Mm............",
+        ".Mm.............",
+        "Mm..............",
+    ))
+
+
 def main(saida: Path):
     saida.mkdir(parents=True, exist_ok=True)
     chassi().save(saida / "chassi.png")
     lamina().save(saida / "lamina_de_chifre.png")
     lamina_montada().save(saida / "lamina.png")
     martelo().save(saida / "martelo.png")
+    chassi_oricalco().save(saida / "chassi_de_oricalco.png")
+    empunhadura_oricalco().save(saida / "empunhadura_de_oricalco.png")
+    picareta_oricalco().save(saida / "orichalcum_pickaxe.png")
+    machado_oricalco().save(saida / "orichalcum_axe.png")
+    pa_oricalco().save(saida / "orichalcum_shovel.png")
+    enxada_oricalco().save(saida / "orichalcum_hoe.png")
     print(f"equipamento: {saida}")
 
 

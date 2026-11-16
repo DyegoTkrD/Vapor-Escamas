@@ -32,6 +32,10 @@
     "minecraft:netherite_hoe": {"corte": 1},
     "vaporescama:lamina_de_chifre": {"corte": 2, "dano": 7, "velocidade_ataque": 1.6},
     "vaporescama:lamina": {"encaixes": 1},
-    "vaporescama:martelo": {"encaixes": 1}
+    "vaporescama:martelo": {"encaixes": 1},
+    "vaporescama:orichalcum_pickaxe": {"corte": 1, "dano": 4.5, "velocidade_ataque": 1.2},
+    "vaporescama:orichalcum_axe": {"corte": 2, "dano": 9, "velocidade_ataque": 1.0},
+    "vaporescama:orichalcum_shovel": {"corte": 1, "dano": 5, "velocidade_ataque": 1.0},
+    "vaporescama:orichalcum_hoe": {"corte": 1, "dano": 1, "velocidade_ataque": 3.5}
   }
 }

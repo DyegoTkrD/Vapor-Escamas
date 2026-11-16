@@ -271,4 +271,71 @@ public final class TestesEquipamento {
     private static java.util.Optional<ItemStack> resultado(GameTestHelper a, ItemStack equipamento, net.minecraft.world.item.Item material) {
         return TestesAjuste.bancada(a, equipamento.copy(), new ItemStack(material)).resultado();
     }
+
+    // ------------------------------------------------------------ PLAN-0009, Fase 5: /reload muda a durabilidade de arma já montada
+
+    private static final String LOTE_DURABILIDADE = "vaporescama_equipamento_reload_durabilidade";
+    private static final String PACOTE_DURABILIDADE = "vaporescama_teste_durabilidade";
+    private static final int DURABILIDADE_DO_PACOTE = 1234;
+
+    private static CompletableFuture<Void> recarregar(MinecraftServer s, String pacote, boolean comPacote) {
+        s.getPackRepository().reload();
+        List<String> ligados = new ArrayList<>(s.getPackRepository().getSelectedIds());
+        ligados.remove("file/" + pacote);
+        if (comPacote) {
+            ligados.add("file/" + pacote);
+        }
+        return s.reloadResources(ligados);
+    }
+
+    @AfterBatch(batch = LOTE_DURABILIDADE)
+    public static void depoisDurabilidade(ServerLevel nivel) {
+        Path p = nivel.getServer().getWorldPath(LevelResource.DATAPACK_DIR).resolve(PACOTE_DURABILIDADE);
+        apagar(p);
+        recarregar(nivel.getServer(), PACOTE_DURABILIDADE, false);
+    }
+
+    /**
+     * A montadora monta a lâmina com chassi de oricalco; depois um /reload com outra durabilidade do chassi muda a
+     * lâmina já montada (os números são lidos das partes a cada vez, nada é gravado na montagem).
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 800, batch = LOTE_DURABILIDADE)
+    public static void reloadMudaADurabilidadeDaArmaJaMontada(GameTestHelper a) {
+        var pos = new net.minecraft.core.BlockPos(0, 1, 0);
+        var m = TestesMontagem.montadora(a, pos, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI_DE_ORICALCO.get(), Items.STICK);
+        a.onEachTick(() -> {
+            var r = io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(pos));
+            r.adicionar(5 * r.volume() - r.vapor());
+        });
+        ItemStack[] lamina = {ItemStack.EMPTY};
+        int[] antes = {0};
+        CompletableFuture<?>[] recargaDur = {null};
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertFalse(m.itens().getStackInSlot(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.SAIDA).isEmpty(), "montando"))
+                .thenExecute(() -> {
+                    lamina[0] = m.itens().getStackInSlot(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.SAIDA).copy();
+                    antes[0] = lamina[0].getMaxDamage();
+                    a.assertTrue(antes[0] != DURABILIDADE_DO_PACOTE, "a durabilidade já era a do pacote");
+                    MinecraftServer s = a.getLevel().getServer();
+                    Path p = s.getWorldPath(LevelResource.DATAPACK_DIR).resolve(PACOTE_DURABILIDADE);
+                    apagar(p);
+                    try {
+                        Files.createDirectories(p.resolve("data/vaporescama/data_maps/item"));
+                        Files.writeString(p.resolve("pack.mcmeta"), "{\"pack\": {\"pack_format\": 48, \"description\": \"teste\"}}");
+                        // Chassi, chifre e graveto somam: o chassi do pacote leva a lâmina a DURABILIDADE_DO_PACOTE.
+                        int resto = antes[0] - io.github.dyegotkrd.vaporescama.equipamento.ParteArma.de(new ItemStack(Equipamentos.CHASSI_DE_ORICALCO.get()))
+                                .orElseThrow().durabilidade();
+                        Files.writeString(p.resolve("data/vaporescama/data_maps/item/parte_arma.json"),
+                                "{\"values\": {\"vaporescama:chassi_de_oricalco\": {\"parte\": \"chassi\", \"durabilidade\": "
+                                        + (DURABILIDADE_DO_PACOTE - resto) + "}}}");
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                    recargaDur[0] = recarregar(s, PACOTE_DURABILIDADE, true);
+                })
+                .thenWaitUntil(() -> a.assertTrue(recargaDur[0].isDone(), "recarga em andamento"))
+                .thenExecute(() -> a.assertValueEqual(lamina[0].getMaxDamage(), DURABILIDADE_DO_PACOTE,
+                        "durabilidade da lâmina já montada depois do /reload (antes " + antes[0] + ")"))
+                .thenSucceed();
+    }
 }

@@ -60,4 +60,17 @@ class ReceitasTest {
         assertFalse(pede(b, "vaporescama:glandula_de_pressao"), "a bancada pede a glândula");
         assertFalse(pede(b, "vaporescama:chifre_incandescente"), "a bancada pede o chifre");
     }
+
+    /** PLAN-0009, Fase 5: partes, ferramentas e a bancada de ajuste pedem oricalco pela tag, nunca pelo item. */
+    @Test
+    void oricalcoSemprePelaTag() throws Exception {
+        for (String r : new String[]{"chassi_de_oricalco", "empunhadura_de_oricalco", "orichalcum_pickaxe", "orichalcum_axe",
+                "orichalcum_shovel", "orichalcum_hoe", "bancada_ajuste"}) {
+            var chaves = receita(r).getAsJsonObject("key");
+            assertTrue(chaves.entrySet().stream().anyMatch(e -> e.getValue().isJsonObject()
+                    && "c:ingots/orichalcum".equals(e.getValue().getAsJsonObject().has("tag") ? e.getValue().getAsJsonObject().get("tag").getAsString() : null)),
+                    r + " não pede c:ingots/orichalcum");
+            assertFalse(chaves.toString().contains("vaporescama:orichalcum_ingot"), r + " pede o lingote pelo item");
+        }
+    }
 }

@@ -5,6 +5,8 @@
     "vaporescama:ponta_de_cauda": {"parte": "cabeca", "golpe": "martelo", "corte": 2, "dano": 8, "velocidade_ataque": 0.6,
                                    "durabilidade": 250, "habilidades": {"atordoar": {"fator": 1.5}}},
     "vaporescama:chassi": {"parte": "chassi", "dano": 1, "velocidade_ataque": 0.4, "durabilidade": 250},
-    "minecraft:stick": {"parte": "empunhadura", "velocidade_ataque": 0.2, "durabilidade": 50}
+    "minecraft:stick": {"parte": "empunhadura", "velocidade_ataque": 0.2, "durabilidade": 50},
+    "vaporescama:chassi_de_oricalco": {"parte": "chassi", "dano": 1, "velocidade_ataque": 0.6, "durabilidade": 450},
+    "vaporescama:empunhadura_de_oricalco": {"parte": "empunhadura", "velocidade_ataque": 0.3, "durabilidade": 150}
   }
 }

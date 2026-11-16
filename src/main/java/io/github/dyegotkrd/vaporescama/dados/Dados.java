@@ -42,6 +42,12 @@ public final class Dados {
             handheldItem(Equipamentos.LAMINA.get());
             handheldItem(Equipamentos.MARTELO.get());
             basicItem(VaporEscama.PONTA_DE_CAUDA.get());
+            basicItem(Equipamentos.CHASSI_DE_ORICALCO.get());
+            basicItem(Equipamentos.EMPUNHADURA_DE_ORICALCO.get());
+            handheldItem(Equipamentos.PICARETA_DE_ORICALCO.get());
+            handheldItem(Equipamentos.MACHADO_DE_ORICALCO.get());
+            handheldItem(Equipamentos.PA_DE_ORICALCO.get());
+            handheldItem(Equipamentos.ENXADA_DE_ORICALCO.get());
         }
 
         private void ovo(String nome) {
@@ -83,6 +89,12 @@ public final class Dados {
             add(Equipamentos.LAMINA.get(), "Lâmina");
             add(Equipamentos.MARTELO.get(), "Martelo");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Ponta de cauda");
+            add(Equipamentos.CHASSI_DE_ORICALCO.get(), "Chassi de oricalco");
+            add(Equipamentos.EMPUNHADURA_DE_ORICALCO.get(), "Empunhadura de oricalco");
+            add(Equipamentos.PICARETA_DE_ORICALCO.get(), "Picareta de oricalco");
+            add(Equipamentos.MACHADO_DE_ORICALCO.get(), "Machado de oricalco");
+            add(Equipamentos.PA_DE_ORICALCO.get(), "Pá de oricalco");
+            add(Equipamentos.ENXADA_DE_ORICALCO.get(), "Enxada de oricalco");
             add(Maquinas.MONTADORA.get(), "Montadora a vapor");
             add(Maquinas.AJUSTE.get(), "Bancada de ajuste");
             add("vaporescama.jei.ajuste", "Ajuste");
@@ -169,6 +181,12 @@ public final class Dados {
             add(Equipamentos.LAMINA.get(), "Blade");
             add(Equipamentos.MARTELO.get(), "Hammer");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Tail Tip");
+            add(Equipamentos.CHASSI_DE_ORICALCO.get(), "Orichalcum Chassis");
+            add(Equipamentos.EMPUNHADURA_DE_ORICALCO.get(), "Orichalcum Grip");
+            add(Equipamentos.PICARETA_DE_ORICALCO.get(), "Orichalcum Pickaxe");
+            add(Equipamentos.MACHADO_DE_ORICALCO.get(), "Orichalcum Axe");
+            add(Equipamentos.PA_DE_ORICALCO.get(), "Orichalcum Shovel");
+            add(Equipamentos.ENXADA_DE_ORICALCO.get(), "Orichalcum Hoe");
             add(Maquinas.MONTADORA.get(), "Steam Assembler");
             add(Maquinas.AJUSTE.get(), "Tuning Bench");
             add("vaporescama.jei.ajuste", "Tuning");

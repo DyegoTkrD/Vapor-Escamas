@@ -229,4 +229,44 @@ public final class TestesMontagem {
             a.assertTrue(saida.is(Equipamento.MARTELOS), "o martelo fora da tag martelos");
         });
     }
+
+    /** Chassi e empunhadura de oricalco dão mais durabilidade que os de ferro e madeira, na conta do data map. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void partesDeOricalcoDaoMaisDurabilidade(GameTestHelper a) {
+        var chifre = VaporEscama.CHIFRE_INCANDESCENTE.get();
+        int ferro = laminaMontada().getMaxDamage();
+        int chassi = montada(Equipamentos.LAMINA.get(), chifre, Equipamentos.CHASSI_DE_ORICALCO.get(), Items.STICK).getMaxDamage();
+        int tudo = montada(Equipamentos.LAMINA.get(), chifre, Equipamentos.CHASSI_DE_ORICALCO.get(), Equipamentos.EMPUNHADURA_DE_ORICALCO.get()).getMaxDamage();
+        a.assertTrue(ferro < chassi && chassi < tudo, "durabilidade ferro " + ferro + ", chassi de oricalco " + chassi + ", tudo de oricalco " + tudo);
+        int dur = ParteArma.de(new ItemStack(Equipamentos.CHASSI_DE_ORICALCO.get())).orElseThrow().durabilidade()
+                - ParteArma.de(new ItemStack(Equipamentos.CHASSI.get())).orElseThrow().durabilidade();
+        a.assertValueEqual(chassi - ferro, dur, "diferença do chassi");
+        a.succeed();
+    }
+
+    /** A picareta de oricalco colhe o adamantino (nível do ferro) e solta o bruto; o machado de oricalco corta a cauda. */
+    @GameTest(template = "piso_9x9")
+    public static void ferramentasDeOricalco(GameTestHelper a) {
+        var adamantino = io.github.dyegotkrd.vaporescama.mundo.Minerios.ADAMANTINO;
+        TestesMundo.soltaBrutoOuBloco(a, adamantino.pedra().get(), adamantino.bruto().get(), Equipamentos.PICARETA_DE_ORICALCO.get(), Items.STONE_PICKAXE);
+        a.assertTrue(new ItemStack(Equipamentos.PICARETA_DE_ORICALCO.get()).isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState()),
+                "a picareta de oricalco não colhe diamante");
+        a.assertFalse(new ItemStack(Equipamentos.PICARETA_DE_ORICALCO.get()).isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState()),
+                "a picareta de oricalco colhe obsidiana (nível do diamante)");
+        var c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.mirar(0);
+        c.ataqueEfetivo("investida");
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Equipamentos.MACHADO_DE_ORICALCO.get()));
+        var fonte = a.getLevel().damageSources().playerAttack(p);
+        for (int i = 0; i < 20 && !c.quebrada("cauda"); i++) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("cauda"), fonte, 100);
+        }
+        a.assertTrue(c.quebrada("cauda"), "o machado de oricalco não cortou a cauda");
+        a.assertValueEqual(Equipamento.corte(new ItemStack(Equipamentos.MACHADO_DE_ORICALCO.get())), 2, "corte do machado de oricalco");
+        a.succeed();
+    }
 }
