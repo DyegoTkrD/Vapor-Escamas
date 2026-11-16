@@ -118,6 +118,31 @@ public final class TestesMonstros {
         a.succeed();
     }
 
+    /**
+     * Decisão do Dyego (2026-11-16): o drop que vira peça ou reforço só cai com jogador matando; morto por lava, cacto ou
+     * armadilha (dano genérico aqui), o mob não solta nenhum. Com jogador, os testes {@code …Solta…} provam que solta.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void dropsDeEquipamentoSoComJogador(GameTestHelper a) {
+        record Caso(EntityType<? extends Monstro> tipo, Vec3 onde, List<Item> itens) {}
+        List<Caso> casos = List.of(
+                new Caso(Mobs.SOLDADO_AUTOMATO.get(), new Vec3(1.5, 1, 1.5), List.of(Mobs.ENGRENAGEM.get(), Mobs.PLACA_REBITADA.get())),
+                new Caso(Mobs.BESOURO_COURACADO.get(), new Vec3(7.5, 1, 1.5), List.of(Mobs.CARAPACA_DE_BESOURO.get())),
+                new Caso(Mobs.LAGARTO_DE_FULIGEM.get(), new Vec3(1.5, 1, 7.5), List.of(Mobs.GLANDULA_DE_OLEO.get())),
+                new Caso(Mobs.CAO_MECANICO.get(), new Vec3(7.5, 1, 7.5), List.of(Mobs.MOLA.get())),
+                new Caso(Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 1, 4.5), List.of(Mobs.MEMBRANA_DE_FOLE.get())));
+        for (Caso c : casos) {
+            Monstro m = mob(a, c.tipo(), c.onde());
+            Vec3 onde = m.position();
+            m.hurt(a.getLevel().damageSources().generic(), 1000);
+            a.assertTrue(m.isDeadOrDying(), "o golpe de 1000 não matou o " + m.id());
+            for (Item item : c.itens()) {
+                a.assertValueEqual(noChao(a, onde, item), 0, m.id() + " morto sem jogador soltou " + item);
+            }
+        }
+        a.succeed();
+    }
+
     /** Uma caixa fechada de pedra 3×3×3 (por dentro, um bloco de ar) em {@code canto}; com {@code luz}, uma pedra brilhante na parede. */
     static BlockPos caixaFechada(GameTestHelper a, BlockPos canto, boolean luz) {
         for (BlockPos p : BlockPos.betweenClosed(canto, canto.offset(2, 3, 2))) {
