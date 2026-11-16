@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:carapaca_de_besouro" },
+  "resultado": { "id": "minecraft:bone_meal", "count": 4 }
+}

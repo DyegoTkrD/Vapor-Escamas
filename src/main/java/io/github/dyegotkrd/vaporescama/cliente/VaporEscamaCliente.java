@@ -49,7 +49,16 @@ public class VaporEscamaCliente {
         event.registerEntityRenderer(VaporEscama.BONECO_TESTE.get(), ctx -> new GeoEntityRenderer<BonecoTeste>(ctx,
                 new DefaultedEntityGeoModel<>(VaporEscama.BONECO_TESTE.getId())));
         event.registerEntityRenderer(VaporEscama.CALDRAX.get(), RenderizadorCaldrax::new);
-        event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO.get(), ctx -> new RenderizadorMonstro<>(
-                ctx, io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO.getId(), java.util.List.of("caldeira"), 0.5f));
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO, java.util.List.of("caldeira"), 0.5f);
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.BESOURO_COURACADO, java.util.List.of("carapaca"), 0.6f);
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.LAGARTO_DE_FULIGEM, java.util.List.of(), 0.3f);
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.CAO_MECANICO, java.util.List.of(), 0.4f);
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.AVE_DE_FOLE, java.util.List.of(), 0.4f);
+    }
+
+    private static <T extends io.github.dyegotkrd.vaporescama.entidade.Monstro> void mob(EntityRenderersEvent.RegisterRenderers event,
+            net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<T>> tipo,
+            java.util.List<String> partes, float sombra) {
+        event.registerEntityRenderer(tipo.get(), ctx -> new RenderizadorMonstro<>(ctx, tipo.getId(), partes, sombra));
     }
 }

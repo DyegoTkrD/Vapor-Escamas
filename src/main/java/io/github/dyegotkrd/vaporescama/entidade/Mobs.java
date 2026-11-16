@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.entidade;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -36,9 +37,39 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_SOLDADO_AUTOMATO = VaporEscama.ITENS.register(SoldadoAutomato.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(SOLDADO_AUTOMATO, 0x3A3D42, 0xB5613C, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BesouroCouracado>> BESOURO_COURACADO = VaporEscama.ENTIDADES.register(
+            BesouroCouracado.ID, () -> EntityType.Builder.of(BesouroCouracado::new, MobCategory.MONSTER).sized(0.9f, 0.6f)
+                    .clientTrackingRange(8).build(BesouroCouracado.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_BESOURO_COURACADO = VaporEscama.ITENS.register(BesouroCouracado.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(BESOURO_COURACADO, 0x45412F, 0x7E7860, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<LagartoDeFuligem>> LAGARTO_DE_FULIGEM = VaporEscama.ENTIDADES.register(
+            LagartoDeFuligem.ID, () -> EntityType.Builder.of(LagartoDeFuligem::new, MobCategory.MONSTER).sized(0.6f, 0.4f)
+                    .fireImmune().clientTrackingRange(8).build(LagartoDeFuligem.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_LAGARTO_DE_FULIGEM = VaporEscama.ITENS.register(LagartoDeFuligem.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(LAGARTO_DE_FULIGEM, 0x332C29, 0xFF7A1A, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CaoMecanico>> CAO_MECANICO = VaporEscama.ENTIDADES.register(
+            CaoMecanico.ID, () -> EntityType.Builder.of(CaoMecanico::new, MobCategory.MONSTER).sized(0.7f, 0.85f)
+                    .clientTrackingRange(8).build(CaoMecanico.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_CAO_MECANICO = VaporEscama.ITENS.register(CaoMecanico.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(CAO_MECANICO, 0x3A3D42, 0xB8893A, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<AveDeFole>> AVE_DE_FOLE = VaporEscama.ENTIDADES.register(
+            AveDeFole.ID, () -> EntityType.Builder.of(AveDeFole::new, MobCategory.MONSTER).sized(0.8f, 0.7f)
+                    .clientTrackingRange(8).build(AveDeFole.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_AVE_DE_FOLE = VaporEscama.ITENS.register(AveDeFole.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(AVE_DE_FOLE, 0x6B4630, 0xB8893A, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
+    /** Besouro: reforço de armadura e triturador (farinha de osso). */
+    public static final DeferredItem<Item> CARAPACA_DE_BESOURO = VaporEscama.ITENS.registerSimpleItem("carapaca_de_besouro");
+    /** Lagarto: reforço (lubrifica, como o óleo de Caldrax) e combustível da caldeira. */
+    public static final DeferredItem<Item> GLANDULA_DE_OLEO = VaporEscama.ITENS.registerSimpleItem("glandula_de_oleo");
+    /** Cão: a mola vai à empunhadura (PLAN-0009, Fase 8); mola e mandíbula, ao triturador. */
+    public static final DeferredItem<Item> MOLA = VaporEscama.ITENS.registerSimpleItem("mola");
+    public static final DeferredItem<Item> MANDIBULA_MECANICA = VaporEscama.ITENS.registerSimpleItem("mandibula_mecanica");
+    /** Ave: reforço de armadura (fôlego) e triturador (couro). */
+    public static final DeferredItem<Item> MEMBRANA_DE_FOLE = VaporEscama.ITENS.registerSimpleItem("membrana_de_fole");
 
     public static void registrar(IEventBus modBus) {
         modBus.addListener(Mobs::atributos);
@@ -47,17 +78,31 @@ public final class Mobs {
     }
 
     private static void atributos(EntityAttributeCreationEvent event) {
-        event.put(SOLDADO_AUTOMATO.get(), SoldadoAutomato.atributos().build());
+        event.put(SOLDADO_AUTOMATO.get(), Mob.createMobAttributes().build());
+        event.put(BESOURO_COURACADO.get(), Mob.createMobAttributes().build());
+        event.put(LAGARTO_DE_FULIGEM.get(), Mob.createMobAttributes().build());
+        event.put(CAO_MECANICO.get(), Mob.createMobAttributes().build());
+        event.put(AVE_DE_FOLE.get(), AveDeFole.atributos().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
-        event.register(SOLDADO_AUTOMATO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Mobs::noEscuro, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        var chao = SpawnPlacementTypes.ON_GROUND;
+        var altura = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        var substitui = RegisterSpawnPlacementsEvent.Operation.REPLACE;
+        event.register(SOLDADO_AUTOMATO.get(), chao, altura, Mobs::noEscuro, substitui);
+        event.register(CAO_MECANICO.get(), chao, altura, Mobs::noEscuro, substitui);
+        event.register(BESOURO_COURACADO.get(), chao, altura, Mobs::besouro, substitui);
+        event.register(LAGARTO_DE_FULIGEM.get(), chao, altura, Mobs::lagarto, substitui);
+        event.register(AVE_DE_FOLE.get(), chao, altura, Mobs::ave, substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(OVO_SOLDADO_AUTOMATO);
+            event.accept(OVO_BESOURO_COURACADO);
+            event.accept(OVO_LAGARTO_DE_FULIGEM);
+            event.accept(OVO_CAO_MECANICO);
+            event.accept(OVO_AVE_DE_FOLE);
         }
     }
 
@@ -68,5 +113,35 @@ public final class Mobs {
     public static boolean noEscuro(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
         return nivel.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(nivel, pos, acaso)
                 && Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso);
+    }
+
+    /** Besouro: no escuro e abaixo de {@code altura_max_spawn} (caverna, perto dos minérios). Sem os dados, não nasce. */
+    public static boolean besouro(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        return abaixoDoLimite(pos.getY()) && noEscuro(tipo, nivel, motivo, pos, acaso);
+    }
+
+    public static boolean abaixoDoLimite(int y) {
+        return DadosMonstro.de(BesouroCouracado.ID).map(d -> y <= d.numero("altura_max_spawn")).orElse(false);
+    }
+
+    /** Lagarto: de dia ou de noite (resposta do Dyego à pergunta 4), com lava a até {@code raio_lava} blocos. */
+    public static boolean lagarto(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        return nivel.getDifficulty() != Difficulty.PEACEFUL && Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso)
+                && DadosMonstro.de(LagartoDeFuligem.ID).map(d -> lavaPerto(nivel, pos, (int) d.numero("raio_lava"))).orElse(false);
+    }
+
+    /** Lava a até {@code raio} blocos na horizontal e 2 na vertical (perto do chão onde nasce; a caixa toda seria cara). */
+    public static boolean lavaPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-raio, -2, -raio), pos.offset(raio, 2, raio))) {
+            if (nivel.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Ave: ao ar livre e no escuro (de noite). */
+    public static boolean ave(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        return nivel.canSeeSky(pos) && noEscuro(tipo, nivel, motivo, pos, acaso);
     }
 }

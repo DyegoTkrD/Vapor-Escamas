@@ -26,7 +26,11 @@ class AnimacoesTest {
     @Test
     void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
         java.util.Map<String, java.util.List<String>> mobs = java.util.Map.of(
-                io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS);
+                io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS,
+                io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS,
+                io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS,
+                io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.ID, io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.DISPARAVEIS,
+                io.github.dyegotkrd.vaporescama.entidade.AveDeFole.ID, io.github.dyegotkrd.vaporescama.entidade.AveDeFole.DISPARAVEIS);
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

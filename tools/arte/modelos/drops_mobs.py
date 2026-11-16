@@ -22,19 +22,18 @@ def _novo():
 
 
 def engrenagem():
-    """Engrenagem de latão com oito dentes e furo no meio; luz em cima à esquerda."""
+    """Engrenagem de latão com oito dentes quadrados e furo no meio; luz em cima à esquerda."""
     img = _novo()
+    dentes = {(7, 1), (8, 1), (7, 14), (8, 14), (1, 7), (1, 8), (14, 7), (14, 8),
+              (3, 3), (12, 3), (3, 12), (12, 12)}
     for y in range(16):
         for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            r = math.hypot(dx, dy)
-            ang = math.atan2(dy, dx)
-            dente = math.cos(8 * ang) > 0.3
-            if r <= 4.6 or (dente and r <= 6.9):
-                if r <= 1.6:
+            r = math.hypot(x - 7.5, y - 7.5)
+            if (2.2 < r <= 5.6) or (x, y) in dentes or (r <= 6.6 and ((x in (7, 8) or y in (7, 8)) or abs(abs(x - 7.5) - abs(y - 7.5)) < 1)):
+                if r <= 2.2:
                     continue  # furo do eixo
-                borda = r > (6.0 if dente and r > 4.6 else 3.8)
-                luz = dx + dy < -2
+                borda = r > 5.0
+                luz = (x - 7.5) + (y - 7.5) < -1
                 img.putpixel((x, y), LAT_S if borda and not luz else (LAT_L if luz else LAT))
     return img
 
@@ -55,7 +54,94 @@ def placa_rebitada():
     return img
 
 
-ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada}
+QUI_L, QUI, QUI_S = (m.hexa(c) for c in m.RAMPAS["carapaca"])
+COU_L, COU, COU_S = (m.hexa(c) for c in m.RAMPAS["couro"])
+COB_L, COB, COB_S = (m.hexa(c) for c in m.RAMPAS["cobre"])
+MORNO, QUENTE, INCAND = m.BRASA
+
+
+def carapaca_de_besouro():
+    """Meio casco oval, com a quilha clara no meio e um respiro de cobre."""
+    img = _novo()
+    for y in range(2, 14):
+        meia = int(6.5 * math.sin(math.pi * (y - 1) / 13))
+        for x in range(8 - meia, 8 + meia):
+            borda = x in (8 - meia, 8 + meia - 1) or y in (2, 13)
+            img.putpixel((x, y), FUL if borda else (QUI_L if x in (7, 8) else (QUI if x < 8 else QUI_S)))
+    img.putpixel((5, 9), COB_L)
+    img.putpixel((6, 10), COB_S)
+    return img
+
+
+def glandula_de_oleo():
+    """Bolsa escura e úmida com o brilho quente do óleo dentro."""
+    img = _novo()
+    for y in range(3, 14):
+        for x in range(3, 13):
+            if math.hypot(x - 7.5, (y - 8.5) * 1.1) <= 5:
+                borda = math.hypot(x - 7.5, (y - 8.5) * 1.1) > 4.1
+                img.putpixel((x, y), FUL if borda else m.hexa("#3A2A1E"))
+    for x, y in ((6, 7), (7, 7), (6, 8)):
+        img.putpixel((x, y), QUENTE)
+    img.putpixel((5, 6), INCAND)
+    for y in range(1, 3):
+        img.putpixel((8, y), m.hexa("#452C20"))  # cordão
+    return img
+
+
+ACO_L, ACO = m.hexa("#BDB8AC"), m.hexa("#8E8A82")
+
+
+def mola():
+    """Mola de ferro em diagonal: a hélice projetada, com a frente de cada espira clara e o fundo escuro."""
+    img = _novo()
+    pontos = {}
+    for i in range(2001):
+        t = i / 2000
+        fase = 2 * math.pi * 4.5 * t
+        cx, cy = 3 + 10 * t, 12.5 - 9 * t
+        frente = math.cos(fase) > 0
+        for g in (0, 1):  # arame de 2 px
+            x, y = int(round(cx + g + 0.67 * 3.4 * math.sin(fase))), int(round(cy + 0.74 * 3.4 * math.sin(fase)))
+            if 0 <= x < 16 and 0 <= y < 16 and (frente or (x, y) not in pontos):
+                pontos[(x, y)] = (ACO_L if g == 0 else ACO) if frente else FER
+    for (x, y), c in pontos.items():
+        img.putpixel((x, y), c)
+    return img
+
+
+def mandibula_mecanica():
+    """Mandíbula de latão em U, com dentes de ferro."""
+    img = _novo()
+    for y in range(4, 13):
+        for x in range(3, 13):
+            dentro = 5 <= x <= 10 and y <= 10
+            if dentro:
+                continue
+            img.putpixel((x, y), LAT_S if y == 12 or x in (3, 12) else (LAT_L if y == 4 else LAT))
+    for x in (5, 7, 9, 10):
+        img.putpixel((x, 10), m.hexa("#E8E4DA"))
+    img.putpixel((6, 9), m.hexa("#BDB8AC"))
+    img.putpixel((9, 9), m.hexa("#BDB8AC"))
+    return img
+
+
+def membrana_de_fole():
+    """Pedaço de couro pregueado do fole, com a borda costurada."""
+    img = _novo()
+    for y in range(3, 13):
+        for x in range(2, 14):
+            prega = (x - 2) % 3 == 2
+            borda = y in (3, 12) or x in (2, 13)
+            img.putpixel((x, y), COU_S if borda or prega else (COU_L if (x - 2) % 3 == 0 else COU))
+    for x in range(3, 13, 2):
+        img.putpixel((x, 4), LAT_L)
+    return img
+
+
+ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
+          "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
+          "membrana_de_fole": membrana_de_fole}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

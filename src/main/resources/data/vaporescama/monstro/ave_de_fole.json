@@ -1,0 +1,15 @@
+{
+  "vida": 14,
+  "velocidade": 0.5,
+  "pausa_entre_ataques": 30,
+  "xp": 5,
+  "ataques": {
+    "rajada": { "aviso": 20, "golpe": 6, "recuperacao": 16, "janela": [1, 5], "dano": 4, "pesado": false,
+                "forma": { "tipo": "caixa", "frente": 0, "cima": -2.5, "direita": 0, "meia_frente": 1.2, "meia_altura": 2, "meia_lado": 1.2 } }
+  },
+  "escolha": [
+    { "ataque": "rajada", "dist_min": 0, "dist_max": 1.5, "peso": 1 }
+  ],
+  "partes": {},
+  "altura_voo": 3
+}

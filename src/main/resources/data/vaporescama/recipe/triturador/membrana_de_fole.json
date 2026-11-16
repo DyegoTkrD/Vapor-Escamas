@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:membrana_de_fole" },
+  "resultado": { "id": "minecraft:leather", "count": 1 }
+}

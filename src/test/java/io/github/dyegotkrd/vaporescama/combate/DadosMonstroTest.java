@@ -59,6 +59,21 @@ class DadosMonstroTest {
         DadosMonstro.limpar();
     }
 
+    /**
+     * A base lê {@code escudo_desativado} no golpe pesado e {@code fracao_ricochete} no ricochete: o JSON que liga o caso
+     * sem declarar o número é recusado na carga, não no tick (PLAN-0010).
+     */
+    @Test
+    void numeroDoCasoLigadoEExigido() throws Exception {
+        JsonObject pesado = json("/data/vaporescama/monstro/lagarto_de_fuligem.json");
+        pesado.getAsJsonObject("ataques").getAsJsonObject("mordida").addProperty("pesado", true);
+        recusa("lagarto_de_fuligem", pesado, "escudo_desativado");
+        JsonObject duro = json("/data/vaporescama/monstro/lagarto_de_fuligem.json");
+        duro.getAsJsonObject("partes").add("couro", JsonParser.parseString("{\"vida\": 5, \"dureza\": 1, \"exige_lamina\": false, \"estagios\": 0}"));
+        recusa("lagarto_de_fuligem", duro, "fracao_ricochete");
+        DadosMonstro.ler("lagarto_de_fuligem", json("/data/vaporescama/monstro/lagarto_de_fuligem.json"));
+    }
+
     /** Arquivo de criatura que nenhuma classe lê é recusado (um erro de digitação no nome não vira criatura muda). */
     @Test
     void criaturaDesconhecidaERecusada() throws Exception {
@@ -116,7 +131,11 @@ class DadosMonstroTest {
     }
 
     private static void recusa(JsonObject j, String campo) {
-        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", j));
+        recusa("caldrax", j, campo);
+    }
+
+    private static void recusa(String criatura, JsonObject j, String campo) {
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler(criatura, j));
         assertTrue(e.getMessage().startsWith("campo '" + campo + "'"), e.getMessage());
     }
 

@@ -33,9 +33,14 @@ public final class Dados {
         protected void registerModels() {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
-            ovo(Mobs.OVO_SOLDADO_AUTOMATO.getId().getPath());
-            basicItem(Mobs.ENGRENAGEM.get());
-            basicItem(Mobs.PLACA_REBITADA.get());
+            for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
+                ovo(o.getId().getPath());
+            }
+            for (var d : java.util.List.of(Mobs.ENGRENAGEM, Mobs.PLACA_REBITADA, Mobs.CARAPACA_DE_BESOURO, Mobs.GLANDULA_DE_OLEO,
+                    Mobs.MOLA, Mobs.MANDIBULA_MECANICA, Mobs.MEMBRANA_DE_FOLE)) {
+                basicItem(d.get());
+            }
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
@@ -75,6 +80,19 @@ public final class Dados {
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
             add(Mobs.ENGRENAGEM.get(), "Engrenagem");
             add(Mobs.PLACA_REBITADA.get(), "Placa rebitada");
+            add(Mobs.BESOURO_COURACADO.get(), "Besouro couraçado");
+            add(Mobs.OVO_BESOURO_COURACADO.get(), "Ovo gerador de besouro couraçado");
+            add(Mobs.LAGARTO_DE_FULIGEM.get(), "Lagarto de fuligem");
+            add(Mobs.OVO_LAGARTO_DE_FULIGEM.get(), "Ovo gerador de lagarto de fuligem");
+            add(Mobs.CAO_MECANICO.get(), "Cão de caça mecânico");
+            add(Mobs.OVO_CAO_MECANICO.get(), "Ovo gerador de cão de caça mecânico");
+            add(Mobs.AVE_DE_FOLE.get(), "Ave de fole");
+            add(Mobs.OVO_AVE_DE_FOLE.get(), "Ovo gerador de ave de fole");
+            add(Mobs.CARAPACA_DE_BESOURO.get(), "Carapaça de besouro");
+            add(Mobs.GLANDULA_DE_OLEO.get(), "Glândula de óleo");
+            add(Mobs.MOLA.get(), "Mola");
+            add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
+            add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
@@ -182,6 +200,19 @@ public final class Dados {
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");
             add(Mobs.ENGRENAGEM.get(), "Gear");
             add(Mobs.PLACA_REBITADA.get(), "Riveted Plate");
+            add(Mobs.BESOURO_COURACADO.get(), "Armored Beetle");
+            add(Mobs.OVO_BESOURO_COURACADO.get(), "Armored Beetle Spawn Egg");
+            add(Mobs.LAGARTO_DE_FULIGEM.get(), "Soot Lizard");
+            add(Mobs.OVO_LAGARTO_DE_FULIGEM.get(), "Soot Lizard Spawn Egg");
+            add(Mobs.CAO_MECANICO.get(), "Mechanical Hound");
+            add(Mobs.OVO_CAO_MECANICO.get(), "Mechanical Hound Spawn Egg");
+            add(Mobs.AVE_DE_FOLE.get(), "Bellows Bird");
+            add(Mobs.OVO_AVE_DE_FOLE.get(), "Bellows Bird Spawn Egg");
+            add(Mobs.CARAPACA_DE_BESOURO.get(), "Beetle Carapace");
+            add(Mobs.GLANDULA_DE_OLEO.get(), "Oil Gland");
+            add(Mobs.MOLA.get(), "Spring");
+            add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
+            add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");

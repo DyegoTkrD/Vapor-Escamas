@@ -6,9 +6,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -31,11 +34,6 @@ public class SoldadoAutomato extends Monstro implements Enemy {
     public SoldadoAutomato(EntityType<? extends SoldadoAutomato> tipo, Level nivel) {
         super(tipo, nivel);
         definirPartes(caldeira);
-    }
-
-    /** Valores padrão do jogo; vida e velocidade de verdade vêm do JSON no primeiro tick. */
-    public static AttributeSupplier.Builder atributos() {
-        return Mob.createMobAttributes();
     }
 
     @Override
@@ -80,6 +78,43 @@ public class SoldadoAutomato extends Monstro implements Enemy {
         }
         return new RegistroAtaque(a.nome(), a.aviso(), a.golpe(), a.recuperacao(), a.janelaInicio(), a.janelaFim(), a.forma(),
                 a.dano() * d.numero("pistao_sem_caldeira"), a.pesado());
+    }
+
+    /**
+     * Nascido no mundo (spawn natural ou geração), vem com a matilha: com chance {@code chance_caes}, de {@code caes_min}
+     * a {@code caes_max} cães mecânicos em volta. Ovo e comando não trazem cães.
+     */
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor nivel, DifficultyInstance dificuldade, MobSpawnType motivo,
+                                        @Nullable SpawnGroupData grupo) {
+        SpawnGroupData r = super.finalizeSpawn(nivel, dificuldade, motivo, grupo);
+        if (motivo == MobSpawnType.NATURAL || motivo == MobSpawnType.CHUNK_GENERATION) {
+            DadosMonstro.de(ID).ifPresent(d -> trazerCaes(nivel, dificuldade, d));
+        }
+        return r;
+    }
+
+    /** Quantos cães, pelo JSON (público para os testes). */
+    public int caes(DadosMonstro.Criatura d, net.minecraft.util.RandomSource acaso) {
+        if (acaso.nextDouble() >= d.numero("chance_caes")) {
+            return 0;
+        }
+        int min = (int) d.numero("caes_min"), max = Math.max(min, (int) d.numero("caes_max"));
+        return min + acaso.nextInt(max - min + 1);
+    }
+
+    // shortcut: os cães nascem a até 1,5 bloco em volta, sem conferir parede; mudar para posição livre se aparecerem presos
+    private void trazerCaes(ServerLevelAccessor nivel, DifficultyInstance dificuldade, DadosMonstro.Criatura d) {
+        int n = caes(d, getRandom());
+        for (int i = 0; i < n; i++) {
+            CaoMecanico cao = Mobs.CAO_MECANICO.get().create(nivel.getLevel());
+            if (cao == null) {
+                continue;
+            }
+            cao.moveTo(getX() + (getRandom().nextDouble() - 0.5) * 3, getY(), getZ() + (getRandom().nextDouble() - 0.5) * 3, getYRot(), 0);
+            cao.finalizeSpawn(nivel, dificuldade, MobSpawnType.REINFORCEMENT, null);
+            nivel.addFreshEntityWithPassengers(cao);
+        }
     }
 
     /** A caldeira solta placas rebitadas na hora da quebra, como o chifre do Caldrax. */

@@ -7,6 +7,10 @@ import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
+import io.github.dyegotkrd.vaporescama.entidade.AveDeFole;
+import io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado;
+import io.github.dyegotkrd.vaporescama.entidade.CaoMecanico;
+import io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem;
 import io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -53,6 +57,11 @@ public final class TestesMonstros {
     }
 
     static <T extends Monstro> T mob(GameTestHelper a, EntityType<T> tipo, Vec3 onde) {
+        // Bloco que outro teste deixou no lugar sufoca o mob (o GameTest não limpa acima do piso).
+        BlockPos base = BlockPos.containing(onde);
+        for (BlockPos p : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
+            a.setBlock(p, Blocks.AIR);
+        }
         T m = a.spawn(tipo, onde);
         m.setNoAi(true); // o teste conduz a luta
         m.mirar(0);
@@ -92,7 +101,7 @@ public final class TestesMonstros {
     }
 
     static int noChao(GameTestHelper a, Vec3 perto, Item item) {
-        return a.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(perto, perto).inflate(6), e -> e.getItem().is(item))
+        return a.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(perto, perto).inflate(2.5), e -> e.getItem().is(item))
                 .stream().mapToInt(e -> e.getItem().getCount()).sum();
     }
 
@@ -103,7 +112,8 @@ public final class TestesMonstros {
         Vec3 onde = m.position();
         m.hurt(deJogador(a, p), 1000);
         a.assertTrue(m.isDeadOrDying(), "o golpe de 1000 não matou o " + m.id());
-        a.succeedWhen(() -> a.assertTrue(noChao(a, onde, item) >= 1, m.id() + " morto não soltou " + item));
+        a.assertTrue(noChao(a, onde, item) >= 1, m.id() + " morto não soltou " + item); // o drop nasce na morte, no mesmo tick
+        a.succeed();
     }
 
     /** Uma caixa fechada de pedra 3×3×3 (por dentro, um bloco de ar) em {@code canto}; com {@code luz}, uma pedra brilhante na parede. */
@@ -118,6 +128,16 @@ public final class TestesMonstros {
             a.setBlock(dentro.north(), Blocks.GLOWSTONE);
         }
         return a.absolutePos(dentro);
+    }
+
+    /**
+     * Desfaz a caixa de {@link #caixaFechada}: o GameTest não limpa o que o teste pôs acima do piso, e a pedra que sobra
+     * sufoca o mob do teste que usar o mesmo lugar depois (o besouro morria de "inWall").
+     */
+    static void desmontar(GameTestHelper a, BlockPos canto) {
+        for (BlockPos p : BlockPos.betweenClosed(canto, canto.offset(2, 3, 2))) {
+            a.setBlock(p, Blocks.AIR);
+        }
     }
 
     /** A regra de spawn aceitou alguma vez em {@code vezes} sorteios (a conta de luz do jogo base sorteia). */
@@ -233,7 +253,8 @@ public final class TestesMonstros {
         a.assertTrue(s.quebrada("caldeira"), "golpe de jogador com a vida da caldeira não a quebrou");
         a.assertValueEqual(s.estagio("caldeira"), Monstro.QUEBRADA, "estágio sincronizado da caldeira");
         a.assertValueEqual(s.ataqueEfetivo("pistao").dano(), pistao * d.numero("pistao_sem_caldeira"), "dano do pistão sem a caldeira");
-        a.succeedWhen(() -> a.assertTrue(noChao(a, s.position(), Mobs.PLACA_REBITADA.get()) >= 1, "a caldeira quebrou sem soltar a placa"));
+        a.assertTrue(noChao(a, s.position(), Mobs.PLACA_REBITADA.get()) >= 1, "a caldeira quebrou sem soltar a placa"); // no mesmo tick
+        a.succeed();
     }
 
     /** De frente, mirando o peito, o raio chega na caixa da caldeira antes da do corpo (relato do Caldrax: caixa que não se alcança). */
@@ -258,6 +279,8 @@ public final class TestesMonstros {
         a.runAfterDelay(20, () -> { // a luz se espalha em alguns ticks
             a.assertTrue(aceitaAlgumaVez(Mobs::noEscuro, Mobs.SOLDADO_AUTOMATO.get(), a.getLevel(), escuro, 32), "recusou o escuro");
             a.assertFalse(aceitaAlgumaVez(Mobs::noEscuro, Mobs.SOLDADO_AUTOMATO.get(), a.getLevel(), claro, 64), "aceitou luz 15");
+            desmontar(a, new BlockPos(0, 1, 0));
+            desmontar(a, new BlockPos(5, 1, 5));
             a.succeed();
         });
     }
@@ -266,6 +289,236 @@ public final class TestesMonstros {
     public static void spawnDoSoldadoRegistrado(GameTestHelper a) {
         spawnRegistrado(a, SoldadoAutomato.ID, Mobs.SOLDADO_AUTOMATO.get());
         a.succeed();
+    }
+
+    // ------------------------------------------------------------ besouro couraçado
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void besouroMordidaNaFrente(GameTestHelper a) {
+        naForma(a, mob(a, Mobs.BESOURO_COURACADO.get()), "mordida", new Vec3(4.5, 1, 5.8), new Vec3(4.5, 1, 3.2));
+    }
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void besouroInvestidaNaLinha(GameTestHelper a) {
+        naForma(a, mob(a, Mobs.BESOURO_COURACADO.get()), "investida", new Vec3(4.5, 1, 6.3), new Vec3(6.3, 1, 6.3));
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void besouroSoltaCarapaca(GameTestHelper a) {
+        soltaNaMorte(a, Mobs.BESOURO_COURACADO.get(), Mobs.CARAPACA_DE_BESOURO.get());
+    }
+
+    /**
+     * Ensina o ricochete (plano): espada de madeira (corte 0) na carapaça (dureza 1) ricocheteia: a carapaça não perde
+     * vida e o corpo leva só {@code fracao_ricochete}. A de pedra (corte 1) corta, e quebrar solta a carapaça.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void espadaDeMadeiraRicocheteiaNaCarapaca(GameTestHelper a) {
+        BesouroCouracado b = mob(a, Mobs.BESOURO_COURACADO.get());
+        var d = dados(BesouroCouracado.ID);
+        double vidaParte = d.partes().get("carapaca").vida();
+        a.assertTrue(d.partes().get("carapaca").dureza() >= 1, "dureza da carapaça abaixo de 1: o teste não prova nada");
+        ServerPlayer p = jogador(a, 4.5, 1, 6.5);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WOODEN_SWORD));
+        float vida = b.getHealth();
+        b.hurtParte(b.parteEntidade("carapaca"), deJogador(a, p), 10);
+        a.assertValueEqual(b.parte("carapaca").vida(), vidaParte, "vida da carapaça depois da espada de madeira");
+        a.assertValueEqual(b.getHealth(), (float) (vida - 10 * d.numero("fracao_ricochete")), "vida do corpo depois do ricochete");
+        b.invulnerableTime = 0;
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_SWORD));
+        b.hurtParte(b.parteEntidade("carapaca"), deJogador(a, p), (float) vidaParte);
+        a.assertTrue(b.quebrada("carapaca"), "a espada de pedra com a vida da carapaça não a quebrou");
+        a.assertTrue(b.isAlive(), "o besouro morreu: o drop da morte esconderia o da quebra");
+        a.assertTrue(noChao(a, b.position(), Mobs.CARAPACA_DE_BESOURO.get()) >= 1, "a carapaça quebrou sem cair"); // no mesmo tick
+        a.succeed();
+    }
+
+    /** De frente, na altura do corpo, o golpe pega a cabeça (o corpo); de cima, a carapaça. */
+    @GameTest(template = "piso_9x9")
+    public static void carapacaCobreODorsoENaoACabeca(GameTestHelper a) {
+        BesouroCouracado b = mob(a, Mobs.BESOURO_COURACADO.get());
+        AABB carapaca = b.parteEntidade("carapaca").getBoundingBox(), corpo = b.getBoundingBox();
+        Vec3 centro = b.position().add(0, 0.3, 0);
+        Vec3 frente = b.position().add(0, 0.5, 1.5), cima = b.position().add(0, 2, 0);
+        a.assertTrue(primeiro(corpo, carapaca, frente, centro), "de frente, o golpe pega a carapaça antes da cabeça");
+        a.assertFalse(primeiro(corpo, carapaca, cima, centro), "de cima, o golpe pega o corpo antes da carapaça");
+        a.succeed();
+    }
+
+    /** O raio de {@code olho} a {@code alvo} toca {@code a} antes de {@code b}. */
+    static boolean primeiro(AABB a, AABB b, Vec3 olho, Vec3 alvo) {
+        double da = a.clip(olho, alvo).map(h -> h.distanceToSqr(olho)).orElse(Double.MAX_VALUE);
+        double db = b.clip(olho, alvo).map(h -> h.distanceToSqr(olho)).orElse(Double.MAX_VALUE);
+        return da < db;
+    }
+
+    /** No escuro e abaixo de {@code altura_max_spawn}; com luz, não; acima do limite, não. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void besouroNasceNoEscuroAbaixoDoLimite(GameTestHelper a) {
+        BlockPos escuro = caixaFechada(a, new BlockPos(0, 1, 0), false), claro = caixaFechada(a, new BlockPos(5, 1, 5), true);
+        int limite = (int) dados(BesouroCouracado.ID).numero("altura_max_spawn");
+        a.assertTrue(escuro.getY() <= limite, "o molde do teste está acima de altura_max_spawn: o teste não prova o escuro");
+        a.runAfterDelay(20, () -> {
+            a.assertTrue(aceitaAlgumaVez(Mobs::besouro, Mobs.BESOURO_COURACADO.get(), a.getLevel(), escuro, 32), "recusou o escuro abaixo do limite");
+            a.assertFalse(aceitaAlgumaVez(Mobs::besouro, Mobs.BESOURO_COURACADO.get(), a.getLevel(), claro, 64), "aceitou a luz");
+            a.assertTrue(Mobs.abaixoDoLimite(limite), "recusou a altura do limite");
+            a.assertFalse(Mobs.abaixoDoLimite(limite + 1), "aceitou acima do limite");
+            desmontar(a, new BlockPos(0, 1, 0));
+            desmontar(a, new BlockPos(5, 1, 5));
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void spawnDoBesouroRegistrado(GameTestHelper a) {
+        spawnRegistrado(a, BesouroCouracado.ID, Mobs.BESOURO_COURACADO.get());
+        trituradorMoi(a, Mobs.CARAPACA_DE_BESOURO.get(), net.minecraft.world.item.Items.BONE_MEAL);
+        a.succeed();
+    }
+
+    // ------------------------------------------------------------ lagarto de fuligem
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void lagartoMordidaNaFrente(GameTestHelper a) {
+        naForma(a, mob(a, Mobs.LAGARTO_DE_FULIGEM.get()), "mordida", new Vec3(4.5, 1, 5.7), new Vec3(4.5, 1, 3.3));
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void lagartoSoltaGlandula(GameTestHelper a) {
+        soltaNaMorte(a, Mobs.LAGARTO_DE_FULIGEM.get(), Mobs.GLANDULA_DE_OLEO.get());
+    }
+
+    /** Nasce de dia, ao ar livre, mas só com lava a até {@code raio_lava} blocos. */
+    @GameTest(template = "piso_9x9")
+    public static void lagartoSoNascePertoDeLava(GameTestHelper a) {
+        a.setBlock(new BlockPos(1, 0, 1), Blocks.STONE); // chão onde mob nasce (o piso do molde não serve)
+        BlockPos pos = a.absolutePos(new BlockPos(1, 1, 1));
+        int raio = (int) dados(LagartoDeFuligem.ID).numero("raio_lava");
+        a.assertTrue(raio >= 6, "raio_lava abaixo de 6: a lava do teste fica fora");
+        a.assertFalse(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "nasceu sem lava perto");
+        a.setBlock(new BlockPos(7, 1, 7), Blocks.LAVA);
+        a.assertTrue(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "não nasceu com lava a 6 blocos");
+        a.setBlock(new BlockPos(7, 1, 7), Blocks.AIR);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void spawnDoLagartoRegistradoEGlandulaQueima(GameTestHelper a) {
+        spawnRegistrado(a, LagartoDeFuligem.ID, Mobs.LAGARTO_DE_FULIGEM.get());
+        a.assertTrue(new net.minecraft.world.item.ItemStack(Mobs.GLANDULA_DE_OLEO.get()).getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING) > 0,
+                "a glândula de óleo não queima na caldeira");
+        a.succeed();
+    }
+
+    // ------------------------------------------------------------ cão de caça mecânico
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void caoMordidaNaFrente(GameTestHelper a) {
+        naForma(a, mob(a, Mobs.CAO_MECANICO.get()), "mordida", new Vec3(4.5, 1, 5.9), new Vec3(4.5, 1, 3.1));
+    }
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void caoBoteNaLinha(GameTestHelper a) {
+        naForma(a, mob(a, Mobs.CAO_MECANICO.get()), "bote", new Vec3(4.5, 1, 7.0), new Vec3(6.0, 1, 7.0));
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void caoSoltaMola(GameTestHelper a) {
+        soltaNaMorte(a, Mobs.CAO_MECANICO.get(), Mobs.MOLA.get());
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void dropsDoCaoNoTriturador(GameTestHelper a) {
+        trituradorMoi(a, Mobs.MOLA.get(), net.minecraft.world.item.Items.IRON_NUGGET);
+        trituradorMoi(a, Mobs.MANDIBULA_MECANICA.get(), net.minecraft.world.item.Items.IRON_NUGGET);
+        a.succeed();
+    }
+
+    private static final String LOTE_CAES = "vaporescama_monstro_caes";
+
+    @BeforeBatch(batch = LOTE_CAES)
+    public static void antesCaes(ServerLevel n) {
+        recarregar(n, j -> {
+            JsonObject s = j.get(SoldadoAutomato.ID);
+            s.addProperty("chance_caes", 1);
+            s.addProperty("caes_min", 2);
+            s.addProperty("caes_max", 3);
+        });
+    }
+
+    @AfterBatch(batch = LOTE_CAES)
+    public static void depoisCaes(ServerLevel n) {
+        recarregar(n, j -> {});
+    }
+
+    /** Com {@code chance_caes} 1, o soldado nascido no mundo vem com 2 a 3 cães em volta; o do ovo, sem nenhum. */
+    @GameTest(template = "piso_9x9", batch = LOTE_CAES)
+    public static void soldadoNasceComCaes(GameTestHelper a) {
+        var nivel = a.getLevel();
+        SoldadoAutomato natural = soldadoNascido(a, new Vec3(2.5, 1, 2.5), MobSpawnType.NATURAL);
+        int caes = nivel.getEntitiesOfClass(CaoMecanico.class, natural.getBoundingBox().inflate(3)).size();
+        a.assertTrue(caes >= 2 && caes <= 3, "o soldado natural veio com " + caes + " cães (esperado 2 a 3)");
+        SoldadoAutomato ovo = soldadoNascido(a, new Vec3(7.5, 1, 7.5), MobSpawnType.SPAWN_EGG);
+        a.assertValueEqual(nivel.getEntitiesOfClass(CaoMecanico.class, ovo.getBoundingBox().inflate(1.5)).size(), 0, "cães do soldado do ovo");
+        // Nascidos com IA: tirar do mundo, senão andam e atacam os jogadores simulados dos outros testes.
+        nivel.getEntitiesOfClass(Monstro.class, natural.getBoundingBox().inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+        a.succeed();
+    }
+
+    static SoldadoAutomato soldadoNascido(GameTestHelper a, Vec3 onde, MobSpawnType motivo) {
+        var nivel = a.getLevel();
+        SoldadoAutomato s = Mobs.SOLDADO_AUTOMATO.get().create(nivel);
+        Vec3 pos = a.absoluteVec(onde);
+        s.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        s.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(s.blockPosition()), motivo, null);
+        nivel.addFreshEntityWithPassengers(s);
+        return s;
+    }
+
+    // ------------------------------------------------------------ ave de fole
+
+    /** A rajada sopra para baixo: pega quem está embaixo da ave e não quem está ao lado; o dano é de vapor. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void aveRajadaPegaQuemEstaEmbaixo(GameTestHelper a) {
+        AveDeFole ave = mob(a, Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 4, 4.5));
+        ave.setNoGravity(true);
+        ServerPlayer embaixo = jogador(a, 4.5, 1, 4.5), lado = jogador(a, 6.5, 1, 4.5);
+        a.runAfterDelay(70, () -> {
+            ave.aplicarGolpe(ave.ataqueEfetivo("rajada"), dados(AveDeFole.ID));
+            a.assertTrue(embaixo.getHealth() < embaixo.getMaxHealth(), "quem estava embaixo não levou a rajada");
+            a.assertTrue(embaixo.getLastDamageSource() != null
+                    && embaixo.getLastDamageSource().is(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.VAPOR), "a rajada não é dano de vapor");
+            a.assertTrue(lado.getHealth() == lado.getMaxHealth(), "quem estava ao lado levou a rajada");
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void aveSoltaMembrana(GameTestHelper a) {
+        soltaNaMorte(a, Mobs.AVE_DE_FOLE.get(), Mobs.MEMBRANA_DE_FOLE.get());
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void spawnDaAveRegistrado(GameTestHelper a) {
+        spawnRegistrado(a, AveDeFole.ID, Mobs.AVE_DE_FOLE.get());
+        trituradorMoi(a, Mobs.MEMBRANA_DE_FOLE.get(), net.minecraft.world.item.Items.LEATHER);
+        a.succeed();
+    }
+
+    /**
+     * A ave só nasce vendo o céu: no escuro sob teto, onde o soldado nasce, ela não. O caso "ao ar livre, de noite, sim"
+     * não se prova aqui: o GameTest cerca cada teste e nenhuma posição vê o céu (luz do céu 0); fica para mundo novo.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void aveNaoNasceSemCeu(GameTestHelper a) {
+        BlockPos teto = caixaFechada(a, new BlockPos(0, 1, 0), false);
+        a.runAfterDelay(20, () -> {
+            var tipo = Mobs.AVE_DE_FOLE.get();
+            a.assertTrue(aceitaAlgumaVez(Mobs::noEscuro, tipo, a.getLevel(), teto, 32), "o escuro sob teto foi recusado: o teste não prova o céu");
+            a.assertFalse(aceitaAlgumaVez(Mobs::ave, tipo, a.getLevel(), teto, 64), "a ave nasceu sob teto");
+            desmontar(a, new BlockPos(0, 1, 0));
+            a.succeed();
+        });
     }
 
     // ------------------------------------------------------------ dificuldade pacífica
@@ -291,6 +544,7 @@ public final class TestesMonstros {
         a.runAfterDelay(20, () -> {
             a.assertFalse(aceitaAlgumaVez(Mobs::noEscuro, Mobs.SOLDADO_AUTOMATO.get(), a.getLevel(), escuro, 32), "nasceu no pacífico");
             a.assertTrue(a.spawn(Mobs.SOLDADO_AUTOMATO.get(), new Vec3(6.5, 1, 6.5)).shouldDespawnInPeaceful(), "o soldado não some no pacífico");
+            desmontar(a, new BlockPos(0, 1, 0));
             a.succeed();
         });
     }

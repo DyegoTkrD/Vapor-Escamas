@@ -1,0 +1,394 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ave_de_fole",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2.5,
+        "visible_bounds_height": 1,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "raiz",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "corpo",
+          "pivot": [
+            0,
+            7,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                5,
+                -4
+              ],
+              "size": [
+                6,
+                5,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                7,
+                -3
+              ],
+              "size": [
+                7,
+                1,
+                6
+              ],
+              "uv": [
+                0,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bocal",
+          "pivot": [
+            0,
+            5,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                3,
+                -1
+              ],
+              "size": [
+                2,
+                2,
+                2
+              ],
+              "uv": [
+                48,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "brasa",
+          "pivot": [
+            0,
+            3,
+            0
+          ],
+          "parent": "bocal",
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                2,
+                -0.5
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                56,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cabeca",
+          "pivot": [
+            0,
+            9,
+            -4
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                8,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                4
+              ],
+              "uv": [
+                28,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                8.5,
+                -11
+              ],
+              "size": [
+                2,
+                2,
+                3
+              ],
+              "uv": [
+                44,
+                20
+              ]
+            },
+            {
+              "origin": [
+                -2.5,
+                10,
+                -7
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                60,
+                27
+              ]
+            },
+            {
+              "origin": [
+                1.5,
+                10,
+                -7
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cauda",
+          "pivot": [
+            0,
+            8,
+            4
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                8,
+                4
+              ],
+              "size": [
+                4,
+                1,
+                5
+              ],
+              "uv": [
+                26,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asa_esq",
+          "pivot": [
+            3,
+            9,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                3,
+                8.5,
+                -3
+              ],
+              "size": [
+                7,
+                1,
+                6
+              ],
+              "uv": [
+                26,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asa_dir",
+          "pivot": [
+            -3,
+            9,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                8.5,
+                -3
+              ],
+              "size": [
+                7,
+                1,
+                6
+              ],
+              "uv": [
+                0,
+                20
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "asa_ponta_esq",
+          "pivot": [
+            10,
+            9,
+            0
+          ],
+          "parent": "asa_esq",
+          "cubes": [
+            {
+              "origin": [
+                10,
+                8.5,
+                -2
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                0,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asa_ponta_dir",
+          "pivot": [
+            -10,
+            9,
+            0
+          ],
+          "parent": "asa_dir",
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                8.5,
+                -2
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                20,
+                27
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "perna_esq",
+          "pivot": [
+            1.5,
+            5,
+            1
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                1,
+                1,
+                0.5
+              ],
+              "size": [
+                1,
+                4,
+                1
+              ],
+              "uv": [
+                40,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "perna_dir",
+          "pivot": [
+            -1.5,
+            5,
+            1
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                1,
+                0.5
+              ],
+              "size": [
+                1,
+                4,
+                1
+              ],
+              "uv": [
+                44,
+                27
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

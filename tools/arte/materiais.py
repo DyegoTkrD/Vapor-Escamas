@@ -34,6 +34,10 @@ RAMPAS = {
     "ardosia": ("#67666A", "#4F4F53", "#34343B"),
     # Adamantino (PLAN-0009, armadura): a rampa do minério do PLAN-0008, cinza-azulado.
     "adamantino": ("#9AAAC2", "#64748E", "#3A4558"),
+    # Mobs do Overworld tier 1 (PLAN-0010): terrosos pouco saturados, como pede o Estilo Visual para criaturas.
+    "quitina": ("#5E5A48", "#45412F", "#2E2B26"),      # besouro: corpo
+    "carapaca": ("#7E7860", "#5E5A48", "#45412F"),     # besouro: carapaça, a parte, um tom acima do corpo
+    "lagarto": ("#4A403A", "#332C29", "#221D1E"),      # lagarto de fuligem
 }
 FULIGEM = hexa("#1C1A19")
 BRASA = (hexa("#C23A0E"), hexa("#FF7A1A"), hexa("#FFD27A"))
@@ -149,8 +153,10 @@ def face(material: str, w: int, h: int, *chave: str) -> Grade:
     rng = semente(material, *chave)
     if material in ("latao", "cobre", "ferro", "adamantino"):
         return _chapa(material, w, h, rng, rebites=True)
-    if material == "escama":
-        return _escama("escama", w, h, rng)
+    if material in ("escama", "quitina", "lagarto"):
+        return _escama(material, w, h, rng)
+    if material == "carapaca":
+        return _chapa("carapaca", w, h, rng, rebites=False)
     if material == "ventre":
         return _ventre(w, h)
     if material == "couro":
@@ -173,4 +179,4 @@ def face(material: str, w: int, h: int, *chave: str) -> Grade:
     raise KeyError(f"material desconhecido: {material}")
 
 
-MATERIAIS = ("latao", "cobre", "ferro", "adamantino", "escama", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem", "pedra", "ardosia")
+MATERIAIS = ("latao", "cobre", "ferro", "adamantino", "escama", "quitina", "carapaca", "lagarto", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem", "pedra", "ardosia")

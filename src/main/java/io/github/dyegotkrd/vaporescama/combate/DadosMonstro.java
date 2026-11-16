@@ -46,10 +46,18 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("investida", "jato", "cauda", "superaquecimento"),
                     List.of("chifre", "cauda")),
             "soldado_automato", new Declaracao(
-                    List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira"),
-                    List.of("pistao_sem_caldeira"),
+                    List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
+                    List.of("pistao_sem_caldeira", "chance_caes"),
                     List.of("estocada", "pistao"),
-                    List.of("caldeira")));
+                    List.of("caldeira")),
+            "besouro_couracado", new Declaracao(
+                    List.of("xp", "fracao_ricochete", "altura_max_spawn", "carapacas_quebra"),
+                    List.of("fracao_ricochete"),
+                    List.of("investida", "mordida"),
+                    List.of("carapaca")),
+            "lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava"), List.of(), List.of("mordida"), List.of()),
+            "cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of()),
+            "ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of()));
     /** Teto de {@code bussola_raio}: custo da busca no servidor, não balanceamento (PLAN-0014, rodada 1). */
     static final double BUSSOLA_RAIO_MAX = 3200;
 

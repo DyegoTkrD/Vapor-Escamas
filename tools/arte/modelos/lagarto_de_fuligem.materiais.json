@@ -1,0 +1,10 @@
+{
+  "padrao": "lagarto",
+  "ossos": {
+    "corpo#1": "fuligem",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "cabeca#3": "brasa",
+    "corpo.down": "ventre"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "padrao": "couro",
+  "ossos": {
+    "corpo#1": "latao",
+    "bocal": "latao",
+    "brasa": "brasa",
+    "cabeca": "latao",
+    "cabeca#1": "cobre",
+    "cabeca#2": "olho",
+    "cabeca#3": "olho",
+    "cauda": "latao",
+    "perna_esq": "ferro",
+    "perna_dir": "ferro"
+  }
+}

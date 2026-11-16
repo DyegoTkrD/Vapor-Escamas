@@ -236,22 +236,27 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         getLookControl().setLookAt(alvo, 30f, 30f);
         if (pausa > 0) {
             pausa--;
-            perseguir(alvo);
+            perseguir(alvo, d);
             return;
         }
-        String escolhido = Regras.escolher(d.escolha(), distanceTo(alvo), List.copyOf(ultimos), acaso);
+        String escolhido = Regras.escolher(d.escolha(), distanciaDeEscolha(alvo), List.copyOf(ultimos), acaso);
         if (escolhido == null) {
-            perseguir(alvo);
+            perseguir(alvo, d);
         } else {
             iniciar(d.ataques().get(escolhido));
         }
     }
 
     /** Caminho novo a cada 10 ticks ou quando o anterior acaba: busca de caminho por tick, com vários mobs, pesa no servidor. */
-    protected void perseguir(Player alvo) {
+    protected void perseguir(Player alvo, DadosMonstro.Criatura d) {
         if (getNavigation().isDone() || tickCount % 10 == 0) {
             getNavigation().moveTo(alvo, 1.0);
         }
+    }
+
+    /** A distância que a tabela de escolha lê (a ave, que ataca de cima, usa a horizontal). */
+    protected double distanciaDeEscolha(Player alvo) {
+        return distanceTo(alvo);
     }
 
     /** No aviso: parado, virado para o alvo. */

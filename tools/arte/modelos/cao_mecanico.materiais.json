@@ -1,0 +1,13 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#1": "cobre",
+    "fornalha": "brasa",
+    "cauda": "latao",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "cabeca#3": "latao",
+    "cabeca#4": "latao",
+    "mandibula": "latao"
+  }
+}

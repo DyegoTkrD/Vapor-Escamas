@@ -1,0 +1,15 @@
+{
+  "vida": 8,
+  "velocidade": 0.3,
+  "pausa_entre_ataques": 16,
+  "xp": 2,
+  "ataques": {
+    "mordida": { "aviso": 12, "golpe": 3, "recuperacao": 10, "janela": [1, 2], "dano": 2, "pesado": false,
+                 "forma": { "tipo": "arco", "raio_interno": 0, "raio_externo": 1.4, "direcao": 0, "abertura": 90, "altura": 1 } }
+  },
+  "escolha": [
+    { "ataque": "mordida", "dist_min": 0, "dist_max": 1.4, "peso": 1 }
+  ],
+  "partes": {},
+  "raio_lava": 8
+}

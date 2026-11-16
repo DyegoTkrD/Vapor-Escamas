@@ -18,5 +18,8 @@
   },
   "escudo_desativado": 60,
   "pistao_sem_caldeira": 0.5,
-  "placas_quebra_caldeira": 1
+  "placas_quebra_caldeira": 1,
+  "chance_caes": 0.25,
+  "caes_min": 1,
+  "caes_max": 2
 }

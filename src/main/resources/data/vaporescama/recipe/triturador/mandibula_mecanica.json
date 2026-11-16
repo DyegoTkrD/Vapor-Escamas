@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:mandibula_mecanica" },
+  "resultado": { "id": "minecraft:iron_nugget", "count": 3 }
+}

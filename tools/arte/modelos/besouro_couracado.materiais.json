@@ -1,0 +1,16 @@
+{
+  "padrao": "quitina",
+  "ossos": {
+    "carapaca": "carapaca",
+    "carapaca#2": "cobre",
+    "carapaca#3": "cobre",
+    "carapaca_toco": "carapaca",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "mandibula_esq": "dente",
+    "mandibula_dir": "dente",
+    "corpo.down": "fuligem"
+  },
+  "partes": {"carapaca": ["carapaca"]},
+  "estagios": 2
+}

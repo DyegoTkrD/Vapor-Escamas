@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:mola" },
+  "resultado": { "id": "minecraft:iron_nugget", "count": 2 }
+}

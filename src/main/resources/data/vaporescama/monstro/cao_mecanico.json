@@ -1,0 +1,17 @@
+{
+  "vida": 16,
+  "velocidade": 0.32,
+  "pausa_entre_ataques": 14,
+  "xp": 4,
+  "ataques": {
+    "mordida": { "aviso": 12, "golpe": 3, "recuperacao": 10, "janela": [1, 2], "dano": 3, "pesado": false,
+                 "forma": { "tipo": "arco", "raio_interno": 0, "raio_externo": 1.7, "direcao": 0, "abertura": 80, "altura": 1.2 } },
+    "bote": { "aviso": 16, "golpe": 4, "recuperacao": 14, "janela": [1, 3], "dano": 5, "pesado": false,
+              "forma": { "tipo": "linha", "comprimento": 3.0, "largura": 1.0, "altura": 1.2 } }
+  },
+  "escolha": [
+    { "ataque": "mordida", "dist_min": 0, "dist_max": 1.7, "peso": 2 },
+    { "ataque": "bote", "dist_min": 1.7, "dist_max": 3.0, "peso": 1 }
+  ],
+  "partes": {}
+}
