@@ -235,6 +235,7 @@ public final class TestesDissecacao {
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true);
         c.hurt(a.getLevel().damageSources().playerAttack(pa), 1);
+        c.invulnerableTime = 0; // golpes em ticks diferentes: na invulnerabilidade, o de B não tiraria vida e não contaria (PLAN-0014)
         c.hurt(a.getLevel().damageSources().playerAttack(pb), 1);
         c.die(a.getLevel().damageSources().generic());
         var g = Maquinas.GLANDULA_DE_PRESSAO.get();

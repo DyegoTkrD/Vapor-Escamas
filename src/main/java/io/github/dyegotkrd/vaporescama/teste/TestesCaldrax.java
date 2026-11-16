@@ -209,22 +209,196 @@ public final class TestesCaldrax {
     }
 
     /**
-     * Fase 5: vida pelo número de jogadores perto. Os jogadores simulados de outros testes ficam no mundo e entram
-     * na conta, então o teste conta quantos há em volta, com pelo menos os dois dele.
+     * Fase 5: vida pelo número de jogadores perto. Desde o PLAN-0014 só conta sobrevivência e aventura: o jogador
+     * simulado do jogo se declara criativo, então o teste usa {@link Jogadores#sobrevivencia}, num lote sem ninguém mais.
      */
-    @GameTest(template = "piso_9x9")
+    @GameTest(template = "piso_9x9", batch = LOTE_ESCALA)
     public static void vidaEscalaComJogadores(GameTestHelper a) {
-        jogador(a, 1.5, 1.5);
-        jogador(a, 7.5, 7.5);
+        Jogadores.sobrevivencia(a, 1.5, 1.5);
+        Jogadores.sobrevivencia(a, 7.5, 7.5);
         Caldrax c = caldraxSemAjuste(a);
         var d = DadosChefe.de(Caldrax.ID).orElseThrow();
         c.ataqueEfetivo("investida"); // aplica os dados, como o primeiro tick
-        int perto = a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32), Player::isAlive).size();
-        a.assertTrue(perto >= 2, "os dois jogadores do teste não contaram");
-        // O jogo limita a vida máxima (1024): com muitos jogadores simulados de outros testes, a conta passa do teto.
-        double esperada = Math.min(Regras.vidaParaJogadores(d.vida(), perto, d.numero("fator_por_jogador")),
-                ((net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue());
+        double esperada = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
         a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
+        a.succeed();
+    }
+
+    // ---------------------------------------------------------------- luta em grupo (PLAN-0014, Fase 4)
+    // Cada teste que conta jogadores em sobrevivência num lote só dele: os lotes rodam um de cada vez, e os testes de
+    // um lote rodam juntos, perto uns dos outros. Antes e depois, nenhum jogador no servidor.
+
+    private static final String LOTE_ESCALA = "vaporescama_grupo_escala", LOTE_CRIATIVO = "vaporescama_grupo_criativo",
+            LOTE_JANELA = "vaporescama_grupo_janela", LOTE_CHIFRE = "vaporescama_grupo_chifre", LOTE_SEM_MINIMO = "vaporescama_grupo_sem_minimo";
+    private static double minimaAntes;
+
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_ESCALA)
+    public static void antesEscala(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_ESCALA)
+    public static void depoisEscala(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_CRIATIVO)
+    public static void antesCriativo(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_CRIATIVO)
+    public static void depoisCriativo(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_JANELA)
+    public static void antesJanela(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_JANELA)
+    public static void depoisJanela(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_CHIFRE)
+    public static void antesChifre(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_CHIFRE)
+    public static void depoisChifre(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_SEM_MINIMO)
+    public static void antesSemMinimo(net.minecraft.server.level.ServerLevel n) {
+        minimaAntes = ConfigServidor.CONTRIBUICAO_MINIMA.get();
+        ConfigServidor.CONTRIBUICAO_MINIMA.set(0.0);
+    }
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_SEM_MINIMO)
+    public static void depoisSemMinimo(net.minecraft.server.level.ServerLevel n) {
+        ConfigServidor.CONTRIBUICAO_MINIMA.set(minimaAntes);
+    }
+
+    /** {@code vezes} golpes de {@code fonte} no corpo, em ticks diferentes (cada um no teto de dano). */
+    private static void bater(Caldrax c, DamageSource fonte, int vezes) {
+        for (int i = 0; i < vezes; i++) {
+            c.invulnerableTime = 0;
+            c.hurt(fonte, 1000);
+        }
+    }
+
+    /** Dois em sobrevivência contam; um criativo (o simulado do jogo) e um espectador, não. */
+    @GameTest(template = "piso_9x9", batch = LOTE_CRIATIVO)
+    public static void criativoEEspectadorNaoContamNaVida(GameTestHelper a) {
+        Jogadores.sobrevivencia(a, 1.5, 1.5);
+        Jogadores.sobrevivencia(a, 7.5, 1.5);
+        jogador(a, 1.5, 7.5); // makeMockServerPlayerInLevel: criativo
+        Jogadores.sobrevivencia(a, 7.5, 7.5).setGameMode(GameType.SPECTATOR);
+        Caldrax c = caldraxSemAjuste(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida");
+        double esperada = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
+        a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada a de 2 jogadores, " + esperada);
+        a.succeed();
+    }
+
+    /**
+     * Um jogador: vida base. Chega o 2º: ×1,5 na contagem seguinte. Bate; o 2º sai do raio dentro da janela: não baixa.
+     * Volta; passa a janela; chega o 3º: não muda.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 600, batch = LOTE_JANELA)
+    public static void vidaRecontaAteAJanelaDoPrimeiroGolpe(GameTestHelper a) {
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        int recontagem = (int) d.numero("vida_recontagem") + 1, janela = (int) d.numero("vida_janela_golpe");
+        double um = d.vida(), dois = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
+        ServerPlayer p1 = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        Caldrax c = caldraxSemAjuste(a);
+        ServerPlayer[] p2 = new ServerPlayer[1];
+        Vec3[] ondeP2 = new Vec3[1];
+        java.util.function.DoubleConsumer vida = esperada -> {
+            c.ataqueEfetivo("investida"); // aplica os dados, como o tick
+            a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
+        };
+        a.startSequence()
+                .thenExecute(() -> vida.accept(um))
+                .thenExecute(() -> {
+                    p2[0] = Jogadores.sobrevivencia(a, 7.5, 7.5);
+                    ondeP2[0] = p2[0].position();
+                })
+                .thenIdle(recontagem)
+                .thenExecute(() -> vida.accept(dois))
+                .thenExecute(() -> {
+                    c.hurt(deJogador(a, p1), 1);
+                    p2[0].moveTo(ondeP2[0].x + 60, ondeP2[0].y, ondeP2[0].z); // sai do raio dentro da janela
+                })
+                .thenIdle(recontagem)
+                .thenExecute(() -> vida.accept(dois))
+                .thenExecute(() -> p2[0].moveTo(ondeP2[0].x, ondeP2[0].y, ondeP2[0].z))
+                .thenIdle(janela + recontagem)
+                .thenExecute(() -> Jogadores.sobrevivencia(a, 1.5, 7.5))
+                .thenIdle(recontagem)
+                .thenExecute(() -> vida.accept(dois))
+                .thenSucceed();
+    }
+
+    /** Quatro jogadores (×2,5): um golpe no teto (8% da vida em grupo) não quebra o chifre, como no solo. */
+    @GameTest(template = "piso_9x9", batch = LOTE_CHIFRE)
+    public static void chifreComQuatroNaoQuebraNumGolpe(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        Jogadores.sobrevivencia(a, 7.5, 1.5);
+        Jogadores.sobrevivencia(a, 1.5, 7.5);
+        Jogadores.sobrevivencia(a, 7.5, 7.5);
+        Caldrax c = caldraxSemAjuste(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida");
+        a.assertTrue(Math.abs(c.vidaFator() - 2.5) < 1e-9, "fator " + c.vidaFator() + ", esperado 2,5");
+        a.assertTrue(Math.abs(c.parte("chifre").vidaMaxima() - d.partes().get("chifre").vida() * 2.5) < 1e-9,
+                "vida do chifre " + c.parte("chifre").vidaMaxima());
+        c.hurtParte(c.parteEntidade("chifre"), deJogador(a, p), 1000);
+        a.assertFalse(c.quebrada("chifre"), "um golpe no teto quebrou o chifre com quatro jogadores");
+        a.succeed();
+    }
+
+    /** p1 dá um tapa (1 de dano); p2 bate 16% da vida. Só p2 recebe escamas e a glândula; a marca de p1 fica intacta. */
+    @GameTest(template = "piso_9x9")
+    public static void dropExigeContribuicaoMinima(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p1 = jogador(a, 1.5, 1.5), p2 = jogador(a, 7.5, 7.5);
+        c.hurt(deJogador(a, p1), 1);
+        bater(c, deJogador(a, p2), 2);
+        a.assertTrue(c.danoTotal(p1.getUUID()) <= 1 + 1e-6, "dano de p1: " + c.danoTotal(p1.getUUID()));
+        c.die(a.getLevel().damageSources().generic());
+        a.runAfterDelay(2, () -> {
+            a.assertTrue(p2.getInventory().contains(new ItemStack(VaporEscama.ESCAMA_TERMICA.get())), "quem contribuiu não recebeu escamas");
+            a.assertFalse(p1.getInventory().contains(new ItemStack(VaporEscama.ESCAMA_TERMICA.get())), "o tapa recebeu escamas");
+            a.assertFalse(io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p1), "o tapa gastou a marca da glândula");
+            a.assertTrue(io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p2), "quem contribuiu não recebeu a glândula");
+            a.assertItemEntityNotPresent(VaporEscama.ESCAMA_TERMICA.get());
+            a.succeed();
+        });
+    }
+
+    /** Com {@code contribuicaoMinima} 0, o tapa também recebe. */
+    @GameTest(template = "piso_9x9", batch = LOTE_SEM_MINIMO)
+    public static void semContribuicaoMinimaQuemBateuRecebe(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p1 = jogador(a, 1.5, 1.5), p2 = jogador(a, 7.5, 7.5);
+        c.hurt(deJogador(a, p1), 1);
+        bater(c, deJogador(a, p2), 2);
+        c.die(a.getLevel().damageSources().generic());
+        a.runAfterDelay(2, () -> {
+            for (ServerPlayer p : List.of(p1, p2)) {
+                a.assertTrue(p.getInventory().contains(new ItemStack(VaporEscama.ESCAMA_TERMICA.get())), "um dos jogadores não recebeu escamas");
+            }
+            a.succeed();
+        });
+    }
+
+    /** Salvar e carregar mantém o total por jogador, o primeiro golpe e o fator; save antigo (sem o total) entrega a quem bateu. */
+    @GameTest(template = "piso_9x9")
+    public static void contribuicaoSobreviveAoSalvar(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 1.5, 1.5);
+        bater(c, deJogador(a, p), 1);
+        double total = c.danoTotal(p.getUUID());
+        a.assertTrue(total > 0, "o golpe não contou");
+        var tag = new net.minecraft.nbt.CompoundTag();
+        c.addAdditionalSaveData(tag);
+        Caldrax lido = caldraxSemAjuste(a);
+        lido.readAdditionalSaveData(tag);
+        a.assertValueEqual(lido.danoTotal(p.getUUID()), total, "total depois de carregar");
+        a.assertValueEqual(lido.primeiroGolpe(), c.primeiroGolpe(), "primeiro golpe depois de carregar");
+        a.assertValueEqual(lido.vidaFator(), c.vidaFator(), "fator depois de carregar");
+        tag.remove("danoTotal");
+        tag.remove("primeiroGolpe");
+        Caldrax antigo = caldraxSemAjuste(a);
+        antigo.readAdditionalSaveData(tag);
+        a.assertTrue(Regras.contribuiu(antigo.danoTotal(p.getUUID()), antigo.getMaxHealth(), ConfigServidor.CONTRIBUICAO_MINIMA.get()),
+                "save antigo: quem estava em bateram não ficou elegível");
+        c.discard();
+        lido.discard();
+        antigo.discard();
         a.succeed();
     }
 
@@ -233,8 +407,8 @@ public final class TestesCaldrax {
     public static void cadaJogadorRecebeOProprioDrop(GameTestHelper a) {
         Caldrax c = caldrax(a);
         ServerPlayer p1 = jogador(a, 1.5, 1.5), p2 = jogador(a, 7.5, 7.5);
-        c.hurt(deJogador(a, p1), 1);
-        c.hurt(deJogador(a, p2), 1);
+        bater(c, deJogador(a, p1), 2); // 2 golpes no teto (16% da vida): passa da contribuição mínima (PLAN-0014)
+        bater(c, deJogador(a, p2), 2);
         c.die(a.getLevel().damageSources().generic()); // kill() passaria pelo teto de dano
         a.runAfterDelay(2, () -> {
             for (ServerPlayer p : List.of(p1, p2)) {

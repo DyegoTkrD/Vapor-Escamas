@@ -98,8 +98,8 @@ public final class TestesCovil {
                 .thenWaitUntil(() -> a.assertTrue(a.getLevel().hasChunk(longePos.getX() >> 4, longePos.getZ() >> 4)
                         && a.getLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(longePos)), "chunk do jogador de fora sem entidades carregadas"))
                 .thenExecute(() -> {
-                    jogador(a, 5.5, 5.5);
-                    ServerPlayer longe = jogador(a, 4.5, 4.5 + raio + 2);
+                    Jogadores.sobrevivencia(a, 5.5, 5.5); // só sobrevivência conta na vida (PLAN-0014)
+                    ServerPlayer longe = Jogadores.sobrevivencia(a, 4.5, 4.5 + raio + 2);
                     Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
                     c.setNoAi(true);
                     a.assertTrue(a.getLevel().getEntitiesOfClass(Player.class, c.getBoundingBox().inflate(32)).contains(longe),
@@ -420,9 +420,13 @@ public final class TestesCovil {
                 .thenSucceed();
     }
 
-    /** Nasce com o covil vazio (vida de um, provisória), dois jogadores chegam: a vida passa a ser a de dois e fixa. */
-    @GameTest(template = "piso_9x9", batch = LOTE_VIDA)
-    public static void vidaDoCovilVazioFixaQuandoJogadoresChegam(GameTestHelper a) {
+    /**
+     * Nasce com o covil vazio (vida de um, provisória), dois jogadores chegam: na contagem seguinte a vida passa a ser a
+     * de dois, mantendo o dano levado. A recontagem até a janela do primeiro golpe está em
+     * {@code TestesCaldrax.vidaRecontaAteAJanelaDoPrimeiroGolpe} (PLAN-0014: antes fixava na primeira contagem com alguém).
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100, batch = LOTE_VIDA)
+    public static void vidaDoCovilVazioSobeQuandoJogadoresChegam(GameTestHelper a) {
         var d = dados();
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true);
@@ -432,16 +436,22 @@ public final class TestesCovil {
         double dois = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
         a.assertTrue(Math.abs(c.getMaxHealth() - um) < 1e-3, "vida provisória " + c.getMaxHealth() + ", esperada " + um);
         c.setHealth(c.getMaxHealth() / 2);
-        ServerPlayer p1 = jogador(a, 3.5, 3.5);
-        jogador(a, 5.5, 5.5);
-        c.ataqueEfetivo("investida");
-        a.assertTrue(Math.abs(c.getMaxHealth() - dois) < 1e-3, "vida com dois jogadores " + c.getMaxHealth() + ", esperada " + dois);
-        a.assertTrue(Math.abs(c.getHealth() - dois / 2) < 1e-2, "o dano levado antes não ficou: " + c.getHealth());
-        p1.moveTo(p1.getX() + 200, p1.getY(), p1.getZ());
-        c.ataqueEfetivo("investida");
-        a.assertTrue(Math.abs(c.getMaxHealth() - dois) < 1e-3, "a vida não fixou: " + c.getMaxHealth());
-        c.discard();
-        a.succeed();
+        Jogadores.sobrevivencia(a, 3.5, 3.5);
+        Jogadores.sobrevivencia(a, 5.5, 5.5);
+        a.startSequence()
+                .thenIdle((int) d.numero("vida_recontagem") + 1)
+                .thenExecute(() -> {
+                    c.ataqueEfetivo("investida");
+                    a.assertTrue(Math.abs(c.getMaxHealth() - dois) < 1e-3, "vida com dois jogadores " + c.getMaxHealth() + ", esperada " + dois);
+                    a.assertTrue(Math.abs(c.getHealth() - dois / 2) < 1e-2, "o dano levado antes não ficou: " + c.getHealth());
+                    c.discard();
+                })
+                .thenSucceed();
+    }
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_VIDA)
+    public static void depoisVida(net.minecraft.server.level.ServerLevel nivel) {
+        semJogadores(nivel); // os jogadores em sobrevivência contariam na vida dos testes seguintes
     }
 
     /** A peça montada numa arena pequena (raio 4, altura 3): núcleo no centro, ar em cima, escada e coluna do poço, casca. */

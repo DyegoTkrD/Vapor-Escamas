@@ -8,7 +8,8 @@ public final class Parte {
     public enum Resultado { IGNORADO, RICOCHETE, DANO, QUEBROU }
 
     private final String nome;
-    private final double vidaMaxima;
+    private final double vidaBase;
+    private double vidaMaxima;
     private final int dureza;
     private final boolean exigeLamina;
     private final int estagios;
@@ -16,6 +17,7 @@ public final class Parte {
 
     public Parte(String nome, double vidaMaxima, int dureza, boolean exigeLamina, int estagios) {
         this.nome = nome;
+        this.vidaBase = vidaMaxima;
         this.vidaMaxima = vidaMaxima;
         this.dureza = dureza;
         this.exigeLamina = exigeLamina;
@@ -56,6 +58,17 @@ public final class Parte {
         }
         double perdido = 1 - vida / vidaMaxima;
         return (int) Math.floor(perdido * (estagios + 1));
+    }
+
+    public double vidaMaxima() {
+        return vidaMaxima;
+    }
+
+    /** Vida máxima = a do JSON × {@code fator} (o mesmo da vida do chefão em grupo), mantendo a fração de vida. */
+    public void escalar(double fator) {
+        double fracao = vida / vidaMaxima;
+        vidaMaxima = vidaBase * fator;
+        vida = vidaMaxima * fracao;
     }
 
     public void restaurar(double vidaAtual) {

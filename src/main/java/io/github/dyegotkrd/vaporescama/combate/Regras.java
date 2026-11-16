@@ -22,6 +22,11 @@ public final class Regras {
         return base * (1 + fator * Math.max(0, jogadores - 1));
     }
 
+    /** Contribuiu para o drop: dano total na luta de pelo menos {@code fracao} da vida máxima (0: quem bateu recebe). */
+    public static boolean contribuiu(double total, double vidaMaxima, double fracao) {
+        return total >= vidaMaxima * fracao;
+    }
+
     /** Opção de ataque com peso por faixa de distância. */
     public record Opcao(String ataque, double distMin, double distMax, double peso) {}
 

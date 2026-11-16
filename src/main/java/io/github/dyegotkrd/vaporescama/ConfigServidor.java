@@ -20,5 +20,9 @@ public final class ConfigServidor {
             .comment("Chefão quebra blocos fracos para chegar a quem se entoca (até a dureza da pedra). Vale junto com a regra mobGriefing.")
             .define("chefeQuebraBlocos", true);
 
+    public static final ModConfigSpec.DoubleValue CONTRIBUICAO_MINIMA = B
+            .comment("Dano mínimo na luta, como fração da vida máxima do chefão, para receber o drop (e a glândula da primeira morte). 0 desliga.")
+            .defineInRange("contribuicaoMinima", 0.05, 0.0, 1.0);
+
     public static final ModConfigSpec SPEC = B.build();
 }

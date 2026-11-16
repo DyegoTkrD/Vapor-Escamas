@@ -91,7 +91,13 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private final Deque<String> ultimos = new ArrayDeque<>();
     private final Set<UUID> atingidos = new HashSet<>();
     private final Random acaso = new Random();
-    private boolean vidaAplicada;
+    /** Dano que tirou vida de fato, por jogador, na luta inteira: decide quem contribuiu para o drop (PLAN-0014). */
+    private final Map<UUID, Double> danoTotal = new HashMap<>();
+    /** Tempo de jogo do primeiro golpe de jogador; −1: ninguém bateu. A vida reconta até {@code vida_janela_golpe} depois. */
+    private long primeiroGolpe = -1;
+    private long proximaContagem;
+    /** Vida máxima / vida do JSON na última contagem (já com o teto de 1024 do jogo); as partes escalam por ele. 0: nunca contou. */
+    private double vidaFator;
     private boolean superaquecimentoUsado;
     private boolean investidaQuebra; // investida contra alvo entocado: abre caminho (Fase 7)
     private int ticksLonge;
@@ -197,6 +203,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             d.partes().forEach((nome, p) -> partes.put(nome, new Parte(nome, p.vida(), p.dureza(), p.exigeLamina(), p.estagios())));
             if (partesSalvas != null) {
                 partes.forEach((nome, p) -> {
+                    if (vidaFator > 0) {
+                        p.escalar(vidaFator); // a vida salva é absoluta, sobre a máxima do fator salvo
+                    }
                     if (partesSalvas.contains(nome)) {
                         p.restaurar(partesSalvas.getDouble(nome));
                         sincronizarEstagio(nome, p);
@@ -207,28 +216,40 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         if (centro == null) {
             centro = blockPosition();
         }
-        if (!vidaAplicada) {
-            // Com covil e ninguém no raio (nasceu antes de o jogador descer), vida de um jogador por enquanto e conta
-            // de novo no próximo tick; fixa na primeira contagem com alguém (revisão do PLAN-0007, rodada 1).
-            int jogadores = jogadoresNaLuta(d);
-            double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadores), d.numero("fator_por_jogador"));
-            float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado com a vida provisória
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
-            setHealth((float) vida * fracao);
-            vidaAplicada = covil == null || jogadores > 0;
+        // Vida em grupo (PLAN-0014): reconta a cada vida_recontagem ticks enquanto ninguém bateu e até vida_janela_golpe
+        // ticks depois do primeiro golpe de jogador; depois fixa. Depois do golpe só sobe: sair do raio não baixa a vida.
+        long agora = level().getGameTime();
+        boolean aberta = primeiroGolpe < 0 || agora - primeiroGolpe <= d.numero("vida_janela_golpe");
+        if (vidaFator == 0 || (aberta && agora >= proximaContagem)) {
+            proximaContagem = agora + (long) d.numero("vida_recontagem");
+            if (aberta) {
+                double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadoresNaLuta(d)), d.numero("fator_por_jogador"));
+                if (primeiroGolpe >= 0) {
+                    vida = Math.max(vida, getMaxHealth());
+                }
+                float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado
+                getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
+                setHealth(getMaxHealth() * fracao);
+            }
+            vidaFator = getMaxHealth() / d.vida();
+            partes.values().forEach(p -> p.escalar(vidaFator));
         }
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.numero("velocidade"));
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0); // chefão não é empurrado: mecânica, não balanceamento
     }
 
-    /** Jogadores que contam para a vida: no raio do covil; sem covil, a 32 blocos (PLAN-0003). */
+    /** Jogadores que contam para a vida: vivos, nem criativo nem espectador; no raio do covil, ou sem covil a 32 blocos (PLAN-0003). */
     private int jogadoresNaLuta(DadosChefe.Chefe d) {
         if (covil == null) {
-            return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Player::isAlive).size();
+            return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Caldrax::contaNaVida).size();
         }
         double r = d.numero("raio_covil");
         return level().getEntitiesOfClass(Player.class, new AABB(covil).inflate(r),
-                p -> p.isAlive() && p.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(covil)) <= r * r).size();
+                p -> contaNaVida(p) && p.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(covil)) <= r * r).size();
+    }
+
+    private static boolean contaNaVida(Player p) {
+        return p.isAlive() && !p.isSpectator() && !p.isCreative();
     }
 
     @Override
@@ -557,6 +578,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 dano = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
             }
             if (fonte.getEntity() instanceof Player p) {
+                if (primeiroGolpe < 0) {
+                    primeiroGolpe = level().getGameTime();
+                }
                 double[] reg = danoPor.computeIfAbsent(p.getUUID(), k -> new double[2]);
                 long agora = level().getGameTime();
                 double janela = DadosChefe.de(ID).map(d -> d.numero("janela_alvo")).orElse(0.0);
@@ -565,6 +589,32 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             }
         }
         return super.hurt(fonte, dano);
+    }
+
+    /**
+     * Conta o dano que tirou vida de fato (antes − depois), por jogador: clique na invulnerabilidade não conta. Aqui, e
+     * não depois de {@code super.hurt}, porque o golpe que mata chama o drop antes de {@code hurt} voltar.
+     */
+    @Override
+    protected void actuallyHurt(DamageSource fonte, float dano) {
+        float antes = getHealth();
+        super.actuallyHurt(fonte, dano);
+        if (!level().isClientSide() && fonte.getEntity() instanceof Player p && antes > getHealth()) {
+            danoTotal.merge(p.getUUID(), (double) (antes - getHealth()), Double::sum);
+        }
+    }
+
+    /** Dano total que o jogador tirou na luta (testes). */
+    public double danoTotal(UUID id) {
+        return danoTotal.getOrDefault(id, 0.0);
+    }
+
+    public long primeiroGolpe() {
+        return primeiroGolpe;
+    }
+
+    public double vidaFator() {
+        return vidaFator;
     }
 
     /** Golpe numa parte: decide parte, tombo e ricochete; o corpo leva o dano que sobra. */
@@ -710,7 +760,11 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         var tabela = level().getServer().reloadableRegistries().getLootTable(getLootTable());
         int primeira = DadosChefe.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
+        double minima = ConfigServidor.CONTRIBUICAO_MINIMA.get();
         for (UUID id : danoPor.keySet()) {
+            if (!Regras.contribuiu(danoTotal(id), getMaxHealth(), minima)) {
+                continue; // o tapa de amigo não leva rolagem nem gasta a marca da glândula (PLAN-0014)
+            }
             Player p = level().getPlayerByUUID(id);
             boolean vivo = p != null && p.isAlive();
             LootParams.Builder params = new LootParams.Builder((ServerLevel) level())
@@ -783,7 +837,11 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("vidaAplicada", vidaAplicada);
+        tag.putLong("primeiroGolpe", primeiroGolpe);
+        tag.putDouble("vidaFator", vidaFator);
+        CompoundTag total = new CompoundTag();
+        danoTotal.forEach((id, v) -> total.putDouble(id.toString(), v));
+        tag.put("danoTotal", total);
         // Quem bateu tem direito à rolagem mesmo se o servidor reiniciar no meio da luta (revisão do PLAN-0007).
         var quem = new net.minecraft.nbt.ListTag();
         danoPor.keySet().forEach(id -> quem.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
@@ -803,9 +861,17 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        vidaAplicada = tag.getBoolean("vidaAplicada");
+        // Save de antes do PLAN-0014: vidaAplicada verdadeiro vira "a janela já passou"; quem bateu é elegível ao drop.
+        primeiroGolpe = tag.contains("primeiroGolpe") ? tag.getLong("primeiroGolpe") : tag.getBoolean("vidaAplicada") ? 0 : -1;
+        vidaFator = tag.getDouble("vidaFator");
+        CompoundTag total = tag.getCompound("danoTotal");
+        total.getAllKeys().forEach(k -> danoTotal.put(UUID.fromString(k), total.getDouble(k)));
         for (var t : tag.getList("bateram", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) {
-            danoPor.computeIfAbsent(net.minecraft.nbt.NbtUtils.loadUUID(t), k -> new double[2]);
+            UUID id = net.minecraft.nbt.NbtUtils.loadUUID(t);
+            danoPor.computeIfAbsent(id, k -> new double[2]);
+            if (!tag.contains("danoTotal")) {
+                danoTotal.put(id, Double.MAX_VALUE);
+            }
         }
         superaquecimentoUsado = tag.getBoolean("superaquecimentoUsado");
         partesSalvas = tag.getCompound("partes");

@@ -55,6 +55,25 @@ class CombateTest {
         assertTrue(em(cauda, -3 * Math.sin(desvio), 0.5, 3 * Math.cos(desvio)), "o alvo do aviso fica fora do arco (outro lado)");
     }
 
+    /** Parte em grupo (PLAN-0014): escalar mantém a fração de vida e o número de golpes até quebrar. */
+    @Test
+    void parteEscalaMantendoAFracao() {
+        Parte p = new Parte("chifre", 40, 0, false, 2);
+        p.receber(new Golpe(10, true, Golpe.Tipo.OUTRO, 0));
+        p.escalar(2.5);
+        assertEquals(100, p.vidaMaxima(), 1e-9);
+        assertEquals(75, p.vida(), 1e-9);
+        p.escalar(1);
+        assertEquals(30, p.vida(), 1e-9);
+    }
+
+    @Test
+    void contribuicaoMinima() {
+        assertTrue(Regras.contribuiu(10, 200, 0.05));
+        assertFalse(Regras.contribuiu(9.9, 200, 0.05));
+        assertTrue(Regras.contribuiu(0, 200, 0));
+    }
+
     @Test
     void linhaDaInvestida() {
         Forma linha = new Forma.Linha(8, 3, 3);
