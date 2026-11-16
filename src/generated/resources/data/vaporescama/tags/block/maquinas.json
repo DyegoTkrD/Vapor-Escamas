@@ -1,0 +1,15 @@
+{
+  "values": [
+    "vaporescama:tubo",
+    "vaporescama:manometro",
+    "vaporescama:valvula",
+    "vaporescama:caldeira",
+    "vaporescama:triturador",
+    "vaporescama:conversor",
+    "vaporescama:fornalha_vapor",
+    "vaporescama:tanque_vapor",
+    "vaporescama:bancada_de_dissecacao",
+    "vaporescama:montadora",
+    "vaporescama:bancada_ajuste"
+  ]
+}

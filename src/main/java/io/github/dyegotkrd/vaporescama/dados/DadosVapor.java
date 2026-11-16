@@ -155,6 +155,7 @@ final class DadosVapor {
             Block[] todos = Maquinas.TODOS.stream().map(DeferredHolder::get).toArray(Block[]::new);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(todos);
             tag(BlockTags.NEEDS_STONE_TOOL).add(todos);
+            tag(Maquinas.TAG).add(todos);
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
 
             tag(io.github.dyegotkrd.vaporescama.equipamento.TiersFerramenta.INCORRETO_ORICALCO).addTag(BlockTags.INCORRECT_FOR_IRON_TOOL);

@@ -1,0 +1,7 @@
+{
+  "perks": {
+    "pressao_extra": {"2": 1, "5": 2, "9": 3},
+    "economia_vapor": {"3": 0.10, "7": 0.25},
+    "manometro_exato": {"4": 1}
+  }
+}

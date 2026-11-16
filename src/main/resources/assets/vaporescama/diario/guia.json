@@ -1,0 +1,11 @@
+{
+  "paginas": [
+    {"id": "inicio", "abre_com": []},
+    {"id": "caldeira", "abre_com": ["maquina:caldeira"]},
+    {"id": "rede_vapor", "abre_com": ["maquina:tubo"]},
+    {"id": "triturador", "abre_com": ["maquina:triturador"]},
+    {"id": "luta", "abre_com": ["covil:covil_caldrax"]},
+    {"id": "covil_isca", "abre_com": ["chefe:caldrax"]},
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"]}
+  ]
+}
