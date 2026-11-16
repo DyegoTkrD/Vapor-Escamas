@@ -157,9 +157,18 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
         return pisoFolego;
     }
 
+    public static double tetoFolego() {
+        return tetoFolego;
+    }
+
     /** O fator combinado de {@code folego} entre o piso e o teto de {@code combate/habilidades.json}. */
     public static double limitarFolego(double fator) {
-        return Math.min(Math.max(fator, pisoFolego), tetoFolego);
+        return limitarFolego(fator, pisoFolego, tetoFolego);
+    }
+
+    /** O mesmo, com piso e teto dados (Java puro, para o JUnit). */
+    public static double limitarFolego(double fator, double piso, double teto) {
+        return Math.min(Math.max(fator, piso), teto);
     }
 
     /** Soma de um parâmetro de habilidade nas peças vestidas (o fator multiplica, o resto soma). */

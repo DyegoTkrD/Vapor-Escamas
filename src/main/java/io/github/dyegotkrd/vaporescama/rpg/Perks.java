@@ -20,10 +20,11 @@ public final class Perks {
     private static volatile boolean avisouPar;
 
     /** Perks que valem de 0 a 1 (fração, ou 1 = ligado). */
-    public static final Set<String> FRACOES = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "economia_vapor", "manometro_exato");
+    public static final Set<String> FRACOES = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva", "economia_vapor",
+            "manometro_exato");
     /** Todo perk que tem mecânica; outro nome no JSON é recusado. */
-    public static final Set<String> CONHECIDOS = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "economia_vapor",
-            "manometro_exato", "pressao_extra");
+    public static final Set<String> CONHECIDOS = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva",
+            "economia_vapor", "manometro_exato", "pressao_extra");
 
     public record Classe(Map<String, NavigableMap<Integer, Double>> perks) {
         public Classe {

@@ -118,9 +118,18 @@ public final class Esquiva {
      */
     public static Numeros numeros(Player p) {
         Numeros n = numeros;
-        return n == null ? null : n.comFatores(Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_custo")),
+        return n == null ? null : n.comFatores(fatorCusto(Habilidades.vestido(p, "folego", "fator_custo"),
+                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "folego_esquiva"), Habilidades.pisoFolego(), Habilidades.tetoFolego()),
                 Habilidades.limitarFolego(Habilidades.vestido(p, "folego", "fator_regen")))
                 .comRecarga(1 - io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "recarga_esquiva"));
+    }
+
+    /**
+     * Fator do custo da esquiva: o da armadura vezes (1 − {@code folego_esquiva}), dentro do piso e do teto do fôlego
+     * (PLAN-0017: o perk não fura o piso).
+     */
+    public static double fatorCusto(double armadura, double perk, double piso, double teto) {
+        return Habilidades.limitarFolego(armadura * (1 - perk), piso, teto);
     }
 
     /** Esquiva se a recarga deixar. Direção nula: para trás de onde o jogador olha. */

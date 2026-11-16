@@ -84,4 +84,22 @@ class EsquivaTest {
         assertEquals(6, n.comRecarga(0).recarga(), "perk 1 não zera a recarga: fica na invulnerabilidade");
         assertEquals(6, n.comRecarga(0.6).invulneravel(), "a invulnerabilidade não muda");
     }
+
+    /**
+     * PLAN-0017: o perk {@code folego_esquiva} multiplica o fator da armadura dentro do piso do fôlego (o piso é o do
+     * {@code habilidades.json} do mod).
+     */
+    @Test
+    void folegoEsquivaDentroDoPiso() throws Exception {
+        double piso;
+        try (var in = getClass().getResourceAsStream("/data/vaporescama/combate/habilidades.json")) {
+            piso = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().get("folego_fator_piso").getAsDouble();
+        }
+        assertEquals(0.5, piso, 1e-9, "o piso do JSON mudou: refaça as contas do teste");
+        assertEquals(0.7, Esquiva.fatorCusto(1, 0.30, piso, 2), 1e-9);
+        assertEquals(0.56, Esquiva.fatorCusto(0.8, 0.30, piso, 2), 1e-9);
+        assertEquals(0.5, Esquiva.fatorCusto(0.41, 0.30, piso, 2), 1e-9, "o perk furou o piso");
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        assertEquals(24.5, n.comFatores(Esquiva.fatorCusto(1, 0.30, piso, 2), 1).custo(), 1e-9, "custo do Caçador no 10");
+    }
 }

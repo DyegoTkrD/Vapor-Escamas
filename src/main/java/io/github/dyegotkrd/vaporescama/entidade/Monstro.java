@@ -504,8 +504,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             return hurt(fonte, dano);
         }
         if (fonte.getEntity() instanceof Player quem) {
-            // dano_parte do Caçador (PLAN-0011): antes do teto, que continua valendo; só na parte, não no corpo
-            limitado = limitarParte(dano * (float) (1 + io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(quem, "dano_parte")));
+            // dano_parte do Caçador depois do teto (PLAN-0017): o golpe no teto também ganha, até teto × (1 + perk); só na parte
+            limitado *= (float) (1 + io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(quem, "dano_parte"));
         }
         Parte.Resultado r = p.receber(golpe(fonte, limitado));
         sincronizarEstagio(parte.nome, p);

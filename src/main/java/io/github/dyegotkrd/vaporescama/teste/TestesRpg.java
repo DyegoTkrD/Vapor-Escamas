@@ -295,22 +295,32 @@ public final class TestesRpg {
         return p;
     }
 
-    /** dano_parte: o chifre perde mais vida com o perk; com golpe alto, a perda não passa do teto; sem a classe, normal. */
+    /** Vida que a parte perdeu (começou cheia; a máxima já escalada pelo grupo, se escalou no golpe). */
+    static double perdeu(Caldrax c, String parte) {
+        return c.parte(parte).vidaMaxima() - c.parte(parte).vida();
+    }
+
+    /**
+     * dano_parte depois do teto (PLAN-0017): golpe 10 tira 10 sem a classe e 10 × (1 + perk) do Caçador; golpe 1000 do
+     * Caçador tira teto × (1 + perk) da parte, nem mais nem menos. O corpo perde o mesmo com e sem o perk.
+     */
     @GameTest(template = "piso_9x9")
-    public static void danoParteAntesDoTeto(GameTestHelper a) {
+    public static void danoParteDepoisDoTeto(GameTestHelper a) {
         ServerPlayer cacador = comClasse(a, 4.5, 8, "cacador"), comum = Jogadores.sobrevivencia(a, 3.5, 8);
         double perk = ProgressoJogador.perk(cacador, "dano_parte");
         a.assertTrue(perk > 0, "o Caçador no 10 sem dano_parte");
         Caldrax c1 = caldrax(a), c2 = caldrax(a), c3 = caldrax(a);
-        double vida = c1.parte("chifre").vida();
         c1.hurtParte(c1.parteEntidade("chifre"), de(a, comum), 10);
         c2.hurtParte(c2.parteEntidade("chifre"), de(a, cacador), 10);
         c3.hurtParte(c3.parteEntidade("chifre"), de(a, cacador), 1000);
         double teto = c3.getMaxHealth() * io.github.dyegotkrd.vaporescama.ConfigServidor.TETO_DANO_CHEFE.get(); // depois do golpe: a vida pode ter escalado
-        a.assertTrue(Math.abs(vida - c1.parte("chifre").vida() - 10) < 1e-4, "sem a classe o chifre perdeu " + (vida - c1.parte("chifre").vida()));
-        a.assertTrue(Math.abs(vida - c2.parte("chifre").vida() - 10 * (1 + perk)) < 1e-4, "com o perk o chifre perdeu " + (vida - c2.parte("chifre").vida()));
-        a.assertTrue(vida - c3.parte("chifre").vida() <= teto + 1e-4, "com o perk o golpe alto passou do teto: perdeu "
-                + (vida - c3.parte("chifre").vida()) + ", teto " + teto);
+        a.assertTrue(teto * (1 + perk) < c3.parte("chifre").vidaMaxima(), "o teto com o perk quebra o chifre: o teste não prova nada");
+        a.assertTrue(Math.abs(perdeu(c1, "chifre") - 10) < 1e-3, "sem a classe o chifre perdeu " + perdeu(c1, "chifre"));
+        a.assertTrue(Math.abs(perdeu(c2, "chifre") - 10 * (1 + perk)) < 1e-3, "com o perk o chifre perdeu " + perdeu(c2, "chifre"));
+        a.assertTrue(Math.abs(perdeu(c3, "chifre") - teto * (1 + perk)) < 1e-3, "golpe alto do Caçador: o chifre perdeu "
+                + perdeu(c3, "chifre") + ", esperado " + teto * (1 + perk) + " (teto " + teto + ")");
+        double corpo1 = c1.getMaxHealth() - c1.getHealth(), corpo2 = c2.getMaxHealth() - c2.getHealth();
+        a.assertTrue(corpo1 > 0 && Math.abs(corpo1 - corpo2) < 1e-3, "o corpo perdeu " + corpo1 + " sem o perk e " + corpo2 + " com");
         List.of(c1, c2, c3).forEach(Caldrax::discard);
         a.succeed();
     }
@@ -351,6 +361,34 @@ public final class TestesRpg {
             a.assertFalse(io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(comum, 1, 0), "quem não tem o perk esquivou antes da recarga");
             a.succeed();
         });
+    }
+
+    /**
+     * folego_esquiva (PLAN-0017): com fôlego cheio e respeitando a recarga, o Caçador no 10 esquiva quatro vezes seguidas e
+     * a quinta é recusada; quem não tem o perk, duas. Sem armadura: o fator do custo é só o do perk.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    public static void folegoDoCacadorDaMaisEsquivas(GameTestHelper a) {
+        ServerPlayer cacador = comClasse(a, 2.5, 4.5, "cacador"), comum = Jogadores.sobrevivencia(a, 6.5, 4.5);
+        var n = io.github.dyegotkrd.vaporescama.jogador.Esquiva.numeros(cacador);
+        a.assertTrue(ProgressoJogador.perk(cacador, "folego_esquiva") > 0, "o Caçador no 10 sem folego_esquiva");
+        int recarga = Math.max(n.recarga(), io.github.dyegotkrd.vaporescama.jogador.Esquiva.numeros(comum).recarga()) + 1;
+        int[] aceitas = {0, 0};
+        var seq = a.startSequence();
+        // Intervalo menor que espera_regen: o fôlego não volta entre as tentativas. O comum tenta só três vezes, porque a
+        // recusa não reinicia a espera e na quarta ele já teria recuperado.
+        a.assertTrue(recarga < n.esperaRegen(), "recarga " + recarga + " não cabe na espera do fôlego: o teste não prova nada");
+        for (int i = 0; i < 5; i++) {
+            boolean comumTenta = i < 3;
+            seq.thenExecute(() -> {
+                if (io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(cacador, 1, 0)) aceitas[0]++;
+                if (comumTenta && io.github.dyegotkrd.vaporescama.jogador.Esquiva.tentar(comum, 1, 0)) aceitas[1]++;
+            }).thenIdle(recarga);
+        }
+        seq.thenExecute(() -> {
+            a.assertValueEqual(aceitas[0], 4, "esquivas do Caçador");
+            a.assertValueEqual(aceitas[1], 2, "esquivas de quem não tem o perk");
+        }).thenSucceed();
     }
 
     /** Explosão sem quebrar blocos: o lote de TestesVapor guarda e devolve a config. */
