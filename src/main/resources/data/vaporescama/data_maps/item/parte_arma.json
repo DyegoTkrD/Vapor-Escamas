@@ -6,7 +6,7 @@
                                    "durabilidade": 250, "habilidades": {"atordoar": {"fator": 1.5}}},
     "vaporescama:chassi": {"parte": "chassi", "dano": 1, "velocidade_ataque": 0.4, "durabilidade": 250},
     "minecraft:stick": {"parte": "empunhadura", "velocidade_ataque": 0.2, "durabilidade": 50},
-    "vaporescama:chassi_de_oricalco": {"parte": "chassi", "dano": 1.5, "velocidade_ataque": 0.5, "durabilidade": 450},
-    "vaporescama:empunhadura_de_oricalco": {"parte": "empunhadura", "dano": 0.5, "velocidade_ataque": 0.2, "durabilidade": 150}
+    "vaporescama:chassi_de_oricalco": {"parte": "chassi", "dano": 1.5, "velocidade_ataque": 0.35, "durabilidade": 450},
+    "vaporescama:empunhadura_de_oricalco": {"parte": "empunhadura", "dano": 0.5, "velocidade_ataque": 0.1, "durabilidade": 150}
   }
 }

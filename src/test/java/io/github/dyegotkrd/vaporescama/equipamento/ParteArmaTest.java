@@ -164,6 +164,8 @@ class ParteArmaTest {
             String caso = c + " + " + e + (g ? " engraxada" : "");
             assertTrue(vl <= 2.0 + 1e-9 && vm <= 2.0 + 1e-9, caso + ": velocidade " + vl + " / " + vm + " passa de 2,0");
             assertTrue(m.dano() * vm < l.dano() * vl, caso + ": martelo " + m.dano() * vm + " de DPS, lâmina " + l.dano() * vl);
+            // Relato do Dyego (2026-11-15): a lâmina engraxada mais forte passava de 20 de DPS contra o Caldrax; teto ~16 (netherite 12,8).
+            assertTrue(l.dano() * vl <= 16 + 1e-9, caso + ": lâmina com " + l.dano() * vl + " de DPS passa de 16");
             tabela.append(String.format(java.util.Locale.ROOT, "| %s | %s | %s | %.1f / %.1f | %.2f | %.1f / %.1f | %.2f |%n",
                     c, e, g ? "sim" : "não", l.dano(), vl, l.dano() * vl, m.dano(), vm, m.dano() * vm));
         }
