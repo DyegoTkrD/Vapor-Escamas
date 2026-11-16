@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A conta do nível 10 (PLAN-0011): monta, a partir dos arquivos do repositório, toda descoberta possível na Fase 1 e
- * exige que todas juntas cheguem ao 10 e que os 80% de maior XP não cheguem; o pior jogador de um grupo de até quatro,
- * sem repetir o chefão, também chega (PLAN-0018). Conteúdo novo mexe na conta: este teste
+ * exige que quem tem uma armadura só chegue ao 10, sozinho ou como o pior jogador de um grupo de até quatro sem repetir
+ * o chefão, e que os 75% de maior XP não cheguem (PLAN-0018). Conteúdo novo mexe na conta: este teste
  * falha e a curva é reajustada em {@code progressao.json}.
  */
 class AlcanceNivelTest {
@@ -130,7 +130,7 @@ class AlcanceNivelTest {
     }
 
     @Test
-    void todasChegamAo10EOs80PorCentoNao() throws IOException {
+    void umaArmaduraChegaAo10EOs75PorCentoNao() throws IOException {
         var regras = RpgTest.regrasDoMod();
         var chaves = chavesPossiveis();
         Map<String, int[]> porTipo = new TreeMap<>();
@@ -143,22 +143,35 @@ class AlcanceNivelTest {
         }
         xps.sort(Comparator.reverseOrder());
         int total = xps.stream().mapToInt(Integer::intValue).sum();
-        int oitenta = (int) Math.floor(chaves.size() * 0.8);
-        int topo = xps.subList(0, oitenta).stream().mapToInt(Integer::intValue).sum();
+        int setenta = (int) Math.floor(chaves.size() * 0.75);
+        int topo = xps.subList(0, setenta).stream().mapToInt(Integer::intValue).sum();
         int dez = regras.progressao().inicio(Progressao.MAXIMO);
+        // Uma armadura só (PLAN-0018, rodada 1): cada reforço de armadura gasta um encaixe e tirar reforço é do tier 2,
+        // então só cabem tantas chaves reforco:*/armadura quanto a soma dos encaixes das peças de armadura.
+        int encaixes = 0;
+        for (var e : json(MAIN.resolve("data_maps/item/equipamento.json")).getAsJsonObject("values").entrySet()) {
+            var v = e.getValue().getAsJsonObject();
+            if (v.has("armadura") && v.has("encaixes")) {
+                encaixes += v.get("encaixes").getAsInt();
+            }
+        }
+        long deArmadura = chaves.stream().filter(k -> k.startsWith("reforco:") && k.endsWith("/armadura")).count();
+        int foraDaArmadura = (int) Math.max(0, deArmadura - encaixes) * regras.xpPorTipo().get("reforco");
+        int solo = total - foraDaArmadura;
         StringBuilder t = new StringBuilder("| Tipo | Chaves | XP |\n|---|---|---|\n");
         porTipo.forEach((tipo, v) -> t.append("| ").append(tipo).append(" | ").append(v[0]).append(" | ").append(v[1]).append(" |\n"));
         t.append("| total | ").append(chaves.size()).append(" | ").append(total).append(" |\n");
-        System.out.println(t + "80% de maior XP: " + oitenta + " chaves, " + topo + " XP; nível 10 em " + dez + "\n" + chaves);
-        assertTrue(total >= dez, "todas as descobertas (" + total + " XP) não chegam ao 10 (" + dez + ")");
-        assertTrue(topo < dez, "os 80% de maior XP (" + topo + " XP) já chegam ao 10 (" + dez + ")");
+        System.out.println(t + "uma armadura: " + encaixes + " encaixes para " + deArmadura + " reforços de armadura; fora " + foraDaArmadura
+                + " XP; solo " + solo + "\n75% de maior XP: " + setenta + " chaves, " + topo + " XP; nível 10 em " + dez + "\n" + chaves);
+        assertTrue(solo >= dez, "solo com uma armadura (" + solo + " XP) não chega ao 10 (" + dez + ")");
+        assertTrue(topo < dez, "os 75% de maior XP (" + topo + " XP) já chegam ao 10 (" + dez + ")");
         // Em grupo (PLAN-0017 + PLAN-0018): soldado e besouro voltam a nascer, mas a parte do chefão só volta com outra
-        // isca. O pior jogador do grupo, sem repetir nenhum chefão, ainda chega ao 10.
+        // isca. O pior jogador do grupo, sem repetir nenhum chefão e com uma armadura só, ainda chega ao 10.
         long partesDeChefe = chaves.stream().filter(k -> k.startsWith("parte:") && chaves.contains("chefe:" + k.substring(6, k.indexOf('/')))).count();
         for (int n = 2; n <= 4; n++) {
-            int pior = piorPrimeiraQuebra(regras, n), grupo = total - (int) partesDeChefe * (regras.xpPorTipo().get("parte") - pior);
-            System.out.println("grupo de " + n + ": o pior recebe " + pior + " por parte na 1ª quebra; " + partesDeChefe + " partes de chefão; total " + grupo);
-            assertTrue(grupo >= dez, "grupo de " + n + ": o pior jogador sem repetir o chefão fica em " + grupo + " XP, abaixo do 10 (" + dez + ")");
+            int pior = piorPrimeiraQuebra(regras, n), grupo = solo - (int) partesDeChefe * (regras.xpPorTipo().get("parte") - pior);
+            System.out.println("grupo de " + n + ": o pior recebe " + pior + " por parte na 1ª quebra; " + partesDeChefe + " partes de chefão; com uma armadura " + grupo);
+            assertTrue(grupo >= dez, "grupo de " + n + ": o pior jogador com uma armadura, sem repetir o chefão, fica em " + grupo + " XP, abaixo do 10 (" + dez + ")");
         }
     }
 

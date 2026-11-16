@@ -763,6 +763,9 @@ public final class TestesRpg {
         p.getInventory().add(new ItemStack(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get()));
         io.github.dyegotkrd.vaporescama.rpg.EventosRpg.conferirDrops(p);
         a.assertValueEqual(pr(p).xp(), xp("drop"), "XP depois da segunda engrenagem");
+        // a varredura já pula a chave gasta; a "uma vez" tem de valer também em ganhar, que é o caminho de toda descoberta
+        a.assertValueEqual(ProgressoJogador.ganhar(p, "drop:engrenagem"), 0, "XP de ganhar com a chave já gasta");
+        a.assertValueEqual(pr(p).xp(), xp("drop"), "XP depois de ganhar de novo");
         a.succeed();
     }
 
