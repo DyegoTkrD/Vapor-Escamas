@@ -234,6 +234,55 @@ public final class TestesVapor {
         });
     }
 
+    /** Caldeira com carvão, pressão 15: some, e fica só a glândula (PLAN-0014, Fase 1). Nos dois lotes de explosão. */
+    private static void estouroDevolveSoAGlandula(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        CaldeiraBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
+        be.itens().insertItem(0, new ItemStack(Items.COAL, 8), false);
+        rede(a, 1, 1, 1).adicionar(60); // volume 4: pressão 15, acima do estouro (12)
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(a.absolutePos(new BlockPos(1, 1, 1))).inflate(6);
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
+            int glandulas = 0, outros = 0;
+            for (var item : a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area)) {
+                if (item.getItem().is(Maquinas.GLANDULA_DE_PRESSAO.get())) {
+                    glandulas += item.getItem().getCount();
+                } else if (item.getItem().is(Items.COAL) || item.getItem().is(Maquinas.CALDEIRA.get().asItem())) {
+                    outros += item.getItem().getCount();
+                }
+            }
+            a.assertValueEqual(glandulas, 1, "glândulas no chão depois do estouro");
+            a.assertValueEqual(outros, 0, "carvão ou caldeira no chão depois do estouro");
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_DESLIGADA)
+    public static void estouroDaCaldeiraDevolveSoAGlandula(GameTestHelper a) {
+        estouroDevolveSoAGlandula(a);
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_LIGADA)
+    public static void estouroDaCaldeiraDevolveSoAGlandulaComExplosaoLigada(GameTestHelper a) {
+        estouroDevolveSoAGlandula(a);
+    }
+
+    /** A conquista que manda pôr a válvula existe e dispara com a caldeira no inventário (PLAN-0014, Fase 1). */
+    @GameTest(template = "piso_3x3")
+    public static void conquistaDaValvulaExiste(GameTestHelper a) {
+        var holder = a.getLevel().getServer().getAdvancements()
+                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "vapor/caldeira"));
+        a.assertTrue(holder != null, "conquista vaporescama:vapor/caldeira não carregou");
+        var criterio = holder.value().criteria().get("caldeira");
+        a.assertTrue(criterio != null && criterio.triggerInstance()
+                instanceof net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance, "critério não é inventory_changed");
+        var gatilho = (net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance) criterio.triggerInstance();
+        var p = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        a.assertTrue(gatilho.matches(p.getInventory(), new ItemStack(Maquinas.CALDEIRA.get()), 0, 35, 1), "não dispara com a caldeira");
+        a.assertFalse(gatilho.matches(p.getInventory(), new ItemStack(Items.COAL), 0, 35, 1), "dispara com carvão");
+        a.assertTrue(holder.value().parent().map(r -> r.getPath().equals("covil/raiz")).orElse(false), "pai não é covil/raiz");
+        a.succeed();
+    }
+
     @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_LIGADA)
     public static void tuboDestruidoPorExplosaoSaiDaRede(GameTestHelper a) {
         a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());

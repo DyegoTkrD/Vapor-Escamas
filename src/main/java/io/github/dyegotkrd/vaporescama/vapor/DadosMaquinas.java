@@ -53,7 +53,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     }
 
     public record Caldeira(double volume, FaixaTrabalho faixa, double aquecimento, double resfriamento, double calorMaximo,
-                           double producao, double potenciaExplosao) implements ComFaixa {}
+                           double producao, double potenciaExplosao, int glandulasEstouro) implements ComFaixa {}
 
     public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements Processo {}
 
@@ -93,7 +93,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1))),
             Map.entry("valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1))),
             Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
-                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"))),
+                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"),
+                    j.inteiro("glandulas_estouro", 0))),
             Map.entry("triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),

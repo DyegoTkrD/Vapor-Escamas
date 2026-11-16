@@ -1,0 +1,14 @@
+{
+  "parent": "vaporescama:covil/raiz",
+  "display": {
+    "icon": { "id": "vaporescama:valvula" },
+    "title": { "translate": "advancements.vaporescama.caldeira.title" },
+    "description": { "translate": "advancements.vaporescama.caldeira.description" }
+  },
+  "criteria": {
+    "caldeira": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "vaporescama:caldeira" } ] }
+    }
+  }
+}

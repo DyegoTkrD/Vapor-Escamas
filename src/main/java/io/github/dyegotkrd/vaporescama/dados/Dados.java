@@ -79,6 +79,8 @@ public final class Dados {
             add("advancements.vaporescama.raiz.description", "Monstros viram máquinas");
             add("advancements.vaporescama.respiradouros.title", "Vapor que sobe da terra");
             add("advancements.vaporescama.respiradouros.description", "Procure colunas de vapor subindo do chão: embaixo delas fica o covil do Caldrax");
+            add("advancements.vaporescama.caldeira.title", "Pressão tem limite");
+            add("advancements.vaporescama.caldeira.description", "Caldeira sem válvula estoura: ponha uma válvula na rede antes de acender");
             add("vaporescama.jei.dissecacao", "Dissecação");
             add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "O chão treme. Algo sobe das profundezas...");
@@ -177,6 +179,8 @@ public final class Dados {
             add("advancements.vaporescama.raiz.description", "Monsters become machines");
             add("advancements.vaporescama.respiradouros.title", "Steam from the Ground");
             add("advancements.vaporescama.respiradouros.description", "Look for columns of steam rising from the ground: the Caldrax lair lies below them");
+            add("advancements.vaporescama.caldeira.title", "Pressure Has Limits");
+            add("advancements.vaporescama.caldeira.description", "A boiler without a valve bursts: put a valve on the network before lighting it");
             add("vaporescama.jei.dissecacao", "Dissection");
             add("vaporescama.jei.tier", "Tier %s");
             add("vaporescama.isca.chama", "The ground trembles. Something rises from below...");

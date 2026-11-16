@@ -46,6 +46,9 @@ class DadosMaquinasTest {
         JsonObject c = doMod("caldeira");
         c.getAsJsonObject("faixa").remove("estouro");
         recusa("caldeira", c, "campo 'faixa.estouro' faltando");
+        JsonObject g = doMod("caldeira");
+        g.remove("glandulas_estouro");
+        recusa("caldeira", g, "campo 'glandulas_estouro' faltando");
     }
 
     @Test
@@ -71,6 +74,9 @@ class DadosMaquinasTest {
         JsonObject aj = doMod("bancada_ajuste");
         aj.addProperty("duracao", 0);
         recusa("bancada_ajuste", aj, "campo 'duracao' fora da faixa");
+        JsonObject gn = doMod("caldeira");
+        gn.addProperty("glandulas_estouro", -1);
+        recusa("caldeira", gn, "campo 'glandulas_estouro' fora da faixa");
         JsonObject x = doMod("caldeira");
         x.getAsJsonObject("faixa").addProperty("minima", 10);
         recusa("caldeira", x, "campo 'faixa' precisa de mínima ≤ máxima ≤ estouro");
