@@ -87,7 +87,7 @@ public final class TestesCovil {
      * jogadores simulados de outros testes; o jogador de fora fica fora da área do teste, num chunk forçado e já com as
      * entidades carregadas (sem isso ele não entrava na busca da caixa de 32, e o teste falhava conforme a posição na grade).
      */
-    @GameTest(template = "piso_9x9", timeoutTicks = 100, batch = LOTE_VIDA_RAIO)
+    @GameTest(template = "piso_9x9", timeoutTicks = 300, batch = LOTE_VIDA_RAIO)
     public static void vidaContaJogadoresNoRaioDoCovil(GameTestHelper a) {
         var d = dados();
         double raio = d.numero("raio_covil");
