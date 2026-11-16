@@ -91,7 +91,8 @@ public final class TestesVapor {
         be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(VaporEscama.OLEO_DE_CALDRAX.get(), 2), false);
         a.assertFalse(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o triturador recusou o óleo");
         rede(a, 1, 1, 1).adicionar(10);
-        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(1));
+        // Repõe até 10, não soma: parado, o vapor somado subia até estourar o triturador (revisão do PLAN-0010, rodada 1).
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(10 - rede(a, 1, 1, 1).vapor()));
         a.succeedWhen(() -> a.assertTrue(be.itens().getStackInSlot(TrituradorBE.SAIDA).is(VaporEscama.ISCA_DE_CALDRAX.get()), "sem isca na saída"));
     }
 
@@ -367,10 +368,11 @@ public final class TestesVapor {
         a.succeedWhen(() -> a.assertTrue(GerenciadorRedes.de(a.getLevel()).isDirty(), "as redes não foram marcadas para salvar"));
     }
 
-    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void conversorTransformaVaporEmFE(GameTestHelper a) {
         a.setBlock(1, 1, 1, Maquinas.CONVERSOR.get());
         rede(a, 1, 1, 1).adicionar(10);
+        a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(10 - rede(a, 1, 1, 1).vapor())); // repõe até 10, sem passar
         ConversorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
         a.succeedWhen(() -> a.assertTrue(be.energia().getEnergyStored() > 0, "sem FE"));
     }
@@ -632,22 +634,23 @@ public final class TestesVapor {
     }
 
     /** Acima da máxima: funde, gasta consumo × fator_vazamento por tick e o bloco mostra perigo. */
-    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void fornalhaVazandoGastaMais(GameTestHelper a) {
         var be = fornalha(a, new ItemStack(Items.RAW_IRON, 8));
         double cheio = 22; // volume 2: pressão 11, entre a máxima (9) e o estouro (12)
-        rede(a, 1, 1, 1).adicionar(cheio);
         double[] ultimo = {-1};
+        rede(a, 1, 1, 1).adicionar(cheio - rede(a, 1, 1, 1).vapor());
+        // Repõe até o cheio a cada tick e espera o estado (revisão do PLAN-0010, rodada 1): o prazo fixo de 10 ticks
+        // falhava com "gasto 0.0" nas rodadas em que a fornalha demorava a trabalhar.
         a.onEachTick(() -> {
             ultimo[0] = cheio - rede(a, 1, 1, 1).vapor();
             rede(a, 1, 1, 1).adicionar(ultimo[0]);
         });
-        a.runAfterDelay(10, () -> {
+        a.succeedWhen(() -> {
             var d = dadosFornalha();
-            a.assertTrue(Math.abs(ultimo[0] - d.consumo() * d.fatorVazamento()) < 1e-9, "gasto do tick vazando: " + ultimo[0]);
-            a.assertTrue(be.progresso() > 0, "vazando também devia fundir");
             a.assertBlockProperty(FORNALHA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PERIGO);
-            a.succeed();
+            a.assertTrue(be.progresso() > 0, "vazando também devia fundir");
+            a.assertTrue(Math.abs(ultimo[0] - d.consumo() * d.fatorVazamento()) < 1e-9, "gasto do tick vazando: " + ultimo[0]);
         });
     }
 

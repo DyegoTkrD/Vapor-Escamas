@@ -572,6 +572,12 @@ public final class TestesCovil {
     // longe da grade dos testes (em cima do molde há blocos do próprio teste que o mapa de altura lê como chão); o mapa
     // WORLD_SURFACE_WG de um chunk pronto não acompanha o setBlock, então é refeito depois de pôr o chão.
 
+    /**
+     * Lote próprio (revisão do PLAN-0010, rodada 1): montar a entrada a 10.000 blocos gera chunks novos no meio do lote,
+     * e nas rodadas em que as máquinas de uma fileira inteira ficaram sem trabalhar este teste estava no mesmo lote.
+     */
+    private static final String LOTE_ENTRADA = "vaporescama_covil_entrada";
+
     private static final int RAIO_ENTRADA = 3, ALTURA_ENTRADA = 4, RESPIRADOUROS_ENTRADA = 4, DISTANCIA_ENTRADA = 3, PARAPEITO = 2;
 
     /** Monta o chão (pedra até {@code chao(x)} inclusive) e a peça; devolve a origem da área. */
@@ -634,7 +640,7 @@ public final class TestesCovil {
      * colunas 4 e 5) e simétricos em volta dela (soma das distâncias com sinal nula). Centrados na arena, como antes,
      * ficariam de 1,5 a 4,5 da boca.
      */
-    @GameTest(template = "piso_3x3")
+    @GameTest(template = "piso_3x3", batch = LOTE_ENTRADA)
     public static void entradaDoCovilVisivel(GameTestHelper a) {
         BlockPos o = montarEntrada(a, x -> 2);
         confereEntrada(a, o, 2 + PARAPEITO);
@@ -661,7 +667,7 @@ public final class TestesCovil {
      * leste), cada coluna subia até o próprio chão e a escada passava um bloco do tijolo atrás dela. Com um topo só, a
      * escada e o tijolo vão juntos até 3 + parapeito.
      */
-    @GameTest(template = "piso_3x3")
+    @GameTest(template = "piso_3x3", batch = LOTE_ENTRADA)
     public static void pocoEmEncostaTemEscadaPresa(GameTestHelper a) {
         BlockPos o = montarEntrada(a, x -> x <= 3 ? 2 : 3);
         confereEntrada(a, o, 3 + PARAPEITO);

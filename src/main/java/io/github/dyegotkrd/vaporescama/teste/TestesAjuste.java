@@ -132,12 +132,18 @@ public final class TestesAjuste {
     }
 
     /** Revisão rodada 1: no estouro a bancada quebra e solta o que tinha (a lâmina com as partes e os óleos). */
-    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void estouroSoltaOsItens(GameTestHelper a) {
         ItemStack lamina = TestesMontagem.laminaMontada();
         bancada(a, lamina.copy(), oleo(2));
         var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("bancada_ajuste", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Ajuste.class).orElseThrow();
-        rede(a).adicionar((d.faixa().estouro() + 1) * rede(a).volume() - rede(a).vapor());
+        // Acima do estouro a cada tick até a bancada quebrar (revisão do PLAN-0010, rodada 1: posto uma vez, com prazo de 40).
+        Runnable estourar = () -> {
+            var r = rede(a);
+            if (r != null) r.adicionar((d.faixa().estouro() + 1) * r.volume() - r.vapor());
+        };
+        estourar.run();
+        a.onEachTick(estourar);
         a.succeedWhen(() -> {
             a.assertBlockNotPresent(Maquinas.AJUSTE.get(), BANCADA);
             var soltos = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,

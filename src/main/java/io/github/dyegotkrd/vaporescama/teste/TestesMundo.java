@@ -200,11 +200,12 @@ public final class TestesMundo {
         TrituradorBE be = a.getBlockEntity(pos);
         be.itens().insertItem(TrituradorBE.ENTRADA, bruto, false);
         a.assertFalse(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o triturador recusou " + bruto.getItem());
-        var rede = GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(pos));
-        rede.adicionar(10);
-        // repõe o consumo só enquanto tritura: parado, o vapor sobe até estourar o triturador
+        var redes = GerenciadorRedes.de(a.getLevel());
+        redes.rede(a.absolutePos(pos)).adicionar(10);
+        // Repõe até 10, não soma (revisão do PLAN-0010, rodada 1): com o triturador parado, o vapor somado subia até estourá-lo.
         a.onEachTick(() -> {
-            if (!be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty()) rede.adicionar(1);
+            var rede = redes.rede(a.absolutePos(pos));
+            if (rede != null) rede.adicionar(10 - rede.vapor());
         });
         a.succeedWhen(() -> {
             a.assertTrue(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "ainda triturando");
