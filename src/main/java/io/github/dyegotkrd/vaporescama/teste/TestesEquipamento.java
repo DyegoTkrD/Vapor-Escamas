@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.combate.Golpe;
 import io.github.dyegotkrd.vaporescama.combate.Parte;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
@@ -148,6 +149,10 @@ public final class TestesEquipamento {
             Files.writeString(p.resolve("pack.mcmeta"), "{\"pack\": {\"pack_format\": 48, \"description\": \"teste\"}}");
             Files.writeString(p.resolve("data/vaporescama/data_maps/item/equipamento.json"),
                     "{\"values\": {\"vaporescama:lamina_de_chifre\": {\"corte\": 2, \"dano\": " + DANO_DO_PACOTE + "}}}");
+            // PLAN-0009: item do jogo base posto nas tags de golpe só por dado.
+            Files.createDirectories(p.resolve("data/vaporescama/tags/item"));
+            Files.writeString(p.resolve("data/vaporescama/tags/item/martelos.json"), "{\"values\": [\"minecraft:stick\"]}");
+            Files.writeString(p.resolve("data/vaporescama/tags/item/laminas.json"), "{\"values\": [\"minecraft:blaze_rod\"]}");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -171,5 +176,35 @@ public final class TestesEquipamento {
             a.assertTrue(Math.abs(depois - DANO_DO_PACOTE) < 1e-9, "dano depois do /reload " + depois + ", esperado " + DANO_DO_PACOTE
                     + " (antes " + danoAntes + ")");
         });
+    }
+
+    /**
+     * O tipo de golpe sai das tags (PLAN-0009, Fase 1): o graveto, posto em {@code martelos} pelo pacote do teste, é
+     * martelo; a vara de blaze, posta em {@code laminas}, corta a cauda, que exige lâmina; o osso, fora das duas, é OUTRO.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_RELOAD)
+    public static void tipoDoGolpeVemDasTags(GameTestHelper a) {
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        c.mirar(0);
+        c.ataqueEfetivo("investida");
+        a.succeedWhen(() -> {
+            a.assertTrue(recarga.isDone() && !recarga.isCompletedExceptionally(), "recarga em andamento ou falhou");
+            a.assertValueEqual(tipo(a, Items.STICK), Golpe.Tipo.MARTELO, "golpe do graveto");
+            a.assertValueEqual(tipo(a, Items.MACE), Golpe.Tipo.MARTELO, "golpe da maça");
+            a.assertValueEqual(tipo(a, Items.IRON_AXE), Golpe.Tipo.LAMINA, "golpe do machado");
+            a.assertValueEqual(tipo(a, Items.BONE), Golpe.Tipo.OUTRO, "golpe do osso");
+            var fonte = a.getLevel().damageSources().playerAttack(jogadorCom(a, new ItemStack(Items.BLAZE_ROD)));
+            for (int i = 0; i < 20 && !c.quebrada("cauda"); i++) {
+                c.invulnerableTime = 0;
+                c.hurtParte(c.parteEntidade("cauda"), fonte, 100);
+            }
+            a.assertTrue(c.quebrada("cauda"), "a vara de blaze, na tag laminas, não cortou a cauda");
+        });
+    }
+
+    private static Golpe.Tipo tipo(GameTestHelper a, net.minecraft.world.item.Item item) {
+        ServerPlayer p = jogadorCom(a, new ItemStack(item));
+        return Caldrax.golpe(a.getLevel().damageSources().playerAttack(p), 1).tipo();
     }
 }

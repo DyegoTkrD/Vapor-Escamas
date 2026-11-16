@@ -10,6 +10,7 @@ import io.github.dyegotkrd.vaporescama.combate.Parte;
 import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.combate.Vetor;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,10 +35,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MaceItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -643,7 +641,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         entityData.set(nome.equals("chifre") ? ESTAGIO_CHIFRE : ESTAGIO_CAUDA, p.quebrada() ? QUEBRADA : p.estagio());
     }
 
-    /** O golpe como a parte o recebe: tipo pela arma, corte pelo data map vaporescama:equipamento (público para os testes). */
+    /** O golpe como a parte o recebe: tipo pelas tags vaporescama:laminas e martelos, corte pelo data map vaporescama:equipamento (público para os testes). */
     public static Golpe golpe(DamageSource fonte, float dano) {
         boolean jogador = fonte.getEntity() instanceof Player;
         if (fonte.getDirectEntity() instanceof Projectile) {
@@ -653,9 +651,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             return new Golpe(dano, false, Golpe.Tipo.OUTRO, 0);
         }
         ItemStack arma = p.getMainHandItem();
-        Golpe.Tipo tipo = arma.getItem() instanceof SwordItem || arma.getItem() instanceof AxeItem ? Golpe.Tipo.LAMINA
-                : arma.getItem() instanceof MaceItem ? Golpe.Tipo.MARTELO : Golpe.Tipo.OUTRO;
-        return new Golpe(dano, true, tipo, io.github.dyegotkrd.vaporescama.equipamento.Equipamento.corte(arma));
+        // Por tag (PLAN-0009): arma de outro mod entra por dado; fora das duas tags é OUTRO.
+        Golpe.Tipo tipo = arma.is(Equipamento.LAMINAS) ? Golpe.Tipo.LAMINA
+                : arma.is(Equipamento.MARTELOS) ? Golpe.Tipo.MARTELO : Golpe.Tipo.OUTRO;
+        return new Golpe(dano, true, tipo, Equipamento.corte(arma));
     }
 
     @Override

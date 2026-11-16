@@ -2,6 +2,7 @@ package io.github.dyegotkrd.vaporescama.dados;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.covil.EstruturaCovil;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.ManometroBlock;
@@ -18,6 +19,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.item.Item;
@@ -176,6 +178,8 @@ final class DadosVapor {
             copy(Tags.Blocks.ORES, Tags.Items.ORES);
             copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
             copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
+            tag(Equipamento.LAMINAS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).add(Equipamentos.LAMINA_DE_CHIFRE.get());
+            tag(Equipamento.MARTELOS).add(Items.MACE);
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
                 filha(Tags.Items.RAW_MATERIALS, m.tagItem("raw_materials"), m.bruto().get());

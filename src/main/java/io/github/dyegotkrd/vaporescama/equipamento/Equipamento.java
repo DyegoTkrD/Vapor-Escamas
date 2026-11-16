@@ -9,6 +9,7 @@ import com.mojang.datafixers.util.Pair;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,6 +35,10 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
             campo(Codec.doubleRange(Double.MIN_VALUE, Double.MAX_VALUE), "velocidade_ataque").optionalFieldOf("velocidade_ataque")
                     .forGetter(Equipamento::velocidadeAtaque)
     ).apply(i, Equipamento::new));
+
+    /** Tipo de golpe por tag (PLAN-0009): fora das duas, o golpe é {@code OUTRO}. */
+    public static final TagKey<Item> LAMINAS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "laminas"));
+    public static final TagKey<Item> MARTELOS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "martelos"));
 
     public static final DataMapType<Item, Equipamento> TIPO = DataMapType
             .builder(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "equipamento"), Registries.ITEM, CODEC)
