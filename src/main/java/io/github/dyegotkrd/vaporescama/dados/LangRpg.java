@@ -29,11 +29,11 @@ final class LangRpg {
         add.accept("vaporescama.classe.cacador", "Caçador");
         add.accept("vaporescama.classe.cacador.foco", "Foco: a luta. Mais dano nas partes, tombo mais rápido, esquiva que volta antes.");
         add.accept("vaporescama.classe.engenheiro", "Engenheiro");
-        add.accept("vaporescama.classe.engenheiro.foco", "Foco: as máquinas que você põe. Caldeira que aguenta mais pressão, triturador que gasta menos vapor, pressão em número.");
+        add.accept("vaporescama.classe.engenheiro.foco", "Foco: as máquinas que você põe. Máquinas que aguentam mais pressão, triturador que gasta menos vapor, pressão em número.");
         add.accept("vaporescama.perk.dano_parte", "Dano nas partes +%s");
         add.accept("vaporescama.perk.tombo_extra", "Tombo na cabeça +%s");
         add.accept("vaporescama.perk.recarga_esquiva", "Recarga da esquiva −%s");
-        add.accept("vaporescama.perk.pressao_extra", "Pressão da sua caldeira +%s");
+        add.accept("vaporescama.perk.pressao_extra", "Pressão das suas máquinas +%s");
         add.accept("vaporescama.perk.economia_vapor", "Vapor do seu triturador −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
@@ -93,11 +93,11 @@ final class LangRpg {
         add.accept("vaporescama.classe.cacador", "Hunter");
         add.accept("vaporescama.classe.cacador.foco", "Focus: the fight. More damage to parts, faster stagger, dodge that recovers sooner.");
         add.accept("vaporescama.classe.engenheiro", "Engineer");
-        add.accept("vaporescama.classe.engenheiro.foco", "Focus: the machines you place. A boiler that holds more pressure, a crusher that uses less steam, pressure in numbers.");
+        add.accept("vaporescama.classe.engenheiro.foco", "Focus: the machines you place. Machines that hold more pressure, a crusher that uses less steam, pressure in numbers.");
         add.accept("vaporescama.perk.dano_parte", "Part damage +%s");
         add.accept("vaporescama.perk.tombo_extra", "Head stagger +%s");
         add.accept("vaporescama.perk.recarga_esquiva", "Dodge cooldown −%s");
-        add.accept("vaporescama.perk.pressao_extra", "Your boiler's pressure +%s");
+        add.accept("vaporescama.perk.pressao_extra", "Your machines' pressure +%s");
         add.accept("vaporescama.perk.economia_vapor", "Your crusher's steam −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");

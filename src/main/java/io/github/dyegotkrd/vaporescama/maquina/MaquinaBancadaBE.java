@@ -118,6 +118,7 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
         if (rede.retirar(consumo) < consumo) {
             return false;
         }
+        // A faixa do JSON, não faixa(d): com o pressao_extra a mesma pressão daria fator menor (PLAN-0017).
         progresso += d.faixa().fatorPressao(pressao, d.fatorMaximo());
         if (progresso >= d.duracao()) {
             progresso = 0;

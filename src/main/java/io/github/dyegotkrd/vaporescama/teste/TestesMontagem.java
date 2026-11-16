@@ -140,27 +140,38 @@ public final class TestesMontagem {
         });
     }
 
-    /** Na máxima da faixa a montagem leva duracao / fator_maximo ticks; na mínima, duracao (PLAN-0009, "Pressão acelera"). */
+    /**
+     * Na máxima da faixa a montagem leva duracao / fator_maximo ticks; na mínima, duracao (PLAN-0009, "Pressão acelera").
+     * A montadora de um Engenheiro na máxima leva o mesmo tempo: o pressao_extra não estica a curva (PLAN-0017).
+     */
     @GameTest(template = "piso_3x3", timeoutTicks = 400)
     public static void pressaoMaximaMontaEmMetadeDoTempo(GameTestHelper a) {
-        BlockPos outra = new BlockPos(2, 1, 2); // não encosta: outra rede
+        BlockPos outra = new BlockPos(2, 1, 2), doEng = new BlockPos(2, 1, 0); // não encostam: redes separadas
         MontadoraBE min = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
         MontadoraBE max = montadora(a, outra, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        MontadoraBE eng = montadora(a, doEng, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        ServerPlayer engenheiro = TestesRpg.comClasse(a, 0.5, 2.5, "engenheiro");
+        eng.definirDono(engenheiro);
+        a.assertTrue(eng.perk("pressao_extra") > 0, "a montadora do Engenheiro sem pressao_extra: o teste não prova nada");
         var d = dados();
         a.assertTrue(d.fatorMaximo() > 1, "fator_maximo 1 no JSON: o teste não prova nada");
         pressao(a, MONTADORA, d.faixa().minima());
         pressao(a, outra, d.faixa().maxima());
+        pressao(a, doEng, d.faixa().maxima());
         long inicio = a.getTick();
-        long[] fim = {-1, -1};
+        long[] fim = {-1, -1, -1};
+        MontadoraBE[] todas = {min, max, eng};
         a.onEachTick(() -> {
-            if (fim[0] < 0 && !min.itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[0] = a.getTick() - inicio;
-            if (fim[1] < 0 && !max.itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[1] = a.getTick() - inicio;
+            for (int i = 0; i < 3; i++) {
+                if (fim[i] < 0 && !todas[i].itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[i] = a.getTick() - inicio;
+            }
         });
         a.succeedWhen(() -> {
-            a.assertTrue(fim[0] >= 0 && fim[1] >= 0, "ainda montando");
+            a.assertTrue(fim[0] >= 0 && fim[1] >= 0 && fim[2] >= 0, "ainda montando");
             long esperadoMax = (long) Math.ceil(d.duracao() / d.fatorMaximo());
             a.assertTrue(Math.abs(fim[0] - d.duracao()) <= 2, "na mínima levou " + fim[0] + ", esperado " + d.duracao());
             a.assertTrue(Math.abs(fim[1] - esperadoMax) <= 2, "na máxima levou " + fim[1] + ", esperado " + esperadoMax);
+            a.assertTrue(Math.abs(fim[2] - esperadoMax) <= 2, "a do Engenheiro na máxima levou " + fim[2] + ", esperado " + esperadoMax);
         });
     }
 

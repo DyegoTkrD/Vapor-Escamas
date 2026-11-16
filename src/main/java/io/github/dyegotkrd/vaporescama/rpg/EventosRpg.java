@@ -59,9 +59,12 @@ public final class EventosRpg {
         }
     }
 
-    /** Que perk do Engenheiro vale em cada máquina, para o retorno ao colocar. */
+    /**
+     * Que perk do Engenheiro vale em cada máquina, para o retorno ao colocar; máquina com faixa fora daqui mostra o
+     * {@code pressao_extra} (PLAN-0017).
+     */
     private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
-            "caldeira", "pressao_extra", "triturador", "economia_vapor", "manometro", "manometro_exato");
+            "triturador", "economia_vapor", "manometro", "manometro_exato");
 
     /**
      * Máquina colocada por jogador: a descoberta, o dono gravado no bloco-entidade e, se ele tem perk que vale nela, o
@@ -77,7 +80,8 @@ public final class EventosRpg {
         if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
             d.definirDono(p);
         }
-        String perk = PERK_DA_MAQUINA.get(id);
+        String perk = PERK_DA_MAQUINA.getOrDefault(id,
+                e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.MaquinaBE<?> ? "pressao_extra" : null);
         double valor = perk == null ? 0 : ProgressoJogador.perk(p, perk);
         if (xp == 0 && valor > 0) {
             var pr = ProgressoJogador.de(p);

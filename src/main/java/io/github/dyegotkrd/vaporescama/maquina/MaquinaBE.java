@@ -97,9 +97,13 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         }
     }
 
-    /** A faixa que vale nesta máquina: a do JSON, e a caldeira soma o perk do dono. Usada no tick e na tela. */
+    /**
+     * A faixa que vale nesta máquina: a do JSON com o {@code pressao_extra} do dono somado na máxima e no estouro
+     * (PLAN-0017: toda máquina do Engenheiro, não só a caldeira). Usada no tick e na tela; a curva de velocidade das
+     * estações segue a do JSON ({@link MaquinaBancadaBE}).
+     */
     protected FaixaTrabalho faixa(D d) {
-        return d.faixa();
+        return d.faixa().comExtra(perk("pressao_extra"));
     }
 
     /**

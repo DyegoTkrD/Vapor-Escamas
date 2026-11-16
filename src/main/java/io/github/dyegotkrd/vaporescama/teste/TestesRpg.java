@@ -382,38 +382,77 @@ public final class TestesRpg {
         a.succeed();
     }
 
-    /** Pressão 13, entre o estouro (12) e o estouro + pressao_extra: a caldeira do Engenheiro fica, a de outro estoura. */
+    /** Dados da máquina {@code id} (para volume e faixa do JSON). */
+    static io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.ComFaixa dadosMaquina(String id) {
+        return io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de(id, io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.ComFaixa.class).orElseThrow();
+    }
+
+    /**
+     * Rede única entre o estouro (12) e o estouro + pressao_extra: caldeira, triturador e fornalha do Engenheiro ficam,
+     * o triturador de outro jogador na mesma rede estoura (PLAN-0017: o perk vale em toda máquina do dono, e só nela).
+     */
     @GameTest(template = "piso_9x9", timeoutTicks = 40, batch = LOTE_EXPLOSAO)
-    public static void caldeiraDoEngenheiroAguentaMais(GameTestHelper a) {
+    public static void maquinasDoEngenheiroAguentamMais(GameTestHelper a) {
         ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), outro = Jogadores.sobrevivencia(a, 8.5, 8.5);
-        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("caldeira", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Caldeira.class).orElseThrow();
-        double extra = ProgressoJogador.perk(eng, "pressao_extra"), pressao = d.faixa().estouro() + extra / 2;
+        double extra = ProgressoJogador.perk(eng, "pressao_extra"), pressao = dadosMaquina("triturador").faixa().estouro() + extra / 2;
         a.assertTrue(extra > 0, "o Engenheiro no 10 sem pressao_extra");
-        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
-        a.setBlock(7, 1, 7, Maquinas.CALDEIRA.get());
-        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 1, 1)).definirDono(eng);
-        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 7, 1, 7)).definirDono(outro);
-        rede(a, 1, 1, 1).adicionar(pressao * d.volume());
-        rede(a, 7, 1, 7).adicionar(pressao * d.volume());
+        var blocos = List.of(Maquinas.CALDEIRA.get(), Maquinas.TRITURADOR.get(), Maquinas.FORNALHA.get(), Maquinas.TRITURADOR.get());
+        for (int x = 0; x < 4; x++) {
+            a.setBlock(2 + x, 1, 4, blocos.get(x));
+            ((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 2 + x, 1, 4)).definirDono(x < 3 ? eng : outro);
+        }
+        var r = rede(a, 2, 1, 4);
+        a.assertTrue(r == rede(a, 5, 1, 4), "as quatro máquinas não estão na mesma rede");
+        r.adicionar(pressao * r.volume());
         a.startSequence()
-                .thenWaitUntil(() -> a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(7, 1, 7)))
+                .thenWaitUntil(() -> a.assertBlockNotPresent(Maquinas.TRITURADOR.get(), new BlockPos(5, 1, 4)))
                 .thenIdle(5)
-                .thenExecute(() -> a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1)))
+                .thenExecute(() -> {
+                    for (int x = 0; x < 3; x++) {
+                        a.assertBlockPresent(blocos.get(x), new BlockPos(2 + x, 1, 4));
+                    }
+                })
                 .thenSucceed();
     }
 
-    /** Dono fora do servidor, rede na pressão do perk por mais que o refresco de 20 ticks: o perk gravado vale, nada estoura. */
+    /** Rede entre a máxima (9) e a máxima + pressao_extra: o triturador do Engenheiro trabalha, o de outro na mesma rede vaza. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 40)
+    public static void maquinaDoEngenheiroNaoVazaAcimaDaMaxima(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), outro = Jogadores.sobrevivencia(a, 8.5, 8.5);
+        double pressao = dadosMaquina("triturador").faixa().maxima() + ProgressoJogador.perk(eng, "pressao_extra") / 2;
+        for (int x = 3; x <= 4; x++) {
+            a.setBlock(x, 1, 4, Maquinas.TRITURADOR.get());
+            TrituradorBE t = (TrituradorBE) be(a, x, 1, 4);
+            t.definirDono(x == 3 ? eng : outro);
+            t.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE, 4), false);
+        }
+        var r = rede(a, 3, 1, 4);
+        a.onEachTick(() -> r.adicionar(pressao * r.volume() - r.vapor()));
+        a.succeedWhen(() -> {
+            a.assertBlockProperty(new BlockPos(3, 1, 4), io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PROPRIEDADE,
+                    io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.FUNCIONANDO);
+            a.assertBlockProperty(new BlockPos(4, 1, 4), io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PROPRIEDADE,
+                    io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PERIGO);
+        });
+    }
+
+    /**
+     * Dono fora do servidor, rede na pressão do perk por mais que o refresco de 20 ticks: o perk gravado vale, nem a
+     * caldeira nem o triturador dele estouram.
+     */
     @GameTest(template = "piso_3x3", timeoutTicks = 60, batch = LOTE_EXPLOSAO)
     public static void perkValeComODonoOffline(GameTestHelper a) {
         ServerPlayer eng = comClasse(a, 0.5, 0.5, "engenheiro");
-        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("caldeira", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Caldeira.class).orElseThrow();
-        double pressao = d.faixa().estouro() + ProgressoJogador.perk(eng, "pressao_extra") / 2;
+        double pressao = dadosMaquina("caldeira").faixa().estouro() + ProgressoJogador.perk(eng, "pressao_extra") / 2;
         a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
-        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 1, 1)).definirDono(eng);
+        a.setBlock(1, 1, 2, Maquinas.TRITURADOR.get());
+        ((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 1, 1, 1)).definirDono(eng);
+        ((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 1, 1, 2)).definirDono(eng);
         a.getLevel().getServer().getPlayerList().remove(eng);
-        rede(a, 1, 1, 1).adicionar(pressao * d.volume());
+        rede(a, 1, 1, 1).adicionar(pressao * rede(a, 1, 1, 1).volume());
         a.runAfterDelay(45, () -> {
             a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
+            a.assertBlockPresent(Maquinas.TRITURADOR.get(), new BlockPos(1, 1, 2));
             a.succeed();
         });
     }

@@ -70,12 +70,6 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
         };
     }
 
-    /** pressao_extra do Engenheiro dono (PLAN-0011): a caldeira dele aguenta mais (máxima e estouro). */
-    @Override
-    protected FaixaTrabalho faixa(DadosMaquinas.Caldeira d) {
-        return d.faixa().comExtra(perk("pressao_extra"));
-    }
-
     public SimCaldeira sim() {
         return sim;
     }
