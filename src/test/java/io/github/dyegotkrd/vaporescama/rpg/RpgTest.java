@@ -105,6 +105,8 @@ class RpgTest {
         assertEquals(Set.of("cacador", "engenheiro"), r.classes().keySet());
         assertEquals(Descobertas.TIPOS, r.xpPorTipo().keySet());
         assertTrue(r.tetoSecundaria() >= 1 && r.tetoSecundaria() < Progressao.MAXIMO);
+        assertEquals(0.5, r.parteFatorPorJogador(), 1e-9);
+        assertEquals(0.25, r.partePiso(), 1e-9);
     }
 
     private static void erro(String arquivo, String campo, java.util.function.Consumer<JsonObject> estragar) throws IOException {
@@ -124,6 +126,8 @@ class RpgTest {
         erro("progressao", "xp_por_tipo.covil", j -> j.getAsJsonObject("xp_por_tipo").remove("covil"));
         erro("progressao", "xp_por_tipo.conquista", j -> j.getAsJsonObject("xp_por_tipo").addProperty("conquista", 5));
         erro("progressao", "teto_secundaria", j -> j.addProperty("teto_secundaria", 11));
+        erro("progressao", "parte_piso", j -> j.addProperty("parte_piso", 1.5));
+        erro("progressao", "parte_fator_por_jogador", j -> j.addProperty("parte_fator_por_jogador", -0.5));
         erro("classe/cacador", "perks.voar", j -> j.getAsJsonObject("perks").add("voar", new JsonObject()));
         erro("classe/engenheiro", "perks.economia_vapor.3", j -> j.getAsJsonObject("perks").getAsJsonObject("economia_vapor").addProperty("3", 1.5));
         erro("classe/cacador", "perks.dano_parte.11", j -> j.getAsJsonObject("perks").getAsJsonObject("dano_parte").addProperty("11", 0.5));

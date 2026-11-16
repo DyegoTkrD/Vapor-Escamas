@@ -8,5 +8,7 @@
     "processado": 10,
     "reforco": 15
   },
-  "teto_secundaria": 5
+  "teto_secundaria": 5,
+  "parte_fator_por_jogador": 0.5,
+  "parte_piso": 0.25
 }

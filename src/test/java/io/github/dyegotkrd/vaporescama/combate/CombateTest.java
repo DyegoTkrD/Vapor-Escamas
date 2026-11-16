@@ -74,6 +74,35 @@ class CombateTest {
         assertTrue(Regras.contribuiu(0, 200, 0));
     }
 
+    private static final java.util.UUID A = new java.util.UUID(0, 1), B = new java.util.UUID(0, 2), C = new java.util.UUID(0, 3),
+            D = new java.util.UUID(0, 4);
+
+    /** XP de parte em grupo (PLAN-0017): chifre de 40, mínimo 5% (2), parte 30, fator 0,5, piso 0,25. */
+    private static java.util.Map<java.util.UUID, Integer> repartir(java.util.Map<java.util.UUID, Double> dano, java.util.UUID quebrou) {
+        return Regras.repartirParte(dano, 40, 0.05, quebrou, 30, 0.5, 0.25);
+    }
+
+    @Test
+    void repartirParte() {
+        assertEquals(java.util.Map.of(A, 30), repartir(java.util.Map.of(A, 40.0), A), "solo");
+        assertEquals(java.util.Map.of(A, 23, C, 23), repartir(java.util.Map.of(A, 20.0, C, 20.0), C), "dois iguais");
+        assertEquals(java.util.Map.of(A, 20, B, 20, C, 20), repartir(java.util.Map.of(A, 10.0, B, 10.0, C, 10.0), C), "três iguais");
+        assertEquals(java.util.Map.of(A, 19, B, 19, C, 19, D, 19), repartir(java.util.Map.of(A, 10.0, B, 10.0, C, 10.0, D, 10.0), D), "quatro iguais");
+        assertEquals(java.util.Map.of(A, 32, C, 14), repartir(java.util.Map.of(A, 28.0, C, 12.0), C), "70/30");
+        // 6% num grupo de quatro: 75 × 0,06 = 4,5, abaixo do piso de 7,5
+        assertEquals(8, repartir(java.util.Map.of(A, 12.4, B, 12.4, C, 12.8, D, 2.4), A).get(D), "piso");
+        assertEquals(java.util.Map.of(A, 30), repartir(java.util.Map.of(A, 39.0, B, 1.0), A), "abaixo do mínimo não entra nem conta no n");
+        assertEquals(java.util.Set.of(A, B), repartir(java.util.Map.of(A, 38.0, B, 2.0), A).keySet(), "no limite exato (2 = 5% de 40) entra");
+        assertEquals(java.util.Set.of(A), repartir(java.util.Map.of(A, 38.01, B, 1.99), A).keySet(), "logo abaixo do limite não entra");
+        // A passa de 30 aqui: o teto de 30 por chave é do pagamento (ProgressoJogador.ganhar)
+        assertEquals(java.util.Map.of(A, 45, C, 8), repartir(java.util.Map.of(A, 39.5, C, 0.5), C), "quem quebrou com dano mínimo entra (no piso)");
+        assertEquals(java.util.Map.of(C, 30), repartir(java.util.Map.of(), C), "quem quebrou sem dano registrado (save de antes)");
+        var semFator = Regras.repartirParte(java.util.Map.of(A, 20.0, C, 20.0), 40, 0.05, C, 30, 0, 0.25);
+        assertEquals(java.util.Map.of(A, 15, C, 15), semFator, "fator 0: os 30 repartidos");
+        assertEquals(java.util.Set.of(A, B), Regras.repartirParte(java.util.Map.of(A, 39.9, B, 0.1), 40, 0, A, 30, 0.5, 0.25).keySet(),
+                "opção 0: todo mundo que tirou vida entra");
+    }
+
     @Test
     void linhaDaInvestida() {
         Forma linha = new Forma.Linha(8, 3, 3);

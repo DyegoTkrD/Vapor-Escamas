@@ -55,7 +55,7 @@ public final class EventosRpg {
         var pr = ProgressoJogador.de(p);
         if (!pr.boasVindas()) {
             p.sendSystemMessage(Component.translatable("vaporescama.diario.boas_vindas", Component.keybind("key.vaporescama.diario")));
-            p.setData(ProgressoJogador.TIPO, new ProgressoJogador(pr.xp(), pr.chaves(), pr.principal(), pr.secundaria(), true));
+            p.setData(ProgressoJogador.TIPO, pr.com(pr.principal(), pr.secundaria(), true));
         }
     }
 

@@ -39,6 +39,7 @@ final class LangRpg {
         add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Descoberta: %s +%s XP");
+        add.accept("vaporescama.descoberta.parcial", "Descoberta: %s +%s XP (%s de %s)");
         add.accept("vaporescama.descoberta.parte", "%s do %s");
         add.accept("vaporescama.descoberta.reforco", "%s na %s");
         add.accept("vaporescama.descoberta.covil.covil_caldrax", "Covil do Caldrax");
@@ -104,6 +105,7 @@ final class LangRpg {
         add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Discovery: %s +%s XP");
+        add.accept("vaporescama.descoberta.parcial", "Discovery: %s +%s XP (%s of %s)");
         add.accept("vaporescama.descoberta.parte", "%s of the %s");
         add.accept("vaporescama.descoberta.reforco", "%s on %s");
         add.accept("vaporescama.descoberta.covil.covil_caldrax", "Caldrax Lair");

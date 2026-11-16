@@ -139,6 +139,7 @@
   "vaporescama.classe.engenheiro.foco": "Focus: the machines you place. Machines that hold more pressure, a crusher that uses less steam, pressure in numbers.",
   "vaporescama.descoberta": "Discovery: %s +%s XP",
   "vaporescama.descoberta.covil.covil_caldrax": "Caldrax Lair",
+  "vaporescama.descoberta.parcial": "Discovery: %s +%s XP (%s of %s)",
   "vaporescama.descoberta.parte": "%s of the %s",
   "vaporescama.descoberta.reforco": "%s on %s",
   "vaporescama.diario.aba.classe": "Class",

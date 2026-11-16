@@ -78,6 +78,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     protected float yawGolpe;
     /** Vida das partes lida do NBT, aplicada quando os dados chegam. */
     protected CompoundTag partesSalvas;
+    /** Vida que cada jogador tirou de cada parte ainda inteira, para repartir o XP da quebra (PLAN-0017); vai no NBT. */
+    protected final Map<String, Map<UUID, Double>> danoPartes = new HashMap<>();
     private ParteMonstro[] partesEntidade = new ParteMonstro[0];
     private int proximoCaminho;
     private int caminhos;
@@ -507,7 +509,11 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             // dano_parte do Caçador depois do teto (PLAN-0017): o golpe no teto também ganha, até teto × (1 + perk); só na parte
             limitado *= (float) (1 + io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(quem, "dano_parte"));
         }
+        double antes = p.vida();
         Parte.Resultado r = p.receber(golpe(fonte, limitado));
+        if (fonte.getEntity() instanceof Player quem && antes > p.vida()) {
+            danoPartes.computeIfAbsent(parte.nome, k -> new HashMap<>()).merge(quem.getUUID(), antes - p.vida(), Double::sum);
+        }
         sincronizarEstagio(parte.nome, p);
         if (r == Parte.Resultado.RICOCHETE) {
             if (level() instanceof ServerLevel s) {
@@ -520,11 +526,31 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             disparar("break." + parte.nome);
             level().playSound(null, parte.blockPosition(), Sons.QUEBRA_PARTE.get(), SoundSource.HOSTILE, 1f, 1f);
             aoQuebrar(parte, d);
+            var contribuicao = danoPartes.remove(parte.nome);
             if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem) {
-                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(quem, "parte:" + id() + "/" + parte.nome); // quem deu o golpe que quebrou
+                repartirXp(parte.nome, p, contribuicao == null ? Map.of() : contribuicao, quem);
             }
         }
         return hurt(fonte, dano);
+    }
+
+    /**
+     * XP da parte quebrada (PLAN-0017): quem quebrou e quem contribuiu com a opção {@code contribuicaoMinima} da vida da
+     * parte, repartido por {@link Regras#repartirParte}; só quem está no servidor recebe.
+     */
+    private void repartirXp(String nome, Parte p, Map<UUID, Double> contribuicao, net.minecraft.server.level.ServerPlayer quem) {
+        var r = io.github.dyegotkrd.vaporescama.rpg.DadosRpg.regras();
+        if (r == null) {
+            return;
+        }
+        String chave = "parte:" + id() + "/" + nome;
+        Regras.repartirParte(contribuicao, p.vidaMaxima(), io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(),
+                quem.getUUID(), r.xpPorTipo().getOrDefault("parte", 0), r.parteFatorPorJogador(), r.partePiso()).forEach((id, xp) -> {
+            var j = id.equals(quem.getUUID()) ? quem : quem.server.getPlayerList().getPlayer(id);
+            if (j != null) {
+                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(j, chave, xp);
+            }
+        });
     }
 
     /** Solta um drop na altura da parte (a parte cai na hora da quebra). */
@@ -581,12 +607,27 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
         // Carregado e salvo de novo sem um tick (chunk que sai logo), as partes ainda não existem: grava o que leu.
         tag.put("partes", partes.isEmpty() && partesSalvas != null ? partesSalvas.copy() : p);
+        CompoundTag dano = new CompoundTag();
+        danoPartes.forEach((nome, porJogador) -> {
+            CompoundTag j = new CompoundTag();
+            porJogador.forEach((id, v) -> j.putDouble(id.toString(), v));
+            dano.put(nome, j);
+        });
+        tag.put("danoPartes", dano);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         partesSalvas = tag.getCompound("partes");
+        danoPartes.clear();
+        CompoundTag dano = tag.getCompound("danoPartes"); // save de antes do PLAN-0017: vazio, só quem quebra recebe
+        for (String nome : dano.getAllKeys()) {
+            CompoundTag j = dano.getCompound(nome);
+            Map<UUID, Double> porJogador = new HashMap<>();
+            j.getAllKeys().forEach(id -> porJogador.put(UUID.fromString(id), j.getDouble(id)));
+            danoPartes.put(nome, porJogador);
+        }
     }
 
     // ------------------------------------------------------------------ animação

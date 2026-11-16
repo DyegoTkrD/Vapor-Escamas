@@ -108,14 +108,21 @@ public final class TestesRpg {
         }
     }
 
+    static void golpe(Caldrax c, DamageSource fonte, double dano) {
+        c.invulnerableTime = 0;
+        c.hurtParte(c.parteEntidade("chifre"), fonte, (float) dano);
+    }
+
     /**
-     * O chifre dá XP a quem deu o golpe que quebrou, não a quem está perto; outro chifre noutro Caldrax não dá de novo.
-     * Golpe de zumbi no chifre não quebra nem dá nada. {@code longe} entra primeiro no servidor (o mutante "primeiro da lista").
+     * XP de parte em grupo (PLAN-0017): B tira 1 do chifre (abaixo de 5% da vida dele), A e C tiram metade cada e C
+     * quebra com um golpe de 1000 (conta o que a parte perdeu, não o golpe pedido): A e C recebem 23 de 30, B e quem
+     * olhava de longe nada; golpe de zumbi não quebra. No segundo Caldrax, C quebra sozinho e fecha a descoberta em 30;
+     * no terceiro, nada.
      */
     @GameTest(template = "piso_9x9")
-    public static void parteDaXpAQuemQuebrouUmaVez(GameTestHelper a) {
+    public static void parteRepartidaEntreQuemContribuiu(GameTestHelper a) {
         ServerPlayer longe = Jogadores.sobrevivencia(a, 0.5, 0.5);
-        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 8);
+        ServerPlayer pa = Jogadores.sobrevivencia(a, 4.5, 8), pb = Jogadores.sobrevivencia(a, 3.5, 8), pc = Jogadores.sobrevivencia(a, 5.5, 8);
         Caldrax c1 = caldrax(a);
         var zumbi = a.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new Vec3(1.5, 1, 7.5));
         for (int i = 0; i < 20; i++) {
@@ -123,18 +130,94 @@ public final class TestesRpg {
             c1.hurtParte(c1.parteEntidade("chifre"), a.getLevel().damageSources().mobAttack(zumbi), 100);
         }
         a.assertFalse(c1.quebrada("chifre"), "golpe de zumbi quebrou o chifre");
-        quebrarChifre(c1, de(a, p));
+        golpe(c1, de(a, pb), 1); // também escala a vida do chefão e das partes pelo grupo
+        double vm = c1.parte("chifre").vidaMaxima(), x = (vm - 1) / 10;
+        a.assertTrue(1 < vm * io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(), "o 1 de B entrou na contribuição: o teste não prova nada");
+        for (int i = 0; i < 4; i++) {
+            golpe(c1, de(a, pa), x);
+            golpe(c1, de(a, pc), x);
+        }
+        golpe(c1, de(a, pa), x);
+        a.assertFalse(c1.quebrada("chifre"), "o chifre quebrou antes do golpe de C");
+        golpe(c1, de(a, pc), 1000);
         a.assertTrue(c1.quebrada("chifre"), "o chifre não quebrou");
-        a.assertValueEqual(pr(p).chaves(), List.of("parte:caldrax/chifre"), "chaves de quem quebrou");
-        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP de quem quebrou");
+        String chave = "parte:caldrax/chifre";
+        a.assertValueEqual(pr(pa).xp(), 23, "XP de A");
+        a.assertValueEqual(pr(pc).xp(), 23, "XP de C (quebrou)");
+        a.assertValueEqual(pr(pb).xp(), 0, "XP de B (abaixo do mínimo)");
         a.assertValueEqual(pr(longe).xp(), 0, "XP de quem estava longe");
+        a.assertValueEqual(pr(pc).chaves(), List.of(), "a chave fechou com 23 de 30");
+        a.assertValueEqual(pr(pc).parciais(), java.util.Map.of(chave, 23), "parcial de C");
         Caldrax c2 = caldrax(a);
-        quebrarChifre(c2, de(a, p));
+        quebrarChifre(c2, de(a, pc));
         a.assertTrue(c2.quebrada("chifre"), "o segundo chifre não quebrou");
-        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP depois do segundo chifre");
+        a.assertValueEqual(pr(pc).xp(), 30, "XP de C depois da segunda quebra");
+        a.assertValueEqual(pr(pc).chaves(), List.of(chave), "chaves de C depois da segunda quebra");
+        a.assertValueEqual(pr(pc).parciais(), java.util.Map.of(), "parciais de C depois de fechar");
+        a.assertValueEqual(pr(pa).xp(), 23, "XP de A, que não bateu no segundo");
+        Caldrax c3 = caldrax(a);
+        quebrarChifre(c3, de(a, pc));
+        a.assertTrue(c3.quebrada("chifre"), "o terceiro chifre não quebrou");
+        a.assertValueEqual(pr(pc).xp(), 30, "XP de C depois da terceira quebra");
         zumbi.discard();
+        List.of(c1, c2, c3).forEach(Caldrax::discard);
+        a.succeed();
+    }
+
+    /**
+     * A contribuição na parte vai no NBT do Caldrax (PLAN-0017): A e D batem, o Caldrax é salvo e lido noutro, D sai do
+     * servidor, C quebra. A recebe; D não recebe e não derruba nada. Golpes de 1000: o teto (8% da vida do chefão, 40%
+     * da do chifre) passa da contribuição mínima com qualquer número de jogadores simulados por perto.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void contribuicaoDaParteSobreviveAoSalvar(GameTestHelper a) {
+        ServerPlayer pa = Jogadores.sobrevivencia(a, 4.5, 8), pc = Jogadores.sobrevivencia(a, 5.5, 8), pd = Jogadores.sobrevivencia(a, 3.5, 8);
+        Caldrax c1 = caldrax(a);
+        golpe(c1, de(a, pa), 1000);
+        golpe(c1, de(a, pd), 1000);
+        CompoundTag nbt = new CompoundTag();
+        c1.addAdditionalSaveData(nbt);
         c1.discard();
+        Caldrax c2 = caldrax(a);
+        c2.readAdditionalSaveData(nbt);
+        a.getLevel().getServer().getPlayerList().remove(pd);
+        quebrarChifre(c2, de(a, pc));
+        a.assertTrue(c2.quebrada("chifre"), "o chifre não quebrou");
+        a.assertTrue(pr(pa).xp() > 0, "A bateu antes de salvar e não recebeu");
+        a.assertTrue(pr(pc).xp() > 0, "C quebrou e não recebeu");
+        a.assertValueEqual(pr(pd).xp(), 0, "XP de D, que saiu do servidor");
         c2.discard();
+        a.succeed();
+    }
+
+    /** ganhar com valor (PLAN-0017): 19 e depois 19 somam 30 e fecham a chave; a terceira paga 0. */
+    @GameTest(template = "piso_3x3")
+    public static void parteParcialFechaNaSegundaQuebra(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        String chave = "parte:caldrax/cauda";
+        a.assertValueEqual(ProgressoJogador.ganhar(p, chave, 19), 19, "primeira quebra");
+        a.assertValueEqual(pr(p).chaves(), List.of(), "a chave fechou com 19");
+        a.assertValueEqual(ProgressoJogador.ganhar(p, chave, 19), xp("parte") - 19, "segunda quebra");
+        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP total");
+        a.assertValueEqual(pr(p).chaves(), List.of(chave), "chaves");
+        a.assertValueEqual(ProgressoJogador.ganhar(p, chave, 19), 0, "terceira quebra");
+        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP depois da terceira");
+        a.succeed();
+    }
+
+    /** O parcial vai no NBT do jogador e passa na morte, como o resto do progresso; NBT sem ele carrega vazio. */
+    @GameTest(template = "piso_3x3")
+    public static void parcialSobreviveAMorteESalvar(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        var pr = new ProgressoJogador(19, List.of("maquina:caldeira"), "cacador", "", true, java.util.Map.of("parte:caldrax/chifre", 19));
+        p.setData(ProgressoJogador.TIPO, pr);
+        var nbt = ProgressoJogador.CODEC.encodeStart(NbtOps.INSTANCE, pr).getOrThrow();
+        a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow(), pr, "progresso com parcial depois de salvar");
+        ((CompoundTag) nbt).remove("parciais");
+        a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow().parciais(), java.util.Map.of(), "save sem parciais");
+        ServerPlayer renascido = Jogadores.sobrevivencia(a, 2.5, 2.5);
+        renascido.restoreFrom(p, false);
+        a.assertValueEqual(pr(renascido), pr, "progresso com parcial depois de morrer");
         a.succeed();
     }
 

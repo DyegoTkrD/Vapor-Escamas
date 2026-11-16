@@ -26,7 +26,12 @@ public final class DadosRpg extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String PROGRESSAO = "progressao", CLASSE = "classe/";
 
-    public record Regras(Progressao progressao, Map<String, Integer> xpPorTipo, int tetoSecundaria, Map<String, Perks.Classe> classes) {
+    /**
+     * {@code parteFatorPorJogador} e {@code partePiso}: XP de parte em grupo (PLAN-0017), ver
+     * {@link io.github.dyegotkrd.vaporescama.combate.Regras#repartirParte}.
+     */
+    public record Regras(Progressao progressao, Map<String, Integer> xpPorTipo, int tetoSecundaria, Map<String, Perks.Classe> classes,
+                         double parteFatorPorJogador, double partePiso) {
         public Map<String, Double> perks(int nivel, String principal, String secundaria) {
             return Perks.ativos(nivel, principal, secundaria, tetoSecundaria, classes);
         }
@@ -97,7 +102,7 @@ public final class DadosRpg extends SimpleJsonResourceReloadListener {
             if (teto > Progressao.MAXIMO) {
                 throw l.erro("teto_secundaria", "passa do nível máximo " + Progressao.MAXIMO);
             }
-            return new Regras(p, Map.copyOf(porTipo), teto, Map.copyOf(classes));
+            return new Regras(p, Map.copyOf(porTipo), teto, Map.copyOf(classes), l.numero("parte_fator_por_jogador"), l.fracao("parte_piso"));
         });
     }
 

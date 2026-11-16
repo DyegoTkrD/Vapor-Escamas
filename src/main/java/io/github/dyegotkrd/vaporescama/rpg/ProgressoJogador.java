@@ -15,23 +15,34 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Progresso do jogador no RPG (PLAN-0011): XP, descobertas, classes e a marca da mensagem de boas-vindas. Fica no
  * jogador (attachment com {@code copyOnDeath}); todo campo é opcional no NBT, para campo novo não quebrar save.
  * Classe vazia ({@code ""}) é vaga não escolhida. Nível e perks saem das regras ({@link DadosRpg}), não ficam gravados.
  */
-public record ProgressoJogador(int xp, List<String> chaves, String principal, String secundaria, boolean boasVindas) {
+public record ProgressoJogador(int xp, List<String> chaves, String principal, String secundaria, boolean boasVindas,
+                               Map<String, Integer> parciais) {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ProgressoJogador VAZIO = new ProgressoJogador(0, List.of(), "", "", false);
     public static final int PRINCIPAL = 0, SECUNDARIA = 1;
 
     public ProgressoJogador {
         chaves = List.copyOf(chaves);
+        parciais = Map.copyOf(parciais);
+    }
+
+    /** Sem descoberta pela metade (PLAN-0017): o caso de todos os chamadores de antes. */
+    public ProgressoJogador(int xp, List<String> chaves, String principal, String secundaria, boolean boasVindas) {
+        this(xp, chaves, principal, secundaria, boasVindas, Map.of());
+    }
+
+    /** O mesmo progresso com outra principal, secundária e marca de boas-vindas (o resto, inclusive os parciais, fica). */
+    public ProgressoJogador com(String principal, String secundaria, boolean boasVindas) {
+        return new ProgressoJogador(xp, chaves, principal, secundaria, boasVindas, parciais);
     }
 
     /** Secundária igual à principal (save editado) é corrigida ao carregar: some a secundária, o resto fica. */
@@ -40,7 +51,9 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
             Codec.STRING.listOf().optionalFieldOf("chaves", List.of()).forGetter(ProgressoJogador::chaves),
             Codec.STRING.optionalFieldOf("principal", "").forGetter(ProgressoJogador::principal),
             Codec.STRING.optionalFieldOf("secundaria", "").forGetter(ProgressoJogador::secundaria),
-            Codec.BOOL.optionalFieldOf("boas_vindas", false).forGetter(ProgressoJogador::boasVindas)
+            Codec.BOOL.optionalFieldOf("boas_vindas", false).forGetter(ProgressoJogador::boasVindas),
+            // XP já pago de descoberta que ainda não fechou (parte quebrada em grupo, PLAN-0017)
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("parciais", Map.of()).forGetter(ProgressoJogador::parciais)
     ).apply(i, ProgressoJogador::new)).xmap(ProgressoJogador::corrigida, pr -> pr);
 
     private static ProgressoJogador corrigida(ProgressoJogador pr) {
@@ -48,7 +61,7 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
             return pr;
         }
         LOGGER.warn("Vapor & Escama: progresso salvo com principal e secundária iguais ('{}'): secundária apagada", pr.principal());
-        return new ProgressoJogador(pr.xp(), pr.chaves(), pr.principal(), "", pr.boasVindas());
+        return pr.com(pr.principal(), "", pr.boasVindas());
     }
 
     /** Em {@code MarcaGlandula.TIPOS}, o registro de attachments do mod (a marca da glândula continua separada). */
@@ -83,19 +96,37 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
      * @return o XP ganho
      */
     public static int ganhar(ServerPlayer p, String chave) {
+        return ganhar(p, chave, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Paga até {@code valor} da descoberta (parte quebrada em grupo, PLAN-0017): no máximo o que falta para o XP do tipo.
+     * A chave só fecha quando o jogador somou o XP cheio; antes disso o pago fica em {@link #parciais}, e cada jogador
+     * recebe na vida inteira exatamente o XP do tipo por chave, como quem joga sozinho.
+     * @return o XP ganho
+     */
+    public static int ganhar(ServerPlayer p, String chave, int valor) {
         var r = DadosRpg.regras();
         var antes = de(p);
         // FakePlayer: deployer e afins de outros mods não são jogadores e não ganham XP
         if (r == null || p instanceof net.neoforged.neoforge.common.util.FakePlayer || antes.chaves().contains(chave)) {
             return 0;
         }
-        Set<String> chaves = new HashSet<>(antes.chaves());
-        int xp = Descobertas.registrar(chaves, chave, r.xpPorTipo());
+        int cheio = r.xpPorTipo().getOrDefault(Descobertas.tipo(chave), 0), pago = antes.parciais().getOrDefault(chave, 0);
+        int xp = Math.max(0, Math.min(valor, cheio - pago));
+        Map<String, Integer> parciais = new HashMap<>(antes.parciais());
         List<String> ordem = new ArrayList<>(antes.chaves());
-        ordem.add(chave);
-        var depois = new ProgressoJogador(antes.xp() + xp, ordem, antes.principal(), antes.secundaria(), antes.boasVindas());
+        boolean fechou = pago + xp >= cheio;
+        if (fechou) {
+            parciais.remove(chave);
+            ordem.add(chave);
+        } else {
+            parciais.put(chave, pago + xp);
+        }
+        var depois = new ProgressoJogador(antes.xp() + xp, ordem, antes.principal(), antes.secundaria(), antes.boasVindas(), parciais);
         p.setData(TIPO, depois);
-        p.displayClientMessage(Component.translatable("vaporescama.descoberta", nome(chave), xp), true);
+        p.displayClientMessage(fechou ? Component.translatable("vaporescama.descoberta", nome(chave), xp)
+                : Component.translatable("vaporescama.descoberta.parcial", nome(chave), xp, pago + xp, cheio), true);
         if (depois.nivel(r) > antes.nivel(r)) {
             p.sendSystemMessage(Component.translatable("vaporescama.nivel.subiu", depois.nivel(r)));
         }
@@ -122,8 +153,7 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
             LOGGER.debug("Vapor & Escama: escolha de classe de {} ignorada (vaga {}, '{}'): {}", p.getGameProfile().getName(), vaga, classe, recusa);
             return false;
         }
-        p.setData(TIPO, vaga == PRINCIPAL ? new ProgressoJogador(pr.xp(), pr.chaves(), classe, pr.secundaria(), pr.boasVindas())
-                : new ProgressoJogador(pr.xp(), pr.chaves(), pr.principal(), classe, pr.boasVindas()));
+        p.setData(TIPO, vaga == PRINCIPAL ? pr.com(classe, pr.secundaria(), pr.boasVindas()) : pr.com(pr.principal(), classe, pr.boasVindas()));
         RedeRpg.enviarEstado(p);
         RedeRpg.enviarClasseATodos(p);
         return true;

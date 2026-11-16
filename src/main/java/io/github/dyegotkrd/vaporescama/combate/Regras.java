@@ -27,6 +27,32 @@ public final class Regras {
         return total >= vidaMaxima * fracao;
     }
 
+    /**
+     * XP de uma parte quebrada em grupo (PLAN-0017). Entra quem quebrou, sempre, e quem tirou da parte pelo menos
+     * {@code fracaoMinima} da vida máxima dela ({@link #contribuiu}). O total, {@code xp × (1 + fator × (n − 1))}, é
+     * repartido pelo dano de cada um entre os que entraram, com piso de {@code piso × xp}, arredondado para cima.
+     * @param dano vida que cada jogador tirou da parte
+     * @return XP de cada um que entrou (quem ficou de fora não aparece)
+     */
+    public static java.util.Map<java.util.UUID, Integer> repartirParte(java.util.Map<java.util.UUID, Double> dano, double vidaMaxima,
+            double fracaoMinima, java.util.UUID quemQuebrou, int xp, double fator, double piso) {
+        java.util.Map<java.util.UUID, Double> entram = new java.util.HashMap<>();
+        dano.forEach((id, d) -> {
+            if (id.equals(quemQuebrou) || contribuiu(d, vidaMaxima, fracaoMinima)) {
+                entram.put(id, d);
+            }
+        });
+        entram.putIfAbsent(quemQuebrou, 0.0);
+        double total = xp * (1 + fator * (entram.size() - 1));
+        double soma = entram.values().stream().mapToDouble(Double::doubleValue).sum();
+        java.util.Map<java.util.UUID, Integer> saida = new java.util.HashMap<>();
+        entram.forEach((id, d) -> {
+            double parte = soma > 0 ? total * d / soma : total / entram.size();
+            saida.put(id, (int) Math.ceil(Math.max(parte, piso * xp) - 1e-9)); // 1e-9: 20,000000001 não vira 21
+        });
+        return saida;
+    }
+
     /** Opção de ataque com peso por faixa de distância. */
     public record Opcao(String ataque, double distMin, double distMax, double peso) {}
 

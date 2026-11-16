@@ -139,6 +139,7 @@
   "vaporescama.classe.engenheiro.foco": "Foco: as máquinas que você põe. Máquinas que aguentam mais pressão, triturador que gasta menos vapor, pressão em número.",
   "vaporescama.descoberta": "Descoberta: %s +%s XP",
   "vaporescama.descoberta.covil.covil_caldrax": "Covil do Caldrax",
+  "vaporescama.descoberta.parcial": "Descoberta: %s +%s XP (%s de %s)",
   "vaporescama.descoberta.parte": "%s do %s",
   "vaporescama.descoberta.reforco": "%s na %s",
   "vaporescama.diario.aba.classe": "Classe",
