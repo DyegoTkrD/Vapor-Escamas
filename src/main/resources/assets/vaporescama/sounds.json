@@ -1,11 +1,11 @@
 {
   "caldrax.aviso.investida": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.investida",
-    "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 1.2}]
+    "sounds": [{"name": "vaporescama:caldrax/aviso/investida", "attenuation_distance": 32}]
   },
   "caldrax.aviso.cauda": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.cauda",
-    "sounds": [{"name": "minecraft:entity.hoglin.angry", "type": "event", "pitch": 0.8}]
+    "sounds": [{"name": "vaporescama:caldrax/aviso/cauda", "attenuation_distance": 32}]
   },
   "caldrax.aviso.jato": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.jato",
@@ -17,7 +17,7 @@
   },
   "combate.ricochete": {
     "subtitle": "subtitles.vaporescama.combate.ricochete",
-    "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "volume": 0.5, "pitch": 1.6}]
+    "sounds": [{"name": "vaporescama:combate/ricochete1"}, {"name": "vaporescama:combate/ricochete2"}]
   },
   "combate.quebra_parte": {
     "subtitle": "subtitles.vaporescama.combate.quebra_parte",

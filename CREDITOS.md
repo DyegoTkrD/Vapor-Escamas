@@ -4,6 +4,10 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 
 | Arquivo | Origem | Autor | Licença | Data |
 |---|---|---|---|---|
+| `caldrax/aviso/investida.ogg` | "CC0 Deep Monster Roar", <https://opengameart.org/content/cc0-deep-monster-roar> (`monster_roar.wav`, corte 0,15 s + 1,0 s por `tools/som/preparar.py`) | trazzz123 | CC0 | baixado em 2026-11-16 |
+| `caldrax/aviso/cauda.ogg` | "Monster snarls", <https://opengameart.org/content/monster-snarls> (`monster-snarl-attack.ogg`, corte 3,35 s + 0,8 s por `tools/som/preparar.py`) | Darsycho | CC0 | baixado em 2026-11-16 |
+| `combate/ricochete1.ogg` | "Metal Impact Sounds", <https://opengameart.org/content/metal-impact-sounds> (`clink1.wav`, inteiro, por `tools/som/preparar.py`) | BMacZero | CC0 | baixado em 2026-11-16 |
+| `combate/ricochete2.ogg` | "Metal Impact Sounds", <https://opengameart.org/content/metal-impact-sounds> (`clink2.wav`, inteiro, por `tools/som/preparar.py`) | BMacZero | CC0 | baixado em 2026-11-16 |
 | `caldrax/aviso/jato.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `caldrax/aviso/superaquecimento.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `combate/quebra_parte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
@@ -12,4 +16,4 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `maquina/conversor.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `maquina/valvula.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 
-Ainda sem arquivo próprio: `caldrax.aviso.investida`, `caldrax.aviso.cauda` e `combate.ricochete` apontam, no `sounds.json`, para eventos do jogo base (`"type": "event"`); nenhum arquivo do jogo base está no repositório. Viram arquivo CC0 quando o Dyego aprovar o download.
+Os originais CC0 não estão no repositório; a URL acima leva a eles. Nenhum arquivo do jogo base está no repositório.
