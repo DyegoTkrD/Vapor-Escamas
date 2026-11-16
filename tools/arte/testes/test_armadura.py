@@ -49,3 +49,15 @@ def test_elmo_deixa_os_olhos_de_fora():
         assert c1.getpixel((x + dx, y + armadura.OLHOS))[3] == 0, f"a viseira cobre o olho em x={dx}"
     assert c1.getpixel((x, y + armadura.OLHOS))[3] > 0, "a fresta vazou a borda do elmo"
     assert c1.getpixel((x + 1, y + armadura.OLHOS - 1))[3] > 0, "sem a aba acima da fresta"
+
+
+def test_costas_tem_detalhe_proprio():
+    # Relato do Dyego: as costas eram "tudo uma coisa só". Peitoral com válvula de latão, cinta de ferro estelar e juntas.
+    x, y, w, h = armadura.regioes("corpo")["south"]
+    c1 = armadura.camada_1()
+    cores = {c1.getpixel((x + dx, y + dy)) for dx in range(w) for dy in range(h)}
+    for cor, nome in ((armadura.LAT, "latão da válvula"), (armadura.EST, "cinta de ferro estelar"), (armadura.MORNO, "brasa do manômetro")):
+        assert cor in cores, f"costas do peitoral sem {nome}"
+    x, y, w, h = armadura.regioes("perna")["south"]
+    c2 = armadura.camada_2()
+    assert armadura.EST in {c2.getpixel((x + dx, y + dy)) for dx in range(w) for dy in range(h)}, "costas da calça sem cinta"

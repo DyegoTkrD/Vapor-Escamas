@@ -19,6 +19,69 @@ FUL = m.FULIGEM
 ADA_L, ADA, ADA_S = (m.hexa(c) for c in m.RAMPAS["adamantino"])
 EST = m.hexa("#4C4954")  # ferro estelar (base do minério): as cintas
 MORNO = m.BRASA[0]
+LAT_L, LAT, LAT_S = (m.hexa(c) for c in m.RAMPAS["latao"])  # a válvula das costas
+
+# Costas (relato do Dyego, 2026-11-15: "tudo uma coisa só"): desenho por face "south" (as costas no UV de caixa).
+# '.' mantém a chapa; L/B/S rampa do adamantino (rebite, chapa, junta), E ferro estelar (cintas), F fuligem,
+# a/A latão (válvula), M brasa (manômetro). Contraste de rampa para ler de longe; nada de ruído miúdo.
+COSTAS_1 = {
+    "cabeca": (
+        "........",
+        "L......L",
+        "SSSSSSSS",
+        "........",
+        "...EE...",
+        "SSSEESSS",
+        "L......L",
+        "EEEEEEEE",
+    ),
+    "corpo": (
+        "L.SFFS.L",
+        ".SFaaFS.",
+        ".FaMMAF.",
+        ".FaMMAF.",
+        ".SFAAFS.",
+        "SSSFFSSS",
+        "...EE...",
+        "L..EE..L",
+        "SSSEESSS",
+        "...EE...",
+        "L..EE..L",
+        "EEEEEEEE",
+    ),
+    "braco": (
+        "L..L",
+        "SSSS",
+        "....",
+        "....",
+        "....",
+        "EEEE",
+        "SSSS",
+        "....",
+        "....",
+        "L..L",
+        "SSSS",
+        "....",
+    ),
+}
+COSTAS_BOTA = ("SSSS", "L..L", "EEEE", "....")  # as BOTA linhas de baixo da perna
+COSTAS_2 = {
+    "corpo": ("SSSSSSSS", "EEEaaEEE", "L..AA..L"),  # as CINTO linhas de baixo do corpo
+    "perna": (
+        "L..L",
+        "....",
+        "....",
+        "SSSS",
+        "....",
+        "EEEE",
+        "SSSS",
+        "....",
+        "L..L",
+        "....",
+        "SSSS",
+        "....",
+    ),
+}
 
 # Partes do modelo humanoide do jogo: tamanho (largura, altura, profundidade) e canto do UV de caixa.
 PARTES = {
@@ -52,6 +115,19 @@ def _chapa(img, parte, so_de_baixo=None):
                 img.putpixel((x + dx, y + dy), g[dy][dx])
 
 
+_COR_COSTAS = {"L": ADA_L, "B": ADA, "S": ADA_S, "E": EST, "F": FUL, "a": LAT_L, "A": LAT, "M": MORNO}
+
+
+def _costas(img, parte, desenho):
+    """Pinta o desenho nas costas da parte, alinhado por baixo (bota e cinto ocupam só as linhas de baixo)."""
+    x, y, w, h = regioes(parte)["south"]
+    y0 = y + h - len(desenho)
+    for dy, linha in enumerate(desenho):
+        for dx, ch in enumerate(linha):
+            if ch != ".":
+                img.putpixel((x + dx, y0 + dy), _COR_COSTAS[ch])
+
+
 def camada_1():
     img = Image.new("RGBA", (64, 32), VAZIO)
     for parte in ("cabeca", "corpo", "braco"):
@@ -65,6 +141,9 @@ def camada_1():
     for dx in range(w):
         img.putpixel((x + dx, y + 4), EST)
     img.putpixel((x + w // 2, y + 4), MORNO)
+    for parte, desenho in COSTAS_1.items():
+        _costas(img, parte, desenho)
+    _costas(img, "perna", COSTAS_BOTA)
     return img
 
 
@@ -74,6 +153,8 @@ def camada_2():
     _chapa(img, "perna")
     x, y, w, h = regioes("corpo")["north"]  # fivela
     img.putpixel((x + w // 2, y + h - 2), EST)
+    for parte, desenho in COSTAS_2.items():
+        _costas(img, parte, desenho)
     return img
 
 
