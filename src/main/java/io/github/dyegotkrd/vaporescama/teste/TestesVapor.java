@@ -87,7 +87,8 @@ public final class TestesVapor {
     public static void trituradorFazAIscaDoOleo(GameTestHelper a) {
         a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
         TrituradorBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
-        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(VaporEscama.OLEO_DE_CALDRAX.get()), false);
+        // 2 óleos por isca desde o PLAN-0014 (com um só, ver TestesCovil.iscaPedeDoisOleos)
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(VaporEscama.OLEO_DE_CALDRAX.get(), 2), false);
         a.assertFalse(be.itens().getStackInSlot(TrituradorBE.ENTRADA).isEmpty(), "o triturador recusou o óleo");
         rede(a, 1, 1, 1).adicionar(10);
         a.onEachTick(() -> rede(a, 1, 1, 1).adicionar(1));

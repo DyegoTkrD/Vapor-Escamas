@@ -7,6 +7,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 
@@ -35,6 +36,6 @@ public class TrituradorBE extends MaquinaProcessoBE<DadosMaquinas.Triturador> {
     @Override
     protected Optional<Receita> receita(Level nivel, ItemStack entrada, DadosMaquinas.Triturador d) {
         return nivel.getRecipeManager().getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(entrada), nivel)
-                .map(h -> new Receita(h.id(), h.value().resultado(), d.duracao(), h.value().chanceExtra(), 0));
+                .map(h -> new Receita(h.id(), List.of(h.value().resultado()), d.duracao(), h.value().chanceExtra(), 0, h.value().quantidade()));
     }
 }

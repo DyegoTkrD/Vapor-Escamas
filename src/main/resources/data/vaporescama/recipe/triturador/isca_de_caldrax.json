@@ -1,5 +1,6 @@
 {
   "type": "vaporescama:triturador",
   "entrada": { "item": "vaporescama:oleo_de_caldrax" },
+  "quantidade": 2,
   "resultado": { "id": "vaporescama:isca_de_caldrax", "count": 1 }
 }

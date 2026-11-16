@@ -33,15 +33,26 @@ public final class MarcaGlandula {
         return jogador.getData(RECEBIDA);
     }
 
+    /**
+     * Isca grátis na primeira morte do Caldrax de cada jogador (PLAN-0014, pergunta 2, opção b): a receita custa 2
+     * óleos, e a primeira revanche sai de graça. Mesma regra da glândula.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ISCA_RECEBIDA = TIPOS.register("isca_recebida",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     /** Entrega as glândulas da primeira morte a quem ainda não recebeu; quantas, do JSON (0 desliga). */
     public static void entregar(Player jogador, int quantas) {
-        if (quantas <= 0 || recebeu(jogador)) {
+        entregarUmaVez(jogador, RECEBIDA.get(), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get(), Math.max(0, quantas)));
+    }
+
+    /** Entrega {@code item} uma vez por jogador, marcando {@code marca}; vazio não entrega nem marca. */
+    public static void entregarUmaVez(Player jogador, AttachmentType<Boolean> marca, ItemStack item) {
+        if (item.isEmpty() || jogador.getData(marca)) {
             return;
         }
-        ItemStack g = new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get(), quantas);
-        if (!jogador.getInventory().add(g)) {
-            jogador.drop(g, false);
+        if (!jogador.getInventory().add(item)) {
+            jogador.drop(item, false);
         }
-        jogador.setData(RECEBIDA, true);
+        jogador.setData(marca, true);
     }
 }

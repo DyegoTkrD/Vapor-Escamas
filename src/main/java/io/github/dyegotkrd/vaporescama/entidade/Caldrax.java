@@ -760,6 +760,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         var tabela = level().getServer().reloadableRegistries().getLootTable(getLootTable());
         int primeira = DadosChefe.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
+        int iscas = DadosChefe.de(ID).map(d -> (int) d.numero("isca_primeira_morte")).orElse(0);
         double minima = ConfigServidor.CONTRIBUICAO_MINIMA.get();
         for (UUID id : danoPor.keySet()) {
             if (!Regras.contribuiu(danoTotal(id), getMaxHealth(), minima)) {
@@ -779,6 +780,14 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregar(p, primeira);
             } else if (p != null && primeira > 0 && !io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p)) {
                 spawnAtLocation(new ItemStack(io.github.dyegotkrd.vaporescama.maquina.Maquinas.GLANDULA_DE_PRESSAO.get(), primeira));
+            }
+            // Isca grátis da primeira morte (PLAN-0014), com a mesma regra da glândula para o morto e o ausente.
+            var marcaIsca = io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.ISCA_RECEBIDA.get();
+            ItemStack isca = new ItemStack(VaporEscama.ISCA_DE_CALDRAX.get(), Math.max(0, iscas));
+            if (vivo) {
+                io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregarUmaVez(p, marcaIsca, isca);
+            } else if (p != null && !isca.isEmpty() && !p.getData(marcaIsca)) {
+                spawnAtLocation(isca);
             }
         }
     }

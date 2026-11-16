@@ -15,15 +15,20 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-/** Um item entra, sai {@code resultado}; com {@code chance_extra}, sai mais um. JSON em data/vaporescama/recipe/triturador/. */
-public record ReceitaTriturador(Ingredient entrada, ItemStack resultado, float chanceExtra) implements Recipe<SingleRecipeInput> {
+/**
+ * {@code quantidade} itens entram (padrão 1; a isca pede 2 óleos, PLAN-0014), sai {@code resultado}; com
+ * {@code chance_extra}, sai mais um. JSON em data/vaporescama/recipe/triturador/.
+ */
+public record ReceitaTriturador(Ingredient entrada, int quantidade, ItemStack resultado, float chanceExtra) implements Recipe<SingleRecipeInput> {
     public static final MapCodec<ReceitaTriturador> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Ingredient.CODEC_NONEMPTY.fieldOf("entrada").forGetter(ReceitaTriturador::entrada),
+            Codec.intRange(1, 64).optionalFieldOf("quantidade", 1).forGetter(ReceitaTriturador::quantidade),
             ItemStack.STRICT_CODEC.fieldOf("resultado").forGetter(ReceitaTriturador::resultado),
             Codec.floatRange(0, 1).optionalFieldOf("chance_extra", 0f).forGetter(ReceitaTriturador::chanceExtra)
     ).apply(i, ReceitaTriturador::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, ReceitaTriturador> STREAM = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC, ReceitaTriturador::entrada,
+            ByteBufCodecs.VAR_INT, ReceitaTriturador::quantidade,
             ItemStack.STREAM_CODEC, ReceitaTriturador::resultado,
             ByteBufCodecs.FLOAT, ReceitaTriturador::chanceExtra,
             ReceitaTriturador::new);

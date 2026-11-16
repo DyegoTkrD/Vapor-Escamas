@@ -190,7 +190,9 @@ public class PluginJei implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder layout, ReceitaTriturador receita, IFocusGroup focos) {
-            layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(receita.entrada());
+            // com a quantidade (a isca pede 2 óleos, PLAN-0014)
+            layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addItemStacks(java.util.Arrays.stream(receita.entrada().getItems())
+                    .map(i -> i.copyWithCount(receita.quantidade())).toList());
             layout.addSlot(RecipeIngredientRole.OUTPUT, 50, 1).addItemStack(receita.resultado());
         }
 

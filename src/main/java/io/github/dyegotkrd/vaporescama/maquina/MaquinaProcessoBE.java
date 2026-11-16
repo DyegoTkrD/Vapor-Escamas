@@ -36,9 +36,13 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
      * O que um item da entrada vira: a receita de onde veio, os resultados (todos precisam caber nas saídas), ticks de trabalho,
      * chance de um a mais do primeiro resultado e experiência.
      */
-    public record Receita(ResourceLocation id, List<ItemStack> resultados, int duracao, float chanceExtra, float experiencia) {
+    public record Receita(ResourceLocation id, List<ItemStack> resultados, int duracao, float chanceExtra, float experiencia, int quantidade) {
+        public Receita(ResourceLocation id, List<ItemStack> resultados, int duracao, float chanceExtra, float experiencia) {
+            this(id, resultados, duracao, chanceExtra, experiencia, 1);
+        }
+
         public Receita(ResourceLocation id, ItemStack resultado, int duracao, float chanceExtra, float experiencia) {
-            this(id, List.of(resultado), duracao, chanceExtra, experiencia);
+            this(id, List.of(resultado), duracao, chanceExtra, experiencia, 1);
         }
     }
 
@@ -174,13 +178,14 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
         boolean trabalhando = false;
         if (receita.isPresent() && situacao != FaixaTrabalho.Estado.PARADA) {
             Receita r = receita.get();
-            if (cabe(r.resultados())) {
+            // Receita que pede mais de um item (a isca, PLAN-0014) espera a entrada juntar a quantidade.
+            if (cabe(r.resultados()) && interno.getStackInSlot(ENTRADA).getCount() >= r.quantidade()) {
                 double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;
                     if (++progresso >= r.duracao()) {
                         progresso = 0;
-                        interno.extractItem(ENTRADA, 1, false);
+                        interno.extractItem(ENTRADA, r.quantidade(), false);
                         IItemHandler destino = saidas(interno);
                         for (int i = 0; i < r.resultados().size(); i++) {
                             ItemStack resultado = r.resultados().get(i).copy();

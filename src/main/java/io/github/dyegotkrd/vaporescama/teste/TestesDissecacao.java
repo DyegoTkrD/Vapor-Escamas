@@ -227,6 +227,22 @@ public final class TestesDissecacao {
                 e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
     }
 
+    /** PLAN-0014 (pergunta 2, opção b): a primeira morte do Caldrax de cada jogador dá uma isca; a segunda, não. */
+    @GameTest(template = "piso_9x9")
+    public static void primeiraMorteDaUmaIscaSoUmaVez(GameTestHelper a) {
+        ServerPlayer p = jogadorEm(a, 1.5, 8);
+        var isca = VaporEscama.ISCA_DE_CALDRAX.get();
+        for (int i = 0; i < 2; i++) {
+            Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+            c.setNoAi(true);
+            c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+            c.die(a.getLevel().damageSources().generic());
+            a.assertValueEqual(p.getInventory().countItem(isca), 1, "iscas depois da morte " + (i + 1));
+        }
+        a.assertTrue(p.getData(MarcaGlandula.ISCA_RECEBIDA), "a marca da isca não ficou");
+        a.succeed();
+    }
+
     /** Revisão, rodada 1: no mesmo abate, A (já marcado) e B (novo) bateram, C não: só B recebe a glândula. */
     @GameTest(template = "piso_9x9")
     public static void abateComMarcadoNovoEQuemNaoBateu(GameTestHelper a) {

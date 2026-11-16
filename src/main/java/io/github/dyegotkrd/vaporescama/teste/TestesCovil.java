@@ -483,6 +483,33 @@ public final class TestesCovil {
         a.succeed();
     }
 
+    /** PLAN-0014 (opção b): a isca sai do triturador com 2 óleos; com um só, ele espera. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 400)
+    public static void iscaPedeDoisOleos(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, io.github.dyegotkrd.vaporescama.maquina.Maquinas.TRITURADOR.get());
+        io.github.dyegotkrd.vaporescama.maquina.TrituradorBE be = a.getBlockEntity(pos);
+        int entrada = io.github.dyegotkrd.vaporescama.maquina.TrituradorBE.ENTRADA, saida = io.github.dyegotkrd.vaporescama.maquina.TrituradorBE.SAIDA;
+        be.itens().insertItem(entrada, new net.minecraft.world.item.ItemStack(VaporEscama.OLEO_DE_CALDRAX.get()), false);
+        var rede = io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(pos));
+        a.onEachTick(() -> rede.adicionar(10 - rede.vapor())); // pressão 5, na faixa, sem estourar
+        int duracao = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("triturador", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Triturador.class)
+                .orElseThrow().duracao();
+        a.startSequence()
+                .thenIdle(duracao * 2 + 5)
+                .thenExecute(() -> {
+                    a.assertTrue(be.itens().getStackInSlot(saida).isEmpty(), "um óleo só virou " + be.itens().getStackInSlot(saida));
+                    a.assertValueEqual(be.itens().getStackInSlot(entrada).getCount(), 1, "óleos na entrada");
+                    be.itens().insertItem(entrada, new net.minecraft.world.item.ItemStack(VaporEscama.OLEO_DE_CALDRAX.get()), false);
+                })
+                .thenWaitUntil(() -> {
+                    a.assertTrue(be.itens().getStackInSlot(saida).is(VaporEscama.ISCA_DE_CALDRAX.get()), "sem isca na saída");
+                    a.assertValueEqual(be.itens().getStackInSlot(saida).getCount(), 1, "iscas");
+                    a.assertTrue(be.itens().getStackInSlot(entrada).isEmpty(), "sobrou óleo na entrada");
+                })
+                .thenSucceed();
+    }
+
     /** A peça montada numa arena pequena (raio 4, altura 3): núcleo no centro, ar em cima, escada e coluna do poço, casca. */
     @GameTest(template = "piso_9x9")
     public static void pecaMontaAArena(GameTestHelper a) {
