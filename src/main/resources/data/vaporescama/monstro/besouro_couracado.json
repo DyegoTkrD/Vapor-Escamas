@@ -14,7 +14,7 @@
     { "ataque": "investida", "dist_min": 1.0, "dist_max": 2.2, "peso": 1 }
   ],
   "partes": {
-    "carapaca": { "vida": 16, "dureza": 1, "exige_lamina": false, "estagios": 2 }
+    "carapaca": { "vida": 16, "dureza": 2, "exige_lamina": false, "estagios": 2 }
   },
   "fracao_ricochete": 0.1,
   "altura_max_spawn": 0,

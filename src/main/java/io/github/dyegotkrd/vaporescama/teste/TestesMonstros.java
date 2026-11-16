@@ -336,25 +336,31 @@ public final class TestesMonstros {
     }
 
     /**
-     * Ensina o ricochete (plano): espada de madeira (corte 0) na carapaça (dureza 1) ricocheteia: a carapaça não perde
-     * vida e o corpo leva só {@code fracao_ricochete}. A de pedra (corte 1) corta, e quebrar solta a carapaça.
+     * Ensina o ricochete (plano). Decisão do Dyego (2026-11-16): dureza 2, para o ricochete aparecer abaixo de y 0, onde o
+     * jogador já tem ferro. A espada de madeira (corte 0) e a de ferro (corte 1) ricocheteiam: a carapaça não perde vida
+     * e o corpo leva só {@code fracao_ricochete}. A lâmina de chifre (corte 2) corta, e quebrar solta a carapaça.
      */
     @GameTest(template = "piso_9x9")
-    public static void espadaDeMadeiraRicocheteiaNaCarapaca(GameTestHelper a) {
+    public static void ferroRicocheteiaNaCarapacaEChifreCorta(GameTestHelper a) {
         BesouroCouracado b = mob(a, Mobs.BESOURO_COURACADO.get());
         var d = dados(BesouroCouracado.ID);
         double vidaParte = d.partes().get("carapaca").vida();
-        a.assertTrue(d.partes().get("carapaca").dureza() >= 1, "dureza da carapaça abaixo de 1: o teste não prova nada");
         ServerPlayer p = jogador(a, 4.5, 1, 6.5);
-        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WOODEN_SWORD));
-        float vida = b.getHealth();
-        b.hurtParte(b.parteEntidade("carapaca"), deJogador(a, p), 10);
-        a.assertValueEqual(b.parte("carapaca").vida(), vidaParte, "vida da carapaça depois da espada de madeira");
-        a.assertValueEqual(b.getHealth(), (float) (vida - 10 * d.numero("fracao_ricochete")), "vida do corpo depois do ricochete");
+        for (net.minecraft.world.item.Item espada : List.of(net.minecraft.world.item.Items.WOODEN_SWORD, net.minecraft.world.item.Items.IRON_SWORD)) {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(espada));
+            b.setHealth(b.getMaxHealth());
+            b.invulnerableTime = 0;
+            float vida = b.getHealth();
+            b.hurtParte(b.parteEntidade("carapaca"), deJogador(a, p), 10);
+            a.assertValueEqual(b.parte("carapaca").vida(), vidaParte, "vida da carapaça depois de " + espada);
+            a.assertValueEqual(b.getHealth(), (float) (vida - 10 * d.numero("fracao_ricochete")), "vida do corpo depois do ricochete de " + espada);
+        }
+        b.setHealth(b.getMaxHealth());
         b.invulnerableTime = 0;
-        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_SWORD));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get()));
         b.hurtParte(b.parteEntidade("carapaca"), deJogador(a, p), (float) vidaParte);
-        a.assertTrue(b.quebrada("carapaca"), "a espada de pedra com a vida da carapaça não a quebrou");
+        a.assertTrue(b.quebrada("carapaca"), "a lâmina de chifre com a vida da carapaça não a quebrou");
         a.assertTrue(b.isAlive(), "o besouro morreu: o drop da morte esconderia o da quebra");
         a.assertTrue(noChao(a, b.position(), Mobs.CARAPACA_DE_BESOURO.get()) >= 1, "a carapaça quebrou sem cair"); // no mesmo tick
         a.succeed();
