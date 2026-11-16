@@ -615,6 +615,53 @@ public final class TestesMonstros {
         bateSemParar(a, Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 5, 4.5), 4.5, 4.5);
     }
 
+    // ------------------------------------------------------------ partes: NBT e ids
+
+    /** Lido do NBT e salvo de novo sem um tick (chunk que sai logo), a parte quebrada não volta inteira (revisão, rodada 1). */
+    @GameTest(template = "piso_3x3")
+    public static void partesSalvasSemTick(GameTestHelper a) {
+        var tipo = Mobs.SOLDADO_AUTOMATO.get();
+        SoldadoAutomato s1 = tipo.create(a.getLevel());
+        s1.ataqueEfetivo("estocada"); // cria as partes, como o primeiro tick
+        s1.parte("caldeira").restaurar(3);
+        SoldadoAutomato s2 = tipo.create(a.getLevel());
+        s2.load(s1.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        SoldadoAutomato s3 = tipo.create(a.getLevel());
+        s3.load(s2.saveWithoutId(new net.minecraft.nbt.CompoundTag())); // s2 salvo sem tick: as partes dele ainda não existem
+        s3.ataqueEfetivo("estocada");
+        a.assertValueEqual(s3.parte("caldeira").vida(), 3.0, "vida da caldeira depois de ler e salvar sem tick");
+        a.succeed();
+    }
+
+    /**
+     * O pai e a parte em ids seguidos mesmo com outra thread criando entidades no meio (geração de mundo em paralelo): o
+     * cliente põe a parte em id do pai + 1 (revisão, rodada 1; o EnderDragon faz o mesmo).
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void idsDasPartesSeguidosAoPai(GameTestHelper a) {
+        var nivel = a.getLevel();
+        var parar = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread outra = new Thread(() -> {
+            while (!parar.get()) {
+                new net.minecraft.world.entity.Marker(EntityType.MARKER, nivel); // só pega um id
+            }
+        });
+        outra.start();
+        int fora = 0;
+        try {
+            for (int i = 0; i < 300; i++) {
+                SoldadoAutomato s = Mobs.SOLDADO_AUTOMATO.get().create(nivel);
+                if (s.parteEntidade("caldeira").getId() != s.getId() + 1) {
+                    fora++;
+                }
+            }
+        } finally {
+            parar.set(true);
+        }
+        a.assertValueEqual(fora, 0, "soldados com a caldeira fora do id do pai + 1, em 300");
+        a.succeed();
+    }
+
     // ------------------------------------------------------------ drops no equipamento (PLAN-0009, Fase 8)
 
     private static net.minecraft.world.item.ItemStack mesa(GameTestHelper a, Item... itens) {

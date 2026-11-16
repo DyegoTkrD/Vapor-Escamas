@@ -115,6 +115,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     /** As caixas de acerto da criatura (no construtor). */
     protected void definirPartes(ParteMonstro... caixas) {
         partesEntidade = caixas;
+        // Como o EnderDragon (MC-158205): o pai e as partes em ids seguidos, reservados no contador. Sem isso a parte
+        // pega o id da próxima entidade, e servidor e cliente divergem na geração de mundo em paralelo.
+        setId(ENTITY_COUNTER.getAndAdd(caixas.length + 1) + 1);
     }
 
     // ------------------------------------------------------------------ alvo e metas de mob
@@ -517,7 +520,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         super.addAdditionalSaveData(tag);
         CompoundTag p = new CompoundTag();
         partes.forEach((nome, parte) -> p.putDouble(nome, parte.vida()));
-        tag.put("partes", p);
+        // Carregado e salvo de novo sem um tick (chunk que sai logo), as partes ainda não existem: grava o que leu.
+        tag.put("partes", partes.isEmpty() && partesSalvas != null ? partesSalvas.copy() : p);
     }
 
     @Override
