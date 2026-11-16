@@ -108,8 +108,17 @@ public final class TestesRpg {
         }
     }
 
+    /** Como {@link #quebrarChifre}, mas com o corpo cheio a cada golpe: o chefão não morre (nem dá o XP de chefe) antes da parte. */
+    static void quebrarComCorpoCheio(Caldrax c, DamageSource fonte) {
+        for (int i = 0; i < 100 && !c.quebrada("chifre"); i++) {
+            golpe(c, fonte, 100);
+        }
+    }
+
     static void golpe(Caldrax c, DamageSource fonte, double dano) {
         c.invulnerableTime = 0;
+        // Corpo cheio: com muitos jogadores simulados no mundo o chifre escala e o corpo (fixado pelo caldrax()) não, e morreria antes da parte
+        c.setHealth(c.getMaxHealth());
         c.hurtParte(c.parteEntidade("chifre"), fonte, (float) dano);
     }
 
@@ -130,7 +139,10 @@ public final class TestesRpg {
             c1.hurtParte(c1.parteEntidade("chifre"), a.getLevel().damageSources().mobAttack(zumbi), 100);
         }
         a.assertFalse(c1.quebrada("chifre"), "golpe de zumbi quebrou o chifre");
-        golpe(c1, de(a, pb), 1); // também escala a vida do chefão e das partes pelo grupo
+        golpe(c1, de(a, pb), 1);
+        // O caldrax() fixa o corpo na vida base, mas o chifre já escalou pelos jogadores simulados no mundo: volta a 1×,
+        // para o teto (8% do corpo) não cortar os golpes de (vida − 1)/10
+        c1.parte("chifre").escalar(1);
         double vm = c1.parte("chifre").vidaMaxima(), x = (vm - 1) / 10;
         a.assertTrue(1 < vm * io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(), "o 1 de B entrou na contribuição: o teste não prova nada");
         for (int i = 0; i < 4; i++) {
@@ -140,7 +152,7 @@ public final class TestesRpg {
         golpe(c1, de(a, pa), x);
         a.assertFalse(c1.quebrada("chifre"), "o chifre quebrou antes do golpe de C");
         golpe(c1, de(a, pc), 1000);
-        a.assertTrue(c1.quebrada("chifre"), "o chifre não quebrou");
+        a.assertTrue(c1.quebrada("chifre"), "o chifre não quebrou: ficaram " + c1.parte("chifre").vida() + " de " + vm);
         String chave = "parte:caldrax/chifre";
         a.assertValueEqual(pr(pa).xp(), 23, "XP de A");
         a.assertValueEqual(pr(pc).xp(), 23, "XP de C (quebrou)");
@@ -149,14 +161,14 @@ public final class TestesRpg {
         a.assertValueEqual(pr(pc).chaves(), List.of(), "a chave fechou com 23 de 30");
         a.assertValueEqual(pr(pc).parciais(), java.util.Map.of(chave, 23), "parcial de C");
         Caldrax c2 = caldrax(a);
-        quebrarChifre(c2, de(a, pc));
+        quebrarComCorpoCheio(c2, de(a, pc));
         a.assertTrue(c2.quebrada("chifre"), "o segundo chifre não quebrou");
         a.assertValueEqual(pr(pc).xp(), 30, "XP de C depois da segunda quebra");
         a.assertValueEqual(pr(pc).chaves(), List.of(chave), "chaves de C depois da segunda quebra");
         a.assertValueEqual(pr(pc).parciais(), java.util.Map.of(), "parciais de C depois de fechar");
         a.assertValueEqual(pr(pa).xp(), 23, "XP de A, que não bateu no segundo");
         Caldrax c3 = caldrax(a);
-        quebrarChifre(c3, de(a, pc));
+        quebrarComCorpoCheio(c3, de(a, pc));
         a.assertTrue(c3.quebrada("chifre"), "o terceiro chifre não quebrou");
         a.assertValueEqual(pr(pc).xp(), 30, "XP de C depois da terceira quebra");
         zumbi.discard();
@@ -181,12 +193,75 @@ public final class TestesRpg {
         Caldrax c2 = caldrax(a);
         c2.readAdditionalSaveData(nbt);
         a.getLevel().getServer().getPlayerList().remove(pd);
-        quebrarChifre(c2, de(a, pc));
+        quebrarComCorpoCheio(c2, de(a, pc));
         a.assertTrue(c2.quebrada("chifre"), "o chifre não quebrou");
         a.assertTrue(pr(pa).xp() > 0, "A bateu antes de salvar e não recebeu");
         a.assertTrue(pr(pc).xp() > 0, "C quebrou e não recebeu");
         a.assertValueEqual(pr(pd).xp(), 0, "XP de D, que saiu do servidor");
         c2.discard();
+        a.succeed();
+    }
+
+    /**
+     * Rodada 1 da revisão: a contribuição é a fração da vida da parte no golpe. A tira metade do chifre; o grupo cresce e
+     * o chifre reescala para 1,5× (mantém a fração); C tira a outra metade, que é mais vida absoluta, e quebra. Cada um
+     * fez 50%: 23 e 23 (com vida absoluta seriam 18 e 27).
+     */
+    @GameTest(template = "piso_9x9")
+    public static void contribuicaoDaParteEmFracaoQuandoOGrupoMuda(GameTestHelper a) {
+        ServerPlayer pa = Jogadores.sobrevivencia(a, 4.5, 8), pc = Jogadores.sobrevivencia(a, 5.5, 8);
+        Caldrax c = caldrax(a);
+        golpe(c, de(a, pa), 0.001); // cria as partes
+        var chifre = c.parte("chifre");
+        chifre.escalar(1); // o corpo está na vida base (caldrax()): o chifre também, para o teto não cortar os golpes
+        double vm = chifre.vidaMaxima();
+        for (int i = 0; i < 5; i++) {
+            golpe(c, de(a, pa), vm / 10);
+        }
+        chifre.escalar(1.5); // o que a recontagem faz quando chega gente
+        a.assertTrue(Math.abs(chifre.vida() / chifre.vidaMaxima() - 0.5) < 0.01, "o chifre não manteve a fração: " + chifre.vida() + " de " + chifre.vidaMaxima());
+        for (int i = 0; i < 40 && !c.quebrada("chifre"); i++) {
+            golpe(c, de(a, pc), chifre.vidaMaxima() / 10);
+        }
+        a.assertTrue(c.quebrada("chifre"), "o chifre não quebrou");
+        a.assertValueEqual(pr(pa).xp(), 23, "XP de A (50% do chifre antes de reescalar)");
+        a.assertValueEqual(pr(pc).xp(), 23, "XP de C (50% depois)");
+        c.discard();
+        a.succeed();
+    }
+
+    /** Rodada 1 da revisão: FakePlayer que tira bem mais que o mínimo do chifre não entra na repartição; o jogador solo recebe 30. */
+    @GameTest(template = "piso_9x9")
+    public static void fakePlayerNaoEntraNaReparticao(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 8);
+        ServerPlayer falso = net.neoforged.neoforge.common.util.FakePlayerFactory.get(a.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "[vaporescama-teste]"));
+        Vec3 pos = a.absoluteVec(new Vec3(3.5, 1, 8));
+        falso.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        Caldrax c = caldrax(a);
+        golpe(c, de(a, p), 0.001); // cria as partes
+        c.parte("chifre").escalar(1); // o corpo está na vida base (caldrax()): o chifre também, e o teto vale 40% dele
+        golpe(c, de(a, falso), 1000);
+        // Acima de 1/3: se o FakePlayer entrasse, o jogador ficaria com 45 × 2/3 = 30 ou menos e não fecharia a chave
+        a.assertTrue(c.parte("chifre").vida() < c.parte("chifre").vidaMaxima() * 0.6, "o golpe do FakePlayer tirou menos de 40% do chifre: "
+                + c.parte("chifre").vida() + " de " + c.parte("chifre").vidaMaxima());
+        quebrarComCorpoCheio(c, de(a, p));
+        a.assertTrue(c.quebrada("chifre"), "o chifre não quebrou");
+        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP do jogador sozinho com um FakePlayer batendo");
+        c.discard();
+        a.succeed();
+    }
+
+    /** Rodada 1 da revisão: o parcial de 19 de 30 fica ao escolher classe; a chave continua pagando só os 11 que faltam. */
+    @GameTest(template = "piso_3x3")
+    public static void parcialFicaAoEscolherClasse(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        String chave = "parte:caldrax/chifre";
+        p.setData(ProgressoJogador.TIPO, new ProgressoJogador(19, List.of(), "", "", true, java.util.Map.of(chave, 19)));
+        a.assertTrue(ProgressoJogador.escolher(p, ProgressoJogador.PRINCIPAL, "cacador"), "principal recusada");
+        a.assertTrue(ProgressoJogador.escolher(p, ProgressoJogador.SECUNDARIA, "engenheiro"), "secundária recusada");
+        a.assertValueEqual(pr(p).parciais(), java.util.Map.of(chave, 19), "parciais depois de escolher as classes");
+        a.assertValueEqual(ProgressoJogador.ganhar(p, chave, 30), xp("parte") - 19, "XP da quebra seguinte");
         a.succeed();
     }
 

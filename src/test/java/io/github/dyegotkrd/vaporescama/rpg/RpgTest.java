@@ -106,7 +106,7 @@ class RpgTest {
         assertEquals(Descobertas.TIPOS, r.xpPorTipo().keySet());
         assertTrue(r.tetoSecundaria() >= 1 && r.tetoSecundaria() < Progressao.MAXIMO);
         assertEquals(0.5, r.parteFatorPorJogador(), 1e-9);
-        assertEquals(0.25, r.partePiso(), 1e-9);
+        assertEquals(0.5, r.partePiso(), 1e-9);
     }
 
     private static void erro(String arquivo, String campo, java.util.function.Consumer<JsonObject> estragar) throws IOException {

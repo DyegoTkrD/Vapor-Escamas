@@ -78,7 +78,10 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     protected float yawGolpe;
     /** Vida das partes lida do NBT, aplicada quando os dados chegam. */
     protected CompoundTag partesSalvas;
-    /** Vida que cada jogador tirou de cada parte ainda inteira, para repartir o XP da quebra (PLAN-0017); vai no NBT. */
+    /**
+     * Fração da vida máxima que cada jogador tirou de cada parte ainda inteira, medida no golpe (a parte reescala no meio
+     * da luta quando o grupo muda), para repartir o XP da quebra (PLAN-0017); vai no NBT.
+     */
     protected final Map<String, Map<UUID, Double>> danoPartes = new HashMap<>();
     private ParteMonstro[] partesEntidade = new ParteMonstro[0];
     private int proximoCaminho;
@@ -511,8 +514,10 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         }
         double antes = p.vida();
         Parte.Resultado r = p.receber(golpe(fonte, limitado));
-        if (fonte.getEntity() instanceof Player quem && antes > p.vida()) {
-            danoPartes.computeIfAbsent(parte.nome, k -> new HashMap<>()).merge(quem.getUUID(), antes - p.vida(), Double::sum);
+        // Só jogador de verdade: FakePlayer (deployer de outro mod) entraria no n e levaria uma fatia que ninguém recebe
+        if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem
+                && !(quem instanceof net.neoforged.neoforge.common.util.FakePlayer) && antes > p.vida()) {
+            danoPartes.computeIfAbsent(parte.nome, k -> new HashMap<>()).merge(quem.getUUID(), (antes - p.vida()) / p.vidaMaxima(), Double::sum);
         }
         sincronizarEstagio(parte.nome, p);
         if (r == Parte.Resultado.RICOCHETE) {
@@ -544,7 +549,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             return;
         }
         String chave = "parte:" + id() + "/" + nome;
-        Regras.repartirParte(contribuicao, p.vidaMaxima(), io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(),
+        Regras.repartirParte(contribuicao, 1, io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(),
                 quem.getUUID(), r.xpPorTipo().getOrDefault("parte", 0), r.parteFatorPorJogador(), r.partePiso()).forEach((id, xp) -> {
             var j = id.equals(quem.getUUID()) ? quem : quem.server.getPlayerList().getPlayer(id);
             if (j != null) {
@@ -613,7 +618,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             porJogador.forEach((id, v) -> j.putDouble(id.toString(), v));
             dano.put(nome, j);
         });
-        tag.put("danoPartes", dano);
+        tag.put("danoPartesFracao", dano);
     }
 
     @Override
@@ -621,7 +626,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
         partesSalvas = tag.getCompound("partes");
         danoPartes.clear();
-        CompoundTag dano = tag.getCompound("danoPartes"); // save de antes do PLAN-0017: vazio, só quem quebra recebe
+        // "danoPartesFracao": save de antes do PLAN-0017, vazio (só quem quebra recebe). A chave "danoPartes" da primeira
+        // versão desta branch (vida absoluta, nunca publicada) é ignorada: o fator em que foi medida não ficou gravado.
+        CompoundTag dano = tag.getCompound("danoPartesFracao");
         for (String nome : dano.getAllKeys()) {
             CompoundTag j = dano.getCompound(nome);
             Map<UUID, Double> porJogador = new HashMap<>();

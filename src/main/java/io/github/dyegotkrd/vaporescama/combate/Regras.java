@@ -30,8 +30,9 @@ public final class Regras {
     /**
      * XP de uma parte quebrada em grupo (PLAN-0017). Entra quem quebrou, sempre, e quem tirou da parte pelo menos
      * {@code fracaoMinima} da vida máxima dela ({@link #contribuiu}). O total, {@code xp × (1 + fator × (n − 1))}, é
-     * repartido pelo dano de cada um entre os que entraram, com piso de {@code piso × xp}, arredondado para cima.
-     * @param dano vida que cada jogador tirou da parte
+     * repartido pelo dano de cada um entre os que entraram, com piso de {@code piso × xp} tirado do total (quem ficaria
+     * abaixo recebe o piso e o resto se reparte entre os outros), arredondado para cima.
+     * @param dano o que cada jogador tirou da parte, na mesma unidade de {@code vidaMaxima} (o Monstro passa frações e 1)
      * @return XP de cada um que entrou (quem ficou de fora não aparece)
      */
     public static java.util.Map<java.util.UUID, Integer> repartirParte(java.util.Map<java.util.UUID, Double> dano, double vidaMaxima,
@@ -43,13 +44,26 @@ public final class Regras {
             }
         });
         entram.putIfAbsent(quemQuebrou, 0.0);
-        double total = xp * (1 + fator * (entram.size() - 1));
-        double soma = entram.values().stream().mapToDouble(Double::doubleValue).sum();
+        double resto = xp * (1 + fator * (entram.size() - 1)), minimo = piso * xp;
+        java.util.Map<java.util.UUID, Double> parte = new java.util.HashMap<>();
+        java.util.Set<java.util.UUID> livres = new java.util.HashSet<>(entram.keySet());
+        while (!livres.isEmpty()) {
+            double soma = livres.stream().mapToDouble(entram::get).sum(), r = resto;
+            java.util.Map<java.util.UUID, Double> prop = new java.util.HashMap<>();
+            livres.forEach(id -> prop.put(id, soma > 0 ? r * entram.get(id) / soma : r / livres.size()));
+            var abaixo = livres.stream().filter(id -> prop.get(id) < minimo).toList();
+            if (abaixo.isEmpty() || abaixo.size() == livres.size()) { // todos abaixo: o piso passaria do total
+                prop.forEach((id, v) -> parte.put(id, Math.max(v, minimo)));
+                break;
+            }
+            for (var id : abaixo) {
+                parte.put(id, minimo);
+                resto -= minimo;
+                livres.remove(id);
+            }
+        }
         java.util.Map<java.util.UUID, Integer> saida = new java.util.HashMap<>();
-        entram.forEach((id, d) -> {
-            double parte = soma > 0 ? total * d / soma : total / entram.size();
-            saida.put(id, (int) Math.ceil(Math.max(parte, piso * xp) - 1e-9)); // 1e-9: 20,000000001 não vira 21
-        });
+        parte.forEach((id, v) -> saida.put(id, (int) Math.ceil(v - 1e-9))); // 1e-9: 20,000000001 não vira 21
         return saida;
     }
 

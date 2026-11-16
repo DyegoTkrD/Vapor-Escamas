@@ -94,13 +94,28 @@ class CombateTest {
         assertEquals(java.util.Map.of(A, 30), repartir(java.util.Map.of(A, 39.0, B, 1.0), A), "abaixo do mínimo não entra nem conta no n");
         assertEquals(java.util.Set.of(A, B), repartir(java.util.Map.of(A, 38.0, B, 2.0), A).keySet(), "no limite exato (2 = 5% de 40) entra");
         assertEquals(java.util.Set.of(A), repartir(java.util.Map.of(A, 38.01, B, 1.99), A).keySet(), "logo abaixo do limite não entra");
-        // A passa de 30 aqui: o teto de 30 por chave é do pagamento (ProgressoJogador.ganhar)
-        assertEquals(java.util.Map.of(A, 45, C, 8), repartir(java.util.Map.of(A, 39.5, C, 0.5), C), "quem quebrou com dano mínimo entra (no piso)");
+        // A passa de 30 aqui: o teto de 30 por chave é do pagamento (ProgressoJogador.ganhar); o piso de C sai do total
+        assertEquals(java.util.Map.of(A, 38, C, 8), repartir(java.util.Map.of(A, 39.5, C, 0.5), C), "quem quebrou com dano mínimo entra (no piso)");
         assertEquals(java.util.Map.of(C, 30), repartir(java.util.Map.of(), C), "quem quebrou sem dano registrado (save de antes)");
         var semFator = Regras.repartirParte(java.util.Map.of(A, 20.0, C, 20.0), 40, 0.05, C, 30, 0, 0.25);
         assertEquals(java.util.Map.of(A, 15, C, 15), semFator, "fator 0: os 30 repartidos");
         assertEquals(java.util.Set.of(A, B), Regras.repartirParte(java.util.Map.of(A, 39.9, B, 0.1), 40, 0, A, 30, 0.5, 0.25).keySet(),
                 "opção 0: todo mundo que tirou vida entra");
+    }
+
+    /**
+     * Rodada 1 da revisão: com o piso do JSON (0,5), o apoio de um grupo de quatro com dano 70/10/10/10 recebe 15 e fecha
+     * a descoberta em duas quebras; o piso sai do total, que não é ultrapassado. Frações, como o Monstro passa.
+     */
+    @Test
+    void repartirParteDesigualComPisoDoJson() {
+        var r = Regras.repartirParte(java.util.Map.of(A, 0.7, B, 0.1, C, 0.1, D, 0.1), 1, 0.05, A, 30, 0.5, 0.5);
+        assertEquals(java.util.Set.of(A, B, C, D), r.keySet());
+        for (var apoio : java.util.List.of(B, C, D)) {
+            assertTrue(r.get(apoio) >= 15, "apoio recebeu " + r.get(apoio));
+        }
+        assertTrue(r.values().stream().mapToInt(Integer::intValue).sum() <= 75, "a soma passou do total de 75: " + r);
+        assertEquals(30, r.get(A), "quem bateu 70%");
     }
 
     @Test
