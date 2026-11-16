@@ -716,7 +716,7 @@ public final class TestesMonstros {
                 a.assertTrue(aviso != null && golpe != null, m.id() + "." + ataque + ": sem aviso ou golpe em Sons");
                 int desde = SONS.size();
                 m.iniciar(m.ataqueEfetivo(ataque));
-                a.assertValueEqual(ouvidos(m, desde).stream().map(o -> o.som().getLocation()).toList(), List.of(aviso.getLocation()), m.id() + "." + ataque + ": sons ao iniciar");
+                a.assertValueEqual(ouvidos(m, desde).stream().map(Ouvido::toString).toList(), List.of(aviso.getLocation().getPath() + "/HOSTILE"), m.id() + "." + ataque + ": sons ao iniciar");
                 a.assertTrue(m.somGolpe(ataque) == golpe, m.id() + "." + ataque + ": golpe " + m.somGolpe(ataque));
                 avisos.add(aviso);
                 golpes.add(golpe);
@@ -727,6 +727,79 @@ public final class TestesMonstros {
         }
         a.getLevel().getEntitiesOfClass(Monstro.class, new AABB(a.absolutePos(BlockPos.ZERO)).inflate(12)).forEach(Monstro::discard);
         a.succeed();
+    }
+
+    private static final String LOTE_GOLPE = "vaporescama_monstro_golpe";
+    private static final List<Monstro> DO_GOLPE = new CopyOnWriteArrayList<>();
+
+    @BeforeBatch(batch = LOTE_GOLPE)
+    public static void antesGolpe(ServerLevel n) {
+        Jogadores.nenhum(n); // sem alvo: o mob faz só o ataque que o teste começou
+    }
+
+    @AfterBatch(batch = LOTE_GOLPE)
+    public static void depoisGolpe(ServerLevel n) {
+        DO_GOLPE.forEach(net.minecraft.world.entity.Entity::discard);
+        DO_GOLPE.clear();
+        Jogadores.nenhum(n);
+    }
+
+    /**
+     * Revisão, rodada 1: o som do golpe sai da troca de estado de verdade. Um mob por ataque, IA ligada depois de
+     * {@code iniciar}: o servidor avança a máquina até {@code GOLPE}; três ticks depois, o único golpe ouvido perto dele
+     * é {@code <id>.golpe.<ataque>}, em HOSTILE.
+     */
+    static void golpeTocaOSomDoAtaque(GameTestHelper a, EntityType<? extends Monstro> tipo) {
+        Monstro primeiro = mob(a, tipo, new Vec3(2.5, 1, 2.5));
+        List<String> nomes = ataques(primeiro);
+        primeiro.discard();
+        int desde = SONS.size();
+        int espera = 0;
+        Map<Monstro, String> mobs = new HashMap<>();
+        Map<Monstro, Vec3> onde = new HashMap<>();
+        for (int i = 0; i < nomes.size(); i++) {
+            Monstro m = mob(a, tipo, new Vec3(2.5 + 4 * i, 1, 2.5 + 4 * i));
+            m.iniciar(m.ataqueEfetivo(nomes.get(i)));
+            m.setNoAi(false);
+            DO_GOLPE.add(m);
+            mobs.put(m, nomes.get(i));
+            onde.put(m, m.position());
+            espera = Math.max(espera, m.ataqueEfetivo(nomes.get(i)).aviso());
+        }
+        a.runAfterDelay(espera + 3, () -> {
+            mobs.forEach((m, ataque) -> {
+                var golpes = SONS.subList(desde, SONS.size()).stream().filter(o -> o.onde().distanceTo(onde.get(m)) < 2.5)
+                        .filter(o -> o.som().getLocation().getPath().startsWith(m.id() + ".golpe.")).map(Ouvido::toString).toList();
+                a.assertValueEqual(golpes, List.of(m.id() + ".golpe." + ataque + "/HOSTILE"), m.id() + "." + ataque + ": golpes ouvidos");
+                m.discard();
+            });
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_GOLPE, timeoutTicks = 100)
+    public static void golpeDoSoldado(GameTestHelper a) {
+        golpeTocaOSomDoAtaque(a, Mobs.SOLDADO_AUTOMATO.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_GOLPE, timeoutTicks = 100)
+    public static void golpeDoBesouro(GameTestHelper a) {
+        golpeTocaOSomDoAtaque(a, Mobs.BESOURO_COURACADO.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_GOLPE, timeoutTicks = 100)
+    public static void golpeDoCao(GameTestHelper a) {
+        golpeTocaOSomDoAtaque(a, Mobs.CAO_MECANICO.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_GOLPE, timeoutTicks = 100)
+    public static void golpeDoLagarto(GameTestHelper a) {
+        golpeTocaOSomDoAtaque(a, Mobs.LAGARTO_DE_FULIGEM.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_GOLPE, timeoutTicks = 100)
+    public static void golpeDaAve(GameTestHelper a) {
+        golpeTocaOSomDoAtaque(a, Mobs.AVE_DE_FOLE.get());
     }
 
     /** Ferido toca {@code <id>.dano} e morto {@code <id>.morte}, os dois em HOSTILE (também usado por TestesCaldrax). */
@@ -756,7 +829,7 @@ public final class TestesMonstros {
         a.succeed();
     }
 
-    /** O ambiente toca parado e cala no aviso; o lagarto, que vem em bando, espaça mais que o jogo base (80). */
+    /** O ambiente toca parado e sem alvo, e cala com alvo e no aviso; o lagarto, que vem em bando, espaça mais. */
     @GameTest(template = "piso_9x9")
     public static void ambienteSoParado(GameTestHelper a) {
         for (var tipo : CINCO) {
@@ -765,13 +838,20 @@ public final class TestesMonstros {
             m.playAmbientSound();
             a.assertValueEqual(ouvidos(m, desde), List.of(new Ouvido(m.position(), io.github.dyegotkrd.vaporescama.som.Sons.de(m.id() + ".ambiente"),
                     net.minecraft.sounds.SoundSource.HOSTILE)), m.id() + ": ambiente parado");
+            ServerPlayer p = jogador(a, 4.5, 1, 6.5); // perto: perseguindo (OCIOSO com alvo), o ambiente cala
+            m.setTarget(p);
+            desde = SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(), m.id() + ": ambiente com alvo perto");
+            m.setTarget(null);
             m.iniciar(m.ataqueEfetivo(ataques(m).get(0)));
             desde = SONS.size();
             m.playAmbientSound();
             a.assertValueEqual(ouvidos(m, desde), List.of(), m.id() + ": ambiente no " + m.maquina().estado());
             m.discard();
         }
-        a.assertTrue(Mobs.LAGARTO_DE_FULIGEM.get().create(a.getLevel()).getAmbientSoundInterval() > 80, "o bando de lagartos fala como mob comum");
+        a.assertValueEqual(Mobs.LAGARTO_DE_FULIGEM.get().create(a.getLevel()).getAmbientSoundInterval(),
+                io.github.dyegotkrd.vaporescama.som.Sons.INTERVALO_BANDO, "intervalo do ambiente do bando de lagartos");
         a.succeed();
     }
 

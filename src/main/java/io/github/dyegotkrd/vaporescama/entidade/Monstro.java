@@ -356,10 +356,13 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         return SoundSource.HOSTILE;
     }
 
-    /** Ambiente só parado: aviso, golpe e recuperação ficam limpos para o telegraph. */
+    /**
+     * Ambiente só parado e sem alvo: aviso, golpe e recuperação ficam limpos para o telegraph, e quem persegue (também
+     * {@code OCIOSO}) não cobre o aviso que vem a seguir (revisão, rodada 1: no bando, o ambiente é o sibilo da mordida).
+     */
     @Override
     public void playAmbientSound() {
-        if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
+        if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO && getTarget() == null) {
             super.playAmbientSound();
         }
     }

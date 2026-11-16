@@ -89,25 +89,64 @@ class SonsTest {
     }
 
     /**
-     * Os avisos do Caldrax e os sons do covil são de alcance fixo ({@link Sons#ALCANCE_AVISO}): o cliente precisa atenuar na
-     * mesma distância. O resto é de alcance variável (16 com volume 1): {@code attenuation_distance} maior que 16 seria
-     * promessa que o servidor não cumpre. Só nas entradas de arquivo: a de {@code "type": "event"} usa o alcance do som do
-     * jogo base e ignora o campo.
+     * Os avisos do Caldrax e os sons do covil são de alcance fixo ({@link Sons#ALCANCE_AVISO}); o cliente não pode calar
+     * antes de onde o servidor manda. O resto é de alcance variável (16 com volume 1 no Java): o cliente não deve prometer
+     * mais que isso. A distância em que o cliente zera é {@code max(volume, 1) × attenuation_distance} ({@code
+     * SoundEngine.play} do 1.21.1; ver {@link #ganho}). Só nas entradas de arquivo: a de {@code "type": "event"} usa o
+     * alcance do som do jogo base e ignora o campo.
      */
     @Test
     void avisoTemOAlcanceDoServidor() throws Exception {
         for (var e : sons().entrySet()) {
             boolean fixo = e.getKey().startsWith("caldrax.aviso.") || e.getKey().startsWith("covil.");
             for (JsonElement s : e.getValue().getAsJsonObject().getAsJsonArray("sounds")) {
-                if (evento(s.getAsJsonObject())) {
+                JsonObject o = s.getAsJsonObject();
+                if (evento(o)) {
                     continue;
                 }
-                JsonElement d = s.getAsJsonObject().get("attenuation_distance");
+                float zera = Math.max(volume(o), 1f) * atenuacao(o);
                 if (fixo) {
-                    assertNotNull(d, e.getKey() + ": sem attenuation_distance");
-                    assertEquals(Sons.ALCANCE_AVISO, d.getAsFloat(), e.getKey() + ": attenuation_distance");
+                    assertTrue(zera >= Sons.ALCANCE_AVISO, e.getKey() + ": o cliente cala a " + zera + ", antes dos " + Sons.ALCANCE_AVISO + " do servidor");
                 } else {
-                    assertTrue(d == null || d.getAsFloat() <= 16, e.getKey() + ": attenuation_distance " + d + ", mas o servidor só manda a 16");
+                    assertTrue(zera <= 16, e.getKey() + ": o cliente vai até " + zera + ", mas o servidor só manda a 16");
+                }
+            }
+        }
+    }
+
+    private static float volume(JsonObject som) {
+        return som.has("volume") ? som.get("volume").getAsFloat() : 1f;
+    }
+
+    private static float atenuacao(JsonObject som) {
+        return som.has("attenuation_distance") ? som.get("attenuation_distance").getAsFloat() : 16f;
+    }
+
+    /**
+     * Ganho no cliente a {@code d} blocos (1.21.1, {@code SoundEngine.play} e {@code Channel.linearAttenuation}): o volume
+     * vai a {@code clamp(volume × categoria, 0, 1)} e cai linear até zero em {@code max(volume, 1) × attenuation_distance}
+     * (AL_LINEAR_DISTANCE com referência 0 e rolloff 1). Cópia da conta do jogo: prova a configuração, não o motor.
+     */
+    static double ganho(double volume, double atenuacao, double categoria, double d) {
+        return Math.clamp(volume * categoria, 0, 1) * Math.max(0, 1 - d / (Math.max(volume, 1) * atenuacao));
+    }
+
+    /**
+     * Revisão, rodada 1: antes do PLAN-0016 a isca tocava {@code entity.warden.nearby_closer} (atenuação 16, a padrão) e o
+     * nascer {@code entity.ravager.roar} (atenuação 35 no {@code sounds.json} do jogo), os dois com volume 2 no Java. Os
+     * nossos não podem soar mais baixo a 15 e 20 blocos (o jogador chama o Caldrax de até {@code raio_covil}), com
+     * qualquer volume da categoria "Criaturas hostis".
+     */
+    @Test
+    void iscaENascerNaoFicamMaisBaixosQueAntes() throws Exception {
+        JsonObject sons = sons();
+        java.util.Map<String, Double> antes = java.util.Map.of("covil.isca", 16.0, "covil.nascer", 35.0);
+        for (var e : antes.entrySet()) {
+            JsonObject o = sons.getAsJsonObject(e.getKey()).getAsJsonArray("sounds").get(0).getAsJsonObject();
+            for (double categoria : new double[] {0.25, 0.5, 1}) {
+                for (double d : new double[] {15, 20}) {
+                    double velho = ganho(2, e.getValue(), categoria, d), novo = ganho(volume(o), atenuacao(o), categoria, d);
+                    assertTrue(novo >= velho - 1e-9, String.format("%s a %.0f blocos, categoria %.2f: ganho %.3f, antes %.3f", e.getKey(), d, categoria, novo, velho));
                 }
             }
         }

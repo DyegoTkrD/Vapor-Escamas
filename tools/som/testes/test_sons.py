@@ -1,6 +1,7 @@
 """Os sons gerados e os arquivos do mod: determinismo, mono, sem silêncio no começo, aviso cabe no aviso do ataque."""
 
 import json
+import signal
 from pathlib import Path
 
 import numpy as np
@@ -75,3 +76,14 @@ def test_todo_ogg_tem_credito():
     creditos = (MOD.parents[2] / "CREDITOS.md").read_text(encoding="utf-8")
     sem = [str(p.relative_to(PASTA)) for p in ARQUIVOS if f"| `{p.relative_to(PASTA)}` |" not in creditos]
     assert not sem, f"sem linha no CREDITOS.md: {sem}"
+
+
+def test_acelerando_termina():
+    """A série 0,11 × 0,78ⁿ converge em 0,5 s exatos: sem o piso de 15 ms o laço não acabava e derrubou a sessão.
+    Teto de 2 s aqui (o laço sem fim enche a memória; os 30 s do conftest seriam demais)."""
+    signal.alarm(2)
+    tempos = sons.acelerando(0.11, 0.78, 0.5)
+    signal.alarm(0)
+    assert len(tempos) < 0.5 / 0.015 + 1
+    assert all(b - a >= 0.015 - 1e-12 for a, b in zip(tempos, tempos[1:]))
+    assert tempos[-1] < 0.5
