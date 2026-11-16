@@ -34,13 +34,22 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
         chaves = List.copyOf(chaves);
     }
 
-    public static final Codec<ProgressoJogador> CODEC = RecordCodecBuilder.create(i -> i.group(
+    /** Secundária igual à principal (save editado) é corrigida ao carregar: some a secundária, o resto fica. */
+    public static final Codec<ProgressoJogador> CODEC = RecordCodecBuilder.<ProgressoJogador>create(i -> i.group(
             Codec.INT.optionalFieldOf("xp", 0).forGetter(ProgressoJogador::xp),
             Codec.STRING.listOf().optionalFieldOf("chaves", List.of()).forGetter(ProgressoJogador::chaves),
             Codec.STRING.optionalFieldOf("principal", "").forGetter(ProgressoJogador::principal),
             Codec.STRING.optionalFieldOf("secundaria", "").forGetter(ProgressoJogador::secundaria),
             Codec.BOOL.optionalFieldOf("boas_vindas", false).forGetter(ProgressoJogador::boasVindas)
-    ).apply(i, ProgressoJogador::new));
+    ).apply(i, ProgressoJogador::new)).xmap(ProgressoJogador::corrigida, pr -> pr);
+
+    private static ProgressoJogador corrigida(ProgressoJogador pr) {
+        if (pr.principal().isEmpty() || !pr.principal().equals(pr.secundaria())) {
+            return pr;
+        }
+        LOGGER.warn("Vapor & Escama: progresso salvo com principal e secundária iguais ('{}'): secundária apagada", pr.principal());
+        return new ProgressoJogador(pr.xp(), pr.chaves(), pr.principal(), "", pr.boasVindas());
+    }
 
     /** Em {@code MarcaGlandula.TIPOS}, o registro de attachments do mod (a marca da glândula continua separada). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ProgressoJogador>> TIPO = MarcaGlandula.TIPOS.register("progresso",
@@ -76,7 +85,8 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
     public static int ganhar(ServerPlayer p, String chave) {
         var r = DadosRpg.regras();
         var antes = de(p);
-        if (r == null || antes.chaves().contains(chave)) {
+        // FakePlayer: deployer e afins de outros mods não são jogadores e não ganham XP
+        if (r == null || p instanceof net.neoforged.neoforge.common.util.FakePlayer || antes.chaves().contains(chave)) {
             return 0;
         }
         Set<String> chaves = new HashSet<>(antes.chaves());

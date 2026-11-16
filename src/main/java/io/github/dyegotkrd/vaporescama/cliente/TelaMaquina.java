@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.cliente;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.maquina.ManometroBlock;
 import io.github.dyegotkrd.vaporescama.maquina.MenuMaquina;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -48,10 +49,9 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO, false);
-        // Número só para o Engenheiro dono com manometro_exato (PLAN-0011, pergunta 7); os outros, a faixa da máquina.
-        g.drawString(font, menu.numero(NUMERO) == 1 ? Component.literal(String.format("%.1f", menu.numero(PRESSAO) / 100.0))
-                : Component.translatable("vaporescama.tela.faixa." + (menu.numero(PRESSAO) < menu.numero(MINIMA) ? "baixa"
-                        : menu.numero(PRESSAO) > menu.numero(MAXIMA) ? "alta" : "ok")), 13, 66, TEXTO, false);
+        // Número só para o Engenheiro dono com manometro_exato (PLAN-0011, pergunta 7); os outros recebem só a faixa.
+        g.drawString(font, exato() ? Component.literal(String.format("%.1f", menu.numero(PRESSAO) / 100.0))
+                : Component.translatable("vaporescama.tela.faixa." + faixa().name().toLowerCase(java.util.Locale.ROOT)), 13, 66, TEXTO, false);
         // Quantidade da coluna em texto, à esquerda dela (pedido do Dyego): calor na caldeira, FE no conversor.
         switch (menu.tipo) {
             case CALDEIRA -> aDireita(g, menu.numero(CALOR) + "/" + menu.numero(CALOR_MAX), 146, 66);
@@ -96,21 +96,34 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
                 g.fill(cx - dentro, cy + dy, cx + dentro + 1, cy + dy + 1, VIDRO);
             }
         }
-        double estouro = Math.max(1, menu.numero(ESTOURO));
-        for (double v = menu.numero(MAXIMA); v <= estouro; v += estouro / 60) {
+        // Sem o número, a escala é fixa em terços (mínima 1, máxima 2, estouro 3) e o ponteiro fica no meio da faixa.
+        boolean exato = exato();
+        double estouro = exato ? Math.max(1, menu.numero(ESTOURO)) : 3, minima = exato ? menu.numero(MINIMA) : 1,
+                maxima = exato ? menu.numero(MAXIMA) : 2, pressao = exato ? menu.numero(PRESSAO) : faixa().ordinal() + 0.5;
+        for (double v = maxima; v <= estouro; v += estouro / 60) {
             ponto(g, cx, cy, angulo(v / estouro), r - 1, MORNO);
         }
-        if (menu.numero(MINIMA) > 0) {
+        if (minima > 0) {
             for (int t = r - 4; t < r; t++) {
-                ponto(g, cx, cy, angulo(menu.numero(MINIMA) / estouro), t, LATAO_S);
+                ponto(g, cx, cy, angulo(minima / estouro), t, LATAO_S);
             }
         }
-        double frac = Math.min(1, menu.numero(PRESSAO) / estouro);
-        int corPonteiro = menu.numero(PRESSAO) > menu.numero(MAXIMA) ? MORNO : FUL;
+        double frac = Math.min(1, pressao / estouro);
+        int corPonteiro = pressao > maxima ? MORNO : FUL;
         for (int t = 0; t < r - 2; t++) {
             ponto(g, cx, cy, angulo(frac), t, corPonteiro);
         }
         g.fill(cx - 1, cy - 1, cx + 2, cy + 2, LATAO);
+    }
+
+    private boolean exato() {
+        return menu.numero(NUMERO) == 1;
+    }
+
+    /** Sem o número, o servidor manda em {@code PRESSAO} só a faixa (PLAN-0011, rodada 1). */
+    private ManometroBlock.Faixa faixa() {
+        var faixas = ManometroBlock.Faixa.values();
+        return faixas[Math.clamp(menu.numero(PRESSAO), 0, faixas.length - 1)];
     }
 
     private static double angulo(double frac) {

@@ -16,10 +16,11 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Mostra a pressão da rede no ponteiro (0 a 7) e, com clique, em número para o dono com {@code manometro_exato}; para os
- * outros, em faixa (baixa, ok, alta) (Dyego, PLAN-0011). Bloco-entidade só para guardar o dono.
+ * outros, em faixa (baixa, ok, alta) (Dyego, PLAN-0011); sem dono, número para todos. Bloco-entidade só para guardar o dono.
  */
 public class ManometroBlock extends Block implements BlocoVapor, net.minecraft.world.level.block.EntityBlock {
     public enum Faixa { BAIXA, OK, ALTA }
@@ -38,7 +39,9 @@ public class ManometroBlock extends Block implements BlocoVapor, net.minecraft.w
     public static Component leitura(Level nivel, BlockPos pos, Player jogador) {
         RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
         double pressao = rede == null ? 0 : rede.pressao();
-        boolean exato = nivel.getBlockEntity(pos) instanceof ManometroBE be && jogador.getUUID().equals(be.dono())
+        // Sem dono (manômetro de antes do PLAN-0011, ou posto sem jogador): número para todos, como era.
+        UUID dono = nivel.getBlockEntity(pos) instanceof ManometroBE be ? be.dono() : null;
+        boolean exato = dono == null || jogador.getUUID().equals(dono)
                 && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
         if (exato) {
             return Component.translatable("vaporescama.manometro.leitura", String.format("%.2f", pressao), String.format("%.0f", rede == null ? 0 : rede.vapor()));

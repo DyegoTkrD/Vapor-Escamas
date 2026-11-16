@@ -85,7 +85,8 @@ class RpgTest {
         assertEquals(Map.of(), Perks.ativos(1, "cacador", "", 5, classes()), "nível 1 ainda sem degrau");
         assertEquals(Map.of(), Perks.ativos(10, "", "", 5, classes()), "sem classe, nada");
         assertEquals(Map.of(), Perks.ativos(10, "admin", "", 5, classes()), "classe desconhecida, nada");
-        assertThrows(IllegalArgumentException.class, () -> Perks.ativos(10, "cacador", "cacador", 5, classes()));
+        assertEquals(Map.of("dano_parte", 0.3), Perks.ativos(10, "cacador", "cacador", 5, classes()),
+                "secundária igual à principal (save editado): ignorada, sem exceção no tick");
     }
 
     @Test

@@ -102,14 +102,28 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         return d.faixa();
     }
 
-    /** O número da pressão na tela só para o dono com {@code manometro_exato} (Dyego, pergunta 7). */
+    /**
+     * O número da pressão na tela só para o dono com {@code manometro_exato} (Dyego, pergunta 7). Sem dono (máquina de
+     * antes do PLAN-0011, ou posta sem jogador), para todos, como era.
+     */
     public boolean mostraNumero(Player jogador) {
-        return jogador.getUUID().equals(dono) && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
+        return dono == null || jogador.getUUID().equals(dono) && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
     }
 
+    /**
+     * A quem não vê o número, o servidor não manda pressão nem limites: em {@link MenuMaquina#PRESSAO} vai só a faixa
+     * ({@link ManometroBlock.Faixa#ordinal}), e os limites vão zerados.
+     */
     @Override
     public int numeroPara(int indice, Player jogador) {
-        return indice == MenuMaquina.NUMERO ? (mostraNumero(jogador) ? 1 : 0) : numero(indice);
+        if (indice == MenuMaquina.NUMERO) {
+            return mostraNumero(jogador) ? 1 : 0;
+        }
+        if (indice > MenuMaquina.ESTOURO || mostraNumero(jogador)) {
+            return numero(indice);
+        }
+        return indice == MenuMaquina.PRESSAO ? ManometroBlock.faixa(numero(MenuMaquina.PRESSAO), numero(MenuMaquina.MINIMA),
+                numero(MenuMaquina.MAXIMA)).ordinal() : 0;
     }
 
     @Override

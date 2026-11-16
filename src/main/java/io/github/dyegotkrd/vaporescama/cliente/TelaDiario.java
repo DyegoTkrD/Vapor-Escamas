@@ -207,4 +207,10 @@ public class TelaDiario extends Screen {
         g.pose().popPose();
         return y + (int) Math.ceil(linhas.size() * LINHA * escala);
     }
+
+    /** No mundo local a tela não pausa: a escolha de classe chega ao servidor na hora, não ao fechar. */
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 }

@@ -111,9 +111,9 @@ public final class RedeRpg {
                 });
     }
 
-    /** Só a quem negociou o canal: o jogador simulado dos GameTests não negocia (armadilha do repositório). */
+    /** Só a quem negociou o canal: o jogador simulado dos GameTests não negocia (armadilha do repositório); o FakePlayer, nunca. */
     static void enviar(ServerPlayer p, CustomPacketPayload pacote) {
-        if (p.connection != null && p.connection.hasChannel(pacote.type())) {
+        if (!(p instanceof net.neoforged.neoforge.common.util.FakePlayer) && p.connection != null && p.connection.hasChannel(pacote.type())) {
             PacketDistributor.sendToPlayer(p, pacote);
         }
     }

@@ -1,5 +1,8 @@
 package io.github.dyegotkrd.vaporescama.rpg;
 
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -11,6 +14,10 @@ import java.util.Set;
  */
 public final class Perks {
     private Perks() {}
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    /** O par inválido chega no tick: um aviso só, não um por tick. */
+    private static volatile boolean avisouPar;
 
     /** Perks que valem de 0 a 1 (fração, ou 1 = ligado). */
     public static final Set<String> FRACOES = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "economia_vapor", "manometro_exato");
@@ -29,10 +36,17 @@ public final class Perks {
         return e == null ? 0 : e.getValue();
     }
 
-    /** Valor de cada perk ativo; classe vazia ou desconhecida não soma nada. */
+    /**
+     * Valor de cada perk ativo; classe vazia ou desconhecida não soma nada. Secundária igual à principal (save editado)
+     * é ignorada, com um aviso no log: lançar aqui derrubaria o tick do servidor.
+     */
     public static Map<String, Double> ativos(int nivel, String principal, String secundaria, int teto, Map<String, Classe> classes) {
         if (!principal.isEmpty() && principal.equals(secundaria)) {
-            throw new IllegalArgumentException("principal e secundária iguais: " + principal);
+            if (!avisouPar) {
+                avisouPar = true;
+                LOGGER.warn("Vapor & Escama: principal e secundária iguais ('{}'): a secundária é ignorada", principal);
+            }
+            secundaria = "";
         }
         Map<String, Double> saida = new HashMap<>();
         somar(saida, classes.get(principal), nivel);

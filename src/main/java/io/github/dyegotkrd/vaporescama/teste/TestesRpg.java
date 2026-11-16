@@ -64,6 +64,9 @@ public final class TestesRpg {
         var nbt = ProgressoJogador.CODEC.encodeStart(NbtOps.INSTANCE, pr(p)).getOrThrow();
         a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow(), pr, "progresso depois de codificar e decodificar");
         a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow(), ProgressoJogador.VAZIO, "NBT vazio");
+        var igual = ProgressoJogador.CODEC.encodeStart(NbtOps.INSTANCE, new ProgressoJogador(50, List.of(), "cacador", "cacador", true)).getOrThrow();
+        a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, igual).getOrThrow(), new ProgressoJogador(50, List.of(), "cacador", "", true),
+                "save com principal e secundária iguais (secundária apagada ao carregar)");
         a.succeed();
     }
 
@@ -199,7 +202,7 @@ public final class TestesRpg {
         a.succeed();
     }
 
-    /** O funil esvazia a saída do triturador: ninguém ganha nada, nem o jogador ao lado. */
+    /** O funil esvazia a saída do triturador: ninguém ganha nada, nem o dono da máquina ao lado. */
     @GameTest(template = "piso_3x3", timeoutTicks = 60)
     public static void funilNaoDaXp(GameTestHelper a) {
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -207,12 +210,26 @@ public final class TestesRpg {
         a.setBlock(new BlockPos(1, 1, 1), Blocks.HOPPER);
         TrituradorBE be = a.getBlockEntity(pos);
         ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        be.definirDono(p);
         ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MaquinaProcessoBE.SAIDA,
                 new ItemStack(Minerios.ORICALCO.po().get()));
         a.succeedWhen(() -> {
             a.assertTrue(be.itensDaTela().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "o funil não esvaziou a saída");
-            a.assertValueEqual(pr(p).xp(), 0, "XP do jogador ao lado do funil");
+            a.assertValueEqual(pr(p).xp(), 0, "XP do dono do triturador esvaziado pelo funil");
         });
+    }
+
+    /** Morte e renascimento (o {@code restoreFrom} do jogo, sem guardar tudo): XP, chaves e classes ficam no jogador novo. */
+    @GameTest(template = "piso_3x3")
+    public static void progressoSobreviveAMorte(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        var pr = new ProgressoJogador(123, List.of("maquina:caldeira"), "cacador", "engenheiro", true);
+        p.setData(ProgressoJogador.TIPO, pr);
+        // Outro jogador simulado, não um ServerPlayer com o mesmo UUID: este tomaria as conquistas de p e sem conexão derrubaria o tick.
+        ServerPlayer renascido = Jogadores.sobrevivencia(a, 2.5, 2.5);
+        renascido.restoreFrom(p, false);
+        a.assertValueEqual(pr(renascido), pr, "progresso depois de morrer");
+        a.succeed();
     }
 
     /** Lâmina engraxada tirada da bancada de ajuste: {@code reforco:oleo_de_caldrax/arma}. */
@@ -451,6 +468,49 @@ public final class TestesRpg {
         // O menu do servidor lê o bloco-entidade na hora, para o jogador dono do inventário.
         a.assertValueEqual(menu(a, eng, new BlockPos(1, 1, 1)).numero(MenuMaquina.NUMERO), 1, "o dono com o perk vê o número");
         a.assertValueEqual(menu(a, eng2, new BlockPos(1, 1, 1)).numero(MenuMaquina.NUMERO), 0, "outro Engenheiro vê o número");
+        // Acima da máxima (a da caldeira do dono, com o perk): ao outro vai só a faixa, sem pressão nem limites.
+        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("caldeira", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Caldeira.class).orElseThrow();
+        double pressao = menu(a, eng, new BlockPos(1, 1, 1)).numero(MenuMaquina.MAXIMA) / 100.0 + 0.5;
+        rede(a, 1, 1, 1).adicionar(pressao * d.volume());
+        var doDono = menu(a, eng, new BlockPos(1, 1, 1)); var doOutro = menu(a, eng2, new BlockPos(1, 1, 1));
+        a.assertValueEqual(doDono.numero(MenuMaquina.PRESSAO), (int) Math.round(pressao * 100), "pressão para o dono");
+        a.assertValueEqual(doOutro.numero(MenuMaquina.PRESSAO), io.github.dyegotkrd.vaporescama.maquina.ManometroBlock.Faixa.ALTA.ordinal(), "pressão para o outro (só a faixa)");
+        for (int i : new int[] {MenuMaquina.MINIMA, MenuMaquina.MAXIMA, MenuMaquina.ESTOURO}) {
+            a.assertValueEqual(doOutro.numero(i), 0, "limite " + i + " para o outro");
+        }
+        a.succeed();
+    }
+
+    /** Máquina sem dono (mundo de antes do PLAN-0011, ou setblock): número para qualquer um, na tela e no manômetro. */
+    @GameTest(template = "piso_3x3")
+    public static void semDonoNumeroParaTodos(GameTestHelper a) {
+        ServerPlayer comum = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        a.setBlock(0, 1, 0, Maquinas.CALDEIRA.get());
+        a.setBlock(2, 1, 2, Maquinas.MANOMETRO.get());
+        a.assertValueEqual(menu(a, comum, new BlockPos(0, 1, 0)).numero(MenuMaquina.NUMERO), 1, "tela da caldeira sem dono");
+        var leitura = io.github.dyegotkrd.vaporescama.maquina.ManometroBlock.leitura(a.getLevel(), a.absolutePos(new BlockPos(2, 1, 2)), comum);
+        a.assertValueEqual(((net.minecraft.network.chat.contents.TranslatableContents) leitura.getContents()).getKey(),
+                "vaporescama.manometro.leitura", "manômetro sem dono");
+        a.succeed();
+    }
+
+    /** FakePlayer (deployer do Create e afins): não vira dono da máquina que põe, não ganha XP de máquina nem de parte. */
+    @GameTest(template = "piso_9x9")
+    public static void fakePlayerNaoViraDonoNemGanhaXp(GameTestHelper a) {
+        ServerPlayer falso = net.neoforged.neoforge.common.util.FakePlayerFactory.get(a.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "[vaporescama-teste]"));
+        Vec3 pos = a.absoluteVec(new Vec3(0.5, 1, 0.5));
+        falso.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        colocar(a, falso, new ItemStack(Maquinas.CALDEIRA.get()), new BlockPos(1, 1, 1));
+        a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 2, 1));
+        a.assertTrue(((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 2, 1)).dono() == null, "o FakePlayer virou dono");
+        Caldrax c = caldrax(a);
+        quebrarChifre(c, de(a, falso));
+        a.assertTrue(c.quebrada("chifre"), "o chifre não quebrou");
+        io.github.dyegotkrd.vaporescama.rpg.RedeRpg.enviarEstado(falso); // nenhum pacote, nenhuma exceção
+        a.assertValueEqual(pr(falso).xp(), 0, "XP do FakePlayer");
+        a.assertValueEqual(pr(falso).chaves(), List.of(), "chaves do FakePlayer");
+        c.discard();
         a.succeed();
     }
 }

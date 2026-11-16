@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -64,10 +65,11 @@ public final class EventosRpg {
 
     /**
      * Máquina colocada por jogador: a descoberta, o dono gravado no bloco-entidade e, se ele tem perk que vale nela, o
-     * retorno na barra de ação (quando a descoberta não ocupa a barra). Colocada sem jogador (comando, estrutura), nada.
+     * retorno na barra de ação (quando a descoberta não ocupa a barra). Colocada sem jogador (comando, estrutura, ou
+     * {@link FakePlayer} de outro mod, como o deployer do Create), nada.
      */
     static void aoColocar(BlockEvent.EntityPlaceEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !e.getPlacedBlock().is(Maquinas.TAG)) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer || !e.getPlacedBlock().is(Maquinas.TAG)) {
             return;
         }
         String id = BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).getPath();
