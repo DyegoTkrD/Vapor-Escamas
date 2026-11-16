@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.som;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +35,12 @@ public final class Sons {
 
     /** Chance, por chamada de {@code animateTick}, de a máquina funcionando tocar o som: a da fornalha do jogo base. */
     public static final double CHANCE_MAQUINA = 0.1;
+
+    /**
+     * Ritmo do apito da válvula aberta, em ticks: um apito por janela, sem sorteio. É apresentação (não muda vapor nem
+     * pressão), por isso fica aqui como {@link #CHANCE_MAQUINA}; com o {@code intervalo} de 5, é o mesmo 1 em 4 de antes.
+     */
+    public static final int APITO_VALVULA = 20;
 
     /** Nome do evento (sem o domínio) e a legenda nas duas línguas: {@code Dados} gera os idiomas daqui. */
     public record Legenda(String nome, String pt, String en) {
@@ -81,6 +88,11 @@ public final class Sons {
     public static SoundEvent aviso(String ataque) {
         var h = POR_NOME.get("caldrax.aviso." + ataque);
         return h == null ? null : h.get();
+    }
+
+    /** A máquina neste estado faz som? Só funcionando; a caldeira também em perigo, que é quando ela vai estourar. */
+    public static boolean maquinaToca(EstadoMaquina estado, boolean tocaEmPerigo) {
+        return estado == EstadoMaquina.FUNCIONANDO || tocaEmPerigo && estado == EstadoMaquina.PERIGO;
     }
 
     /** Som de máquina funcionando, sorteado no {@code animateTick} (só cliente), como a fornalha do jogo base. */

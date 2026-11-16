@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.maquina;
 
 import com.mojang.serialization.MapCodec;
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -35,8 +36,8 @@ public class ConversorBlock extends BlocoMaquina {
 
     @Override
     public void animateTick(BlockState estado, Level nivel, BlockPos pos, RandomSource aleatorio) {
-        if (estado.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.FUNCIONANDO) {
-            io.github.dyegotkrd.vaporescama.som.Sons.maquina(nivel, pos, aleatorio, io.github.dyegotkrd.vaporescama.som.Sons.CONVERSOR);
+        if (Sons.maquinaToca(estado.getValue(EstadoMaquina.PROPRIEDADE), false)) {
+            Sons.maquina(nivel, pos, aleatorio, Sons.CONVERSOR);
         }
     }
 

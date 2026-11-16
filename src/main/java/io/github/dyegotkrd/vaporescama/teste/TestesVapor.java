@@ -8,6 +8,7 @@ import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.MaquinaProcessoBE;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
@@ -21,8 +22,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @GameTestHolder(VaporEscama.MODID)
 @PrefixGameTestTemplate(false)
@@ -180,6 +185,34 @@ public final class TestesVapor {
         a.setBlock(0, 1, 1, Maquinas.TUBO.get());
         rede(a, 1, 1, 1).adicionar(100); // volume 2: pressão 50
         a.succeedWhen(() -> a.assertTrue(rede(a, 1, 1, 1).pressao() <= 8 + 1e-9, "válvula não aliviou"));
+    }
+
+    /**
+     * PLAN-0012, revisão rodada 1: com a pressão sempre acima do limite, a válvula apita em ritmo fixo, um apito a cada
+     * {@link Sons#APITO_VALVULA} ticks (o sorteio antigo deixava ~10% de chance de 8 s calada). Lotes reaproveitam a
+     * posição: só os sons deste teste, a partir de {@code desde}.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 140)
+    public static void valvulaApitaEmRitmoFixo(GameTestHelper a) {
+        a.setBlock(1, 1, 1, Maquinas.VALVULA.get());
+        a.setBlock(0, 1, 1, Maquinas.TUBO.get());
+        int desde = TestesMonstros.SONS.size();
+        Vec3 onde = Vec3.atCenterOf(a.absolutePos(new BlockPos(1, 1, 1)));
+        List<Long> apitos = new ArrayList<>(); // tick de cada apito
+        a.onEachTick(() -> {
+            rede(a, 1, 1, 1).adicionar(20); // volume 2: +10 de pressão por tick, sempre acima do limite de 8
+            long n = TestesMonstros.SONS.subList(desde, TestesMonstros.SONS.size()).stream()
+                    .filter(o -> o.som() == Sons.VALVULA.get() && o.onde().distanceTo(onde) < 0.5).count();
+            while (apitos.size() < n) {
+                apitos.add(a.getLevel().getGameTime());
+            }
+        });
+        a.succeedWhen(() -> {
+            for (int i = 1; i < apitos.size(); i++) {
+                a.assertValueEqual(apitos.get(i) - apitos.get(i - 1), (long) Sons.APITO_VALVULA, "ticks entre os apitos " + apitos);
+            }
+            a.assertTrue(apitos.size() >= 4, "apitos da válvula aberta: " + apitos.size());
+        });
     }
 
     /*

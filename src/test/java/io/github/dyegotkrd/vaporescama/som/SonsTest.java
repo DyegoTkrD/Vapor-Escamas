@@ -3,6 +3,7 @@ package io.github.dyegotkrd.vaporescama.som;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
@@ -60,7 +61,10 @@ class SonsTest {
         }
     }
 
-    /** O servidor manda o aviso até {@link Sons#ALCANCE_AVISO}; o cliente precisa atenuar na mesma distância. */
+    /**
+     * O servidor manda o aviso até {@link Sons#ALCANCE_AVISO}; o cliente precisa atenuar na mesma distância. Só nas entradas
+     * de arquivo: a de {@code "type": "event"} usa o alcance do som do jogo base e ignora o campo.
+     */
     @Test
     void avisoTemOAlcanceDoServidor() throws Exception {
         for (var e : sons().entrySet()) {
@@ -68,10 +72,26 @@ class SonsTest {
                 continue;
             }
             for (JsonElement s : e.getValue().getAsJsonObject().getAsJsonArray("sounds")) {
+                if (evento(s.getAsJsonObject())) {
+                    continue;
+                }
                 JsonElement d = s.getAsJsonObject().get("attenuation_distance");
                 assertNotNull(d, e.getKey() + ": sem attenuation_distance");
                 assertEquals(Sons.ALCANCE_AVISO, d.getAsFloat(), e.getKey() + ": attenuation_distance");
             }
+        }
+    }
+
+    private static boolean evento(JsonObject som) {
+        return som.has("type") && som.get("type").getAsString().equals("event");
+    }
+
+    /** Máquina parada fica calada; a caldeira em perigo crepita (é quando vai estourar), as outras não. */
+    @Test
+    void maquinaTocaSoFuncionandoEACaldeiraTambemEmPerigo() {
+        for (EstadoMaquina e : EstadoMaquina.values()) {
+            assertEquals(e == EstadoMaquina.FUNCIONANDO, Sons.maquinaToca(e, false), "máquina " + e);
+            assertEquals(e != EstadoMaquina.PARADA, Sons.maquinaToca(e, true), "caldeira " + e);
         }
     }
 
@@ -81,7 +101,7 @@ class SonsTest {
         for (var e : sons().entrySet()) {
             for (JsonElement s : e.getValue().getAsJsonObject().getAsJsonArray("sounds")) {
                 JsonObject o = s.getAsJsonObject();
-                if (o.has("type") && o.get("type").getAsString().equals("event")) {
+                if (evento(o)) {
                     continue; // provisório do jogo base
                 }
                 String nome = o.get("name").getAsString();

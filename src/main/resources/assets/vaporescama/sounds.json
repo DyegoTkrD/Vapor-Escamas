@@ -1,11 +1,11 @@
 {
   "caldrax.aviso.investida": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.investida",
-    "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 1.2, "attenuation_distance": 32}]
+    "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 1.2}]
   },
   "caldrax.aviso.cauda": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.cauda",
-    "sounds": [{"name": "minecraft:entity.hoglin.angry", "type": "event", "pitch": 0.8, "attenuation_distance": 32}]
+    "sounds": [{"name": "minecraft:entity.hoglin.angry", "type": "event", "pitch": 0.8}]
   },
   "caldrax.aviso.jato": {
     "subtitle": "subtitles.vaporescama.caldrax.aviso.jato",

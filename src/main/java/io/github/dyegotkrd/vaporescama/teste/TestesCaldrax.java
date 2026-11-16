@@ -227,6 +227,19 @@ public final class TestesCaldrax {
         a.succeed();
     }
 
+    /**
+     * O servidor só manda o aviso a quem está dentro do alcance do evento registrado (a 1f, o volume do {@code Monstro});
+     * o evento de alcance variável cortaria em 16, e o {@code attenuation_distance} do {@code sounds.json} não muda isso.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void avisoTemOAlcanceFixo(GameTestHelper a) {
+        for (String ataque : DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().keySet()) {
+            a.assertValueEqual(io.github.dyegotkrd.vaporescama.som.Sons.aviso(ataque).getRange(1f),
+                    io.github.dyegotkrd.vaporescama.som.Sons.ALCANCE_AVISO, ataque + ": alcance do aviso");
+        }
+        a.succeed();
+    }
+
     /** Superaquecimento interrompido na cabeça: o aviso tocou uma vez e o tombo não o repete. */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void tomboNaoRepeteOAviso(GameTestHelper a) {

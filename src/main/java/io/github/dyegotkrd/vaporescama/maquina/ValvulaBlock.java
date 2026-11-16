@@ -1,5 +1,6 @@
 package io.github.dyegotkrd.vaporescama.maquina;
 
+import io.github.dyegotkrd.vaporescama.som.Sons;
 import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
@@ -66,8 +67,8 @@ public class ValvulaBlock extends Block implements BlocoVapor {
         if (abriu != estado.getValue(ABERTA)) {
             nivel.setBlock(pos, estado.setValue(ABERTA, abriu), Block.UPDATE_CLIENTS);
         }
-        if (abriu && aleatorio.nextInt(4) == 0) {
-            nivel.playSound(null, pos, io.github.dyegotkrd.vaporescama.som.Sons.VALVULA.get(), SoundSource.BLOCKS, 1f, 1f);
+        if (abriu && nivel.getGameTime() % Sons.APITO_VALVULA < dados.get().intervalo()) { // uma execução por janela
+            nivel.playSound(null, pos, Sons.VALVULA.get(), SoundSource.BLOCKS, 1f, 1f);
         }
         agendar(nivel, pos);
     }
