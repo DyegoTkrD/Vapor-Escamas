@@ -481,6 +481,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             disparar("break." + parte.nome);
             level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
             aoQuebrar(parte, d);
+            if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem) {
+                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(quem, "parte:" + id() + "/" + parte.nome); // quem deu o golpe que quebrou
+            }
         }
         return hurt(fonte, dano);
     }

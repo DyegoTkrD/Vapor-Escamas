@@ -70,9 +70,11 @@ public class VaporEscama {
             e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosMonstro());
             e.addListener(new io.github.dyegotkrd.vaporescama.jogador.Esquiva.Dados());
             e.addListener(new io.github.dyegotkrd.vaporescama.equipamento.Habilidades.Dados());
+            e.addListener(new io.github.dyegotkrd.vaporescama.rpg.DadosRpg());
         });
         io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.iniciar();
         ENTIDADES.register(modBus);
+        io.github.dyegotkrd.vaporescama.rpg.EventosRpg.registrar(modBus); // antes de TIPOS.register: põe o attachment do progresso
         io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.TIPOS.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
@@ -96,6 +98,7 @@ public class VaporEscama {
             io.github.dyegotkrd.vaporescama.combate.DadosMonstro.limpar();
             io.github.dyegotkrd.vaporescama.jogador.Esquiva.limpar();
             io.github.dyegotkrd.vaporescama.equipamento.Habilidades.limpar();
+            io.github.dyegotkrd.vaporescama.rpg.DadosRpg.limpar();
             io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste.RECEBIDO.clear();
         });
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);

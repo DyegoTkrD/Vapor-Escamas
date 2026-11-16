@@ -1,0 +1,233 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE;
+import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
+import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
+import io.github.dyegotkrd.vaporescama.maquina.MaquinaProcessoBE;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.maquina.MenuMaquina;
+import io.github.dyegotkrd.vaporescama.maquina.TrituradorBE;
+import io.github.dyegotkrd.vaporescama.mundo.Minerios;
+import io.github.dyegotkrd.vaporescama.rpg.DadosRpg;
+import io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+/** RPG (PLAN-0011): progresso no jogador, fontes de XP, escolha de classe, recomeço e perks. */
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesRpg {
+    private TestesRpg() {}
+
+    static int xp(String tipo) {
+        return DadosRpg.regras().xpPorTipo().get(tipo);
+    }
+
+    static ProgressoJogador pr(Player p) {
+        return ProgressoJogador.de(p);
+    }
+
+    /** Coloca o bloco do item como o jogador (useOn: dispara o EntityPlaceEvent), em cima de {@code chao} (o piso dos moldes é y 1). */
+    static void colocar(GameTestHelper a, ServerPlayer p, ItemStack item, BlockPos chao) {
+        BlockPos abs = a.absolutePos(chao);
+        p.setItemInHand(InteractionHand.MAIN_HAND, item);
+        item.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0.5, 0), Direction.UP, abs, false)));
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void progressoSalvaECarrega(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        var pr = new ProgressoJogador(123, List.of("maquina:caldeira", "chefe:caldrax"), "cacador", "engenheiro", true);
+        p.setData(ProgressoJogador.TIPO, pr);
+        var nbt = ProgressoJogador.CODEC.encodeStart(NbtOps.INSTANCE, pr(p)).getOrThrow();
+        a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow(), pr, "progresso depois de codificar e decodificar");
+        a.assertValueEqual(ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow(), ProgressoJogador.VAZIO, "NBT vazio");
+        a.succeed();
+    }
+
+    /** Coloca, quebra e recoloca a caldeira: XP uma vez. Pedra (fora da tag) não dá nada. */
+    @GameTest(template = "piso_3x3")
+    public static void maquinaDaXpUmaVez(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        colocar(a, p, new ItemStack(Maquinas.CALDEIRA.get()), new BlockPos(2, 1, 2));
+        a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(2, 2, 2));
+        a.assertValueEqual(pr(p).xp(), xp("maquina"), "XP da primeira caldeira");
+        a.setBlock(2, 2, 2, Blocks.AIR);
+        colocar(a, p, new ItemStack(Maquinas.CALDEIRA.get()), new BlockPos(2, 1, 2));
+        a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(2, 2, 2));
+        colocar(a, p, new ItemStack(Items.STONE), new BlockPos(2, 1, 0));
+        a.assertBlockPresent(Blocks.STONE, new BlockPos(2, 2, 0));
+        a.assertValueEqual(pr(p).xp(), xp("maquina"), "XP depois de recolocar a caldeira e pôr pedra");
+        a.assertValueEqual(pr(p).chaves(), List.of("maquina:caldeira"), "chaves");
+        a.succeed();
+    }
+
+    static Caldrax caldrax(GameTestHelper a) {
+        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
+        c.setNoAi(true);
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
+        c.ataqueEfetivo("investida");
+        c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(d.vida());
+        c.setHealth((float) d.vida());
+        return c;
+    }
+
+    static DamageSource de(GameTestHelper a, Player p) {
+        return a.getLevel().damageSources().playerAttack(p);
+    }
+
+    static void quebrarChifre(Caldrax c, DamageSource fonte) {
+        for (int i = 0; i < 20 && !c.quebrada("chifre"); i++) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("chifre"), fonte, 100);
+        }
+    }
+
+    /**
+     * O chifre dá XP a quem deu o golpe que quebrou, não a quem está perto; outro chifre noutro Caldrax não dá de novo.
+     * Golpe de zumbi no chifre não quebra nem dá nada. {@code longe} entra primeiro no servidor (o mutante "primeiro da lista").
+     */
+    @GameTest(template = "piso_9x9")
+    public static void parteDaXpAQuemQuebrouUmaVez(GameTestHelper a) {
+        ServerPlayer longe = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 8);
+        Caldrax c1 = caldrax(a);
+        var zumbi = a.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new Vec3(1.5, 1, 7.5));
+        for (int i = 0; i < 20; i++) {
+            c1.invulnerableTime = 0;
+            c1.hurtParte(c1.parteEntidade("chifre"), a.getLevel().damageSources().mobAttack(zumbi), 100);
+        }
+        a.assertFalse(c1.quebrada("chifre"), "golpe de zumbi quebrou o chifre");
+        quebrarChifre(c1, de(a, p));
+        a.assertTrue(c1.quebrada("chifre"), "o chifre não quebrou");
+        a.assertValueEqual(pr(p).chaves(), List.of("parte:caldrax/chifre"), "chaves de quem quebrou");
+        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP de quem quebrou");
+        a.assertValueEqual(pr(longe).xp(), 0, "XP de quem estava longe");
+        Caldrax c2 = caldrax(a);
+        quebrarChifre(c2, de(a, p));
+        a.assertTrue(c2.quebrada("chifre"), "o segundo chifre não quebrou");
+        a.assertValueEqual(pr(p).xp(), xp("parte"), "XP depois do segundo chifre");
+        zumbi.discard();
+        c1.discard();
+        c2.discard();
+        a.succeed();
+    }
+
+    /** A carapaça do besouro (PLAN-0010) também é parte: a base dá a descoberta com o id da criatura. */
+    @GameTest(template = "piso_9x9")
+    public static void parteDeMobDaXp(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 8);
+        var b = a.spawn(io.github.dyegotkrd.vaporescama.entidade.Mobs.BESOURO_COURACADO.get(), new Vec3(4.5, 1, 4.5));
+        b.setNoAi(true);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Equipamentos.MACHADO_DE_ORICALCO.get())); // corte 2 ≥ dureza 2 da carapaça
+        for (int i = 0; i < 20 && !b.quebrada("carapaca"); i++) {
+            b.invulnerableTime = 0;
+            b.setHealth(b.getMaxHealth());
+            b.hurtParte(b.parteEntidade("carapaca"), de(a, p), 4);
+        }
+        a.assertTrue(b.quebrada("carapaca"), "a carapaça não quebrou");
+        a.assertValueEqual(pr(p).chaves(), List.of("parte:besouro_couracado/carapaca"), "chaves");
+        b.discard();
+        a.succeed();
+    }
+
+    /** A morte dá {@code chefe:caldrax} a quem contribuiu e está no servidor; a quem só olhou, nada. */
+    @GameTest(template = "piso_9x9")
+    public static void chefeDaXpAQuemBateu(GameTestHelper a) {
+        ServerPlayer olhou = Jogadores.sobrevivencia(a, 1.5, 1.5), bateu = Jogadores.sobrevivencia(a, 7.5, 7.5);
+        Caldrax c = caldrax(a);
+        for (int i = 0; i < 2; i++) {
+            c.invulnerableTime = 0;
+            c.hurt(de(a, bateu), 1000); // no teto: 16% da vida, acima da contribuição mínima
+        }
+        c.die(a.getLevel().damageSources().generic());
+        a.assertTrue(pr(bateu).chaves().contains("chefe:caldrax"), "quem bateu não ganhou o chefão: " + pr(bateu).chaves());
+        a.assertValueEqual(pr(olhou).chaves(), List.of(), "chaves de quem só olhou");
+        a.succeed();
+    }
+
+    static MenuMaquina menu(GameTestHelper a, ServerPlayer p, BlockPos pos) {
+        MenuMaquina.ComTela be = a.getBlockEntity(pos);
+        return new MenuMaquina(0, p.getInventory(), be, a.absolutePos(pos), a.getLevel());
+    }
+
+    /** Pó de oricalco tirado da saída: por clique dá XP; por shift-clique noutro jogador também. Areia não dá. */
+    @GameTest(template = "piso_3x3")
+    public static void tirarDaSaidaDaXp(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        var saida = (net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela();
+        ServerPlayer clique = Jogadores.sobrevivencia(a, 0.5, 0.5), shift = Jogadores.sobrevivencia(a, 2.5, 2.5);
+        String chave = "processado:triturador/" + Minerios.ORICALCO.po().getId().getPath();
+
+        saida.setStackInSlot(MaquinaProcessoBE.SAIDA, new ItemStack(Minerios.ORICALCO.po().get(), 2));
+        menu(a, clique, pos).clicked(MaquinaProcessoBE.SAIDA, 0, ClickType.PICKUP, clique);
+        a.assertValueEqual(pr(clique).chaves(), List.of(chave), "chaves depois do clique");
+
+        saida.setStackInSlot(MaquinaProcessoBE.SAIDA, new ItemStack(Minerios.ORICALCO.po().get(), 2));
+        menu(a, shift, pos).clicked(MaquinaProcessoBE.SAIDA, 0, ClickType.QUICK_MOVE, shift);
+        a.assertTrue(shift.getInventory().contains(new ItemStack(Minerios.ORICALCO.po().get())), "o shift-clique não moveu o pó");
+        a.assertValueEqual(pr(shift).chaves(), List.of(chave), "chaves depois do shift-clique");
+
+        saida.setStackInSlot(MaquinaProcessoBE.SAIDA, new ItemStack(Items.SAND));
+        menu(a, clique, pos).clicked(MaquinaProcessoBE.SAIDA, 0, ClickType.QUICK_MOVE, clique);
+        a.assertTrue(clique.getInventory().contains(new ItemStack(Items.SAND)), "a areia não saiu");
+        a.assertValueEqual(pr(clique).xp(), xp("processado"), "XP depois de tirar areia (item do jogo base)");
+        a.succeed();
+    }
+
+    /** O funil esvazia a saída do triturador: ninguém ganha nada, nem o jogador ao lado. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void funilNaoDaXp(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR.get());
+        a.setBlock(new BlockPos(1, 1, 1), Blocks.HOPPER);
+        TrituradorBE be = a.getBlockEntity(pos);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MaquinaProcessoBE.SAIDA,
+                new ItemStack(Minerios.ORICALCO.po().get()));
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itensDaTela().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "o funil não esvaziou a saída");
+            a.assertValueEqual(pr(p).xp(), 0, "XP do jogador ao lado do funil");
+        });
+    }
+
+    /** Lâmina engraxada tirada da bancada de ajuste: {@code reforco:oleo_de_caldrax/arma}. */
+    @GameTest(template = "piso_3x3")
+    public static void reforcoDaXp(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.AJUSTE.get());
+        BancadaAjusteBE be = a.getBlockEntity(pos);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        var lamina = new ItemStack(Equipamentos.LAMINA.get());
+        lamina.set(Componentes.REFORCOS.get(), List.of(VaporEscama.OLEO_DE_CALDRAX.get().builtInRegistryHolder()));
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(BancadaAjusteBE.SAIDA, lamina);
+        menu(a, p, pos).clicked(BancadaAjusteBE.SAIDA, 0, ClickType.PICKUP, p);
+        a.assertValueEqual(pr(p).chaves(), List.of("reforco:oleo_de_caldrax/arma"), "chaves");
+        a.assertValueEqual(pr(p).xp(), xp("reforco"), "XP");
+        a.succeed();
+    }
+}

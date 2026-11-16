@@ -32,10 +32,11 @@ public final class Covis {
     }
 
     /** Quem está no raio do covil passa a tê-lo como visitado: a bússola de vapor aponta para o próximo (PLAN-0014). */
-    static void marcarVisitados(ServerLevel nivel, BlockPos centro, double raio) {
+    static void marcarVisitados(ServerLevel nivel, BlockPos centro, double raio, String chefe) {
         for (var p : nivel.players()) {
             if (p.isAlive() && !p.isSpectator() && p.distanceToSqr(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5) <= raio * raio) {
                 BussolaItem.marcarVisitado(p, centro);
+                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(p, "covil:covil_" + chefe); // só a primeira vale XP (PLAN-0011)
             }
         }
     }
@@ -52,7 +53,7 @@ public final class Covis {
                 continue;
             }
             if (agora % INTERVALO == 0) {
-                marcarVisitados(nivel, c.centro, raio(c.chefe));
+                marcarVisitados(nivel, c.centro, raio(c.chefe), c.chefe);
             }
             if (c.estado() == RegraCovil.Estado.CHAMADO) {
                 if (agora % 5 == 0) {

@@ -450,17 +450,26 @@ public final class TestesCovil {
     }
 
     /** Bússola de vapor (PLAN-0014): quem entra no raio de um covil registrado passa a tê-lo como visitado; quem fica fora, não. */
-    @GameTest(template = "piso_9x9", timeoutTicks = 60)
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void entrarNoCovilMarcaVisitado(GameTestHelper a) {
         double raio = dados().numero("raio_covil");
         ServerPlayer dentro = jogador(a, 5.5, 5.5), fora = jogador(a, 4.5, 4.5 + raio + 4);
         registro(a).registrar(centro(a), Caldrax.ID);
         a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(dentro, centro(a)), "visitado antes de entrar");
-        a.succeedWhen(() -> {
-            a.assertTrue(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(dentro, centro(a)), "quem entrou não ficou com o covil visitado");
-            a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(fora, centro(a)), "quem ficou fora ficou com o covil visitado");
-            registro(a).remover(centro(a));
-        });
+        int xpCovil = io.github.dyegotkrd.vaporescama.rpg.DadosRpg.regras().xpPorTipo().get("covil");
+        a.startSequence()
+                .thenWaitUntil(() -> {
+                    a.assertTrue(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(dentro, centro(a)), "quem entrou não ficou com o covil visitado");
+                    a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(fora, centro(a)), "quem ficou fora ficou com o covil visitado");
+                })
+                .thenIdle(45) // mais duas marcas (a cada 20 ticks): o XP do covil (PLAN-0011) vale só a primeira
+                .thenExecute(() -> {
+                    var dentroPr = io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.de(dentro);
+                    a.assertTrue(dentroPr.chaves().contains("covil:covil_caldrax"), "quem entrou não ganhou a descoberta do covil: " + dentroPr.chaves());
+                    a.assertValueEqual(dentroPr.xp(), xpCovil, "XP de quem ficou no covil por três marcas");
+                    registro(a).remover(centro(a));
+                })
+                .thenSucceed();
     }
 
     /**

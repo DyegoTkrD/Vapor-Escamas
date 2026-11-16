@@ -123,6 +123,15 @@ public class MenuMaquina extends AbstractContainerMenu {
                 public boolean mayPlace(ItemStack item) {
                     return !saida && super.mayPlace(item);
                 }
+
+                /** Tirar da saída à mão é descoberta (PLAN-0011). O funil não passa por aqui. */
+                @Override
+                public void onTake(Player jogador, ItemStack item) {
+                    if (saida && be != null) {
+                        io.github.dyegotkrd.vaporescama.rpg.EventosRpg.retirou(jogador, be, item);
+                    }
+                    super.onTake(jogador, item);
+                }
             });
         }
         for (int linha = 0; linha < 3; linha++) {
@@ -172,6 +181,9 @@ public class MenuMaquina extends AbstractContainerMenu {
         }
         if (!moveu) {
             return ItemStack.EMPTY;
+        }
+        if (daMaquina && tipo.slots[indice].saida() && be != null) {
+            io.github.dyegotkrd.vaporescama.rpg.EventosRpg.retirou(jogador, be, copia); // o shift-clique não chama onTake
         }
         if (pilha.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);

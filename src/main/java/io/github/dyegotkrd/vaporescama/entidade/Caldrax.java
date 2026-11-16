@@ -677,6 +677,24 @@ public class Caldrax extends Monstro {
         super.die(fonte);
         liberarCovil();
         marcarCovilVisitado();
+        registrarChefe();
+    }
+
+    /**
+     * A descoberta do chefão (PLAN-0011): quem contribuiu (a mesma regra do drop) e está no servidor. Na morte, não no
+     * drop: com {@code doMobLoot} desligado não há drop, e a descoberta continua valendo.
+     */
+    private void registrarChefe() {
+        if (level().isClientSide()) {
+            return;
+        }
+        double minima = ConfigServidor.CONTRIBUICAO_MINIMA.get();
+        for (UUID id : danoPor.keySet()) {
+            if (Regras.contribuiu(danoTotal(id), getMaxHealth(), minima)
+                    && level().getPlayerByUUID(id) instanceof net.minecraft.server.level.ServerPlayer p) {
+                io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(p, "chefe:" + ID);
+            }
+        }
     }
 
     /**
