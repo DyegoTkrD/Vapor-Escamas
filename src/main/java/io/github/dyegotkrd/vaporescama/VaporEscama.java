@@ -81,6 +81,7 @@ public class VaporEscama {
         io.github.dyegotkrd.vaporescama.rpg.EventosRpg.registrar(modBus); // antes de TIPOS.register: põe o attachment do progresso
         io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.TIPOS.register(modBus);
         ITENS.register(modBus);
+        io.github.dyegotkrd.vaporescama.som.Sons.REGISTRO.register(modBus);
         modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
         io.github.dyegotkrd.vaporescama.equipamento.Componentes.REGISTRO.register(modBus);
         io.github.dyegotkrd.vaporescama.equipamento.MateriaisArmadura.REGISTRO.register(modBus);

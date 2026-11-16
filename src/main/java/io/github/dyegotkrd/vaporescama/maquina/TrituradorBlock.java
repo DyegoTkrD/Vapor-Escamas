@@ -33,5 +33,8 @@ public class TrituradorBlock extends BlocoProcesso<TrituradorBE> {
             nivel.addParticle(e == EstadoMaquina.PERIGO ? ParticleTypes.CLOUD : ParticleTypes.CRIT,
                     pos.getX() + aleatorio.nextDouble(), pos.getY() + 1.0, pos.getZ() + aleatorio.nextDouble(), 0, 0.05, 0);
         }
+        if (e == EstadoMaquina.FUNCIONANDO) {
+            io.github.dyegotkrd.vaporescama.som.Sons.maquina(nivel, pos, aleatorio, io.github.dyegotkrd.vaporescama.som.Sons.TRITURADOR);
+        }
     }
 }

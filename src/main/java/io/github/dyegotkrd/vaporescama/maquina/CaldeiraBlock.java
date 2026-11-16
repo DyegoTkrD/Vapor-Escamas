@@ -66,5 +66,8 @@ public class CaldeiraBlock extends BlocoMaquina {
         }
         nivel.addParticle(e == EstadoMaquina.PERIGO ? ParticleTypes.LAVA : ParticleTypes.SMOKE,
                 pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.05, 0);
+        if (e == EstadoMaquina.FUNCIONANDO) {
+            io.github.dyegotkrd.vaporescama.som.Sons.maquina(nivel, pos, aleatorio, io.github.dyegotkrd.vaporescama.som.Sons.CALDEIRA);
+        }
     }
 }

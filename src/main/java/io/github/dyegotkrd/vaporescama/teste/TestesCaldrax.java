@@ -201,6 +201,50 @@ public final class TestesCaldrax {
         a.succeed();
     }
 
+    /** Sons de aviso tocados a até meio bloco de {@code onde}, em ordem, a partir do índice {@code desde} (lotes reaproveitam a posição). */
+    private static List<net.minecraft.sounds.SoundEvent> avisosOuvidos(Vec3 onde, int desde) {
+        var sons = TestesMonstros.SONS;
+        return sons.subList(desde, sons.size()).stream().filter(o -> o.onde().distanceTo(onde) < 0.5)
+                .map(TestesMonstros.Ouvido::som).filter(s -> s.getLocation().getPath().startsWith("caldrax.aviso.")).toList();
+    }
+
+    /**
+     * PLAN-0012: entrar no aviso de cada ataque do JSON toca o som daquele ataque, uma vez, do Caldrax (o servidor toca;
+     * {@code PlayLevelSoundEvent} é o que o teste ouve). Um Caldrax por ataque: a máquina de estados só começa do ocioso.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void avisoTocaOSomDoAtaque(GameTestHelper a) {
+        for (String ataque : DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().keySet()) {
+            Caldrax c = caldrax(a);
+            int desde = TestesMonstros.SONS.size();
+            c.iniciar(c.ataqueEfetivo(ataque));
+            a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.AVISO, ataque + ": não entrou no aviso");
+            var ouvidos = avisosOuvidos(c.position(), desde);
+            a.assertTrue(ouvidos.size() == 1 && ouvidos.get(0).getLocation().getPath().equals("caldrax.aviso." + ataque),
+                    ataque + ": ouvido " + ouvidos.stream().map(s -> s.getLocation().getPath()).toList());
+            c.discard();
+        }
+        a.succeed();
+    }
+
+    /** Superaquecimento interrompido na cabeça: o aviso tocou uma vez e o tombo não o repete. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void tomboNaoRepeteOAviso(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        int desde = TestesMonstros.SONS.size();
+        Vec3 onde = c.position(); // com a IA ligada ele pode se mexer depois
+        c.iniciar(DadosMonstro.de(Caldrax.ID).orElseThrow().ataques().get("superaquecimento"));
+        c.hurtParte(c.parteEntidade("cabeca"), deJogador(a, p), 1);
+        a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.TOMBO, "golpe na cabeça não interrompeu");
+        c.setNoAi(false); // a máquina de estados anda durante o tombo
+        a.runAfterDelay(40, () -> { // antes dos 50 de tombo_duracao: depois disso ele pode começar outro ataque
+            a.assertTrue(c.maquina().estado() == MaquinaEstadosChefe.Estado.TOMBO, "saiu do tombo antes da conferência");
+            a.assertValueEqual(avisosOuvidos(onde, desde).size(), 1, "avisos ouvidos do superaquecimento interrompido");
+            a.succeed();
+        });
+    }
+
     @GameTest(template = "piso_9x9")
     public static void martelNaoCortaCauda(GameTestHelper a) {
         Caldrax c = caldrax(a);

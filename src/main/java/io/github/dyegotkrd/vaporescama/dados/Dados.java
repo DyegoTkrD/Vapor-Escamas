@@ -166,6 +166,7 @@ public final class Dados {
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
             add("key.vaporescama.esquiva", "Esquiva");
             LangRpg.pt(this::add);
+            io.github.dyegotkrd.vaporescama.som.Sons.LEGENDAS.forEach(l -> add(l.chave(), l.pt()));
             add("key.categories.vaporescama", "Vapor & Escama");
         }
     }
@@ -198,6 +199,7 @@ public final class Dados {
         protected void addTranslations() {
             add("key.vaporescama.esquiva", "Dodge");
             LangRpg.en(this::add);
+            io.github.dyegotkrd.vaporescama.som.Sons.LEGENDAS.forEach(l -> add(l.chave(), l.en()));
             add("key.categories.vaporescama", "Vapor & Escama");
             add(VaporEscama.BONECO_TESTE.get(), "Test Dummy");
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");

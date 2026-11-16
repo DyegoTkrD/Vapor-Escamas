@@ -2,6 +2,7 @@ package io.github.dyegotkrd.vaporescama.maquina;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,6 +31,13 @@ public class ConversorBlock extends BlocoMaquina {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState estado) {
         return new ConversorBE(pos, estado);
+    }
+
+    @Override
+    public void animateTick(BlockState estado, Level nivel, BlockPos pos, RandomSource aleatorio) {
+        if (estado.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.FUNCIONANDO) {
+            io.github.dyegotkrd.vaporescama.som.Sons.maquina(nivel, pos, aleatorio, io.github.dyegotkrd.vaporescama.som.Sons.CONVERSOR);
+        }
     }
 
     @Override

@@ -5,7 +5,6 @@ import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -68,8 +67,7 @@ public class ValvulaBlock extends Block implements BlocoVapor {
             nivel.setBlock(pos, estado.setValue(ABERTA, abriu), Block.UPDATE_CLIENTS);
         }
         if (abriu && aleatorio.nextInt(4) == 0) {
-            // shortcut: apito provisório do jogo base; som próprio na TASK-0011
-            nivel.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.6f);
+            nivel.playSound(null, pos, io.github.dyegotkrd.vaporescama.som.Sons.VALVULA.get(), SoundSource.BLOCKS, 1f, 1f);
         }
         agendar(nivel, pos);
     }

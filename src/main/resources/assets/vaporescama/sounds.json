@@ -1,0 +1,42 @@
+{
+  "caldrax.aviso.investida": {
+    "subtitle": "subtitles.vaporescama.caldrax.aviso.investida",
+    "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 1.2, "attenuation_distance": 32}]
+  },
+  "caldrax.aviso.cauda": {
+    "subtitle": "subtitles.vaporescama.caldrax.aviso.cauda",
+    "sounds": [{"name": "minecraft:entity.hoglin.angry", "type": "event", "pitch": 0.8, "attenuation_distance": 32}]
+  },
+  "caldrax.aviso.jato": {
+    "subtitle": "subtitles.vaporescama.caldrax.aviso.jato",
+    "sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 1.8, "attenuation_distance": 32}]
+  },
+  "caldrax.aviso.superaquecimento": {
+    "subtitle": "subtitles.vaporescama.caldrax.aviso.superaquecimento",
+    "sounds": [{"name": "minecraft:block.lava.extinguish", "type": "event", "pitch": 0.6, "attenuation_distance": 32}]
+  },
+  "combate.ricochete": {
+    "subtitle": "subtitles.vaporescama.combate.ricochete",
+    "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "volume": 0.5, "pitch": 1.6}]
+  },
+  "combate.quebra_parte": {
+    "subtitle": "subtitles.vaporescama.combate.quebra_parte",
+    "sounds": [{"name": "minecraft:entity.item.break", "type": "event", "pitch": 0.6}]
+  },
+  "maquina.caldeira": {
+    "subtitle": "subtitles.vaporescama.maquina.caldeira",
+    "sounds": [{"name": "minecraft:block.furnace.fire_crackle", "type": "event"}]
+  },
+  "maquina.triturador": {
+    "subtitle": "subtitles.vaporescama.maquina.triturador",
+    "sounds": [{"name": "minecraft:block.grindstone.use", "type": "event", "volume": 0.4}]
+  },
+  "maquina.conversor": {
+    "subtitle": "subtitles.vaporescama.maquina.conversor",
+    "sounds": [{"name": "minecraft:block.beacon.ambient", "type": "event", "volume": 0.5}]
+  },
+  "maquina.valvula": {
+    "subtitle": "subtitles.vaporescama.maquina.valvula",
+    "sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "volume": 0.6, "pitch": 1.6}]
+  }
+}

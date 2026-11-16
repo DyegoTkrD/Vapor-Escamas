@@ -346,6 +346,7 @@ public final class TestesMonstros {
         var d = dados(BesouroCouracado.ID);
         double vidaParte = d.partes().get("carapaca").vida();
         ServerPlayer p = jogador(a, 4.5, 1, 6.5);
+        int desde = SONS.size(); // lotes reaproveitam a posição: só os sons deste teste
         for (net.minecraft.world.item.Item espada : List.of(net.minecraft.world.item.Items.WOODEN_SWORD, net.minecraft.world.item.Items.IRON_SWORD)) {
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(espada));
             b.setHealth(b.getMaxHealth());
@@ -363,6 +364,10 @@ public final class TestesMonstros {
         a.assertTrue(b.quebrada("carapaca"), "a lâmina de chifre com a vida da carapaça não a quebrou");
         a.assertTrue(b.isAlive(), "o besouro morreu: o drop da morte esconderia o da quebra");
         a.assertTrue(noChao(a, b.position(), Mobs.CARAPACA_DE_BESOURO.get()) >= 1, "a carapaça quebrou sem cair"); // no mesmo tick
+        // PLAN-0012: os dois ricochetes e a quebra tocam o som próprio, na parte
+        var ouvidos = SONS.subList(desde, SONS.size()).stream().filter(o -> o.onde().distanceTo(b.parteEntidade("carapaca").position()) < 2).map(Ouvido::som).toList();
+        a.assertValueEqual(ouvidos.stream().filter(som -> som == io.github.dyegotkrd.vaporescama.som.Sons.RICOCHETE.get()).count(), 2L, "sons de ricochete");
+        a.assertValueEqual(ouvidos.stream().filter(som -> som == io.github.dyegotkrd.vaporescama.som.Sons.QUEBRA_PARTE.get()).count(), 1L, "sons de quebra de parte");
         a.succeed();
     }
 
@@ -595,7 +600,7 @@ public final class TestesMonstros {
 
     record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som) {}
 
-    private static final List<Ouvido> SONS = new CopyOnWriteArrayList<>();
+    static final List<Ouvido> SONS = new CopyOnWriteArrayList<>(); // também lido por TestesCaldrax
 
     static {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition.class, e -> {

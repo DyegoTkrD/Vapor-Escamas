@@ -13,7 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -319,8 +318,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     }
 
     /**
-     * Som do aviso de cada ataque: o telegraph é pose, som e brasa (Estilo Visual). Nulo: sem som (o Caldrax tem os
-     * seus). Públicos para os testes.
+     * Som do aviso de cada ataque: o telegraph é pose, som e brasa (Estilo Visual). Nulo: sem som. O Caldrax usa os
+     * de {@code Sons}. Públicos para os testes.
      */
     public SoundEvent somAviso(String ataque) {
         return null;
@@ -477,13 +476,12 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             if (level() instanceof ServerLevel s) {
                 s.sendParticles(ParticleTypes.CRIT, parte.getX(), parte.getY() + 0.5, parte.getZ(), 8, 0.2, 0.2, 0.2, 0.2);
             }
-            // shortcut: som de metal provisório do jogo base; som próprio na TASK-0011
-            level().playSound(null, parte.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5f, 1.6f);
+            level().playSound(null, parte.blockPosition(), io.github.dyegotkrd.vaporescama.som.Sons.RICOCHETE.get(), SoundSource.HOSTILE, 1f, 1f);
             return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
         }
         if (r == Parte.Resultado.QUEBROU) {
             disparar("break." + parte.nome);
-            level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
+            level().playSound(null, parte.blockPosition(), io.github.dyegotkrd.vaporescama.som.Sons.QUEBRA_PARTE.get(), SoundSource.HOSTILE, 1f, 1f);
             aoQuebrar(parte, d);
             if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem) {
                 io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(quem, "parte:" + id() + "/" + parte.nome); // quem deu o golpe que quebrou

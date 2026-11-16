@@ -393,6 +393,11 @@ public class Caldrax extends Monstro {
         teleportTo(covil.getX() + 0.5, covil.getY(), covil.getZ() + 0.5);
     }
 
+    @Override
+    public net.minecraft.sounds.SoundEvent somAviso(String ataque) {
+        return io.github.dyegotkrd.vaporescama.som.Sons.aviso(ataque);
+    }
+
     /** Começa um ataque (público para os testes). */
     @Override
     public void iniciar(RegistroAtaque a) {
