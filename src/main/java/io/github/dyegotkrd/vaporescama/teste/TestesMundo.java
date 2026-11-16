@@ -102,6 +102,13 @@ public final class TestesMundo {
     @GameTest(template = "piso_3x3")
     public static void geracaoRegistrada(GameTestHelper a) {
         Minerios.TODOS.forEach(m -> geracaoRegistrada(a, "ore_" + m.id()));
+        // Faixa funda do ferro estelar (PLAN-0014): mesma feature, e o mesmo modifier põe as duas colocações.
+        var reg = a.getLevel().registryAccess();
+        PlacedFeature fundo = reg.registryOrThrow(Registries.PLACED_FEATURE)
+                .getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, id("ore_star_iron_deep")));
+        a.assertTrue(fundo.feature().is(id("ore_star_iron")), "a faixa funda aponta para outra feature: " + fundo.feature());
+        var add = (BiomeModifiers.AddFeaturesBiomeModifier) reg.registryOrThrow(NeoForgeRegistries.Keys.BIOME_MODIFIERS).get(id("ore_star_iron"));
+        a.assertTrue(add.features().stream().anyMatch(h -> h.is(id("ore_star_iron_deep"))), "o modifier do ferro estelar não põe a faixa funda");
         a.succeed();
     }
 
