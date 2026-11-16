@@ -48,13 +48,16 @@ def caldeira(rng):
 
 
 def triturador(rng):
-    """Moagem: ruído médio batendo nos dentes da engrenagem (22 Hz) e um rangido de metal. 0,8 s."""
+    """Pedra esmagada: três batidas graves do pilão, cascalho estalando baixo e um ronco de engrenagem pesada. 0,8 s.
+    Nada acima de ~1,5 kHz: a versão de chiado médio (300–3000 Hz) soou áspera ao Dyego (2026-11-16)."""
     d = 0.8
     t = tempo(d)
-    dentes = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 22 * t))
-    moer = banda(ruido(d, rng), 300, 3000) * dentes
-    rangido = tom(d, 210 + 15 * np.sin(2 * np.pi * 1.3 * t), harmonicos=(1.0, 0.5, 0.35, 0.2))
-    return normalizar(misturar(normalizar(moer), 0.25 * normalizar(rangido)) * envelope(d, 0.006, 0.25))
+    pilao = sum((t >= inicio) * 0.5 ** (np.clip(t - inicio, 0, None) / 0.035) for inicio in (0.0, 0.27, 0.54))
+    batida = banda(ruido(d, rng), 50, 350) * pilao + 0.6 * tom(d, 62) * pilao
+    cascalho = banda(estalos(d, 18, rng, meia_vida=0.005), 150, 1400)
+    ronco = banda(ruido(d, rng), 40, 160) * (1 + 0.3 * np.sin(2 * np.pi * 9 * t))
+    x = misturar(normalizar(batida), 0.35 * normalizar(cascalho), 0.3 * normalizar(ronco))
+    return normalizar(x * envelope(d, 0.004, 0.2))
 
 
 def conversor(rng):
