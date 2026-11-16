@@ -35,6 +35,26 @@ class CombateTest {
         assertFalse(em(cauda, 0, 0.5, -5.5));  // além do externo
     }
 
+    /** A varrida do caldrax.json do mod (PLAN-0014): pega atrás e dos dois lados, e não na frente da cabeça. */
+    @Test
+    void varridaPegaLadosETrasENaoAFrente() throws Exception {
+        var r = CombateTest.class.getResourceAsStream("/data/vaporescama/chefe/caldrax.json");
+        assertNotNull(r);
+        DadosChefe.Chefe c;
+        try (var leitor = new java.io.InputStreamReader(r, java.nio.charset.StandardCharsets.UTF_8)) {
+            c = DadosChefe.ler(com.google.gson.JsonParser.parseReader(leitor).getAsJsonObject());
+        }
+        Forma cauda = c.ataques().get("cauda").forma();
+        assertTrue(em(cauda, 0, 0.5, -3), "atrás");
+        assertTrue(em(cauda, 3, 0.5, 0), "à esquerda");
+        assertTrue(em(cauda, -3, 0.5, 0), "à direita");
+        assertFalse(em(cauda, 0, 0.5, 3), "na frente");
+        // o alvo fica a cauda_desvio_aviso graus da frente: tem de cair dentro do arco, nos dois sentidos
+        double desvio = Math.toRadians(c.numero("cauda_desvio_aviso"));
+        assertTrue(em(cauda, 3 * Math.sin(desvio), 0.5, 3 * Math.cos(desvio)), "o alvo do aviso fica fora do arco");
+        assertTrue(em(cauda, -3 * Math.sin(desvio), 0.5, 3 * Math.cos(desvio)), "o alvo do aviso fica fora do arco (outro lado)");
+    }
+
     @Test
     void linhaDaInvestida() {
         Forma linha = new Forma.Linha(8, 3, 3);

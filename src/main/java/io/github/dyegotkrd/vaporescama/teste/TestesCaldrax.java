@@ -76,6 +76,41 @@ public final class TestesCaldrax {
         });
     }
 
+    /** Varrida de 270° (PLAN-0014): quem está atrás e dos lados leva; quem está na frente da cabeça, não. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void varridaAcertaQuemEstaAtras(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer atras = jogador(a, 4.5, 2), lado = jogador(a, 7, 4.5), frente = jogador(a, 4.5, 7);
+        a.runAfterDelay(70, () -> {
+            c.aplicarGolpe(c.ataqueEfetivo("cauda"), DadosChefe.de(Caldrax.ID).orElseThrow());
+            a.assertTrue(atras.getHealth() < atras.getMaxHealth(), "quem estava atrás não levou a varrida");
+            a.assertTrue(lado.getHealth() < lado.getMaxHealth(), "quem estava do lado não levou a varrida");
+            a.assertTrue(frente.getHealth() == frente.getMaxHealth(), "quem estava na frente da cabeça levou a varrida");
+            a.succeed();
+        });
+    }
+
+    /**
+     * Com a IA (PLAN-0014, pergunta 1): o alvo parado na frente no começo do aviso leva a varrida, porque no aviso o
+     * Caldrax vira o flanco para ele ({@code cauda_desvio_aviso}). Sem o desvio, o alvo ficaria na fresta.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 160)
+    public static void varridaPegaQuemProvocou(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 7); // 2,5 blocos à frente da cabeça
+        RegistroAtaque cauda = DadosChefe.de(Caldrax.ID).orElseThrow().ataques().get("cauda");
+        a.runAfterDelay(70, () -> {
+            c.hurt(deJogador(a, p), 1); // o maior dano recente: é o alvo, mesmo com jogadores de outros testes perto
+            c.invulnerableTime = 0;
+            c.setNoAi(false);
+            c.iniciar(cauda);
+        });
+        a.runAfterDelay(70 + cauda.aviso() + cauda.golpe() + 2, () -> {
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "o alvo que provocou a varrida, parado na frente, não levou");
+            a.succeed();
+        });
+    }
+
     @GameTest(template = "piso_9x9")
     public static void golpeDeMobNaoQuebraChifre(GameTestHelper a) {
         Caldrax c = caldrax(a);

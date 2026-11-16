@@ -264,6 +264,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 }
                 if (alvo != null) {
                     yawGolpe = (float) (Mth.atan2(alvo.getZ() - getZ(), alvo.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
+                    if (maquina.ataque().nome().equals("cauda")) {
+                        // A varrida tem a fresta na frente: no aviso ele vira o flanco para o alvo, e quem provocou leva (PLAN-0014).
+                        yawGolpe += (float) d.numero("cauda_desvio_aviso");
+                    }
                 }
                 virar(yawGolpe);
             }

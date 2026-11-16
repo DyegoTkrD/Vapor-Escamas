@@ -94,26 +94,38 @@ ANIMACOES.update({
         "mandibula": {"rotation": k((0, Z), (0.3, (12, 0, 0)), (1.0, (12, 0, 0)), (1.2, Z))},
     }),
 
-    # Golpe de cauda: gira o tronco para um lado (aviso), varre (0,2 s), volta devagar.
+    # Golpe de cauda (PLAN-0014): varrida de ~270° por trás, com a fresta na frente da cabeça. No aviso o servidor vira
+    # o flanco para o alvo; a animação enrola a cauda num lado (0,8 s), varre até o outro passando por trás (0,3 s:
+    # tronco e os três ossos da cauda somam ~130° de cada lado) e volta devagar (1 s).
     "telegraph.cauda": anim(0.8, {
-        "corpo": {"rotation": segura(0.8, (0, Z), (0.4, (0, 35, 0)))},
-        "cauda": {"rotation": segura(0.8, (0, Z), (0.4, (0, 30, 0)))},
-        "cauda_meio": {"rotation": segura(0.8, (0, Z), (0.5, (0, 25, 0)))},
-        "pescoco": {"rotation": segura(0.8, (0, Z), (0.4, (0, -30, 0)))},
+        "corpo": {"position": segura(0.8, (0, Z), (0.4, (0, -1.5, 0))),
+                  "rotation": segura(0.8, (0, Z), (0.5, (0, 45, 0)))},
+        "cauda": {"rotation": segura(0.8, (0, Z), (0.5, (0, 35, 0)))},
+        "cauda_meio": {"rotation": segura(0.8, (0, Z), (0.6, (0, 30, 0)))},
+        "cauda_ponta": {"rotation": segura(0.8, (0, Z), (0.7, (0, 20, 0)))},
+        "pescoco": {"rotation": segura(0.8, (0, Z), (0.5, (0, -35, 0)))},
+        "coxa_esq": {"rotation": segura(0.8, (0, Z), (0.4, (-8, 0, 0)))},
+        "coxa_dir": {"rotation": segura(0.8, (0, Z), (0.4, (-8, 0, 0)))},
     }),
-    "attack.cauda": anim(0.2, {
-        "corpo": {"rotation": k((0, (0, 35, 0)), (0.2, (0, -60, 0)))},
-        "cauda": {"rotation": k((0, (0, 30, 0)), (0.2, (0, -40, 0)))},
-        "cauda_meio": {"rotation": k((0, (0, 25, 0)), (0.2, (0, -35, 0)))},
-        "cauda_ponta": {"rotation": k((0, Z), (0.2, (0, -30, 0)))},
-        "pescoco": {"rotation": k((0, (0, -30, 0)), (0.2, (0, 30, 0)))},
+    "attack.cauda": anim(0.3, {
+        "corpo": {"position": k((0, (0, -1.5, 0)), (0.3, (0, -1.5, 0))),
+                  "rotation": k((0, (0, 45, 0)), (0.15, Z), (0.3, (0, -45, 0)))},
+        "cauda": {"rotation": k((0, (0, 35, 0)), (0.15, Z), (0.3, (0, -35, 0)))},
+        "cauda_meio": {"rotation": k((0, (0, 30, 0)), (0.15, Z), (0.3, (0, -30, 0)))},
+        "cauda_ponta": {"rotation": k((0, (0, 20, 0)), (0.15, Z), (0.3, (0, -20, 0)))},
+        "pescoco": {"rotation": k((0, (0, -35, 0)), (0.3, (0, 35, 0)))},
+        "coxa_esq": {"rotation": k((0, (-8, 0, 0)), (0.3, (-8, 0, 0)))},
+        "coxa_dir": {"rotation": k((0, (-8, 0, 0)), (0.3, (-8, 0, 0)))},
     }),
     "recover.cauda": anim(1.0, {
-        "corpo": {"rotation": k((0, (0, -60, 0)), (1.0, Z))},
-        "cauda": {"rotation": k((0, (0, -40, 0)), (0.6, (0, -20, 0)), (1.0, Z))},
-        "cauda_meio": {"rotation": k((0, (0, -35, 0)), (1.0, Z))},
-        "cauda_ponta": {"rotation": k((0, (0, -30, 0)), (1.0, Z))},
-        "pescoco": {"rotation": k((0, (0, 30, 0)), (1.0, Z))},
+        "corpo": {"position": k((0, (0, -1.5, 0)), (0.6, Z), (1.0, Z)),
+                  "rotation": k((0, (0, -45, 0)), (1.0, Z))},
+        "cauda": {"rotation": k((0, (0, -35, 0)), (0.6, (0, -15, 0)), (1.0, Z))},
+        "cauda_meio": {"rotation": k((0, (0, -30, 0)), (1.0, Z))},
+        "cauda_ponta": {"rotation": k((0, (0, -20, 0)), (1.0, Z))},
+        "pescoco": {"rotation": k((0, (0, 35, 0)), (1.0, Z))},
+        "coxa_esq": {"rotation": k((0, (-8, 0, 0)), (0.6, Z), (1.0, Z))},
+        "coxa_dir": {"rotation": k((0, (-8, 0, 0)), (0.6, Z), (1.0, Z))},
     }),
 
     # Jato de vapor: válvulas tremem e assobiam ~1,5 s (GDD); jato de 1 s com a boca aberta; recuperação ofegante.

@@ -7,8 +7,8 @@
   "ataques": {
     "investida": { "aviso": 20, "golpe": 16, "recuperacao": 24, "janela": [0, 16], "dano": 10, "pesado": true,
                    "forma": { "tipo": "linha", "comprimento": 3, "largura": 3, "altura": 3 } },
-    "cauda": { "aviso": 16, "golpe": 4, "recuperacao": 20, "janela": [1, 4], "dano": 8, "pesado": false,
-               "forma": { "tipo": "arco", "raio_interno": 1, "raio_externo": 5, "direcao": 180, "abertura": 140, "altura": 2.5 } },
+    "cauda": { "aviso": 16, "golpe": 6, "recuperacao": 20, "janela": [1, 6], "dano": 8, "pesado": false,
+               "forma": { "tipo": "arco", "raio_interno": 1, "raio_externo": 5, "direcao": 180, "abertura": 270, "altura": 2.5 } },
     "jato": { "aviso": 30, "golpe": 20, "recuperacao": 24, "janela": [2, 20], "dano": 9, "pesado": false,
               "forma": { "tipo": "cone", "alcance": 8, "abertura": 40, "altura_min": -1, "altura_max": 4 } },
     "superaquecimento": { "aviso": 40, "golpe": 6, "recuperacao": 0, "janela": [0, 3], "dano": 25, "pesado": true,
@@ -33,6 +33,7 @@
   "fracao_ricochete": 0.1,
   "jato_sem_chifre": 0.5,
   "cauda_sem_cauda": 0.6,
+  "cauda_desvio_aviso": 135,
   "alto_altura": 3,
   "entocado_dureza_max": 1.5,
   "longe_distancia": 24,
