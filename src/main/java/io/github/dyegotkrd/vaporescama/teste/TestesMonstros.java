@@ -662,6 +662,28 @@ public final class TestesMonstros {
         a.succeed();
     }
 
+    /** Com telhado entre a ave e o jogador a rajada não passa (revisão, rodada 1: atacava quem estava em casa). */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void aveRajadaNaoAtravessaTelhado(GameTestHelper a) {
+        AveDeFole ave = mob(a, Mobs.AVE_DE_FOLE.get(), new Vec3(4.5, 5, 4.5));
+        ave.setNoGravity(true);
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(3, 4, 3), new BlockPos(5, 4, 5))) {
+            a.setBlock(p, Blocks.STONE);
+        }
+        ServerPlayer embaixo = jogador(a, 4.5, 1, 4.5);
+        a.runAfterDelay(70, () -> {
+            a.assertTrue(ave.ataqueEfetivo("rajada").forma().contem(new io.github.dyegotkrd.vaporescama.combate.Vetor(ave.getX(), ave.getY(), ave.getZ()), 0,
+                    new io.github.dyegotkrd.vaporescama.combate.Vetor(embaixo.getX(), embaixo.getY() + 0.1, embaixo.getZ())),
+                    "o jogador está fora da forma da rajada: o teste não prova o telhado");
+            ave.aplicarGolpe(ave.ataqueEfetivo("rajada"), dados(AveDeFole.ID));
+            a.assertTrue(embaixo.getHealth() == embaixo.getMaxHealth(), "a rajada atravessou o telhado");
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(3, 4, 3), new BlockPos(5, 4, 5))) {
+                a.setBlock(p, Blocks.AIR);
+            }
+            a.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ drops no equipamento (PLAN-0009, Fase 8)
 
     private static net.minecraft.world.item.ItemStack mesa(GameTestHelper a, Item... itens) {

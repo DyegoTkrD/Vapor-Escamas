@@ -251,6 +251,12 @@ public class Caldrax extends Monstro {
         }
     }
 
+    /** Os testes do PLAN-0003 provam golpe sem linha de visão (o jato erguido até quem está no alto, o pesado no escudo): fica como era. */
+    @Override
+    protected boolean golpeExigeVisao() {
+        return false;
+    }
+
     @Override
     protected void ocioso(Player alvo, DadosMonstro.Criatura d) {
         if (alvo == null) {

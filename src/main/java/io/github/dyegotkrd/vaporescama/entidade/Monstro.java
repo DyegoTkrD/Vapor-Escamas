@@ -366,7 +366,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         return efetivo(d.ataques().get(nome), d);
     }
 
-    /** Dano a quem está na forma, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. */
+    /** Dano a quem está na forma e à vista, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. */
     public void aplicarGolpe(RegistroAtaque a, DadosMonstro.Criatura d) {
         Vetor origem = new Vetor(getX(), getY(), getZ());
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(12), Player::isAlive)) {
@@ -374,8 +374,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ()))) {
-                continue;
+            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p)) {
+                continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
             if (a.pesado() && p.isBlocking()) {
@@ -384,6 +384,11 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             }
             p.hurt(fonteDano(a), (float) a.dano());
         }
+    }
+
+    /** Mob só acerta quem vê (revisão do PLAN-0010, rodada 1). O Caldrax não: o jato erguido e o golpe em área da arena são dele. */
+    protected boolean golpeExigeVisao() {
+        return true;
     }
 
     /** O tipo de dano de cada ataque: ataque de mob, salvo o que a criatura diz ser vapor. */
