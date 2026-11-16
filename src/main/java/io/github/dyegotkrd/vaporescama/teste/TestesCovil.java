@@ -417,8 +417,8 @@ public final class TestesCovil {
 
     /**
      * Nasce com o covil vazio (vida de um, provisória), dois jogadores chegam: na contagem seguinte a vida passa a ser a
-     * de dois, mantendo o dano levado. A recontagem até a janela do primeiro golpe está em
-     * {@code TestesCaldrax.vidaRecontaAteAJanelaDoPrimeiroGolpe} (PLAN-0014: antes fixava na primeira contagem com alguém).
+     * de dois, mantendo o dano levado. A recontagem durante a luta está em
+     * {@code TestesCaldrax.vidaRecontaDuranteALutaSoParaCima} (PLAN-0014: antes fixava na primeira contagem com alguém).
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 100, batch = LOTE_VIDA)
     public static void vidaDoCovilVazioSobeQuandoJogadoresChegam(GameTestHelper a) {

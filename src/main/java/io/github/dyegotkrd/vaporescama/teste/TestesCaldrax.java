@@ -312,18 +312,20 @@ public final class TestesCaldrax {
     }
 
     /**
-     * Um jogador: vida base. Chega o 2º: ×1,5 na contagem seguinte. Bate; o 2º sai do raio dentro da janela: não baixa.
-     * Volta; passa a janela; chega o 3º: não muda.
+     * Um jogador: vida base. Chega o 2º: ×1,5 na contagem seguinte. Bate; o 2º sai do raio: não baixa. Volta; passam
+     * os 10 s da antiga janela; chega o 3º: ×2, com a mesma fração de vida (PLAN-0014, rodada 1: reconta a luta toda).
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 600, batch = LOTE_JANELA)
-    public static void vidaRecontaAteAJanelaDoPrimeiroGolpe(GameTestHelper a) {
+    public static void vidaRecontaDuranteALutaSoParaCima(GameTestHelper a) {
         var d = DadosChefe.de(Caldrax.ID).orElseThrow();
-        int recontagem = (int) d.numero("vida_recontagem") + 1, janela = (int) d.numero("vida_janela_golpe");
-        double um = d.vida(), dois = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador"));
+        int recontagem = (int) d.numero("vida_recontagem") + 1;
+        double um = d.vida(), dois = Regras.vidaParaJogadores(d.vida(), 2, d.numero("fator_por_jogador")),
+                tres = Regras.vidaParaJogadores(d.vida(), 3, d.numero("fator_por_jogador"));
         ServerPlayer p1 = Jogadores.sobrevivencia(a, 1.5, 1.5);
         Caldrax c = caldraxSemAjuste(a);
         ServerPlayer[] p2 = new ServerPlayer[1];
         Vec3[] ondeP2 = new Vec3[1];
+        float[] fracao = new float[1];
         java.util.function.DoubleConsumer vida = esperada -> {
             c.ataqueEfetivo("investida"); // aplica os dados, como o tick
             a.assertTrue(Math.abs(c.getMaxHealth() - esperada) < 1e-3, "vida " + c.getMaxHealth() + ", esperada " + esperada);
@@ -338,16 +340,38 @@ public final class TestesCaldrax {
                 .thenExecute(() -> vida.accept(dois))
                 .thenExecute(() -> {
                     c.hurt(deJogador(a, p1), 1);
-                    p2[0].moveTo(ondeP2[0].x + 60, ondeP2[0].y, ondeP2[0].z); // sai do raio dentro da janela
+                    a.assertTrue(c.primeiroGolpe() >= 0, "o golpe não contou");
+                    p2[0].moveTo(ondeP2[0].x + 60, ondeP2[0].y, ondeP2[0].z); // sai do raio
                 })
                 .thenIdle(recontagem)
                 .thenExecute(() -> vida.accept(dois))
                 .thenExecute(() -> p2[0].moveTo(ondeP2[0].x, ondeP2[0].y, ondeP2[0].z))
-                .thenIdle(janela + recontagem)
-                .thenExecute(() -> Jogadores.sobrevivencia(a, 1.5, 7.5))
+                .thenIdle(200 + recontagem) // os 10 s da janela que a rodada 1 tirou
+                .thenExecute(() -> {
+                    fracao[0] = c.getHealth() / c.getMaxHealth();
+                    Jogadores.sobrevivencia(a, 1.5, 7.5);
+                })
                 .thenIdle(recontagem)
-                .thenExecute(() -> vida.accept(dois))
+                .thenExecute(() -> {
+                    vida.accept(tres);
+                    a.assertTrue(Math.abs(c.getHealth() / c.getMaxHealth() - fracao[0]) < 1e-4, "a fração de vida mudou ao recontar");
+                })
                 .thenSucceed();
+    }
+
+    /** PLAN-0014, rodada 1: o primeiro golpe só conta se tirou vida; o clique na invulnerabilidade não fixa a vida. */
+    @GameTest(template = "piso_9x9")
+    public static void primeiroGolpeSoComDanoDeFato(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 1.5, 1.5);
+        c.hurt(a.getLevel().damageSources().generic(), 10); // de outra fonte: abre a invulnerabilidade
+        c.hurt(deJogador(a, p), 1); // menor que o último dano, dentro da invulnerabilidade: não tira vida
+        a.assertValueEqual(c.danoTotal(p.getUUID()), 0.0, "dano do clique na invulnerabilidade");
+        a.assertValueEqual(c.primeiroGolpe(), -1L, "primeiro golpe marcado sem dano");
+        c.invulnerableTime = 0;
+        c.hurt(deJogador(a, p), 1);
+        a.assertValueEqual(c.primeiroGolpe(), a.getLevel().getGameTime(), "primeiro golpe com dano");
+        a.succeed();
     }
 
     /** Quatro jogadores (×2,5): um golpe no teto (8% da vida em grupo) não quebra o chifre, como no solo. */

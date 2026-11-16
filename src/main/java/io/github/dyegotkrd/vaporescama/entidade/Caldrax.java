@@ -93,7 +93,7 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private final Random acaso = new Random();
     /** Dano que tirou vida de fato, por jogador, na luta inteira: decide quem contribuiu para o drop (PLAN-0014). */
     private final Map<UUID, Double> danoTotal = new HashMap<>();
-    /** Tempo de jogo do primeiro golpe de jogador; −1: ninguém bateu. A vida reconta até {@code vida_janela_golpe} depois. */
+    /** Tempo de jogo do primeiro golpe de jogador que tirou vida; −1: ninguém bateu. Depois dele a vida só sobe. */
     private long primeiroGolpe = -1;
     private long proximaContagem;
     /** Vida máxima / vida do JSON na última contagem (já com o teto de 1024 do jogo); as partes escalam por ele. 0: nunca contou. */
@@ -216,21 +216,19 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         if (centro == null) {
             centro = blockPosition();
         }
-        // Vida em grupo (PLAN-0014): reconta a cada vida_recontagem ticks enquanto ninguém bateu e até vida_janela_golpe
-        // ticks depois do primeiro golpe de jogador; depois fixa. Depois do golpe só sobe: sair do raio não baixa a vida.
+        // Vida em grupo (PLAN-0014): reconta a cada vida_recontagem ticks a luta inteira, mantendo a fração de vida.
+        // Depois do primeiro golpe de jogador só sobe: sair do raio não baixa a vida, e quem chega no meio da luta conta
+        // (rodada 1: a janela de 10 s depois do golpe deixava o chefão fraco para quem chegava depois).
         long agora = level().getGameTime();
-        boolean aberta = primeiroGolpe < 0 || agora - primeiroGolpe <= d.numero("vida_janela_golpe");
-        if (vidaFator == 0 || (aberta && agora >= proximaContagem)) {
+        if (vidaFator == 0 || agora >= proximaContagem) {
             proximaContagem = agora + (long) d.numero("vida_recontagem");
-            if (aberta) {
-                double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadoresNaLuta(d)), d.numero("fator_por_jogador"));
-                if (primeiroGolpe >= 0) {
-                    vida = Math.max(vida, getMaxHealth());
-                }
-                float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado
-                getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
-                setHealth(getMaxHealth() * fracao);
+            double vida = Regras.vidaParaJogadores(d.vida(), Math.max(1, jogadoresNaLuta(d)), d.numero("fator_por_jogador"));
+            if (primeiroGolpe >= 0) {
+                vida = Math.max(vida, getMaxHealth());
             }
+            float fracao = getHealth() / getMaxHealth(); // 1 ao nascer; mantém o dano levado
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(vida);
+            setHealth(getMaxHealth() * fracao);
             vidaFator = getMaxHealth() / d.vida();
             partes.values().forEach(p -> p.escalar(vidaFator));
         }
@@ -581,9 +579,6 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 dano = (float) Regras.comTeto(dano, getMaxHealth(), ConfigServidor.TETO_DANO_CHEFE.get());
             }
             if (fonte.getEntity() instanceof Player p) {
-                if (primeiroGolpe < 0) {
-                    primeiroGolpe = level().getGameTime();
-                }
                 double[] reg = danoPor.computeIfAbsent(p.getUUID(), k -> new double[2]);
                 long agora = level().getGameTime();
                 double janela = DadosChefe.de(ID).map(d -> d.numero("janela_alvo")).orElse(0.0);
@@ -604,6 +599,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         super.actuallyHurt(fonte, dano);
         if (!level().isClientSide() && fonte.getEntity() instanceof Player p && antes > getHealth()) {
             danoTotal.merge(p.getUUID(), (double) (antes - getHealth()), Double::sum);
+            if (primeiroGolpe < 0) {
+                primeiroGolpe = level().getGameTime(); // só golpe que tirou vida: o clique na invulnerabilidade não conta
+            }
         }
     }
 

@@ -24,7 +24,7 @@ import java.util.Optional;
 public final class DadosChefe extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Números soltos obrigatórios, além de vida, ataques, escolha e partes. */
-    static final List<String> NUMEROS = List.of("fator_por_jogador", "vida_recontagem", "vida_janela_golpe", "velocidade", "velocidade_investida", "distancia_pausa",
+    static final List<String> NUMEROS = List.of("fator_por_jogador", "vida_recontagem", "velocidade", "velocidade_investida", "distancia_pausa",
             "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "tombo_imunidade", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
             "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "cauda_travar_aviso", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
             "janela_alvo", "pausa_entre_ataques", "escamas_quebra_cauda", "pontas_quebra_cauda",

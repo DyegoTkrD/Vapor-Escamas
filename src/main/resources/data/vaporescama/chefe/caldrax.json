@@ -2,7 +2,6 @@
   "vida": 200,
   "fator_por_jogador": 0.5,
   "vida_recontagem": 20,
-  "vida_janela_golpe": 200,
   "velocidade": 0.25,
   "velocidade_investida": 0.6,
   "distancia_pausa": 40,
