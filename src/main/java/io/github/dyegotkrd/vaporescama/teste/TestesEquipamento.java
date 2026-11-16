@@ -155,7 +155,11 @@ public final class TestesEquipamento {
             Files.createDirectories(p.resolve("data/vaporescama/data_maps/item"));
             Files.writeString(p.resolve("pack.mcmeta"), "{\"pack\": {\"pack_format\": 48, \"description\": \"teste\"}}");
             Files.writeString(p.resolve("data/vaporescama/data_maps/item/equipamento.json"),
-                    "{\"values\": {\"vaporescama:lamina_de_chifre\": {\"corte\": 2, \"dano\": " + DANO_DO_PACOTE + "}}}");
+                    "{\"values\": {\"vaporescama:lamina_de_chifre\": {\"corte\": 2, \"dano\": " + DANO_DO_PACOTE + "}, "
+                    + "\"minecraft:golden_sword\": {\"corte\": 0, \"encaixes\": 2}}}");
+            // PLAN-0009, Fase 4: um segundo reforço de arma, só no pacote.
+            Files.writeString(p.resolve("data/vaporescama/data_maps/item/reforco.json"),
+                    "{\"values\": {\"minecraft:honey_bottle\": {\"nome\": \"teste\", \"arma\": {\"dano\": 1}}}}");
             // PLAN-0009: item do jogo base posto nas tags de golpe só por dado.
             Files.createDirectories(p.resolve("data/vaporescama/tags/item"));
             Files.writeString(p.resolve("data/vaporescama/tags/item/martelos.json"), "{\"values\": [\"minecraft:stick\"]}");
@@ -241,5 +245,30 @@ public final class TestesEquipamento {
             a.assertValueEqual(saida.get(io.github.dyegotkrd.vaporescama.equipamento.Componentes.PARTES.get()).size(), 4, "partes da arma");
             a.assertValueEqual(tres.progresso(), 0.0, "progresso com chifre, chassi e chassi");
         });
+    }
+
+    /**
+     * Regra de encaixe com dois reforços (só o pacote tem o segundo): a lâmina engraxada (1 encaixe) não recebe o mel
+     * (encaixe cheio); a espada de ouro (2 encaixes no pacote) engraxada não recebe o óleo de novo (reforço repetido),
+     * mas recebe o mel.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_RELOAD)
+    public static void encaixeCheioEReforcoRepetidoNaoComecam(GameTestHelper a) {
+        var oleo = VaporEscama.OLEO_DE_CALDRAX.get();
+        var cheia = TestesAjuste.comReforcos(TestesMontagem.laminaMontada(), oleo);
+        var ouro = TestesAjuste.comReforcos(new ItemStack(Items.GOLDEN_SWORD), oleo);
+        a.succeedWhen(() -> {
+            a.assertTrue(recarga.isDone() && !recarga.isCompletedExceptionally(), "recarga em andamento ou falhou");
+            a.assertTrue(io.github.dyegotkrd.vaporescama.equipamento.Reforco.de(new ItemStack(Items.HONEY_BOTTLE)).isPresent(), "o mel não é reforço");
+            a.assertTrue(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.EQUIPAMENTO_ACEITO.test(a.getLevel(), ouro), "a espada de ouro sem encaixe livre");
+            a.assertTrue(resultado(a, cheia, Items.HONEY_BOTTLE).isEmpty(), "a lâmina de 1 encaixe recebeu o segundo reforço");
+            a.assertTrue(resultado(a, ouro, oleo).isEmpty(), "a espada recebeu o óleo duas vezes");
+            a.assertValueEqual(resultado(a, ouro, Items.HONEY_BOTTLE).map(r -> r.get(io.github.dyegotkrd.vaporescama.equipamento.Componentes.REFORCOS.get()).size()),
+                    java.util.Optional.of(2), "reforços da espada com óleo e mel");
+        });
+    }
+
+    private static java.util.Optional<ItemStack> resultado(GameTestHelper a, ItemStack equipamento, net.minecraft.world.item.Item material) {
+        return TestesAjuste.bancada(a, equipamento.copy(), new ItemStack(material)).resultado();
     }
 }

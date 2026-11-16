@@ -70,6 +70,7 @@ final class DadosVapor {
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
+            porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -244,6 +245,10 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MONTADORA.get()).pattern("TIT").pattern("ICI").pattern("III")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get()).define('C', Equipamentos.CHASSI.get())
                     .unlockedBy("tem_chassi", has(Equipamentos.CHASSI.get())).save(saida);
+            // Proposta: lingotes de oricalco, um tubo e uma bigorna.
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.AJUSTE.get()).pattern("OTO").pattern("OBO").pattern("OOO")
+                    .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)
+                    .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
         }
     }
 }

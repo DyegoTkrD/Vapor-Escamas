@@ -4,6 +4,7 @@
   "advancements.vaporescama.respiradouros.description": "Procure colunas de vapor subindo do chão: embaixo delas fica o covil do Caldrax",
   "advancements.vaporescama.respiradouros.title": "Vapor que sobe da terra",
   "block.vaporescama.adamantine_ore": "Minério de adamantino",
+  "block.vaporescama.bancada_ajuste": "Bancada de ajuste",
   "block.vaporescama.bancada_de_dissecacao": "Bancada de Dissecação",
   "block.vaporescama.caldeira": "Caldeira",
   "block.vaporescama.conversor": "Conversor de vapor",
@@ -58,11 +59,13 @@
   "vaporescama.isca.chefao_vivo": "O dono deste covil ainda está vivo.",
   "vaporescama.isca.fora_de_covil": "Nada aqui sente o cheiro da isca. Use-a num covil.",
   "vaporescama.isca.ja_chamado": "Ele já está a caminho.",
+  "vaporescama.jei.ajuste": "Ajuste",
   "vaporescama.jei.dissecacao": "Dissecação",
   "vaporescama.jei.montagem": "Montagem",
   "vaporescama.jei.tier": "Tier %s",
   "vaporescama.manometro.leitura": "Pressão %s (vapor na rede: %s)",
   "vaporescama.parte.cabeca": "Cabeça",
   "vaporescama.parte.chassi": "Chassi",
-  "vaporescama.parte.empunhadura": "Empunhadura"
+  "vaporescama.parte.empunhadura": "Empunhadura",
+  "vaporescama.reforco.engraxada": "Engraxada"
 }

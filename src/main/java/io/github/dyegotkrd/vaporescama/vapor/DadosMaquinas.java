@@ -79,6 +79,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Montadora(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, double fatorMaximo)
             implements Estacao {}
 
+    /** Bancada de ajuste (PLAN-0009). */
+    public record Ajuste(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, double fatorMaximo)
+            implements Estacao {}
+
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
@@ -99,6 +103,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("montadora", j -> new Montadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))),
+            Map.entry("bancada_ajuste", j -> new Ajuste(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))));
 
     private static volatile Map<String, Maquina> atuais = Map.of();

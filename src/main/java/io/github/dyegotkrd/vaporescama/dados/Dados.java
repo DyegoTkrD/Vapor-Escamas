@@ -84,6 +84,9 @@ public final class Dados {
             add(Equipamentos.MARTELO.get(), "Martelo");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Ponta de cauda");
             add(Maquinas.MONTADORA.get(), "Montadora a vapor");
+            add(Maquinas.AJUSTE.get(), "Bancada de ajuste");
+            add("vaporescama.jei.ajuste", "Ajuste");
+            add("vaporescama.reforco.engraxada", "Engraxada");
             add("vaporescama.jei.montagem", "Montagem");
             add("vaporescama.dica.partes", "Partes:");
             add("vaporescama.dica.parte", " %s: %s");
@@ -167,6 +170,9 @@ public final class Dados {
             add(Equipamentos.MARTELO.get(), "Hammer");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Tail Tip");
             add(Maquinas.MONTADORA.get(), "Steam Assembler");
+            add(Maquinas.AJUSTE.get(), "Tuning Bench");
+            add("vaporescama.jei.ajuste", "Tuning");
+            add("vaporescama.reforco.engraxada", "Greased");
             add("vaporescama.jei.montagem", "Assembly");
             add("vaporescama.dica.partes", "Parts:");
             add("vaporescama.dica.parte", " %s: %s");

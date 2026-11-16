@@ -56,6 +56,10 @@ public class MenuMaquina extends AbstractContainerMenu {
                 new Compartimento(98, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
                 new Compartimento(116, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
                 new Compartimento(124, 44, true, MaquinaProcessoBE.SAIDA_ACEITA)),
+        /** Bancada de ajuste (PLAN-0009): equipamento em cima, material embaixo, saída. */
+        AJUSTE(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.EQUIPAMENTO_ACEITO),
+                new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.MATERIAL_ACEITO),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         CONVERSOR;
 
         public final Compartimento[] slots;

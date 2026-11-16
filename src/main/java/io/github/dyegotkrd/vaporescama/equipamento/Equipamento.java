@@ -64,23 +64,47 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
         event.register(TIPO);
         event.register(ParteArma.TIPO);
         event.register(ArmaMontadaTipo.TIPO);
+        event.register(Reforco.TIPO);
     }
 
     /**
      * Porta única dos números efetivos de uma pilha (PLAN-0009): arma montada (componente {@code partes}) soma as
-     * partes ({@link ParteArma#somar}), com encaixes e habilidades do item; sem o componente, o data map do item.
-     * Calculado a cada leitura: /reload muda as armas já feitas.
+     * partes ({@link ParteArma#somar}), com encaixes e habilidades do item; sem o componente, o data map do item. Nos
+     * dois casos, mais o lado certo de cada reforço do componente {@code reforcos}. Calculado a cada leitura: /reload
+     * muda as peças já feitas.
      */
     public static Optional<Equipamento> de(ItemStack item) {
         Equipamento base = item.getItemHolder().getData(TIPO);
         List<Holder<Item>> partes = item.get(Componentes.PARTES.get());
-        if (partes == null) {
-            return Optional.ofNullable(base);
+        Equipamento e = base;
+        if (partes != null) {
+            ParteArma.Soma s = ParteArma.somar(partes.stream().map(h -> h.getData(ParteArma.TIPO)).filter(java.util.Objects::nonNull).toList());
+            Optional<Integer> encaixes = base == null ? Optional.empty() : base.encaixes();
+            Habilidades h = base == null ? s.habilidades() : s.habilidades().mais(base.habilidades());
+            e = new Equipamento(Optional.of(s.corte()), Optional.of(s.dano()), Optional.of(s.velocidadeAtaque()), encaixes, h);
         }
-        ParteArma.Soma s = ParteArma.somar(partes.stream().map(h -> h.getData(ParteArma.TIPO)).filter(java.util.Objects::nonNull).toList());
-        Optional<Integer> encaixes = base == null ? Optional.empty() : base.encaixes();
-        Habilidades h = base == null ? s.habilidades() : s.habilidades().mais(base.habilidades());
-        return Optional.of(new Equipamento(Optional.of(s.corte()), Optional.of(s.dano()), Optional.of(s.velocidadeAtaque()), encaixes, h));
+        if (e == null) {
+            return Optional.empty();
+        }
+        for (Holder<Item> material : item.getOrDefault(Componentes.REFORCOS.get(), List.<Holder<Item>>of())) {
+            Reforco r = material.getData(Reforco.TIPO);
+            if (r != null) {
+                Optional<Reforco.Lado> lado = r.lado(item);
+                if (lado.isPresent()) {
+                    e = e.mais(lado.get());
+                }
+            }
+        }
+        return Optional.of(e);
+    }
+
+    /**
+     * Com um lado de reforço somado. Número que o item não tem no data map continua sem (o item usa o próprio).
+     * shortcut: reforço que soma num número ausente não age; dar o número ao item quando um reforço precisar.
+     */
+    Equipamento mais(Reforco.Lado l) {
+        return new Equipamento(corte, dano.map(d -> Math.max(0, d + l.dano())),
+                velocidadeAtaque.map(v -> Math.max(ParteArma.VELOCIDADE_MINIMA, v + l.velocidadeAtaque())), encaixes, habilidades.mais(l.habilidades()));
     }
 
     /** Nível de corte da arma; sem entrada no data map (arma de outro mod, mão vazia), 0. */

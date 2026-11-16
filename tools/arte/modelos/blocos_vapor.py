@@ -133,6 +133,30 @@ def montadora(estado):
     return img
 
 
+def bancada_ajuste(estado):
+    """Bancada de ajuste (PLAN-0009): chapa de latão com uma bigorna de ferro no meio e um bico de óleo em cima, que
+    pinga sobre ela; funcionando, gota e faísca; perigo, bigorna incandescente e rachaduras."""
+    img = base("latao", "bancada_ajuste")
+    fer_l, fer, fer_s = (m.hexa(c) for c in m.RAMPAS["ferro"])
+    ret(img, 3, 8, 13, 10, fer)  # bigorna: mesa
+    ret(img, 3, 8, 13, 9, fer_l)
+    ret(img, 1, 8, 3, 9, fer)  # bico da bigorna
+    ret(img, 6, 10, 10, 12, fer_s)  # cintura
+    ret(img, 4, 12, 12, 14, fer)  # pé
+    if estado == "perigo":
+        ret(img, 3, 8, 13, 10, INCAND)
+        for x, y in ((1, 1), (2, 2), (14, 1), (13, 2), (1, 14), (14, 14)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 7, 1, 9, 4, m.hexa("#7A3B25"))  # bico de óleo (cobre)
+    img.putpixel((8, 4), m.hexa("#2C2018"))
+    if estado == "funcionando":
+        img.putpixel((8, 6), m.hexa("#2C2018"))  # gota
+        for x, y in ((5, 6), (11, 7), (12, 5)):
+            img.putpixel((x, y), QUENTE)
+    ret(img, 6, 15, 10, 16, m.hexa("#7A5524"))  # boca da tubulação de vapor
+    return img
+
+
 ARD_L, ARD, ARD_S = m.hexa("#5A5A60"), m.hexa("#3E3E44"), m.hexa("#26262B")  # ardósia funda
 
 
@@ -244,6 +268,7 @@ def main(raiz: Path):
         fornalha_vapor(e).save(b / f"fornalha_vapor_{e}.png")
         bancada_de_dissecacao(e).save(b / f"bancada_de_dissecacao_{e}.png")
         montadora(e).save(b / f"montadora_{e}.png")
+        bancada_ajuste(e).save(b / f"bancada_ajuste_{e}.png")
         triturador(e).save(b / f"triturador_{e}.png")
         conversor(e).save(b / f"conversor_{e}.png")
     for p in range(8):

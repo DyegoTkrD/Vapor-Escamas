@@ -26,6 +26,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import io.github.dyegotkrd.vaporescama.equipamento.ArmaMontadaTipo;
 import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
 import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
+import io.github.dyegotkrd.vaporescama.equipamento.Reforco;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.ISubtypeRegistration;
@@ -70,6 +72,34 @@ public class PluginJei implements IModPlugin {
         return r;
     }
 
+    static final RecipeType<Ajuste> AJUSTE = RecipeType.create(VaporEscama.MODID, "ajuste", Ajuste.class);
+
+    /** Um ajuste no JEI (PLAN-0009): equipamento + material → equipamento com o reforço. */
+    record Ajuste(ItemStack equipamento, ItemStack material, ItemStack resultado) {}
+
+    /** Gerados do data map {@code reforco}: cada material com cada item que tem encaixe e o lado dele (armas montadas pelas montagens). */
+    static List<Ajuste> ajustes() {
+        List<ItemStack> ajustaveis = new ArrayList<>();
+        List<Montagem> montagens = montagens();
+        BuiltInRegistries.ITEM.getDataMap(Equipamento.TIPO).forEach((item, e) -> {
+            if (e.encaixes().orElse(0) > 0) {
+                List<ItemStack> montadas = montagens.stream().map(Montagem::arma).filter(a -> a.is(BuiltInRegistries.ITEM.getOrThrow(item))).toList();
+                ajustaveis.addAll(montadas.isEmpty() ? List.of(pilha(item)) : montadas);
+            }
+        });
+        List<Ajuste> r = new ArrayList<>();
+        BuiltInRegistries.ITEM.getDataMap(Reforco.TIPO).forEach((material, reforco) -> {
+            for (ItemStack eq : ajustaveis) {
+                if (reforco.lado(eq).isPresent()) {
+                    ItemStack m = pilha(material), saida = eq.copy();
+                    saida.set(Componentes.REFORCOS.get(), List.of(m.getItemHolder()));
+                    r.add(new Ajuste(eq, m, saida));
+                }
+            }
+        });
+        return r;
+    }
+
     private static ItemStack pilha(ResourceKey<Item> item) {
         return new ItemStack(BuiltInRegistries.ITEM.getOrThrow(item));
     }
@@ -103,6 +133,8 @@ public class PluginJei implements IModPlugin {
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.TRITURADOR.get()))));
         registro.addRecipeCategories(new CategoriaDissecacao(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.BANCADA.get()))));
+        registro.addRecipeCategories(new CategoriaAjuste(registro.getJeiHelpers().getGuiHelper()
+                .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.AJUSTE.get()))));
         registro.addRecipeCategories(new CategoriaMontagem(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.MONTADORA.get()))));
     }
@@ -117,6 +149,7 @@ public class PluginJei implements IModPlugin {
                     .stream().map(RecipeHolder::value).toList());
         }
         registro.addRecipes(MONTAGEM, montagens());
+        registro.addRecipes(AJUSTE, ajustes());
     }
 
     @Override
@@ -124,6 +157,7 @@ public class PluginJei implements IModPlugin {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR.get()), TRITURADOR);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.AJUSTE.get()), AJUSTE);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
         registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
     }
@@ -253,6 +287,48 @@ public class PluginJei implements IModPlugin {
         @Override
         public void draw(Montagem m, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
             g.drawString(Minecraft.getInstance().font, "→", getWidth() - 30, 6, 0xFF404040, false);
+        }
+    }
+
+    /** Ajuste (PLAN-0009): equipamento e material, e o equipamento com o reforço. */
+    private record CategoriaAjuste(IDrawable icone) implements IRecipeCategory<Ajuste> {
+        @Override
+        public RecipeType<Ajuste> getRecipeType() {
+            return AJUSTE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("vaporescama.jei.ajuste");
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icone;
+        }
+
+        @Override
+        public int getWidth() {
+            return 96;
+        }
+
+        @Override
+        public int getHeight() {
+            return 20;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder layout, Ajuste a, IFocusGroup focos) {
+            layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addItemStack(a.equipamento());
+            layout.addSlot(RecipeIngredientRole.INPUT, 25, 1).addItemStack(a.material());
+            layout.addSlot(RecipeIngredientRole.OUTPUT, 78, 1).addItemStack(a.resultado());
+        }
+
+        @Override
+        public void draw(Ajuste a, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
+            var fonte = Minecraft.getInstance().font;
+            g.drawString(fonte, "+", 19, 6, 0xFF404040, false);
+            g.drawString(fonte, "→", 55, 6, 0xFF404040, false);
         }
     }
 }

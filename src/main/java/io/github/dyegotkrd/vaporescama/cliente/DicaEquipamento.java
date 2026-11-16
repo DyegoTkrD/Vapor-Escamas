@@ -4,6 +4,7 @@ import io.github.dyegotkrd.vaporescama.equipamento.ArmaMontadaTipo;
 import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
+import io.github.dyegotkrd.vaporescama.equipamento.Reforco;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -37,7 +38,9 @@ public final class DicaEquipamento {
                 List<Holder<Item>> reforcos = pilha.getOrDefault(Componentes.REFORCOS.get(), List.of());
                 dica.add(Component.translatable("vaporescama.dica.encaixes", reforcos.size(), n).withStyle(ChatFormatting.GRAY));
                 for (Holder<Item> r : reforcos) {
-                    dica.add(Component.translatable("vaporescama.dica.reforco", r.value().getDescription()).withStyle(ChatFormatting.GOLD));
+                    Reforco rf = r.getData(Reforco.TIPO);
+                    dica.add(Component.translatable("vaporescama.dica.reforco", rf == null ? r.value().getDescription()
+                            : Component.translatable(rf.nome())).withStyle(ChatFormatting.GOLD));
                 }
             });
         });

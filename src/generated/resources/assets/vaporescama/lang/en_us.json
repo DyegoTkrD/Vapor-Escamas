@@ -4,6 +4,7 @@
   "advancements.vaporescama.respiradouros.description": "Look for columns of steam rising from the ground: the Caldrax lair lies below them",
   "advancements.vaporescama.respiradouros.title": "Steam from the Ground",
   "block.vaporescama.adamantine_ore": "Adamantine Ore",
+  "block.vaporescama.bancada_ajuste": "Tuning Bench",
   "block.vaporescama.bancada_de_dissecacao": "Dissection Bench",
   "block.vaporescama.caldeira": "Boiler",
   "block.vaporescama.conversor": "Steam Converter",
@@ -58,11 +59,13 @@
   "vaporescama.isca.chefao_vivo": "The master of this lair is still alive.",
   "vaporescama.isca.fora_de_covil": "Nothing here smells the bait. Use it in a lair.",
   "vaporescama.isca.ja_chamado": "It is already on its way.",
+  "vaporescama.jei.ajuste": "Tuning",
   "vaporescama.jei.dissecacao": "Dissection",
   "vaporescama.jei.montagem": "Assembly",
   "vaporescama.jei.tier": "Tier %s",
   "vaporescama.manometro.leitura": "Pressure %s (steam in network: %s)",
   "vaporescama.parte.cabeca": "Head",
   "vaporescama.parte.chassi": "Chassis",
-  "vaporescama.parte.empunhadura": "Grip"
+  "vaporescama.parte.empunhadura": "Grip",
+  "vaporescama.reforco.engraxada": "Greased"
 }

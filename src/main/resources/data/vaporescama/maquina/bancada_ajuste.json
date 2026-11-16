@@ -1,0 +1,8 @@
+{
+  "volume": 2,
+  "faixa": { "minima": 2, "maxima": 9, "estouro": 12 },
+  "consumo": 1,
+  "duracao": 100,
+  "fator_vazamento": 2,
+  "fator_maximo": 2
+}

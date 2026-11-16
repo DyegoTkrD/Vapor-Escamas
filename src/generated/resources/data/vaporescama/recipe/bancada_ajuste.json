@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:anvil"
+    },
+    "O": {
+      "tag": "c:ingots/orichalcum"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    "OTO",
+    "OBO",
+    "OOO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:bancada_ajuste"
+  }
+}
