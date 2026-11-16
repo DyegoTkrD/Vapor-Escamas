@@ -154,8 +154,8 @@ class ParteArmaTest {
         JsonObject partes = valores("parte_arma.json");
         double engraxada = Reforco.CODEC.parse(JsonOps.INSTANCE, valores("reforco.json").get("vaporescama:oleo_de_caldrax")).getOrThrow()
                 .arma().orElseThrow().velocidadeAtaque();
-        String[] chassis = {"vaporescama:chassi", "vaporescama:chassi_de_oricalco"};
-        String[] empunhaduras = {"minecraft:stick", "vaporescama:empunhadura_de_oricalco"};
+        String[] chassis = {"vaporescama:chassi", "vaporescama:chassi_de_oricalco", "vaporescama:chassi_engrenado"};
+        String[] empunhaduras = {"minecraft:stick", "vaporescama:empunhadura_de_oricalco", "vaporescama:empunhadura_de_mola"};
         StringBuilder tabela = new StringBuilder("| chassi | empunhadura | engraxada | lâmina | DPS | martelo | DPS |\n");
         for (String c : chassis) for (String e : empunhaduras) for (boolean g : new boolean[]{false, true}) {
             ParteArma.Soma l = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, c), parte(partes, e)));

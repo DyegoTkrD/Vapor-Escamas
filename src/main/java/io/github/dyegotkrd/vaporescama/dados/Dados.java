@@ -37,10 +37,9 @@ public final class Dados {
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
                 ovo(o.getId().getPath());
             }
-            for (var d : java.util.List.of(Mobs.ENGRENAGEM, Mobs.PLACA_REBITADA, Mobs.CARAPACA_DE_BESOURO, Mobs.GLANDULA_DE_OLEO,
-                    Mobs.MOLA, Mobs.MANDIBULA_MECANICA, Mobs.MEMBRANA_DE_FOLE)) {
-                basicItem(d.get());
-            }
+            Mobs.DROPS.forEach(d -> basicItem(d.get()));
+            basicItem(Equipamentos.CHASSI_ENGRENADO.get());
+            basicItem(Equipamentos.EMPUNHADURA_DE_MOLA.get());
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
@@ -136,6 +135,11 @@ public final class Dados {
             add("vaporescama.jei.ajuste", "Ajuste");
             add("vaporescama.reforco.engraxada", "Engraxada");
             add("vaporescama.reforco.forrada", "Forrada");
+            add("vaporescama.reforco.rebitada", "Rebitada");
+            add("vaporescama.reforco.couracada", "Couraçada");
+            add("vaporescama.reforco.foleada", "Foleada");
+            add(Equipamentos.CHASSI_ENGRENADO.get(), "Chassi engrenado");
+            add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Empunhadura de mola");
             add("vaporescama.jei.montagem", "Montagem");
             add("vaporescama.dica.partes", "Partes:");
             add("vaporescama.dica.parte", " %s: %s");
@@ -256,6 +260,11 @@ public final class Dados {
             add("vaporescama.jei.ajuste", "Tuning");
             add("vaporescama.reforco.engraxada", "Greased");
             add("vaporescama.reforco.forrada", "Lined");
+            add("vaporescama.reforco.rebitada", "Riveted");
+            add("vaporescama.reforco.couracada", "Plated");
+            add("vaporescama.reforco.foleada", "Bellowed");
+            add(Equipamentos.CHASSI_ENGRENADO.get(), "Geared Chassis");
+            add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Spring Grip");
             add("vaporescama.jei.montagem", "Assembly");
             add("vaporescama.dica.partes", "Parts:");
             add("vaporescama.dica.parte", " %s: %s");

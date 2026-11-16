@@ -104,7 +104,7 @@ def martelo():
 
 # Oricalco: a mesma rampa do minério (modelos/minerios.py).
 ORI = {"L": m.hexa("#F2CC7A"), "B": m.hexa("#D29A4A"), "S": m.hexa("#8E5A2C")}
-CORES = dict(ORI, M=MAD, m=MAD_S, C=COB, F=FER, f=FER_S)
+CORES = dict(ORI, M=MAD, m=MAD_S, C=COB, F=FER, f=FER_S, A=m.hexa("#BDB8AC"), a=m.hexa("#8E8A82"))
 
 
 def grade(desenho):
@@ -149,6 +149,40 @@ def empunhadura_oricalco():
         "..LB.........",
         ".LBS.........",
         "..S..........",
+    ))
+
+
+def chassi_engrenado():
+    """Chassi engrenado (PLAN-0010): a armação de ferro do chassi com a engrenagem de latão do soldado no lugar do tubo."""
+    img = chassi()
+    for y in range(5, 12):
+        for x in range(5, 11):
+            img.putpixel((x, y), VAZIO)
+    for x, y in ((7, 5), (8, 5), (5, 7), (5, 8), (10, 7), (10, 8), (7, 10), (8, 10)):  # dentes
+        img.putpixel((x, y), LAT)
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), LAT_L if x + y < 15 else LAT_S)
+    img.putpixel((7, 7), FER_S)  # eixo
+    img.putpixel((8, 8), FER_S)
+    return img
+
+
+def empunhadura_mola():
+    """Empunhadura de mola (PLAN-0010): o graveto na diagonal com a mola de ferro do cão enrolada no meio."""
+    return grade((
+        "...........Mm",
+        "..........Mm.",
+        ".........Mm..",
+        "........AAa..",
+        ".......aAAa..",
+        "......aAAa...",
+        ".....aAAa....",
+        "....aAA......",
+        "...Mm........",
+        "..Mm.........",
+        ".Mm..........",
+        ".m...........",
     ))
 
 
@@ -248,6 +282,8 @@ def main(saida: Path):
     martelo().save(saida / "martelo.png")
     chassi_oricalco().save(saida / "chassi_de_oricalco.png")
     empunhadura_oricalco().save(saida / "empunhadura_de_oricalco.png")
+    chassi_engrenado().save(saida / "chassi_engrenado.png")
+    empunhadura_mola().save(saida / "empunhadura_de_mola.png")
     picareta_oricalco().save(saida / "orichalcum_pickaxe.png")
     machado_oricalco().save(saida / "orichalcum_axe.png")
     pa_oricalco().save(saida / "orichalcum_shovel.png")

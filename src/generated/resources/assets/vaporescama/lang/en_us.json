@@ -49,8 +49,10 @@
   "item.vaporescama.carcaca_de_caldrax": "Caldrax Carcass",
   "item.vaporescama.chassi": "Chassis",
   "item.vaporescama.chassi_de_oricalco": "Orichalcum Chassis",
+  "item.vaporescama.chassi_engrenado": "Geared Chassis",
   "item.vaporescama.chifre_incandescente": "Glowing Horn",
   "item.vaporescama.copper_dust": "Copper Dust",
+  "item.vaporescama.empunhadura_de_mola": "Spring Grip",
   "item.vaporescama.empunhadura_de_oricalco": "Orichalcum Grip",
   "item.vaporescama.engrenagem": "Gear",
   "item.vaporescama.escama_termica": "Thermal Scale",
@@ -102,6 +104,9 @@
   "vaporescama.parte.cabeca": "Head",
   "vaporescama.parte.chassi": "Chassis",
   "vaporescama.parte.empunhadura": "Grip",
+  "vaporescama.reforco.couracada": "Plated",
   "vaporescama.reforco.engraxada": "Greased",
-  "vaporescama.reforco.forrada": "Lined"
+  "vaporescama.reforco.foleada": "Bellowed",
+  "vaporescama.reforco.forrada": "Lined",
+  "vaporescama.reforco.rebitada": "Riveted"
 }

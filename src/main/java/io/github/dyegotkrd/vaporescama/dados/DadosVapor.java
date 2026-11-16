@@ -292,6 +292,14 @@ final class DadosVapor {
                     .define('O', oricalco).define('T', Maquinas.TUBO.get()).unlockedBy("tem_oricalco", has(oricalco)).save(saida);
             ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.EMPUNHADURA_DE_ORICALCO.get()).pattern("O").pattern("S").pattern("O")
                     .define('O', oricalco).define('S', Items.STICK).unlockedBy("tem_oricalco", has(oricalco)).save(saida);
+            // PLAN-0010 (Fase 8 do PLAN-0009): a engrenagem do soldado no chassi; a mola do cão no cabo (graveto ou oricalco).
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, Equipamentos.CHASSI_ENGRENADO.get())
+                    .requires(Equipamentos.CHASSI.get()).requires(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())
+                    .unlockedBy("tem_engrenagem", has(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())).save(saida);
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, Equipamentos.EMPUNHADURA_DE_MOLA.get())
+                    .requires(net.minecraft.world.item.crafting.Ingredient.of(Items.STICK, Equipamentos.EMPUNHADURA_DE_ORICALCO.get()))
+                    .requires(io.github.dyegotkrd.vaporescama.entidade.Mobs.MOLA.get())
+                    .unlockedBy("tem_mola", has(io.github.dyegotkrd.vaporescama.entidade.Mobs.MOLA.get())).save(saida);
             ferramenta(saida, Equipamentos.PICARETA_DE_ORICALCO.get(), oricalco, "OOO", " S ", " S ");
             ferramenta(saida, Equipamentos.MACHADO_DE_ORICALCO.get(), oricalco, "OO", "OS", " S");
             ferramenta(saida, Equipamentos.PA_DE_ORICALCO.get(), oricalco, "O", "S", "S");

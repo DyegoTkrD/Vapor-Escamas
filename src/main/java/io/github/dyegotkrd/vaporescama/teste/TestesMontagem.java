@@ -71,7 +71,7 @@ public final class TestesMontagem {
     }
 
     /** Mantém a pressão da rede da máquina em {@code pressao} no começo de cada tick. */
-    private static void pressao(GameTestHelper a, BlockPos pos, double pressao) {
+    static void pressao(GameTestHelper a, BlockPos pos, double pressao) {
         RedeVapor r = rede(a, pos);
         r.adicionar(pressao * r.volume() - r.vapor());
         a.onEachTick(() -> rede(a, pos).adicionar(pressao * rede(a, pos).volume() - rede(a, pos).vapor()));

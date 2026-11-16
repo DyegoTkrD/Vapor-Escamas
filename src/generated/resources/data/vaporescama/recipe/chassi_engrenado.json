@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "vaporescama:chassi"
+    },
+    {
+      "item": "vaporescama:engrenagem"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:chassi_engrenado"
+  }
+}

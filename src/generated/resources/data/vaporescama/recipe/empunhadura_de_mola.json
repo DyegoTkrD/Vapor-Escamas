@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "vaporescama:empunhadura_de_oricalco"
+      }
+    ],
+    {
+      "item": "vaporescama:mola"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:empunhadura_de_mola"
+  }
+}

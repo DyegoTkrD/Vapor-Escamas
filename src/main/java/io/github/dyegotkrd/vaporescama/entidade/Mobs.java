@@ -71,6 +71,10 @@ public final class Mobs {
     /** Ave: reforço de armadura (fôlego) e triturador (couro). */
     public static final DeferredItem<Item> MEMBRANA_DE_FOLE = VaporEscama.ITENS.registerSimpleItem("membrana_de_fole");
 
+    /** Os drops dos mobs, na ordem da aba do mod. */
+    public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE);
+
     public static void registrar(IEventBus modBus) {
         modBus.addListener(Mobs::atributos);
         modBus.addListener(Mobs::posicionamento);

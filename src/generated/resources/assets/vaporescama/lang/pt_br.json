@@ -49,8 +49,10 @@
   "item.vaporescama.carcaca_de_caldrax": "Carcaça de Caldrax",
   "item.vaporescama.chassi": "Chassi",
   "item.vaporescama.chassi_de_oricalco": "Chassi de oricalco",
+  "item.vaporescama.chassi_engrenado": "Chassi engrenado",
   "item.vaporescama.chifre_incandescente": "Chifre incandescente",
   "item.vaporescama.copper_dust": "Pó de cobre",
+  "item.vaporescama.empunhadura_de_mola": "Empunhadura de mola",
   "item.vaporescama.empunhadura_de_oricalco": "Empunhadura de oricalco",
   "item.vaporescama.engrenagem": "Engrenagem",
   "item.vaporescama.escama_termica": "Escama térmica",
@@ -102,6 +104,9 @@
   "vaporescama.parte.cabeca": "Cabeça",
   "vaporescama.parte.chassi": "Chassi",
   "vaporescama.parte.empunhadura": "Empunhadura",
+  "vaporescama.reforco.couracada": "Couraçada",
   "vaporescama.reforco.engraxada": "Engraxada",
-  "vaporescama.reforco.forrada": "Forrada"
+  "vaporescama.reforco.foleada": "Foleada",
+  "vaporescama.reforco.forrada": "Forrada",
+  "vaporescama.reforco.rebitada": "Rebitada"
 }

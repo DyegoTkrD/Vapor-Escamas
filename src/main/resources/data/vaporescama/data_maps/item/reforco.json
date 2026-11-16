@@ -2,6 +2,11 @@
   "values": {
     "vaporescama:oleo_de_caldrax": {"nome": "vaporescama.reforco.engraxada", "arma": {"velocidade_ataque": 0.1},
                                     "armadura": {"habilidades": {"folego": {"fator_custo": 0.8}}}},
-    "vaporescama:escama_termica": {"nome": "vaporescama.reforco.forrada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.5}}}}
+    "vaporescama:escama_termica": {"nome": "vaporescama.reforco.forrada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.5}}}},
+    "vaporescama:placa_rebitada": {"nome": "vaporescama.reforco.rebitada", "armadura": {"armadura": 1}},
+    "vaporescama:carapaca_de_besouro": {"nome": "vaporescama.reforco.couracada", "armadura": {"resistencia": 1}},
+    "vaporescama:glandula_de_oleo": {"nome": "vaporescama.reforco.engraxada", "arma": {"velocidade_ataque": 0.1},
+                                     "armadura": {"habilidades": {"folego": {"fator_custo": 0.8}}}},
+    "vaporescama:membrana_de_fole": {"nome": "vaporescama.reforco.foleada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.25}}}}
   }
 }

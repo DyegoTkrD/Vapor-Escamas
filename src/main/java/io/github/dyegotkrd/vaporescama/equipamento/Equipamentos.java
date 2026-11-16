@@ -38,6 +38,10 @@ public final class Equipamentos {
     public static final DeferredItem<Item> CHASSI_DE_ORICALCO = VaporEscama.ITENS.registerSimpleItem("chassi_de_oricalco");
     public static final DeferredItem<Item> EMPUNHADURA_DE_ORICALCO = VaporEscama.ITENS.registerSimpleItem("empunhadura_de_oricalco");
 
+    /** Partes com drop de mob (PLAN-0010, que fecha a Fase 8 do PLAN-0009): engrenagem do soldado, mola do cão. */
+    public static final DeferredItem<Item> CHASSI_ENGRENADO = VaporEscama.ITENS.registerSimpleItem("chassi_engrenado");
+    public static final DeferredItem<Item> EMPUNHADURA_DE_MOLA = VaporEscama.ITENS.registerSimpleItem("empunhadura_de_mola");
+
     /** Ferramentas de oricalco (PLAN-0009): receita fixa da mesa, sobre {@link TiersFerramenta#ORICALCO}. */
     public static final DeferredItem<net.minecraft.world.item.PickaxeItem> PICARETA_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_pickaxe",
             () -> new net.minecraft.world.item.PickaxeItem(TiersFerramenta.ORICALCO, new Item.Properties()));

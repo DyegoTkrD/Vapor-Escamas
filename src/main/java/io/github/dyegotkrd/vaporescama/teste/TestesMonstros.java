@@ -521,6 +521,78 @@ public final class TestesMonstros {
         });
     }
 
+    // ------------------------------------------------------------ drops no equipamento (PLAN-0009, Fase 8)
+
+    private static net.minecraft.world.item.ItemStack mesa(GameTestHelper a, Item... itens) {
+        var entrada = net.minecraft.world.item.crafting.CraftingInput.of(itens.length, 1,
+                java.util.Arrays.stream(itens).map(net.minecraft.world.item.ItemStack::new).toList());
+        return a.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, entrada, a.getLevel())
+                .map(r -> r.value().assemble(entrada, a.getLevel().registryAccess())).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    /** Engrenagem no chassi, mola no cabo (graveto ou empunhadura de oricalco), na mesa. */
+    @GameTest(template = "piso_3x3")
+    public static void partesComDropNaMesa(GameTestHelper a) {
+        a.assertTrue(mesa(a, io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get(), Mobs.ENGRENAGEM.get())
+                .is(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI_ENGRENADO.get()), "chassi + engrenagem não dá o chassi engrenado");
+        a.assertTrue(mesa(a, net.minecraft.world.item.Items.STICK, Mobs.MOLA.get())
+                .is(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.EMPUNHADURA_DE_MOLA.get()), "graveto + mola não dá a empunhadura de mola");
+        a.assertTrue(mesa(a, io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.EMPUNHADURA_DE_ORICALCO.get(), Mobs.MOLA.get())
+                .is(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.EMPUNHADURA_DE_MOLA.get()), "empunhadura de oricalco + mola não dá a de mola");
+        a.succeed();
+    }
+
+    /** A montadora monta a lâmina com o chassi engrenado e a empunhadura de mola: mais rápida e mais durável que a básica. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void montadoraMontaComPartesDeMob(GameTestHelper a) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        var be = TestesMontagem.montadora(a, pos, VaporEscama.CHIFRE_INCANDESCENTE.get(),
+                io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI_ENGRENADO.get(),
+                io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.EMPUNHADURA_DE_MOLA.get());
+        TestesMontagem.pressao(a, pos, 5);
+        net.minecraft.world.item.ItemStack basica = TestesMontagem.laminaMontada();
+        a.succeedWhen(() -> {
+            var saida = be.itens().getStackInSlot(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.SAIDA);
+            a.assertTrue(saida.is(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA.get()), "saída: " + saida);
+            double v = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(saida).orElseThrow().velocidadeAtaque().orElseThrow();
+            double vb = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(basica).orElseThrow().velocidadeAtaque().orElseThrow();
+            a.assertTrue(v > vb, "velocidade com o chassi engrenado " + v + ", básica " + vb);
+            a.assertTrue(saida.getMaxDamage() > basica.getMaxDamage(), "durabilidade com a mola " + saida.getMaxDamage() + ", básica " + basica.getMaxDamage());
+        });
+    }
+
+    /** Placa rebitada na bancada de ajuste: o peitoral de adamantino sai rebitado, com mais armadura. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void bancadaRebitaOPeitoral(GameTestHelper a) {
+        var peitoral = new net.minecraft.world.item.ItemStack(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PEITORAL_DE_ADAMANTINO.get());
+        var be = TestesAjuste.bancada(a, peitoral.copy(), new net.minecraft.world.item.ItemStack(Mobs.PLACA_REBITADA.get()));
+        TestesAjuste.vaporNaFaixa(a);
+        double antes = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(peitoral).orElseThrow().armadura().orElseThrow();
+        a.succeedWhen(() -> {
+            var saida = be.itens().getStackInSlot(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.SAIDA);
+            a.assertTrue(saida.is(peitoral.getItem()), "saída: " + saida);
+            double depois = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(saida).orElseThrow().armadura().orElseThrow();
+            a.assertTrue(depois > antes, "armadura " + antes + " → " + depois);
+        });
+    }
+
+    /** Carapaça soma resistência; membrana de fole acelera o fôlego; glândula de óleo engraxa a lâmina. */
+    @GameTest(template = "piso_3x3")
+    public static void reforcosDosMobs(GameTestHelper a) {
+        var peitoral = new net.minecraft.world.item.ItemStack(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PEITORAL_DE_ADAMANTINO.get());
+        var base = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(peitoral).orElseThrow();
+        var couracado = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(peitoral, Mobs.CARAPACA_DE_BESOURO.get())).orElseThrow();
+        a.assertTrue(couracado.resistencia().orElseThrow() > base.resistencia().orElseThrow(), "a carapaça não somou resistência");
+        var foleado = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(peitoral, Mobs.MEMBRANA_DE_FOLE.get())).orElseThrow();
+        a.assertTrue(foleado.habilidades().valor("folego", "fator_regen") > 1, "a membrana não acelerou o fôlego");
+        var lamina = TestesMontagem.laminaMontada();
+        double v = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(lamina).orElseThrow().velocidadeAtaque().orElseThrow();
+        double vg = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(lamina, Mobs.GLANDULA_DE_OLEO.get()))
+                .orElseThrow().velocidadeAtaque().orElseThrow();
+        a.assertTrue(vg > v, "a glândula de óleo não engraxou a lâmina");
+        a.succeed();
+    }
+
     // ------------------------------------------------------------ dificuldade pacífica
 
     private static final String LOTE_PACIFICO = "vaporescama_monstro_pacifico";
