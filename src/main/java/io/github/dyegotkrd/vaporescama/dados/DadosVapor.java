@@ -241,6 +241,9 @@ final class DadosVapor {
 
         @Override
         protected void buildRecipes(RecipeOutput saida) {
+            // Diário de campo (PLAN-0011): barato de propósito, é o guia da primeira hora; a tecla abre sem ele.
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VaporEscama.DIARIO_DE_CAMPO.get())
+                    .requires(Items.BOOK).requires(Tags.Items.INGOTS_COPPER).unlockedBy("tem_livro", has(Items.BOOK)).save(saida);
             // Bússola de vapor (PLAN-0014): o respiradouro só nasce no covil, então a primeira bússola vem do primeiro covil.
             ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VaporEscama.BUSSOLA_DE_VAPOR.get()).pattern(" R ").pattern("CBC")
                     .define('R', io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get()).define('C', Tags.Items.INGOTS_COPPER)

@@ -230,4 +230,43 @@ public final class TestesRpg {
         a.assertValueEqual(pr(p).xp(), xp("reforco"), "XP");
         a.succeed();
     }
+
+    /** O pedido do cliente (o tratador do pacote chama {@code escolher}): só a ordem principal → secundária vale, uma vez cada. */
+    @GameTest(template = "piso_3x3")
+    public static void escolhaDeClasseSoNaOrdemEUmaVez(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        a.assertFalse(ProgressoJogador.escolher(p, ProgressoJogador.SECUNDARIA, "engenheiro"), "secundária antes da principal aceita");
+        a.assertFalse(ProgressoJogador.escolher(p, ProgressoJogador.PRINCIPAL, "admin"), "classe 'admin' aceita");
+        a.assertFalse(ProgressoJogador.escolher(p, 7, "cacador"), "vaga 7 aceita");
+        a.assertValueEqual(pr(p).principal(), "", "principal depois dos pedidos recusados");
+        a.assertTrue(ProgressoJogador.escolher(p, ProgressoJogador.PRINCIPAL, "cacador"), "principal recusada");
+        a.assertFalse(ProgressoJogador.escolher(p, ProgressoJogador.PRINCIPAL, "engenheiro"), "troca de principal aceita");
+        a.assertFalse(ProgressoJogador.escolher(p, ProgressoJogador.SECUNDARIA, "cacador"), "secundária igual à principal aceita");
+        a.assertValueEqual(pr(p).principal(), "cacador", "principal");
+        a.assertValueEqual(pr(p).secundaria(), "", "secundária depois dos pedidos recusados");
+        a.assertTrue(ProgressoJogador.escolher(p, ProgressoJogador.SECUNDARIA, "engenheiro"), "secundária recusada");
+        a.assertFalse(ProgressoJogador.escolher(p, ProgressoJogador.SECUNDARIA, "cacador"), "troca de secundária aceita");
+        a.assertValueEqual(pr(p).secundaria(), "engenheiro", "secundária");
+        a.succeed();
+    }
+
+    /** {@code recomecar} sem "confirmar" não muda nada; com, zera nível, descobertas e classes, e a marca da glândula fica. */
+    @GameTest(template = "piso_3x3")
+    public static void recomecarZeraMenosAGlandula(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        var cheio = new ProgressoJogador(400, List.of("maquina:caldeira", "chefe:caldrax"), "cacador", "engenheiro", true);
+        p.setData(ProgressoJogador.TIPO, cheio);
+        p.setData(io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.RECEBIDA, true);
+        var servidor = a.getLevel().getServer();
+        var fonte = servidor.createCommandSourceStack().withSuppressedOutput().withEntity(p); // @s: os simulados têm o mesmo nome
+        servidor.getCommands().performPrefixedCommand(fonte, "vaporescama recomecar @s");
+        a.assertValueEqual(pr(p), cheio, "progresso depois do recomecar sem confirmar");
+        servidor.getCommands().performPrefixedCommand(fonte, "vaporescama recomecar @s confirmar");
+        a.assertValueEqual(pr(p).xp(), 0, "XP");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 1, "nível");
+        a.assertValueEqual(pr(p).chaves(), List.of(), "descobertas");
+        a.assertValueEqual(pr(p).principal() + "|" + pr(p).secundaria(), "|", "classes");
+        a.assertTrue(io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p), "a marca da glândula foi zerada");
+        a.succeed();
+    }
 }

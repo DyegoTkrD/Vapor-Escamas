@@ -13,6 +13,12 @@ final class Comandos {
 
     static void registrar(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal(VaporEscama.MODID).requires(fonte -> fonte.hasPermission(2))
+                // "Personagem novo" (PLAN-0011): a classe é definitiva; outra só zerando nível, descobertas e classes.
+                // Sem "confirmar", só diz o que vai apagar. A marca da primeira glândula não zera (o recomeço viraria fonte de glândula).
+                .then(Commands.literal("recomecar").then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
+                        .executes(ctx -> recomecar(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"), false))
+                        .then(Commands.literal("confirmar").executes(ctx ->
+                                recomecar(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"), true)))))
                 .then(Commands.literal("arena").executes(ctx -> {
                     var fonte = ctx.getSource();
                     var centro = net.minecraft.core.BlockPos.containing(fonte.getPosition()).below();
@@ -36,5 +42,20 @@ final class Comandos {
                             fonte.sendSuccess(() -> Component.literal(nome + " em " + alvos.size() + " Caldrax"), false);
                             return alvos.size();
                         }))));
+    }
+
+    private static int recomecar(net.minecraft.commands.CommandSourceStack fonte, net.minecraft.server.level.ServerPlayer p, boolean confirmar) {
+        var pr = io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.de(p);
+        String nome = p.getGameProfile().getName();
+        if (!confirmar) {
+            String classes = pr.principal().isEmpty() ? "nenhuma" : pr.principal() + (pr.secundaria().isEmpty() ? "" : " e " + pr.secundaria());
+            fonte.sendSuccess(() -> Component.literal("Recomeçar " + nome + " apaga: nível " + pr.nivel(io.github.dyegotkrd.vaporescama.rpg.DadosRpg.regras())
+                    + " (" + pr.xp() + " XP), " + pr.chaves().size() + " descobertas e as classes (" + classes
+                    + "). A primeira glândula não volta. Para apagar: /" + VaporEscama.MODID + " recomecar " + nome + " confirmar"), false);
+            return 0;
+        }
+        io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.recomecar(p);
+        fonte.sendSuccess(() -> Component.literal(nome + " recomeçou: nível 1, sem descobertas e sem classe"), true);
+        return 1;
     }
 }

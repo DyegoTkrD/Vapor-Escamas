@@ -86,4 +86,12 @@ class ReceitasTest {
     void bussolaPedeORespiradouro() throws Exception {
         assertTrue(pede(receita("bussola_de_vapor"), "vaporescama:respiradouro"), "a bússola de vapor não pede o respiradouro");
     }
+
+    /** PLAN-0011: o diário de campo sai de livro e lingote de cobre, sem forma. */
+    @Test
+    void diarioPedeOLivro() throws Exception {
+        var ingredientes = receita("diario_de_campo").getAsJsonArray("ingredients").toString();
+        assertTrue(ingredientes.contains("\"minecraft:book\""), "o diário não pede o livro: " + ingredientes);
+        assertTrue(ingredientes.contains("c:ingots/copper"), "o diário não pede o cobre: " + ingredientes);
+    }
 }

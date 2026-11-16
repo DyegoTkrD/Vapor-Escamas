@@ -44,6 +44,7 @@ public final class Dados {
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
             basicItem(VaporEscama.ISCA_DE_CALDRAX.get());
+            basicItem(VaporEscama.DIARIO_DE_CAMPO.get());
             basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
@@ -164,6 +165,7 @@ public final class Dados {
             add("itemGroup.vaporescama", "Vapor & Escama");
             add("vaporescama.manometro.leitura", "Pressão %s (vapor na rede: %s)");
             add("key.vaporescama.esquiva", "Esquiva");
+            LangRpg.pt(this::add);
             add("key.categories.vaporescama", "Vapor & Escama");
         }
     }
@@ -195,6 +197,7 @@ public final class Dados {
         @Override
         protected void addTranslations() {
             add("key.vaporescama.esquiva", "Dodge");
+            LangRpg.en(this::add);
             add("key.categories.vaporescama", "Vapor & Escama");
             add(VaporEscama.BONECO_TESTE.get(), "Test Dummy");
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
