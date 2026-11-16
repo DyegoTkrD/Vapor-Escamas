@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lado do cliente do diário de campo (PLAN-0011): a tecla e o item abrem a {@link TelaDiario}; guarda o último
- * {@code EstadoRpg} e as classes dos jogadores vistos (para o broche); avisa página nova do Guia.
+ * {@code EstadoRpg} e as classes dos jogadores vistos (para o broche); avisa página nova do Guia e de drop.
  */
 public final class DiarioCliente {
     private DiarioCliente() {}
@@ -102,6 +102,13 @@ public final class DiarioCliente {
             if (!jaAbertas.contains(p)) {
                 SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), AVISO, Component.translatable("vaporescama.diario.titulo"),
                         Component.translatable("vaporescama.diario.guia." + p.id() + ".titulo"));
+            }
+        }
+        var antigas = chaves(antes);
+        for (String k : novo.chaves()) { // página de drop (PLAN-0018): o mesmo aviso, com o nome do item
+            if (k.startsWith("drop:") && !antigas.contains(k)) {
+                SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), AVISO, Component.translatable("vaporescama.diario.titulo"),
+                        io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.nome(k));
             }
         }
     }

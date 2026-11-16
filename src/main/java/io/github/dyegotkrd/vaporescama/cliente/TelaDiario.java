@@ -7,12 +7,16 @@ import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -22,7 +26,9 @@ import java.util.TreeMap;
 
 /**
  * O diário de campo (PLAN-0011, TASK-0036): livro aberto com as abas Guia (páginas abertas pelas descobertas: lista à
- * esquerda, texto à direita) e Classe (nível, XP, as classes com os perks por degrau e a escolha, que é definitiva).
+ * esquerda, texto à direita), Classe (nível, XP, as classes com os perks por degrau e a escolha, que é definitiva) e
+ * Drops (PLAN-0018: ícones dos drops já pegos, na ordem da tag; a página é a dica "Usado em:", gerada por {@link
+ * io.github.dyegotkrd.vaporescama.equipamento.Usos}).
  * Bestiário e Covis entram depois como abas novas. O servidor decide tudo; a tela só mostra e pede.
  */
 public class TelaDiario extends Screen {
@@ -33,7 +39,8 @@ public class TelaDiario extends Screen {
     // Tinta escura sobre o papel (tools/arte/modelos/diario.py); cinza para o travado, verde-oliva para o ativo.
     private static final int TINTA = 0xFF2C2018, APAGADO = 0xFF7A6A55, ATIVO = 0xFF3F6B2A, BARRA = 0xFFB8893A, BARRA_FUNDO = 0xFFB9A98A;
 
-    private enum Aba { GUIA, CLASSE }
+    private enum Aba { GUIA, CLASSE, DROPS }
+    private static final int ICONE = 18, POR_LINHA = 5, PASSO = 21;
 
     private static Aba aba = Aba.GUIA;
     private static String paginaAtual = "inicio";
@@ -41,6 +48,10 @@ public class TelaDiario extends Screen {
     private int x0, y0;
     private RedeRpg.EstadoRpg visto;
     private List<Guia.Pagina> abertas = List.of();
+    private static Item dropAtual;
+    private List<ItemStack> drops = List.of();
+    /** A página do drop escolhido, calculada ao montar a tela (escolher o ícone, estado novo), não a cada quadro. */
+    private List<FormattedCharSequence> paginaDrop = List.of();
 
     public TelaDiario() {
         super(Component.translatable("vaporescama.diario.titulo"));
@@ -72,6 +83,8 @@ public class TelaDiario extends Screen {
                 }).bounds(x0 + ESQ, y0 + TOPO + i * 20, PAGINA, 18).build());
                 b.active = !id.equals(paginaAtual);
             }
+        } else if (aba == Aba.DROPS) {
+            drops();
         } else if (visto != null) {
             int i = 0;
             for (String classe : visto.classes().keySet()) {
@@ -85,6 +98,37 @@ public class TelaDiario extends Screen {
                 i++;
             }
         }
+    }
+
+    private void drops() {
+        var chaves = DiarioCliente.chaves(visto);
+        drops = new ArrayList<>();
+        for (var h : BuiltInRegistries.ITEM.getTagOrEmpty(io.github.dyegotkrd.vaporescama.entidade.Mobs.TAG_DROPS)) {
+            if (io.github.dyegotkrd.vaporescama.rpg.Descobertas.chaveDrop(BuiltInRegistries.ITEM.getKey(h.value())).filter(chaves::contains).isPresent()) {
+                drops.add(new ItemStack(h.value()));
+            }
+        }
+        if (drops.stream().noneMatch(d -> d.is(dropAtual)) && !drops.isEmpty()) {
+            dropAtual = drops.get(0).getItem();
+        }
+        for (int i = 0; i < drops.size(); i++) {
+            Item item = drops.get(i).getItem();
+            var b = addRenderableWidget(Button.builder(Component.empty(), x -> {
+                dropAtual = item;
+                rolagem = 0;
+                rebuildWidgets();
+            }).bounds(x0 + ESQ + (i % POR_LINHA) * PASSO, y0 + TOPO + (i / POR_LINHA) * PASSO, ICONE, ICONE).tooltip(Tooltip.create(item.getDescription())).build());
+            b.active = item != dropAtual;
+        }
+        List<FormattedCharSequence> linhas = new ArrayList<>();
+        drops.stream().filter(d -> d.is(dropAtual)).findFirst().ifPresent(d -> {
+            var usos = io.github.dyegotkrd.vaporescama.equipamento.Usos.de(d, minecraft.level);
+            if (!usos.isEmpty()) {
+                linhas.addAll(font.split(Component.translatable("vaporescama.uso.titulo"), PAGINA));
+            }
+            usos.forEach(u -> linhas.addAll(font.split(io.github.dyegotkrd.vaporescama.equipamento.Usos.texto(u), PAGINA)));
+        });
+        paginaDrop = linhas;
     }
 
     /** A confirmação do jogo base, dizendo que é definitivo; o "sim" manda o pedido, e o servidor decide. */
@@ -116,10 +160,10 @@ public class TelaDiario extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         super.render(g, mouseX, mouseY, parcial);
-        if (aba == Aba.GUIA) {
-            guia(g);
-        } else {
-            classe(g);
+        switch (aba) {
+            case GUIA -> guia(g);
+            case CLASSE -> classe(g);
+            case DROPS -> drops(g);
         }
     }
 
@@ -127,9 +171,24 @@ public class TelaDiario extends Screen {
         if (abertas.isEmpty()) {
             return;
         }
-        g.drawString(font, Component.translatable("vaporescama.diario.guia." + paginaAtual + ".titulo").withStyle(ChatFormatting.BOLD),
-                x0 + DIR, y0 + TOPO, TINTA, false);
-        var linhas = font.split(Component.translatable("vaporescama.diario.guia." + paginaAtual + ".texto"), PAGINA);
+        pagina(g, Component.translatable("vaporescama.diario.guia." + paginaAtual + ".titulo"),
+                font.split(Component.translatable("vaporescama.diario.guia." + paginaAtual + ".texto"), PAGINA));
+    }
+
+    private void drops(GuiGraphics g) {
+        if (drops.isEmpty()) {
+            texto(g, Component.translatable("vaporescama.diario.drops.vazio"), x0 + ESQ, y0 + TOPO, APAGADO, 1);
+            return;
+        }
+        for (int i = 0; i < drops.size(); i++) { // o ícone por cima do botão
+            g.renderItem(drops.get(i), x0 + ESQ + (i % POR_LINHA) * PASSO + 1, y0 + TOPO + (i / POR_LINHA) * PASSO + 1);
+        }
+        pagina(g, dropAtual.getDescription(), paginaDrop);
+    }
+
+    /** A página da direita: título em negrito e as linhas já quebradas, com a rolagem do mouse. */
+    private void pagina(GuiGraphics g, Component titulo, List<FormattedCharSequence> linhas) {
+        g.drawString(font, titulo.copy().withStyle(ChatFormatting.BOLD), x0 + DIR, y0 + TOPO, TINTA, false);
         int cabe = (A - TOPO - 30) / LINHA;
         rolagem = Math.max(0, Math.min(rolagem, linhas.size() - cabe));
         for (int i = 0; i < cabe && i + rolagem < linhas.size(); i++) {

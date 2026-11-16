@@ -12,6 +12,8 @@ final class LangRpg {
         add.accept("vaporescama.diario.titulo", "Diário de campo");
         add.accept("vaporescama.diario.aba.guia", "Guia");
         add.accept("vaporescama.diario.aba.classe", "Classe");
+        add.accept("vaporescama.diario.aba.drops", "Drops");
+        add.accept("vaporescama.diario.drops.vazio", "Nenhum drop ainda. Cada drop de monstro que você pegar ganha uma página aqui, com onde ele é usado.");
         add.accept("vaporescama.diario.boas_vindas", "Você tem um diário de campo: abra com %s. Ele mostra o que fazer a seguir e é onde você escolhe a sua classe.");
         add.accept("vaporescama.diario.nova_pagina", "Diário de campo: %s");
         add.accept("vaporescama.diario.nivel", "Nível %s");
@@ -78,6 +80,8 @@ final class LangRpg {
         add.accept("vaporescama.diario.titulo", "Field Journal");
         add.accept("vaporescama.diario.aba.guia", "Guide");
         add.accept("vaporescama.diario.aba.classe", "Class");
+        add.accept("vaporescama.diario.aba.drops", "Drops");
+        add.accept("vaporescama.diario.drops.vazio", "No drops yet. Each monster drop you pick up gets a page here, showing where it is used.");
         add.accept("vaporescama.diario.boas_vindas", "You have a field journal: open it with %s. It shows what to do next and is where you choose your class.");
         add.accept("vaporescama.diario.nova_pagina", "Field journal: %s");
         add.accept("vaporescama.diario.nivel", "Level %s");
