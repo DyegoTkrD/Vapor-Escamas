@@ -35,7 +35,7 @@ class LangRpgTest {
         }
     }
 
-    /** PLAN-0015: cada efeito que um reforço do {@code reforco.json} soma tem texto nas duas línguas, e as linhas de uso também. */
+    /** PLAN-0015: o nome e cada efeito que um reforço do {@code reforco.json} soma tem texto nas duas línguas, e as linhas de uso também. */
     @Test
     void efeitosDosReforcosComTexto() throws IOException {
         var reforcos = JsonParser.parseString(Files.readString(AlcanceNivelTest.recurso("/data/vaporescama/data_maps/item/reforco.json")))
@@ -43,6 +43,7 @@ class LangRpgTest {
         var chaves = new java.util.TreeSet<String>(java.util.List.of("vaporescama.uso.titulo", "vaporescama.uso.reforco", "vaporescama.uso.parte",
                 "vaporescama.uso.receita", "vaporescama.uso.receita.parte", "vaporescama.uso.combustivel", "vaporescama.uso.quantidade", "vaporescama.uso.chance"));
         for (var r : reforcos.entrySet()) {
+            chaves.add(r.getValue().getAsJsonObject().get("nome").getAsString()); // PLAN-0018: o nome do reforço também
             for (String lado : new String[] {"arma", "armadura"}) {
                 var l = r.getValue().getAsJsonObject().getAsJsonObject(lado);
                 if (l == null) {

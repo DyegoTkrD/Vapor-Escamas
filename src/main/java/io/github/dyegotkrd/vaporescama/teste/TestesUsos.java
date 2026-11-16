@@ -103,12 +103,15 @@ public final class TestesUsos {
         a.succeed();
     }
 
-    /** Decisão d: a mandíbula só vai ao triturador. */
+    /** PLAN-0018 (reverte a decisão d do PLAN-0015): a mandíbula é reforço de arma "Dentada" e ainda vai ao triturador. */
     @GameTest(template = "piso_3x3")
     public static void usosDaMandibula(GameTestHelper a) {
         var usos = usos(a, Mobs.MANDIBULA_MECANICA.get());
-        a.assertTrue(usos.size() == 1 && naEstacao(usos, Maquinas.TRITURADOR.get()).size() == 1
-                && ItemStack.matches(((Uso.Receita) usos.get(0)).resultado(), resultado(a, "triturador/mandibula_mecanica")), "usos da mandíbula: " + usos);
+        Reforco dado = Reforco.de(new ItemStack(Mobs.MANDIBULA_MECANICA.get())).orElseThrow();
+        a.assertTrue(usos.size() == 2 && usos.get(0) instanceof Uso.Reforco r && r.lado().equals("arma") && r.nome().equals(dado.nome())
+                && r.numeros().equals(dado.arma().orElseThrow()), "reforço da mandíbula: " + usos);
+        a.assertTrue(naEstacao(usos, Maquinas.TRITURADOR.get()).size() == 1
+                && ItemStack.matches(((Uso.Receita) usos.get(1)).resultado(), resultado(a, "triturador/mandibula_mecanica")), "usos da mandíbula: " + usos);
         a.succeed();
     }
 

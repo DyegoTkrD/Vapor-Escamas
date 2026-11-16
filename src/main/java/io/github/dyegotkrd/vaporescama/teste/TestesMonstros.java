@@ -478,6 +478,23 @@ public final class TestesMonstros {
         soltaNaMorte(a, Mobs.CAO_MECANICO.get(), Mobs.MOLA.get());
     }
 
+    /** PLAN-0018: a mandíbula virou reforço, então só cai com jogador matando (chance 0 a 1: 10 cães, 0,5¹⁰ de falso verde). */
+    @GameTest(template = "piso_9x9")
+    public static void caoSoltaMandibulaSoComJogador(GameTestHelper a) {
+        Item mandibula = Mobs.MANDIBULA_MECANICA.get();
+        Vec3 onde = a.absoluteVec(new Vec3(4.5, 1, 4.5));
+        for (int i = 0; i < 10; i++) {
+            mob(a, Mobs.CAO_MECANICO.get()).hurt(a.getLevel().damageSources().generic(), 1000);
+        }
+        a.assertValueEqual(noChao(a, onde, mandibula), 0, "cães mortos sem jogador soltaram mandíbula");
+        ServerPlayer p = jogador(a, 4.5, 1, 7);
+        for (int i = 0; i < 10; i++) {
+            mob(a, Mobs.CAO_MECANICO.get()).hurt(deJogador(a, p), 1000);
+        }
+        a.assertTrue(noChao(a, onde, mandibula) >= 1, "10 cães mortos por jogador e nenhuma mandíbula");
+        a.succeed();
+    }
+
     @GameTest(template = "piso_3x3")
     public static void dropsDoCaoNoTriturador(GameTestHelper a) {
         trituradorMoi(a, Mobs.MOLA.get(), net.minecraft.world.item.Items.IRON_NUGGET);

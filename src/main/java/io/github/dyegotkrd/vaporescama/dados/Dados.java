@@ -139,6 +139,7 @@ public final class Dados {
             add("vaporescama.reforco.rebitada", "Rebitada");
             add("vaporescama.reforco.couracada", "Couraçada");
             add("vaporescama.reforco.foleada", "Foleada");
+            add("vaporescama.reforco.dentada", "Dentada");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Chassi engrenado");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Empunhadura de mola");
             add("vaporescama.jei.montagem", "Montagem");
@@ -285,6 +286,7 @@ public final class Dados {
             add("vaporescama.reforco.rebitada", "Riveted");
             add("vaporescama.reforco.couracada", "Plated");
             add("vaporescama.reforco.foleada", "Bellowed");
+            add("vaporescama.reforco.dentada", "Toothed");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Geared Chassis");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Spring Grip");
             add("vaporescama.jei.montagem", "Assembly");

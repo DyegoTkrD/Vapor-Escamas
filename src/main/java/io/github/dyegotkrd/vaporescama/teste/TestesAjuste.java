@@ -77,6 +77,25 @@ public final class TestesAjuste {
         });
     }
 
+    /** PLAN-0018: lâmina + mandíbula com vapor: sai a lâmina dentada, com o {@code dano} do lado {@code arma} do data map somado. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void mandibulaDentaALamina(GameTestHelper a) {
+        ItemStack lamina = TestesMontagem.laminaMontada();
+        Item mandibula = io.github.dyegotkrd.vaporescama.entidade.Mobs.MANDIBULA_MECANICA.get();
+        BancadaAjusteBE be = bancada(a, lamina.copy(), new ItemStack(mandibula));
+        vaporNaFaixa(a);
+        double soma = io.github.dyegotkrd.vaporescama.equipamento.Reforco.de(new ItemStack(mandibula)).orElseThrow().arma().orElseThrow().dano();
+        a.assertTrue(soma > 0, "a mandíbula sem dano no lado arma do reforco.json");
+        a.succeedWhen(() -> {
+            ItemStack saida = be.itens().getStackInSlot(BancadaAjusteBE.SAIDA);
+            a.assertTrue(saida.is(lamina.getItem()), "saída: " + saida);
+            a.assertValueEqual(saida.get(Componentes.REFORCOS.get()), List.of((Holder<Item>) mandibula.builtInRegistryHolder()), "reforços da lâmina");
+            double antes = Equipamento.de(lamina).orElseThrow().dano().orElseThrow();
+            double depois = Equipamento.de(saida).orElseThrow().dano().orElseThrow();
+            a.assertTrue(Math.abs(depois - (antes + soma)) < 1e-9, "dano " + antes + " → " + depois + ", esperado +" + soma);
+        });
+    }
+
     private static void naoComeca(GameTestHelper a, BancadaAjusteBE be, String caso) {
         int material = be.itens().getStackInSlot(BancadaAjusteBE.MATERIAL).getCount();
         a.runAfterDelay(30, () -> {
