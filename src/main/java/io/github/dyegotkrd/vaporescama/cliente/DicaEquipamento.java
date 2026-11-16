@@ -5,6 +5,7 @@ import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
 import io.github.dyegotkrd.vaporescama.equipamento.Reforco;
+import io.github.dyegotkrd.vaporescama.equipamento.Usos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.List;
 
-/** Dica do equipamento (PLAN-0009): partes da arma montada, corte, encaixes usados e reforços. Tudo lido dos data maps sincronizados. */
+/** Dica do equipamento (PLAN-0009): partes da arma montada, corte, encaixes usados e reforços; nos drops de monstro, onde são usados (PLAN-0015). Tudo lido dos data maps e receitas sincronizados. */
 public final class DicaEquipamento {
     private DicaEquipamento() {}
 
@@ -44,6 +45,14 @@ public final class DicaEquipamento {
                 }
             });
         });
+        var nivel = net.minecraft.client.Minecraft.getInstance().level;
+        if (nivel != null && pilha.is(io.github.dyegotkrd.vaporescama.entidade.Mobs.TAG_DROPS)) {
+            List<Usos.Uso> usos = Usos.de(pilha, nivel);
+            if (!usos.isEmpty()) {
+                dica.add(Component.translatable("vaporescama.uso.titulo").withStyle(ChatFormatting.GRAY));
+                usos.forEach(u -> dica.add(Usos.texto(u).copy().withStyle(ChatFormatting.DARK_GRAY)));
+            }
+        }
     }
 
 }
