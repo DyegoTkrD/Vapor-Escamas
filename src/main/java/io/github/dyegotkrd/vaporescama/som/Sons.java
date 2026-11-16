@@ -117,7 +117,7 @@ public final class Sons {
     public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");
     /**
      * Música da luta com o Caldrax (PLAN-0019): tocada só no cliente por {@code cliente.MusicaLuta}, sem posição, em laço.
-     * Duas variantes no {@code sounds.json} (estilos A e B); o jogo sorteia uma a cada luta.
+     * Uma faixa no {@code sounds.json}: o estilo A, semente 202 (escolha do Dyego, 2026-11-16). O {@code caldrax_b.ogg} fica para os discos.
      */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_CALDRAX = som("musica.caldrax", "Música da luta com o Caldrax", "Caldrax battle music");
 

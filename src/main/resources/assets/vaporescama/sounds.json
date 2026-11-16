@@ -181,6 +181,6 @@
   },
   "musica.caldrax": {
     "subtitle": "subtitles.vaporescama.musica.caldrax",
-    "sounds": [{"name": "vaporescama:musica/caldrax_a", "stream": true}, {"name": "vaporescama:musica/caldrax_b", "stream": true}]
+    "sounds": [{"name": "vaporescama:musica/caldrax_a", "stream": true}]
   }
 }
