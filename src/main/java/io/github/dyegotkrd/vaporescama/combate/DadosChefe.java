@@ -29,7 +29,9 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
             "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
             "janela_alvo", "pausa_entre_ataques", "escamas_quebra_cauda", "pontas_quebra_cauda",
             "raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura", "glandula_primeira_morte", "isca_primeira_morte",
-            "bussola_raio", "bussola_intervalo");
+            "bussola_raio", "bussola_intervalo", "bussola_recarga");
+    /** Teto de {@code bussola_raio}: custo da busca no servidor, não balanceamento (PLAN-0014, rodada 1). */
+    static final double BUSSOLA_RAIO_MAX = 3200;
     /** Dos {@link #NUMEROS}, os que são fração (entre 0 e 1). */
     static final List<String> FRACOES = List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura", "fora_cura");
     /** Chefões que o código registra: sem o arquivo, é erro no log e o chefão não age. */
@@ -144,6 +146,9 @@ public final class DadosChefe extends SimpleJsonResourceReloadListener {
         Map<String, Double> numeros = new HashMap<>();
         for (String campo : NUMEROS) {
             numeros.put(campo, FRACOES.contains(campo) ? json.fracao(campo) : json.numero(campo));
+        }
+        if (numeros.get("bussola_raio") > BUSSOLA_RAIO_MAX) {
+            throw json.erro("bussola_raio", "no máximo " + (int) BUSSOLA_RAIO_MAX + " blocos (cada busca da bússola confere as células do covil no raio)");
         }
         return new Chefe(json.numero("vida"), Map.copyOf(ataques), List.copyOf(escolha), Map.copyOf(partes), Map.copyOf(numeros));
     }

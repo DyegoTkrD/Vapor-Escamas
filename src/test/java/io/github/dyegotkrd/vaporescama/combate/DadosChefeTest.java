@@ -52,6 +52,10 @@ class DadosChefeTest {
         b.remove("bussola_raio");
         var eb = assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(b));
         assertTrue(eb.getMessage().contains("bussola_raio"), eb.getMessage());
+        JsonObject r = json("/data/vaporescama/chefe/caldrax.json");
+        r.remove("bussola_recarga");
+        var er = assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(r));
+        assertTrue(er.getMessage().contains("bussola_recarga"), er.getMessage());
     }
 
     @Test
@@ -104,6 +108,12 @@ class DadosChefeTest {
         JsonObject g = json("/data/vaporescama/chefe/caldrax.json");
         g.getAsJsonObject("ataques").getAsJsonObject("cauda").add("janela", JsonParser.parseString("[1, 9]"));
         recusa(g, "ataques.cauda.janela");
+        JsonObject h = json("/data/vaporescama/chefe/caldrax.json");
+        h.addProperty("bussola_raio", DadosChefe.BUSSOLA_RAIO_MAX + 1); // a busca gera células demais (PLAN-0014, rodada 1)
+        recusa(h, "bussola_raio");
+        JsonObject k = json("/data/vaporescama/chefe/caldrax.json");
+        k.addProperty("bussola_raio", DadosChefe.BUSSOLA_RAIO_MAX);
+        assertEquals(DadosChefe.BUSSOLA_RAIO_MAX, DadosChefe.ler(k).numero("bussola_raio"));
     }
 
     @Test

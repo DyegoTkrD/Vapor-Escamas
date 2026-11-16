@@ -5,7 +5,6 @@ import io.github.dyegotkrd.vaporescama.combate.DadosChefe;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,7 +21,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -32,14 +30,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Bússola de vapor (PLAN-0014; como a de meteorito do Applied Energistics): aponta para o covil ainda não visitado
  * mais perto, entre os covis possíveis do {@code random_spread} (conta pura, como o /locate) confirmados pelo
- * StructureManager. Busca no servidor a cada {@code bussola_intervalo} ticks com o item no inventário, e no uso; o alvo
- * vai no componente {@code lodestone_tracker} e o cliente desenha o ponteiro como a bússola do jogo.
+ * StructureManager sem gerar chunk. A busca fica guardada por jogador ({@link BuscaCovil#refazer}); o item a lê a cada
+ * {@code bussola_intervalo} ticks no inventário, e o uso refaz na hora, com recarga. O alvo vai no componente
+ * {@code lodestone_tracker} e o cliente desenha o ponteiro como a bússola do jogo.
  */
 public class BussolaItem extends Item {
     public static final ResourceKey<Structure> COVIL = ResourceKey.create(Registries.STRUCTURE,
@@ -67,30 +68,41 @@ public class BussolaItem extends Item {
         }
     }
 
+    /** A última busca de cada jogador (só no servidor, não salva; some com o jogador). */
+    private record Busca(ResourceKey<Level> dimensao, BlockPos de, Optional<BlockPos> alvo, long feitaEm) {}
+
+    private static final Map<Player, Busca> BUSCAS = new WeakHashMap<>();
+    /** Buscas feitas desde que o servidor abriu (testes). */
+    public static long buscasFeitas;
+
     @Override
     public void inventoryTick(ItemStack item, Level nivel, Entity dono, int compartimento, boolean naMao) {
         if (nivel instanceof ServerLevel servidor && dono instanceof Player jogador) {
             DadosChefe.de(Caldrax.ID).ifPresent(d -> {
                 long intervalo = Math.max(1, (long) d.numero("bussola_intervalo"));
                 if ((servidor.getGameTime() + jogador.getId()) % intervalo == 0) {
-                    atualizar(servidor, item, jogador, d.numero("bussola_raio"));
+                    atualizar(servidor, item, jogador, d.numero("bussola_raio"), false);
                 }
             });
         }
     }
 
+    /** No uso, refaz a busca na hora; a recarga ({@code bussola_recarga}) impede usar como busca por tick. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level nivel, Player jogador, InteractionHand mao) {
         ItemStack item = jogador.getItemInHand(mao);
         if (nivel instanceof ServerLevel servidor) {
-            DadosChefe.de(Caldrax.ID).ifPresent(d -> atualizar(servidor, item, jogador, d.numero("bussola_raio")));
+            DadosChefe.de(Caldrax.ID).ifPresent(d -> {
+                atualizar(servidor, item, jogador, d.numero("bussola_raio"), true);
+                jogador.getCooldowns().addCooldown(this, (int) d.numero("bussola_recarga"));
+            });
         }
         return InteractionResultHolder.sidedSuccess(item, nivel.isClientSide());
     }
 
     /** Põe no item o covil não visitado mais perto, a até {@code raio} blocos; sem nenhum, tira o alvo (gira à toa). */
-    public static void atualizar(ServerLevel nivel, ItemStack item, Player jogador, double raio) {
-        Optional<BlockPos> alvo = buscar(nivel, jogador.blockPosition(), raio, new HashSet<>(jogador.getData(VISITADOS)));
+    public static void atualizar(ServerLevel nivel, ItemStack item, Player jogador, double raio, boolean refazer) {
+        Optional<BlockPos> alvo = alvo(nivel, jogador, raio, refazer);
         LodestoneTracker atual = item.get(DataComponents.LODESTONE_TRACKER);
         if (alvo.isPresent()) {
             var novo = new LodestoneTracker(Optional.of(GlobalPos.of(nivel.dimension(), alvo.get())), false);
@@ -100,6 +112,29 @@ public class BussolaItem extends Item {
         } else if (atual != null) {
             item.remove(DataComponents.LODESTONE_TRACKER);
         }
+    }
+
+    /**
+     * O alvo do jogador: a busca guardada enquanto vale ({@link BuscaCovil#refazer}); {@code refazer} (o uso) busca de
+     * novo. No máximo uma busca por jogador por tick, com quantas bússolas ele tiver (PLAN-0014, rodada 1).
+     */
+    static Optional<BlockPos> alvo(ServerLevel nivel, Player jogador, double raio, boolean refazer) {
+        long agora = nivel.getGameTime();
+        Busca b = BUSCAS.get(jogador);
+        boolean mesmaDimensao = b != null && b.dimensao() == nivel.dimension();
+        if (mesmaDimensao && b.feitaEm() == agora) {
+            return b.alvo();
+        }
+        if (!refazer && b != null && !BuscaCovil.refazer(agora, b.feitaEm(),
+                Math.sqrt(b.de().distToLowCornerSqr(jogador.getX(), b.de().getY(), jogador.getZ())), mesmaDimensao,
+                b.alvo().isPresent(), b.alvo().map(p -> visitou(jogador, p)).orElse(false))) {
+            return b.alvo();
+        }
+        buscasFeitas++;
+        Busca nova = new Busca(nivel.dimension(), jogador.blockPosition(),
+                buscar(nivel, jogador.blockPosition(), raio, new HashSet<>(jogador.getData(VISITADOS))), agora);
+        BUSCAS.put(jogador, nova);
+        return nova.alvo();
     }
 
     /** Centro (meio do chunk de início) do covil não visitado mais perto; fora do Overworld ou sem covil possível, nenhum. */
@@ -122,15 +157,14 @@ public class BussolaItem extends Item {
             for (int gx = -celulas; gx <= celulas; gx++) {
                 for (int gz = -celulas; gz <= celulas; gz++) {
                     ChunkPos c = espalhada.getPotentialStructureChunk(estado.getLevelSeed(), cx + gx * espaco, cz + gz * espaco);
-                    if (espalhada.isStructureChunk(estado, c.x, c.z)) {
-                        candidatas.add(new BuscaCovil.Candidata(c.x, c.z));
-                    }
+                    candidatas.add(new BuscaCovil.Candidata(c.x, c.z));
                 }
             }
-            // Da mais perto à mais longe: o StructureManager só confere até achar uma (bioma e cobertura, como o /locate).
+            // Distância e visitado primeiro (conta pura); depois, da mais perto à mais longe, a frequência e a zona de
+            // exclusão (isStructureChunk) e o StructureManager, só até achar uma.
             for (var c : BuscaCovil.ordenadas(de.getX(), de.getZ(), candidatas, visitados, raio)) {
                 ChunkPos chunk = new ChunkPos(c.chunkX(), c.chunkZ());
-                if (gera(nivel, holder.get().value(), espalhada, chunk)) {
+                if (espalhada.isStructureChunk(estado, c.chunkX(), c.chunkZ()) && gera(nivel, holder.get().value(), espalhada, chunk)) {
                     return Optional.of(chunk.getMiddleBlockPosition(0));
                 }
             }
@@ -138,16 +172,14 @@ public class BussolaItem extends Item {
         return Optional.empty();
     }
 
-    /** O mesmo teste do ChunkGenerator.getStructureGeneratingAt (sem pular os já conhecidos). */
+    /**
+     * O covil nasce nesse chunk, sem gerar chunk nenhum (PLAN-0014, rodada 1: a busca gerava chunk na thread principal).
+     * O StructureManager responde com o chunk já gerado (na memória ou no disco) ou com a conta do ponto de geração
+     * (bioma e cobertura, sem gerar); {@code CHUNK_LOAD_NEEDED} quer dizer que a conta diz que nasce, mas o chunk ainda
+     * não existe. Conta como covil: a busca seguinte, com o chunk já gerado pela chegada do jogador, confirma ou descarta.
+     */
     private static boolean gera(ServerLevel nivel, Structure estrutura, RandomSpreadStructurePlacement colocacao, ChunkPos chunk) {
-        var gerenciador = nivel.structureManager();
-        StructureCheckResult r = gerenciador.checkStructurePresence(chunk, estrutura, colocacao, false);
-        if (r != StructureCheckResult.CHUNK_LOAD_NEEDED) {
-            return r == StructureCheckResult.START_PRESENT;
-        }
-        var acesso = nivel.getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS);
-        var inicio = gerenciador.getStartForStructure(SectionPos.bottomOf(acesso), estrutura, acesso);
-        return inicio != null && inicio.isValid();
+        return nivel.structureManager().checkStructurePresence(chunk, estrutura, colocacao, false) != StructureCheckResult.START_NOT_PRESENT;
     }
 
     @Override

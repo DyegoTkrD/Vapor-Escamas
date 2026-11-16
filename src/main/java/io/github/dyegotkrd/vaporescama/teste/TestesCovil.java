@@ -473,9 +473,46 @@ public final class TestesCovil {
         var item = new net.minecraft.world.item.ItemStack(VaporEscama.BUSSOLA_DE_VAPOR.get());
         item.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(
                 java.util.Optional.of(net.minecraft.core.GlobalPos.of(a.getLevel().dimension(), centro(a))), false));
-        io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), item, p, dados().numero("bussola_raio"));
+        io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), item, p, dados().numero("bussola_raio"), true);
         a.assertTrue(item.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER) == null, "a bússola ficou com alvo sem covil possível");
         a.succeed();
+    }
+
+    /**
+     * PLAN-0014, rodada 1: duas bússolas no mesmo tick fazem uma busca só; no tick seguinte, sem andar, vale a guardada;
+     * andar mais de 64 blocos refaz; o uso refaz na hora e põe a recarga.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void bussolaBuscaUmaVezPorTickEGuarda(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 1.5, 1.5);
+        double raio = dados().numero("bussola_raio");
+        var b1 = new ItemStack(VaporEscama.BUSSOLA_DE_VAPOR.get());
+        var b2 = new ItemStack(VaporEscama.BUSSOLA_DE_VAPOR.get());
+        long[] antes = {io.github.dyegotkrd.vaporescama.covil.BussolaItem.buscasFeitas};
+        java.util.function.LongSupplier feitas = () -> io.github.dyegotkrd.vaporescama.covil.BussolaItem.buscasFeitas - antes[0];
+        a.startSequence()
+                .thenExecute(() -> {
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), b1, p, raio, false);
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), b2, p, raio, false);
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), b1, p, raio, true);
+                    a.assertValueEqual(feitas.getAsLong(), 1L, "buscas no mesmo tick");
+                })
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), b1, p, raio, false);
+                    a.assertValueEqual(feitas.getAsLong(), 1L, "buscas no tick seguinte, parado");
+                    p.moveTo(p.getX() + 65, p.getY(), p.getZ());
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), b1, p, raio, false);
+                    a.assertValueEqual(feitas.getAsLong(), 2L, "buscas depois de andar 65 blocos");
+                })
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    p.setItemInHand(InteractionHand.MAIN_HAND, b1);
+                    b1.use(a.getLevel(), p, InteractionHand.MAIN_HAND);
+                    a.assertValueEqual(feitas.getAsLong(), 3L, "buscas depois do uso");
+                    a.assertTrue(p.getCooldowns().isOnCooldown(VaporEscama.BUSSOLA_DE_VAPOR.get()), "o uso não pôs a recarga");
+                })
+                .thenSucceed();
     }
 
     /** PLAN-0014 (opção b): a isca sai do triturador com 2 óleos; com um só, ele espera. */

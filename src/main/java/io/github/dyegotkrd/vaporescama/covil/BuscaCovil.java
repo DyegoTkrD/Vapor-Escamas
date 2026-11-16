@@ -25,6 +25,22 @@ public final class BuscaCovil {
         }
     }
 
+    /** Andou mais que isto desde a última busca: refaz (custo de servidor, não balanceamento). */
+    public static final double ANDOU_REFAZ = 64;
+    /** Busca sem covil vale por isto (60 s): o mundo em volta pode ter gerado chunk novo. */
+    public static final long VAZIA_VALE = 1200;
+
+    /**
+     * Se a busca guardada do jogador deixa de valer (PLAN-0014, rodada 1): outra dimensão, andou mais de
+     * {@link #ANDOU_REFAZ} blocos, o alvo foi visitado, ou não achou nada há {@link #VAZIA_VALE} ticks.
+     */
+    public static boolean refazer(long agora, long feitaEm, double andou, boolean mesmaDimensao, boolean temAlvo, boolean alvoVisitado) {
+        if (!mesmaDimensao || andou > ANDOU_REFAZ) {
+            return true;
+        }
+        return temAlvo ? alvoVisitado : agora - feitaEm >= VAZIA_VALE;
+    }
+
     /** Candidatas não visitadas a até {@code raio} blocos de (x, z), da mais perto à mais longe (empate: a ordem dada). */
     public static List<Candidata> ordenadas(double x, double z, List<Candidata> candidatas, Set<Long> visitados, double raio) {
         return candidatas.stream()

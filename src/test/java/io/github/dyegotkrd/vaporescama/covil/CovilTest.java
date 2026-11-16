@@ -113,6 +113,19 @@ class CovilTest {
 
     /** Bússola de vapor (PLAN-0014): a mais perto não visitada, dentro do raio; empate fica com a primeira dada. */
     @Test
+    void buscaGuardadaRefazSoQuandoPrecisa() {
+        long t = 10_000;
+        assertFalse(BuscaCovil.refazer(t + 1, t, 10, true, true, false), "alvo não visitado, perto: vale");
+        assertTrue(BuscaCovil.refazer(t + 1, t, 10, true, true, true), "alvo visitado");
+        assertTrue(BuscaCovil.refazer(t + 1, t, BuscaCovil.ANDOU_REFAZ + 1, true, true, false), "andou");
+        assertFalse(BuscaCovil.refazer(t + 1, t, BuscaCovil.ANDOU_REFAZ, true, true, false), "andou só o limite");
+        assertTrue(BuscaCovil.refazer(t + 1, t, 0, false, true, false), "outra dimensão");
+        assertFalse(BuscaCovil.refazer(t + BuscaCovil.VAZIA_VALE - 1, t, 0, true, false, false), "vazia, ainda no prazo");
+        assertTrue(BuscaCovil.refazer(t + BuscaCovil.VAZIA_VALE, t, 0, true, false, false), "vazia, prazo vencido");
+        assertFalse(BuscaCovil.refazer(t + BuscaCovil.VAZIA_VALE * 10, t, 0, true, true, false), "com alvo, o prazo não vence");
+    }
+
+    @Test
     void buscaPulaVisitadoRespeitaRaioEEmpate() {
         var perto = new BuscaCovil.Candidata(1, 0);      // centro a (24, 8)
         var meio = new BuscaCovil.Candidata(-3, 0);      // (−40, 8)
