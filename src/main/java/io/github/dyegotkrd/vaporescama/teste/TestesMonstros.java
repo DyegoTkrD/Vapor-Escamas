@@ -804,20 +804,24 @@ public final class TestesMonstros {
         });
     }
 
-    /** Carapaça soma resistência; membrana de fole acelera o fôlego; glândula de óleo engraxa a lâmina. */
+    /**
+     * Carapaça soma 2 de resistência (revisão, rodada 1: perdia para a placa rebitada); membrana de fole acelera o fôlego;
+     * glândula de óleo é um óleo mais fraco que o do Caldrax: só na armadura, gasto de fôlego menor, mas menos.
+     */
     @GameTest(template = "piso_3x3")
     public static void reforcosDosMobs(GameTestHelper a) {
         var peitoral = new net.minecraft.world.item.ItemStack(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PEITORAL_DE_ADAMANTINO.get());
         var base = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(peitoral).orElseThrow();
         var couracado = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(peitoral, Mobs.CARAPACA_DE_BESOURO.get())).orElseThrow();
-        a.assertTrue(couracado.resistencia().orElseThrow() > base.resistencia().orElseThrow(), "a carapaça não somou resistência");
+        a.assertValueEqual(couracado.resistencia().orElseThrow() - base.resistencia().orElseThrow(), 2.0, "resistência da carapaça numa peça");
         var foleado = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(peitoral, Mobs.MEMBRANA_DE_FOLE.get())).orElseThrow();
         a.assertTrue(foleado.habilidades().valor("folego", "fator_regen") > 1, "a membrana não acelerou o fôlego");
-        var lamina = TestesMontagem.laminaMontada();
-        double v = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(lamina).orElseThrow().velocidadeAtaque().orElseThrow();
-        double vg = io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(TestesAjuste.comReforcos(lamina, Mobs.GLANDULA_DE_OLEO.get()))
-                .orElseThrow().velocidadeAtaque().orElseThrow();
-        a.assertTrue(vg > v, "a glândula de óleo não engraxou a lâmina");
+        var glandula = io.github.dyegotkrd.vaporescama.equipamento.Reforco.de(new net.minecraft.world.item.ItemStack(Mobs.GLANDULA_DE_OLEO.get())).orElseThrow();
+        var oleo = io.github.dyegotkrd.vaporescama.equipamento.Reforco.de(new net.minecraft.world.item.ItemStack(VaporEscama.OLEO_DE_CALDRAX.get())).orElseThrow();
+        a.assertTrue(glandula.arma().isEmpty(), "a glândula de óleo engraxa arma");
+        double fg = glandula.armadura().orElseThrow().habilidades().valor("folego", "fator_custo");
+        double fo = oleo.armadura().orElseThrow().habilidades().valor("folego", "fator_custo");
+        a.assertTrue(fg < 1 && fg > fo, "fator de custo da glândula " + fg + " (o óleo do Caldrax: " + fo + "): devia ficar entre ele e 1");
         a.succeed();
     }
 
