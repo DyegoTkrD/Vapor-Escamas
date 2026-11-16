@@ -55,7 +55,7 @@ final class LangRpg {
         add.accept("vaporescama.tela.faixa.ok", "Boa");
         add.accept("vaporescama.tela.faixa.alta", "Alta");
         guia(add, "inicio", "O diário",
-                "Este diário guarda o que você descobre. Cada coisa feita pela primeira vez (uma máquina posta, uma parte quebrada, um covil achado) dá XP, e o XP sobe o seu nível, até o 10.\n\nNa aba Classe você escolhe a classe principal, de uma vez por todas; depois, uma secundária.\n\nPara começar: procure respiradouros de vapor na superfície. Embaixo deles mora o Caldrax. Na primeira vez que você o derrota, ele deixa glândulas de pressão, e sem glândula não há caldeira.");
+                "Este diário guarda o que você descobre. Cada coisa feita pela primeira vez (uma máquina posta, uma parte quebrada, um covil achado) dá XP, e o XP sobe o seu nível, até o 10.\n\nNa aba Classe você escolhe a classe principal, de uma vez por todas; depois, uma secundária.\n\nPara começar: procure respiradouros de vapor na superfície. Embaixo deles mora o Caldrax. Na primeira vez que você o derrota, ele deixa glândulas de pressão, e sem glândula não há caldeira.\n\nNão sabe para que serve um drop? Passe o mouse sobre ele: a dica diz onde ele é usado.");
         guia(add, "caldeira", "A caldeira",
                 "A caldeira queima combustível e enche a rede de vapor. A pressão sobe enquanto ela tem calor; passando do estouro, ela explode.\n\nPonha uma válvula na rede antes de acender: a válvula solta o excesso. O manômetro mostra a pressão.");
         guia(add, "rede_vapor", "A rede de vapor",
@@ -119,7 +119,7 @@ final class LangRpg {
         add.accept("vaporescama.tela.faixa.ok", "Good");
         add.accept("vaporescama.tela.faixa.alta", "High");
         guia(add, "inicio", "The journal",
-                "This journal keeps what you discover. Everything you do for the first time (a machine placed, a part broken, a lair found) gives XP, and XP raises your level, up to 10.\n\nIn the Class tab you choose your main class, once and for all; later, a secondary one.\n\nTo begin: look for steam vents on the surface. The Caldrax lives under them. The first time you defeat it, it leaves pressure glands, and without a gland there is no boiler.");
+                "This journal keeps what you discover. Everything you do for the first time (a machine placed, a part broken, a lair found) gives XP, and XP raises your level, up to 10.\n\nIn the Class tab you choose your main class, once and for all; later, a secondary one.\n\nTo begin: look for steam vents on the surface. The Caldrax lives under them. The first time you defeat it, it leaves pressure glands, and without a gland there is no boiler.\n\nNot sure what a drop is for? Hover over it: the tooltip says where it is used.");
         guia(add, "caldeira", "The boiler",
                 "The boiler burns fuel and fills the network with steam. Pressure rises while it is hot; past the burst point, it explodes.\n\nPut a valve on the network before lighting it: the valve releases the excess. The gauge shows the pressure.");
         guia(add, "rede_vapor", "The steam network",
