@@ -10,6 +10,11 @@ public record FaixaTrabalho(double minima, double maxima, double estouro) {
         }
     }
 
+    /** A faixa com {@code extra} somado na máxima e no estouro (o perk {@code pressao_extra} do Engenheiro, PLAN-0011). */
+    public FaixaTrabalho comExtra(double extra) {
+        return extra == 0 ? this : new FaixaTrabalho(minima, maxima + extra, estouro + extra);
+    }
+
     public Estado estado(double pressao) {
         if (pressao >= estouro) {
             return Estado.ESTOURO;

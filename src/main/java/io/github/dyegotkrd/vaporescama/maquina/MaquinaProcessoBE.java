@@ -113,6 +113,11 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     }
 
     /** Receita do item da entrada, ou vazio se ele não tem. */
+    /** Fator no vapor consumido por tick (1; o triturador do Engenheiro gasta menos, PLAN-0011). */
+    protected double fatorConsumo() {
+        return 1;
+    }
+
     protected abstract Optional<Receita> receita(Level nivel, ItemStack entrada, D dados);
 
     /** Ao terminar um item, depois de pôr o resultado na saída (a fornalha solta a experiência). */
@@ -180,7 +185,7 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
             Receita r = receita.get();
             // Receita que pede mais de um item (a isca, PLAN-0014) espera a entrada juntar a quantidade.
             if (cabe(r.resultados()) && interno.getStackInSlot(ENTRADA).getCount() >= r.quantidade()) {
-                double consumo = d.consumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
+                double consumo = d.consumo() * fatorConsumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;
                     if (++progresso >= r.duracao()) {

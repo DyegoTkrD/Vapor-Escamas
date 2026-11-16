@@ -2,7 +2,6 @@ package io.github.dyegotkrd.vaporescama.cliente;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.rpg.Guia;
-import io.github.dyegotkrd.vaporescama.rpg.Perks;
 import io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador;
 import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
 import net.minecraft.ChatFormatting;
@@ -192,12 +191,8 @@ public class TelaDiario extends Screen {
         }
     }
 
-    /** Fração em por cento; pressão em número; o manômetro exato não tem valor a mostrar. */
     static String valor(String perk, double v) {
-        if (perk.equals("manometro_exato")) {
-            return "";
-        }
-        return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));
+        return io.github.dyegotkrd.vaporescama.rpg.EventosRpg.valorPerk(perk, v);
     }
 
     /** Texto quebrado na largura da página, na escala dada (a página tem 104 px); devolve o y seguinte. */

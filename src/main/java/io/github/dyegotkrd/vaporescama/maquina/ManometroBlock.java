@@ -17,8 +17,36 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Optional;
 
-/** Mostra a pressão da rede no ponteiro (0 a 7) e, com clique, em número. */
-public class ManometroBlock extends Block implements BlocoVapor {
+/**
+ * Mostra a pressão da rede no ponteiro (0 a 7) e, com clique, em número para o dono com {@code manometro_exato}; para os
+ * outros, em faixa (baixa, ok, alta) (Dyego, PLAN-0011). Bloco-entidade só para guardar o dono.
+ */
+public class ManometroBlock extends Block implements BlocoVapor, net.minecraft.world.level.block.EntityBlock {
+    public enum Faixa { BAIXA, OK, ALTA }
+
+    /** Abaixo de {@code baixa}, baixa; acima de {@code alta}, alta; nos limites, ok. */
+    public static Faixa faixa(double pressao, double baixa, double alta) {
+        return pressao < baixa ? Faixa.BAIXA : pressao > alta ? Faixa.ALTA : Faixa.OK;
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState estado) {
+        return new ManometroBE(pos, estado);
+    }
+
+    /** A leitura do clique para este jogador (pública para os testes). */
+    public static Component leitura(Level nivel, BlockPos pos, Player jogador) {
+        RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
+        double pressao = rede == null ? 0 : rede.pressao();
+        boolean exato = nivel.getBlockEntity(pos) instanceof ManometroBE be && jogador.getUUID().equals(be.dono())
+                && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
+        if (exato) {
+            return Component.translatable("vaporescama.manometro.leitura", String.format("%.2f", pressao), String.format("%.0f", rede == null ? 0 : rede.vapor()));
+        }
+        var d = DadosMaquinas.de("manometro", DadosMaquinas.Manometro.class);
+        Faixa f = d.map(m -> faixa(pressao, m.faixaBaixa(), m.faixaAlta())).orElse(Faixa.OK);
+        return Component.translatable("vaporescama.manometro.faixa." + f.name().toLowerCase());
+    }
     public static final IntegerProperty PONTEIRO = IntegerProperty.create("ponteiro", 0, 7);
 
     public ManometroBlock(Properties propriedades) {
@@ -78,9 +106,7 @@ public class ManometroBlock extends Block implements BlocoVapor {
     @Override
     protected InteractionResult useWithoutItem(BlockState estado, Level nivel, BlockPos pos, Player jogador, BlockHitResult alvo) {
         if (!nivel.isClientSide()) {
-            RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
-            jogador.displayClientMessage(Component.translatable("vaporescama.manometro.leitura",
-                    String.format("%.2f", rede == null ? 0 : rede.pressao()), String.format("%.0f", rede == null ? 0 : rede.vapor())), true);
+            jogador.displayClientMessage(leitura(nivel, pos, jogador), true);
         }
         return InteractionResult.sidedSuccess(nivel.isClientSide());
     }

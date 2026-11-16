@@ -51,6 +51,9 @@ final class LangRpg {
         add.accept("vaporescama.manometro.faixa.baixa", "Pressão baixa");
         add.accept("vaporescama.manometro.faixa.ok", "Pressão boa");
         add.accept("vaporescama.manometro.faixa.alta", "Pressão alta");
+        add.accept("vaporescama.tela.faixa.baixa", "Baixa");
+        add.accept("vaporescama.tela.faixa.ok", "Boa");
+        add.accept("vaporescama.tela.faixa.alta", "Alta");
         guia(add, "inicio", "O diário",
                 "Este diário guarda o que você descobre. Cada coisa feita pela primeira vez (uma máquina posta, uma parte quebrada, um covil achado) dá XP, e o XP sobe o seu nível, até o 10.\n\nNa aba Classe você escolhe a classe principal, de uma vez por todas; depois, uma secundária.\n\nPara começar: procure respiradouros de vapor na superfície. Embaixo deles mora o Caldrax. Na primeira vez que você o derrota, ele deixa glândulas de pressão, e sem glândula não há caldeira.");
         guia(add, "caldeira", "A caldeira",
@@ -112,6 +115,9 @@ final class LangRpg {
         add.accept("vaporescama.manometro.faixa.baixa", "Low pressure");
         add.accept("vaporescama.manometro.faixa.ok", "Good pressure");
         add.accept("vaporescama.manometro.faixa.alta", "High pressure");
+        add.accept("vaporescama.tela.faixa.baixa", "Low");
+        add.accept("vaporescama.tela.faixa.ok", "Good");
+        add.accept("vaporescama.tela.faixa.alta", "High");
         guia(add, "inicio", "The journal",
                 "This journal keeps what you discover. Everything you do for the first time (a machine placed, a part broken, a lair found) gives XP, and XP raises your level, up to 10.\n\nIn the Class tab you choose your main class, once and for all; later, a secondary one.\n\nTo begin: look for steam vents on the surface. The Caldrax lives under them. The first time you defeat it, it leaves pressure glands, and without a gland there is no boiler.");
         guia(add, "caldeira", "The boiler",

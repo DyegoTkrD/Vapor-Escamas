@@ -48,7 +48,10 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO, false);
-        g.drawString(font, String.format("%.1f", menu.numero(PRESSAO) / 100.0), 13, 66, TEXTO, false);
+        // Número só para o Engenheiro dono com manometro_exato (PLAN-0011, pergunta 7); os outros, a faixa da máquina.
+        g.drawString(font, menu.numero(NUMERO) == 1 ? Component.literal(String.format("%.1f", menu.numero(PRESSAO) / 100.0))
+                : Component.translatable("vaporescama.tela.faixa." + (menu.numero(PRESSAO) < menu.numero(MINIMA) ? "baixa"
+                        : menu.numero(PRESSAO) > menu.numero(MAXIMA) ? "alta" : "ok")), 13, 66, TEXTO, false);
         // Quantidade da coluna em texto, à esquerda dela (pedido do Dyego): calor na caldeira, FE no conversor.
         switch (menu.tipo) {
             case CALDEIRA -> aDireita(g, menu.numero(CALOR) + "/" + menu.numero(CALOR_MAX), 146, 66);

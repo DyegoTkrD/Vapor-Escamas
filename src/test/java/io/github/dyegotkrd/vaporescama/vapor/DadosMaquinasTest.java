@@ -65,6 +65,9 @@ class DadosMaquinasTest {
         JsonObject m = doMod("manometro");
         m.addProperty("escala", 0);
         recusa("manometro", m, "campo 'escala' precisa ser maior que 0");
+        JsonObject mf = doMod("manometro");
+        mf.addProperty("faixa_alta", mf.get("faixa_baixa").getAsDouble());
+        recusa("manometro", mf, "campo 'faixa_alta' precisa ser maior que faixa_baixa");
         JsonObject v = doMod("fornalha_vapor");
         v.addProperty("fator_velocidade", 0);
         recusa("fornalha_vapor", v, "campo 'fator_velocidade' precisa ser maior que 0");

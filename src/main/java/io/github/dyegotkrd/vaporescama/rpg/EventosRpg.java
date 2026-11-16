@@ -58,11 +58,41 @@ public final class EventosRpg {
         }
     }
 
-    /** Máquina colocada por jogador: a descoberta. Colocada sem jogador (comando, estrutura, funil), nada. */
+    /** Que perk do Engenheiro vale em cada máquina, para o retorno ao colocar. */
+    private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
+            "caldeira", "pressao_extra", "triturador", "economia_vapor", "manometro", "manometro_exato");
+
+    /**
+     * Máquina colocada por jogador: a descoberta, o dono gravado no bloco-entidade e, se ele tem perk que vale nela, o
+     * retorno na barra de ação (quando a descoberta não ocupa a barra). Colocada sem jogador (comando, estrutura), nada.
+     */
     static void aoColocar(BlockEvent.EntityPlaceEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && e.getPlacedBlock().is(Maquinas.TAG)) {
-            ProgressoJogador.ganhar(p, "maquina:" + BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).getPath());
+        if (!(e.getEntity() instanceof ServerPlayer p) || !e.getPlacedBlock().is(Maquinas.TAG)) {
+            return;
         }
+        String id = BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).getPath();
+        int xp = ProgressoJogador.ganhar(p, "maquina:" + id);
+        if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
+            d.definirDono(p);
+        }
+        String perk = PERK_DA_MAQUINA.get(id);
+        double valor = perk == null ? 0 : ProgressoJogador.perk(p, perk);
+        if (xp == 0 && valor > 0) {
+            var pr = ProgressoJogador.de(p);
+            var regras = DadosRpg.regras();
+            String classe = regras != null && regras.classes().containsKey(pr.principal())
+                    && regras.classes().get(pr.principal()).perks().containsKey(perk) ? pr.principal() : pr.secundaria();
+            p.displayClientMessage(Component.translatable("vaporescama.perk.retorno", e.getPlacedBlock().getBlock().getName(),
+                    Component.translatable("vaporescama.perk." + perk, valorPerk(perk, valor)), Component.translatable("vaporescama.classe." + classe)), true);
+        }
+    }
+
+    /** Fração em por cento, pressão em número, o manômetro exato sem valor (o mesmo da aba Classe). */
+    public static String valorPerk(String perk, double v) {
+        if (perk.equals("manometro_exato")) {
+            return "";
+        }
+        return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));
     }
 
     /**

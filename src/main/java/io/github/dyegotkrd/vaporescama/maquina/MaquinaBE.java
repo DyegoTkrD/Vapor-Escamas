@@ -4,13 +4,20 @@ import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.vapor.FaixaTrabalho;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Molde dos blocos-entidade de vapor (PLAN-0005; Arquitetura, invariante 8): o lado do bloco-entidade, como
@@ -18,8 +25,17 @@ import java.util.Optional;
  * trata o estouro, chama {@link #trabalhar}, troca o estado do bloco e só grava quando algo mudou.
  * Cada máquina fica só com a lógica própria. Também responde os números comuns da tela (pressão e faixa).
  */
-public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockEntity implements MenuMaquina.ComTela {
+public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockEntity implements MenuMaquina.ComTela, ComDono {
+    /** De quanto em quanto os perks do dono online são relidos (desempenho, não balanceamento). */
+    private static final int REFRESCO = 20;
     private final Class<D> tipoDados;
+    /** Quem colocou (PLAN-0011); nulo sem jogador. */
+    private UUID dono;
+    /**
+     * Perks do dono gravados no bloco: valem com ele offline (senão a caldeira dele estouraria quando ele saísse com a
+     * rede na pressão do perk). Relidos a cada {@link #REFRESCO} ticks enquanto ele está online.
+     */
+    private Map<String, Double> perks = Map.of();
 
     protected MaquinaBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados) {
         super(tipo, pos, estado);
@@ -56,7 +72,72 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         be.tickar(nivel, pos, estado);
     }
 
+    @Override
+    public UUID dono() {
+        return dono;
+    }
+
+    @Override
+    public void definirDono(ServerPlayer jogador) {
+        dono = jogador.getUUID();
+        atualizarPerks(jogador);
+        setChanged();
+    }
+
+    /** Valor do perk gravado (0 sem ele). */
+    public double perk(String nome) {
+        return perks.getOrDefault(nome, 0.0);
+    }
+
+    private void atualizarPerks(ServerPlayer jogador) {
+        var novos = Map.copyOf(io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perks(jogador));
+        if (!novos.equals(perks)) {
+            perks = novos;
+            setChanged();
+        }
+    }
+
+    /** A faixa que vale nesta máquina: a do JSON, e a caldeira soma o perk do dono. Usada no tick e na tela. */
+    protected FaixaTrabalho faixa(D d) {
+        return d.faixa();
+    }
+
+    /** O número da pressão na tela só para o dono com {@code manometro_exato} (Dyego, pergunta 7). */
+    public boolean mostraNumero(Player jogador) {
+        return jogador.getUUID().equals(dono) && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
+    }
+
+    @Override
+    public int numeroPara(int indice, Player jogador) {
+        return indice == MenuMaquina.NUMERO ? (mostraNumero(jogador) ? 1 : 0) : numero(indice);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registros) {
+        super.saveAdditional(tag, registros);
+        if (dono != null) {
+            tag.putUUID("dono", dono);
+            CompoundTag p = new CompoundTag();
+            perks.forEach(p::putDouble);
+            tag.put("perks", p);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registros) {
+        super.loadAdditional(tag, registros);
+        dono = tag.hasUUID("dono") ? tag.getUUID("dono") : null;
+        Map<String, Double> p = new HashMap<>();
+        CompoundTag salvos = tag.getCompound("perks");
+        salvos.getAllKeys().forEach(k -> p.put(k, salvos.getDouble(k)));
+        perks = Map.copyOf(p);
+    }
+
     private void tickar(Level nivel, BlockPos pos, BlockState estado) {
+        if (dono != null && nivel.getGameTime() % REFRESCO == 0 && nivel.getServer() != null
+                && nivel.getServer().getPlayerList().getPlayer(dono) instanceof ServerPlayer p) {
+            atualizarPerks(p);
+        }
         Optional<D> dados = dados();
         RedeVapor.Leitura rede = BlocoVapor.ler(nivel, pos);
         if (dados.isEmpty() || rede == null) {
@@ -65,7 +146,7 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
             return;
         }
         D d = dados.get();
-        FaixaTrabalho.Estado situacao = d.faixa().estado(rede.pressao());
+        FaixaTrabalho.Estado situacao = faixa(d).estado(rede.pressao());
         if (situacao == FaixaTrabalho.Estado.ESTOURO) {
             estourar(nivel, pos, d);
             return;
@@ -98,7 +179,7 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
     /** Pressão e faixa vão multiplicadas por 100 (o jogo sincroniza inteiros). */
     private int comum(int indice) {
         RedeVapor.Leitura rede = BlocoVapor.ler(level, worldPosition);
-        Optional<FaixaTrabalho> faixa = dados().map(DadosMaquinas.ComFaixa::faixa);
+        Optional<FaixaTrabalho> faixa = dados().map(this::faixa);
         return switch (indice) {
             case MenuMaquina.PRESSAO -> rede == null ? 0 : (int) Math.round(rede.pressao() * 100);
             case MenuMaquina.MINIMA -> faixa.map(f -> (int) Math.round(f.minima() * 100)).orElse(0);

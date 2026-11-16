@@ -39,8 +39,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     /** Só volume: amortece a pressão da rede (PLAN-0006). */
     public record Tanque(double volume) implements Maquina {}
 
-    /** {@code escala}: pressão que põe o ponteiro no fim; {@code intervalo}: ticks entre leituras. */
-    public record Manometro(double volume, double escala, int intervalo) implements Maquina {}
+    /**
+     * {@code escala}: pressão que põe o ponteiro no fim; {@code intervalo}: ticks entre leituras; {@code faixaBaixa} e
+     * {@code faixaAlta}: limites da leitura em faixa de quem não vê o número (PLAN-0011).
+     */
+    public record Manometro(double volume, double escala, int intervalo, double faixaBaixa, double faixaAlta) implements Maquina {}
 
     /** {@code limite}: pressão acima da qual alivia; {@code intervalo}: ticks entre aberturas. */
     public record Valvula(double volume, double limite, int intervalo) implements Maquina {}
@@ -90,7 +93,13 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
             Map.entry("tubo", j -> new Tubo(j.numero("volume"))),
             Map.entry("tanque_vapor", j -> new Tanque(j.numero("volume"))),
-            Map.entry("manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1))),
+            Map.entry("manometro", j -> {
+                double baixa = j.numero("faixa_baixa"), alta = j.numero("faixa_alta");
+                if (baixa >= alta) {
+                    throw j.erro("faixa_alta", "precisa ser maior que faixa_baixa (" + baixa + ")");
+                }
+                return new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1), baixa, alta);
+            }),
             Map.entry("valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1))),
             Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                     j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"),

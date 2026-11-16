@@ -335,4 +335,122 @@ public final class TestesRpg {
             a.succeed();
         });
     }
+
+    /** Explosão sem quebrar blocos: o lote de TestesVapor guarda e devolve a config. */
+    private static final String LOTE_EXPLOSAO = "vaporescama_explosao_desligada";
+
+    static net.minecraft.world.level.block.entity.BlockEntity be(GameTestHelper a, int x, int y, int z) {
+        return a.getLevel().getBlockEntity(a.absolutePos(new BlockPos(x, y, z)));
+    }
+
+    static io.github.dyegotkrd.vaporescama.vapor.RedeVapor rede(GameTestHelper a, int x, int y, int z) {
+        return io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(new BlockPos(x, y, z)));
+    }
+
+    /** Colocada pelo jogador: UUID gravado, mantido ao salvar e carregar; por setblock, sem dono. */
+    @GameTest(template = "piso_3x3")
+    public static void donoGravadoSoComJogador(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        colocar(a, p, new ItemStack(Maquinas.CALDEIRA.get()), new BlockPos(2, 1, 2));
+        colocar(a, p, new ItemStack(Maquinas.MANOMETRO.get()), new BlockPos(2, 1, 0));
+        a.setBlock(0, 2, 2, Maquinas.CALDEIRA.get());
+        var caldeira = (io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 2, 2, 2);
+        a.assertValueEqual(caldeira.dono(), p.getUUID(), "dono da caldeira colocada");
+        a.assertValueEqual(((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 2, 2, 0)).dono(), p.getUUID(), "dono do manômetro colocado");
+        a.assertTrue(((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 0, 2, 2)).dono() == null, "a caldeira do setblock ganhou dono");
+        var nbt = caldeira.saveWithoutMetadata(a.getLevel().registryAccess());
+        var outra = new io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE(caldeira.getBlockPos(), caldeira.getBlockState());
+        outra.loadWithComponents(nbt, a.getLevel().registryAccess());
+        a.assertValueEqual(outra.dono(), p.getUUID(), "dono depois de salvar e carregar");
+        a.succeed();
+    }
+
+    /** Pressão 13, entre o estouro (12) e o estouro + pressao_extra: a caldeira do Engenheiro fica, a de outro estoura. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 40, batch = LOTE_EXPLOSAO)
+    public static void caldeiraDoEngenheiroAguentaMais(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), outro = Jogadores.sobrevivencia(a, 8.5, 8.5);
+        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("caldeira", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Caldeira.class).orElseThrow();
+        double extra = ProgressoJogador.perk(eng, "pressao_extra"), pressao = d.faixa().estouro() + extra / 2;
+        a.assertTrue(extra > 0, "o Engenheiro no 10 sem pressao_extra");
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        a.setBlock(7, 1, 7, Maquinas.CALDEIRA.get());
+        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 1, 1)).definirDono(eng);
+        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 7, 1, 7)).definirDono(outro);
+        rede(a, 1, 1, 1).adicionar(pressao * d.volume());
+        rede(a, 7, 1, 7).adicionar(pressao * d.volume());
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertBlockNotPresent(Maquinas.CALDEIRA.get(), new BlockPos(7, 1, 7)))
+                .thenIdle(5)
+                .thenExecute(() -> a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1)))
+                .thenSucceed();
+    }
+
+    /** Dono fora do servidor, rede na pressão do perk por mais que o refresco de 20 ticks: o perk gravado vale, nada estoura. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60, batch = LOTE_EXPLOSAO)
+    public static void perkValeComODonoOffline(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 0.5, "engenheiro");
+        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("caldeira", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Caldeira.class).orElseThrow();
+        double pressao = d.faixa().estouro() + ProgressoJogador.perk(eng, "pressao_extra") / 2;
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        ((io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 1, 1)).definirDono(eng);
+        a.getLevel().getServer().getPlayerList().remove(eng);
+        rede(a, 1, 1, 1).adicionar(pressao * d.volume());
+        a.runAfterDelay(45, () -> {
+            a.assertBlockPresent(Maquinas.CALDEIRA.get(), new BlockPos(1, 1, 1));
+            a.succeed();
+        });
+    }
+
+    /** A mesma receita: o triturador do Engenheiro tira menos vapor da rede no mesmo tempo. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 40)
+    public static void trituradorDoEngenheiroGastaMenos(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), outro = Jogadores.sobrevivencia(a, 8.5, 8.5);
+        a.assertTrue(ProgressoJogador.perk(eng, "economia_vapor") > 0, "o Engenheiro no 10 sem economia_vapor");
+        a.setBlock(1, 1, 1, Maquinas.TRITURADOR.get());
+        a.setBlock(7, 1, 7, Maquinas.TRITURADOR.get());
+        for (int[] c : new int[][] {{1, 1}, {7, 7}}) {
+            TrituradorBE t = (TrituradorBE) be(a, c[0], 1, c[1]);
+            t.definirDono(c[0] == 1 ? eng : outro);
+            t.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE, 4), false);
+            rede(a, c[0], 1, c[1]).adicionar(16); // volume 2: pressão 8, na faixa
+        }
+        a.runAfterDelay(6, () -> {
+            double doEng = rede(a, 1, 1, 1).vapor(), doOutro = rede(a, 7, 1, 7).vapor();
+            a.assertTrue(doOutro < 16, "o triturador comum não gastou vapor");
+            a.assertTrue(doEng > doOutro, "o triturador do Engenheiro não gastou menos: sobrou " + doEng + ", e ao outro " + doOutro);
+            a.succeed();
+        });
+    }
+
+    /** Manômetro: o dono com manometro_exato lê o número; outro Engenheiro, e o dono sem o perk, leem a faixa. */
+    @GameTest(template = "piso_9x9")
+    public static void manometroNumeroSoParaODonoComPerk(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), eng2 = comClasse(a, 4.5, 8.5, "engenheiro"),
+                comum = Jogadores.sobrevivencia(a, 8.5, 8.5);
+        a.setBlock(1, 1, 1, Maquinas.MANOMETRO.get());
+        a.setBlock(7, 1, 7, Maquinas.MANOMETRO.get());
+        ((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 1, 1, 1)).definirDono(eng);
+        ((io.github.dyegotkrd.vaporescama.maquina.ComDono) be(a, 7, 1, 7)).definirDono(comum);
+        rede(a, 1, 1, 1).adicionar(10); // volume 1: pressão 10, acima da faixa alta
+        rede(a, 7, 1, 7).adicionar(10);
+        java.util.function.BiFunction<ServerPlayer, int[], String> chave = (p, c) -> ((net.minecraft.network.chat.contents.TranslatableContents)
+                io.github.dyegotkrd.vaporescama.maquina.ManometroBlock.leitura(a.getLevel(), a.absolutePos(new BlockPos(c[0], 1, c[1])), p).getContents()).getKey();
+        a.assertValueEqual(chave.apply(eng, new int[] {1, 1}), "vaporescama.manometro.leitura", "o dono Engenheiro");
+        a.assertValueEqual(chave.apply(eng2, new int[] {1, 1}), "vaporescama.manometro.faixa.alta", "outro Engenheiro");
+        a.assertValueEqual(chave.apply(comum, new int[] {7, 7}), "vaporescama.manometro.faixa.alta", "o dono sem o perk");
+        a.succeed();
+    }
+
+    /** Tela da máquina (pergunta 7): o número só para o dono com o perk; para os outros, a tela mostra a faixa. */
+    @GameTest(template = "piso_3x3")
+    public static void telaNumeroSoParaODonoComPerk(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 0.5, "engenheiro"), eng2 = comClasse(a, 2.5, 2.5, "engenheiro");
+        a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
+        var caldeira = (io.github.dyegotkrd.vaporescama.maquina.CaldeiraBE) be(a, 1, 1, 1);
+        caldeira.definirDono(eng);
+        // O menu do servidor lê o bloco-entidade na hora, para o jogador dono do inventário.
+        a.assertValueEqual(menu(a, eng, new BlockPos(1, 1, 1)).numero(MenuMaquina.NUMERO), 1, "o dono com o perk vê o número");
+        a.assertValueEqual(menu(a, eng2, new BlockPos(1, 1, 1)).numero(MenuMaquina.NUMERO), 0, "outro Engenheiro vê o número");
+        a.succeed();
+    }
 }

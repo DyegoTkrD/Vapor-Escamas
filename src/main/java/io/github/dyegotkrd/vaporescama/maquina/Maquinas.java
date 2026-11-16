@@ -80,6 +80,8 @@ public final class Maquinas {
             BES.register("montadora", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE::new, MONTADORA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE>> AJUSTE_BE =
             BES.register("bancada_ajuste", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE::new, AJUSTE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ManometroBE>> MANOMETRO_BE = BES.register("manometro",
+            () -> BlockEntityType.Builder.of(ManometroBE::new, MANOMETRO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 

@@ -26,7 +26,7 @@ public class MenuMaquina extends AbstractContainerMenu {
      * cada valor de {@code ContainerData} como {@code short}: cada número vai em duas metades de 16 bits (2 espaços).
      */
     public static final int PRESSAO = 0, MINIMA = 1, MAXIMA = 2, ESTOURO = 3, CALOR = 4, CALOR_MAX = 5,
-            COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, TOTAL = 11;
+            COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, NUMERO = 11, TOTAL = 12;
 
     /**
      * Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. {@code aceita} é o que o
@@ -77,6 +77,11 @@ public class MenuMaquina extends AbstractContainerMenu {
         IItemHandler itensDaTela();
 
         int numero(int indice);
+
+        /** O número como este jogador vê ({@link #NUMERO}: 1 se ele vê a pressão em número). */
+        default int numeroPara(int indice, Player jogador) {
+            return numero(indice);
+        }
     }
 
     public final Tipo tipo;
@@ -89,7 +94,7 @@ public class MenuMaquina extends AbstractContainerMenu {
     /** Lado do servidor. */
     public MenuMaquina(int id, Inventory inventario, ComTela be, BlockPos pos, Level nivel) {
         this(id, inventario, be.tipoTela(), be.itensDaTela(), new ContainerData() {
-            public int get(int i) { return metade(be.numero(i / 2), i % 2); }
+            public int get(int i) { return metade(be.numeroPara(i / 2, inventario.player), i % 2); }
             public void set(int i, int v) {}
             public int getCount() { return 2 * TOTAL; }
         }, ContainerLevelAccess.create(nivel, pos), be);

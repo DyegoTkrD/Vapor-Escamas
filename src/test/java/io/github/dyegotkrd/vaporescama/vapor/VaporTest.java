@@ -97,4 +97,14 @@ class VaporTest {
         assertEquals(3.5, f.fatorPressao(6, 6), E);
         assertEquals(3, new FaixaTrabalho(4, 4, 8).fatorPressao(4, 3), E, "faixa de um ponto");
     }
+
+    /** PLAN-0011: o pressao_extra soma na máxima e no estouro; a mínima fica. */
+    @Test
+    void faixaComExtra() {
+        var f = new FaixaTrabalho(2, 9, 12).comExtra(3);
+        assertEquals(new FaixaTrabalho(2, 12, 15), f);
+        assertEquals(FaixaTrabalho.Estado.FUNCIONANDO, f.estado(11));
+        assertEquals(FaixaTrabalho.Estado.VAZANDO, f.estado(13));
+        assertEquals(FaixaTrabalho.Estado.ESTOURO, f.estado(15));
+    }
 }

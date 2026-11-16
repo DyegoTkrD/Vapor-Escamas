@@ -1,5 +1,7 @@
 {
   "volume": 1,
   "escala": 10,
-  "intervalo": 10
+  "intervalo": 10,
+  "faixa_baixa": 2,
+  "faixa_alta": 9
 }

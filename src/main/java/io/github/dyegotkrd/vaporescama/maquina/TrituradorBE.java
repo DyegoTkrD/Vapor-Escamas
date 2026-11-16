@@ -28,6 +28,12 @@ public class TrituradorBE extends MaquinaProcessoBE<DadosMaquinas.Triturador> {
         return MenuMaquina.Tipo.TRITURADOR;
     }
 
+    /** economia_vapor do Engenheiro dono (PLAN-0011). */
+    @Override
+    protected double fatorConsumo() {
+        return 1 - perk("economia_vapor");
+    }
+
     public static boolean temReceita(Level nivel, ItemStack item) {
         return nivel != null && !item.isEmpty() && nivel.getRecipeManager()
                 .getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(item), nivel).isPresent();
