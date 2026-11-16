@@ -507,7 +507,9 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 p.disableShield();
                 p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
             }
-            p.hurt(damageSources().mobAttack(this), (float) a.dano());
+            // O jato é dano de vapor (PLAN-0009): a proteção térmica reduz; os outros golpes são ataque de mob.
+            p.hurt(a.nome().equals("jato") ? damageSources().source(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.VAPOR, this)
+                    : damageSources().mobAttack(this), (float) a.dano());
         }
     }
 

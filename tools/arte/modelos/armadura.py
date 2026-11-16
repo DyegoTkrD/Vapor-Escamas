@@ -1,0 +1,158 @@
+"""Armadura de adamantino (PLAN-0009): os ícones 16x16 das quatro peças e as duas camadas vestidas 64x32.
+
+As camadas usam o UV de caixa do modelo humanoide do jogo (cabeça, corpo, braço, perna), o mesmo de `geo.regioes_uv`:
+a camada 1 tem capacete, peitoral (corpo e braços) e botas (fim da perna); a camada 2, calças (cinto do corpo e pernas).
+
+    uv run modelos/armadura.py ../../src/main/resources/assets/vaporescama/textures
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import geo  # noqa: E402
+import materiais as m  # noqa: E402
+
+VAZIO = (0, 0, 0, 0)
+FUL = m.FULIGEM
+ADA_L, ADA, ADA_S = (m.hexa(c) for c in m.RAMPAS["adamantino"])
+EST = m.hexa("#4C4954")  # ferro estelar (base do minério): as cintas
+MORNO = m.BRASA[0]
+
+# Partes do modelo humanoide do jogo: tamanho (largura, altura, profundidade) e canto do UV de caixa.
+PARTES = {
+    "cabeca": ((8, 8, 8), (0, 0)),
+    "corpo": ((8, 12, 4), (16, 16)),
+    "braco": ((4, 12, 4), (40, 16)),
+    "perna": ((4, 12, 4), (0, 16)),
+}
+# Linhas de baixo da perna que a bota cobre, e do corpo que o cinto da calça cobre.
+BOTA, CINTO = 4, 3
+
+
+def regioes(parte):
+    tamanho, uv = PARTES[parte]
+    return geo.regioes_uv(geo.Cubo(origem=(0, 0, 0), tamanho=tamanho, uv=uv))
+
+
+def _chapa(img, parte, so_de_baixo=None):
+    """Pinta todas as faces da parte com chapa de adamantino; `so_de_baixo`: só as últimas N linhas das faces laterais
+    (e a face de baixo), o resto fica vazio."""
+    for nome, (x, y, w, h) in regioes(parte).items():
+        if so_de_baixo is not None and nome == "up":
+            continue
+        g = m.face("adamantino", w, h, "armadura", parte, nome)
+        for dy in range(h):
+            if so_de_baixo is not None and nome != "down" and dy < h - so_de_baixo:
+                continue
+            for dx in range(w):
+                img.putpixel((x + dx, y + dy), g[dy][dx])
+
+
+def camada_1():
+    img = Image.new("RGBA", (64, 32), VAZIO)
+    for parte in ("cabeca", "corpo", "braco"):
+        _chapa(img, parte)
+    _chapa(img, "perna", so_de_baixo=BOTA)
+    x, y, w, h = regioes("cabeca")["north"]  # viseira
+    for dx in range(1, w - 1):
+        img.putpixel((x + dx, y + 3), FUL)
+    x, y, w, h = regioes("corpo")["north"]  # cinta de ferro estelar no peito, com a brasa da proteção térmica
+    for dx in range(w):
+        img.putpixel((x + dx, y + 4), EST)
+    img.putpixel((x + w // 2, y + 4), MORNO)
+    return img
+
+
+def camada_2():
+    img = Image.new("RGBA", (64, 32), VAZIO)
+    _chapa(img, "corpo", so_de_baixo=CINTO)
+    _chapa(img, "perna")
+    x, y, w, h = regioes("corpo")["north"]  # fivela
+    img.putpixel((x + w // 2, y + h - 2), EST)
+    return img
+
+
+CORES = {"L": ADA_L, "B": ADA, "S": ADA_S, "E": EST, "F": FUL, "M": MORNO}
+
+
+def _icone(desenho):
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for y, linha in enumerate(desenho):
+        for x, ch in enumerate(linha):
+            if ch != ".":
+                img.putpixel((x, y), CORES[ch])
+    return img
+
+
+ICONES = {
+    "adamantine_helmet": (
+        "................",
+        "................",
+        "....FFFFFFFF....",
+        "...FLLLLLLLBF...",
+        "..FLBBBBBBBBSF..",
+        "..FLEEEEMEEESF..",
+        "..FLBFFFFFFBSF..",
+        "..FLBF....FBSF..",
+        "..FSSF....FSSF..",
+        "...FF......FF...",
+    ),
+    "adamantine_chestplate": (
+        "..FFFF....FFFF..",
+        ".FLLBBF..FLBBSF.",
+        ".FLBBBBFFBBBBSF.",
+        ".FLBBBBBBBBBBSF.",
+        "..FFLBBBBBBSFF..",
+        "...FEEEEMEEEF...",
+        "...FLBBBBBBSF...",
+        "...FLBBBBBBSF...",
+        "...FLBBBBBBSF...",
+        "...FLBBBBBBSF...",
+        "...FSSSSSSSSF...",
+        "....FFFFFFFF....",
+    ),
+    "adamantine_leggings": (
+        "...FFFFFFFFFF...",
+        "...FEEEEMEEEF...",
+        "...FLBBBBBBSF...",
+        "...FLBBFFBBSF...",
+        "...FLBSFFLBSF...",
+        "...FLBSFFLBSF...",
+        "...FLBSFFLBSF...",
+        "...FLBSFFLBSF...",
+        "...FSSSFFSSSF...",
+        "...FFFF..FFFF...",
+    ),
+    "adamantine_boots": (
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..FFFF....FFFF..",
+        "..FLBF....FLBF..",
+        "..FLBF....FLBF..",
+        "..FEMF....FEMF..",
+        ".FLBBSF..FLBBSF.",
+        ".FSSSSF..FSSSSF.",
+        ".FFFFFF..FFFFFF.",
+    ),
+}
+
+
+def main(raiz: Path):
+    item, armadura = raiz / "item", raiz / "models" / "armor"
+    item.mkdir(parents=True, exist_ok=True)
+    armadura.mkdir(parents=True, exist_ok=True)
+    for nome, desenho in ICONES.items():
+        _icone(desenho).save(item / f"{nome}.png")
+    camada_1().save(armadura / "adamantine_layer_1.png")
+    camada_2().save(armadura / "adamantine_layer_2.png")
+    print(f"armadura: {raiz}")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

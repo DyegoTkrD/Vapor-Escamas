@@ -32,6 +32,8 @@ RAMPAS = {
     # Fundo dos minérios (PLAN-0008): próximas da pedra e da ardósia do jogo base, sem copiar a textura dele.
     "pedra": ("#908F8C", "#7E7E80", "#66666C"),
     "ardosia": ("#67666A", "#4F4F53", "#34343B"),
+    # Adamantino (PLAN-0009, armadura): a rampa do minério do PLAN-0008, cinza-azulado.
+    "adamantino": ("#9AAAC2", "#64748E", "#3A4558"),
 }
 FULIGEM = hexa("#1C1A19")
 BRASA = (hexa("#C23A0E"), hexa("#FF7A1A"), hexa("#FFD27A"))
@@ -145,7 +147,7 @@ def _ardosia(w: int, h: int, rng: random.Random) -> Grade:
 
 def face(material: str, w: int, h: int, *chave: str) -> Grade:
     rng = semente(material, *chave)
-    if material in ("latao", "cobre", "ferro"):
+    if material in ("latao", "cobre", "ferro", "adamantino"):
         return _chapa(material, w, h, rng, rebites=True)
     if material == "escama":
         return _escama("escama", w, h, rng)
@@ -171,4 +173,4 @@ def face(material: str, w: int, h: int, *chave: str) -> Grade:
     raise KeyError(f"material desconhecido: {material}")
 
 
-MATERIAIS = ("latao", "cobre", "ferro", "escama", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem", "pedra", "ardosia")
+MATERIAIS = ("latao", "cobre", "ferro", "adamantino", "escama", "ventre", "couro", "parte", "brasa", "olho", "dente", "fuligem", "pedra", "ardosia")

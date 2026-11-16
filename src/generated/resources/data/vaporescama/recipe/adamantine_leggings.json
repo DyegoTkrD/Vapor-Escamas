@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "c:ingots/adamantine"
+    },
+    "E": {
+      "tag": "c:ingots/star_iron"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "AEA",
+    "A A"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:adamantine_leggings"
+  }
+}

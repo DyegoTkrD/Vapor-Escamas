@@ -3,7 +3,24 @@ package io.github.dyegotkrd.vaporescama.equipamento;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.mojang.logging.LogUtils;
+import io.github.dyegotkrd.vaporescama.LeitorJson;
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import org.slf4j.Logger;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 import java.util.HashMap;
@@ -18,6 +35,7 @@ import java.util.TreeMap;
  * Juntar duas peças soma o parâmetro, menos os fatores, que multiplicam.
  */
 public record Habilidades(Map<String, Map<String, Double>> mapa) {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Habilidades NENHUMA = new Habilidades(Map.of());
 
     /** {@code padrao} nulo: obrigatório. {@code produto}: fator, que multiplica ao juntar (neutro 1); o resto soma (neutro 0). */
@@ -119,6 +137,62 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
             double segundos = Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("incendiar", "segundos")).orElse(0.0);
             if (segundos > 0) {
                 event.getEntity().igniteForSeconds((float) segundos);
+            }
+        }
+    }
+
+    /** Dano do jato de vapor (PLAN-0009): {@code data/vaporescama/damage_type/vapor.json}. */
+    public static final ResourceKey<DamageType> VAPOR = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "vapor"));
+    /** Fogo e vapor: o que {@code protecao_termica} reduz. */
+    public static final TagKey<DamageType> TERMICO = TagKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "termico"));
+
+    /** Teto da soma de {@code protecao_termica.reducao} das peças vestidas, de {@code combate/habilidades.json}; sem o arquivo, 0. */
+    private static volatile double tetoProtecao;
+
+    /** Soma de um parâmetro de habilidade nas peças vestidas (o fator multiplica, o resto soma). */
+    public static double vestido(LivingEntity quem, String habilidade, String parametro) {
+        Habilidades h = NENHUMA;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.isArmor()) {
+                h = h.mais(Equipamento.de(quem.getItemBySlot(slot)).map(Equipamento::habilidades).orElse(NENHUMA));
+            }
+        }
+        return h.valor(habilidade, parametro);
+    }
+
+    /** {@code protecao_termica}: dano térmico (fogo, vapor) reduzido pela soma das peças vestidas, até o teto do JSON. */
+    public static void aoReceberDano(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(TERMICO)) {
+            double reducao = Math.min(vestido(event.getEntity(), "protecao_termica", "reducao"), tetoProtecao);
+            if (reducao > 0) {
+                event.setAmount((float) (event.getAmount() * (1 - reducao)));
+            }
+        }
+    }
+
+    public static void limpar() {
+        tetoProtecao = 0;
+    }
+
+    public static final class Dados extends SimpleJsonResourceReloadListener {
+        public Dados() {
+            super(new Gson(), "combate");
+        }
+
+        @Override
+        protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
+            JsonElement json = arquivos.get(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "habilidades"));
+            if (json == null) {
+                LOGGER.error("Vapor & Escama: data/vaporescama/combate/habilidades.json não encontrado; proteção térmica desligada");
+                tetoProtecao = 0;
+                return;
+            }
+            try {
+                tetoProtecao = LeitorJson.de(json).numero("protecao_termica_teto", 0, 1);
+            } catch (RuntimeException e) {
+                LOGGER.error("Vapor & Escama: data/vaporescama/combate/habilidades.json: {}", e.getMessage());
             }
         }
     }

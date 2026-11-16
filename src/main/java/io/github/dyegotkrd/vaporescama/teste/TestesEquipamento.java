@@ -114,6 +114,7 @@ public final class TestesEquipamento {
     private static final String LOTE_RELOAD = "vaporescama_equipamento_reload";
     private static final String PACOTE = "vaporescama_teste_equipamento";
     private static final double DANO_DO_PACOTE = 12;
+    private static final double ARMADURA_DO_PACOTE = 10;
     private static double danoAntes;
     private static CompletableFuture<Void> recarga;
 
@@ -156,7 +157,8 @@ public final class TestesEquipamento {
             Files.writeString(p.resolve("pack.mcmeta"), "{\"pack\": {\"pack_format\": 48, \"description\": \"teste\"}}");
             Files.writeString(p.resolve("data/vaporescama/data_maps/item/equipamento.json"),
                     "{\"values\": {\"vaporescama:lamina_de_chifre\": {\"corte\": 2, \"dano\": " + DANO_DO_PACOTE + "}, "
-                    + "\"minecraft:golden_sword\": {\"corte\": 0, \"encaixes\": 2}}}");
+                    + "\"minecraft:golden_sword\": {\"corte\": 0, \"encaixes\": 2}, "
+                    + "\"vaporescama:adamantine_helmet\": {\"armadura\": " + ARMADURA_DO_PACOTE + "}}}");
             // PLAN-0009, Fase 4: um segundo reforço de arma, só no pacote.
             Files.writeString(p.resolve("data/vaporescama/data_maps/item/reforco.json"),
                     "{\"values\": {\"minecraft:honey_bottle\": {\"nome\": \"teste\", \"arma\": {\"dano\": 1}}}}");
@@ -337,5 +339,20 @@ public final class TestesEquipamento {
                 .thenExecute(() -> a.assertValueEqual(lamina[0].getMaxDamage(), DURABILIDADE_DO_PACOTE,
                         "durabilidade da lâmina já montada depois do /reload (antes " + antes[0] + ")"))
                 .thenSucceed();
+    }
+
+    /** PLAN-0009, Fase 6: um /reload com outra {@code armadura} muda a do capacete de adamantino, no slot da cabeça. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_RELOAD)
+    public static void reloadMudaAArmaduraDoCapacete(GameTestHelper a) {
+        a.succeedWhen(() -> {
+            a.assertTrue(recarga.isDone() && !recarga.isCompletedExceptionally(), "recarga em andamento ou falhou");
+            double[] soma = {0};
+            new ItemStack(Equipamentos.CAPACETE_DE_ADAMANTINO.get()).forEachModifier(EquipmentSlot.HEAD, (atributo, mod) -> {
+                if (atributo.equals(Attributes.ARMOR)) {
+                    soma[0] += mod.amount();
+                }
+            });
+            a.assertTrue(Math.abs(soma[0] - ARMADURA_DO_PACOTE) < 1e-9, "armadura do capacete " + soma[0] + ", esperada " + ARMADURA_DO_PACOTE);
+        });
     }
 }

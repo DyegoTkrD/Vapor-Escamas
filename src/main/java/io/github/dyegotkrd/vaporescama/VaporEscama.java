@@ -64,6 +64,7 @@ public class VaporEscama {
             e.addListener(new DadosMaquinas());
             e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosChefe());
             e.addListener(new io.github.dyegotkrd.vaporescama.jogador.Esquiva.Dados());
+            e.addListener(new io.github.dyegotkrd.vaporescama.equipamento.Habilidades.Dados());
         });
         io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.iniciar();
         ENTIDADES.register(modBus);
@@ -71,6 +72,8 @@ public class VaporEscama {
         ITENS.register(modBus);
         modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
         io.github.dyegotkrd.vaporescama.equipamento.Componentes.REGISTRO.register(modBus);
+        io.github.dyegotkrd.vaporescama.equipamento.MateriaisArmadura.REGISTRO.register(modBus);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Habilidades::aoReceberDano);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.ArmaMontadaTipo::aoAtualizar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Habilidades::aoCausarDano);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::aoCalcularAtributos);
@@ -86,6 +89,7 @@ public class VaporEscama {
             DadosMaquinas.limpar();
             io.github.dyegotkrd.vaporescama.combate.DadosChefe.limpar();
             io.github.dyegotkrd.vaporescama.jogador.Esquiva.limpar();
+            io.github.dyegotkrd.vaporescama.equipamento.Habilidades.limpar();
             io.github.dyegotkrd.vaporescama.teste.ReceptorFeTeste.RECEBIDO.clear();
         });
         modBus.addListener(io.github.dyegotkrd.vaporescama.jogador.Esquiva::registrar);

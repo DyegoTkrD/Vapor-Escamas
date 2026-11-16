@@ -44,6 +44,7 @@ public final class Dados {
             basicItem(VaporEscama.PONTA_DE_CAUDA.get());
             basicItem(Equipamentos.CHASSI_DE_ORICALCO.get());
             basicItem(Equipamentos.EMPUNHADURA_DE_ORICALCO.get());
+            Equipamentos.ARMADURA_DE_ADAMANTINO.forEach(p -> basicItem(p.get()));
             handheldItem(Equipamentos.PICARETA_DE_ORICALCO.get());
             handheldItem(Equipamentos.MACHADO_DE_ORICALCO.get());
             handheldItem(Equipamentos.PA_DE_ORICALCO.get());
@@ -89,6 +90,11 @@ public final class Dados {
             add(Equipamentos.LAMINA.get(), "Lâmina");
             add(Equipamentos.MARTELO.get(), "Martelo");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Ponta de cauda");
+            add(Equipamentos.CAPACETE_DE_ADAMANTINO.get(), "Capacete de adamantino");
+            add(Equipamentos.PEITORAL_DE_ADAMANTINO.get(), "Peitoral de adamantino");
+            add(Equipamentos.CALCAS_DE_ADAMANTINO.get(), "Calças de adamantino");
+            add(Equipamentos.BOTAS_DE_ADAMANTINO.get(), "Botas de adamantino");
+            add("death.attack.vaporescama.vapor", "%1$s foi cozido no vapor de %2$s");
             add(Equipamentos.CHASSI_DE_ORICALCO.get(), "Chassi de oricalco");
             add(Equipamentos.EMPUNHADURA_DE_ORICALCO.get(), "Empunhadura de oricalco");
             add(Equipamentos.PICARETA_DE_ORICALCO.get(), "Picareta de oricalco");
@@ -181,6 +187,11 @@ public final class Dados {
             add(Equipamentos.LAMINA.get(), "Blade");
             add(Equipamentos.MARTELO.get(), "Hammer");
             add(VaporEscama.PONTA_DE_CAUDA.get(), "Tail Tip");
+            add(Equipamentos.CAPACETE_DE_ADAMANTINO.get(), "Adamantine Helmet");
+            add(Equipamentos.PEITORAL_DE_ADAMANTINO.get(), "Adamantine Chestplate");
+            add(Equipamentos.CALCAS_DE_ADAMANTINO.get(), "Adamantine Leggings");
+            add(Equipamentos.BOTAS_DE_ADAMANTINO.get(), "Adamantine Boots");
+            add("death.attack.vaporescama.vapor", "%1$s was steamed by %2$s");
             add(Equipamentos.CHASSI_DE_ORICALCO.get(), "Orichalcum Chassis");
             add(Equipamentos.EMPUNHADURA_DE_ORICALCO.get(), "Orichalcum Grip");
             add(Equipamentos.PICARETA_DE_ORICALCO.get(), "Orichalcum Pickaxe");

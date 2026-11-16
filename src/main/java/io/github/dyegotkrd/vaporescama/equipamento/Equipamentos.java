@@ -48,6 +48,20 @@ public final class Equipamentos {
     public static final DeferredItem<net.minecraft.world.item.HoeItem> ENXADA_DE_ORICALCO = VaporEscama.ITENS.register("orichalcum_hoe",
             () -> new net.minecraft.world.item.HoeItem(TiersFerramenta.ORICALCO, new Item.Properties()));
 
+    /** Armadura de adamantino (PLAN-0009): durabilidade pelo fator do registro (o do ferro é 15, o do diamante 33). */
+    private static final int FATOR_DURABILIDADE_ADAMANTINO = 28;
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> CAPACETE_DE_ADAMANTINO = armadura("adamantine_helmet", net.minecraft.world.item.ArmorItem.Type.HELMET);
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> PEITORAL_DE_ADAMANTINO = armadura("adamantine_chestplate", net.minecraft.world.item.ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> CALCAS_DE_ADAMANTINO = armadura("adamantine_leggings", net.minecraft.world.item.ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> BOTAS_DE_ADAMANTINO = armadura("adamantine_boots", net.minecraft.world.item.ArmorItem.Type.BOOTS);
+    public static final java.util.List<DeferredItem<net.minecraft.world.item.ArmorItem>> ARMADURA_DE_ADAMANTINO =
+            java.util.List.of(CAPACETE_DE_ADAMANTINO, PEITORAL_DE_ADAMANTINO, CALCAS_DE_ADAMANTINO, BOTAS_DE_ADAMANTINO);
+
+    private static DeferredItem<net.minecraft.world.item.ArmorItem> armadura(String nome, net.minecraft.world.item.ArmorItem.Type tipo) {
+        return VaporEscama.ITENS.register(nome, () -> new net.minecraft.world.item.ArmorItem(MateriaisArmadura.ADAMANTINO, tipo,
+                new Item.Properties().durability(tipo.getDurability(FATOR_DURABILIDADE_ADAMANTINO))));
+    }
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

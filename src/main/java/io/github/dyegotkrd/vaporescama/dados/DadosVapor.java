@@ -185,6 +185,10 @@ final class DadosVapor {
             tag(ItemTags.SWORDS).add(Equipamentos.LAMINA.get());
             tag(Equipamento.MARTELOS).add(Items.MACE).add(Equipamentos.MARTELO.get());
             tag(ItemTags.WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
+            tag(ItemTags.HEAD_ARMOR).add(Equipamentos.CAPACETE_DE_ADAMANTINO.get());
+            tag(ItemTags.CHEST_ARMOR).add(Equipamentos.PEITORAL_DE_ADAMANTINO.get());
+            tag(ItemTags.LEG_ARMOR).add(Equipamentos.CALCAS_DE_ADAMANTINO.get());
+            tag(ItemTags.FOOT_ARMOR).add(Equipamentos.BOTAS_DE_ADAMANTINO.get());
             tag(ItemTags.PICKAXES).add(Equipamentos.PICARETA_DE_ORICALCO.get());
             tag(ItemTags.AXES).add(Equipamentos.MACHADO_DE_ORICALCO.get());
             tag(ItemTags.SHOVELS).add(Equipamentos.PA_DE_ORICALCO.get());
@@ -207,6 +211,15 @@ final class DadosVapor {
     private static final class Receitas extends RecipeProvider {
         Receitas(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros) {
             super(saida, registros);
+        }
+
+        /** Peça de armadura: A é o lingote do material, E o de ferro estelar. */
+        private static void armadura(RecipeOutput saida, Item item, TagKey<Item> material, TagKey<Item> estelar, String... linhas) {
+            var r = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, item);
+            for (String l : linhas) {
+                r.pattern(l);
+            }
+            r.define('A', material).define('E', estelar).unlockedBy("tem_material", has(material)).save(saida);
         }
 
         /** Ferramenta na forma do jogo base: O é o lingote, S o graveto. */
@@ -269,6 +282,13 @@ final class DadosVapor {
             ferramenta(saida, Equipamentos.MACHADO_DE_ORICALCO.get(), oricalco, "OO", "OS", " S");
             ferramenta(saida, Equipamentos.PA_DE_ORICALCO.get(), oricalco, "O", "S", "S");
             ferramenta(saida, Equipamentos.ENXADA_DE_ORICALCO.get(), oricalco, "OO", " S", " S");
+            // PLAN-0009, Fase 6: armadura de adamantino com um lingote de ferro estelar no lugar do vão do jogo base.
+            var adamantino = Minerios.ADAMANTINO.tagItem("ingots");
+            var estelar = Minerios.FERRO_ESTELAR.tagItem("ingots");
+            armadura(saida, Equipamentos.CAPACETE_DE_ADAMANTINO.get(), adamantino, estelar, "AAA", "AEA");
+            armadura(saida, Equipamentos.PEITORAL_DE_ADAMANTINO.get(), adamantino, estelar, "AEA", "AAA", "AAA");
+            armadura(saida, Equipamentos.CALCAS_DE_ADAMANTINO.get(), adamantino, estelar, "AAA", "AEA", "A A");
+            armadura(saida, Equipamentos.BOTAS_DE_ADAMANTINO.get(), adamantino, estelar, "AEA", "A A");
             // Proposta: lingotes de oricalco, um tubo e uma bigorna.
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.AJUSTE.get()).pattern("OTO").pattern("OBO").pattern("OOO")
                     .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)

@@ -29,7 +29,7 @@ class EquipamentoTest {
 
     @Test
     void todosOsCamposSaoOpcionais() {
-        assertEquals(new Equipamento(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Habilidades.NENHUMA), ler("{}").getOrThrow());
+        assertEquals(new Equipamento(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Habilidades.NENHUMA), ler("{}").getOrThrow());
         assertEquals(Optional.of(2), ler("{\"corte\": 2}").getOrThrow().corte());
     }
 
