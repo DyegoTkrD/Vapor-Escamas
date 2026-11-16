@@ -1,12 +1,13 @@
 {
-  "curva": [0, 25, 65, 110, 165, 225, 290, 355, 425, 500],
+  "curva": [0, 30, 75, 130, 195, 265, 340, 420, 500, 590],
   "xp_por_tipo": {
     "maquina": 10,
     "parte": 30,
     "chefe": 40,
     "covil": 20,
     "processado": 10,
-    "reforco": 15
+    "reforco": 15,
+    "drop": 5
   },
   "teto_secundaria": 5,
   "parte_fator_por_jogador": 0.5,

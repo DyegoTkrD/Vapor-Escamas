@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.rpg;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -10,7 +11,7 @@ import java.util.Set;
 public final class Descobertas {
     private Descobertas() {}
 
-    public static final Set<String> TIPOS = Set.of("maquina", "parte", "chefe", "covil", "processado", "reforco");
+    public static final Set<String> TIPOS = Set.of("maquina", "parte", "chefe", "covil", "processado", "reforco", "drop");
 
     public static String tipo(String chave) {
         int i = chave.indexOf(':');
@@ -19,6 +20,14 @@ public final class Descobertas {
             throw new IllegalArgumentException("chave de descoberta inválida: '" + chave + "'");
         }
         return tipo;
+    }
+
+    /**
+     * Primeira vez com um drop de monstro (PLAN-0018): {@code drop:<caminho>}, só para item do mod. A tag é dado, e um
+     * datapack que ponha um item do jogo base nela não cria XP (o mesmo filtro do processado).
+     */
+    public static Optional<String> chaveDrop(net.minecraft.resources.ResourceLocation id) {
+        return id.getNamespace().equals(io.github.dyegotkrd.vaporescama.VaporEscama.MODID) ? Optional.of("drop:" + id.getPath()) : Optional.empty();
     }
 
     /** Guarda a chave em {@code chaves} e devolve o XP na primeira vez; 0 nas seguintes. */

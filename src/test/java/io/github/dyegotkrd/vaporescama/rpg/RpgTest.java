@@ -72,6 +72,14 @@ class RpgTest {
         assertThrows(IllegalArgumentException.class, () -> Descobertas.registrar(chaves, "semtipo", xp));
     }
 
+    /** PLAN-0018: a página de drop só vale para item do mod, como o processado. */
+    @Test
+    void chaveDropSoDoMod() {
+        assertEquals(java.util.Optional.of("drop:engrenagem"), Descobertas.chaveDrop(net.minecraft.resources.ResourceLocation.parse("vaporescama:engrenagem")));
+        assertEquals(java.util.Optional.empty(), Descobertas.chaveDrop(net.minecraft.resources.ResourceLocation.parse("minecraft:rotten_flesh")));
+        assertEquals("drop", Descobertas.tipo("drop:engrenagem"));
+    }
+
     private static Map<String, Perks.Classe> classes() {
         return Map.of("cacador", new Perks.Classe(Map.of("dano_parte", new TreeMap<>(Map.of(2, 0.1, 5, 0.2, 9, 0.3)))),
                 "engenheiro", new Perks.Classe(Map.of("pressao_extra", new TreeMap<>(Map.of(2, 1.0, 5, 2.0, 9, 3.0)))));

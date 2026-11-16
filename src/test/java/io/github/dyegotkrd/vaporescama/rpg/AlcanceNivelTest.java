@@ -19,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A conta do nível 10 (PLAN-0011): monta, a partir dos arquivos do repositório, toda descoberta possível na Fase 1 e
- * exige que todas juntas cheguem ao 10 e que os 80% de maior XP não cheguem. Conteúdo novo mexe na conta: este teste
+ * exige que todas juntas cheguem ao 10 e que os 80% de maior XP não cheguem; o pior jogador de um grupo de até quatro,
+ * sem repetir o chefão, também chega (PLAN-0018). Conteúdo novo mexe na conta: este teste
  * falha e a curva é reajustada em {@code progressao.json}.
  */
 class AlcanceNivelTest {
@@ -103,7 +104,29 @@ class AlcanceNivelTest {
                 }
             }
         }
+        Path drops = GERADO.resolve("tags/item/drops_de_monstro.json"); // PLAN-0018: a página de cada drop do mod
+        assertTrue(Files.exists(drops), drops + " não existe: rodar ./gradlew runData");
+        json(drops).getAsJsonArray("values").forEach(v -> {
+            if (v.getAsString().startsWith(MOD)) {
+                c.add("drop:" + v.getAsString().substring(MOD.length()));
+            }
+        });
         return c;
+    }
+
+    /**
+     * O pior jogador de um grupo de {@code n} na primeira quebra de uma parte (PLAN-0017): quem quebrou tirou quase tudo
+     * e os outros, só o mínimo de contribuição. Os números da repartição vêm do {@code progressao.json}.
+     */
+    private static int piorPrimeiraQuebra(DadosRpg.Regras r, int n) {
+        var dano = new java.util.HashMap<java.util.UUID, Double>();
+        java.util.UUID quebrou = new java.util.UUID(0, 0);
+        dano.put(quebrou, 1.0);
+        for (int i = 1; i < n; i++) {
+            dano.put(new java.util.UUID(0, i), 0.05);
+        }
+        return java.util.Collections.min(io.github.dyegotkrd.vaporescama.combate.Regras.repartirParte(dano, 1, 0.05, quebrou,
+                r.xpPorTipo().get("parte"), r.parteFatorPorJogador(), r.partePiso()).values());
     }
 
     @Test
@@ -129,6 +152,14 @@ class AlcanceNivelTest {
         System.out.println(t + "80% de maior XP: " + oitenta + " chaves, " + topo + " XP; nível 10 em " + dez + "\n" + chaves);
         assertTrue(total >= dez, "todas as descobertas (" + total + " XP) não chegam ao 10 (" + dez + ")");
         assertTrue(topo < dez, "os 80% de maior XP (" + topo + " XP) já chegam ao 10 (" + dez + ")");
+        // Em grupo (PLAN-0017 + PLAN-0018): soldado e besouro voltam a nascer, mas a parte do chefão só volta com outra
+        // isca. O pior jogador do grupo, sem repetir nenhum chefão, ainda chega ao 10.
+        long partesDeChefe = chaves.stream().filter(k -> k.startsWith("parte:") && chaves.contains("chefe:" + k.substring(6, k.indexOf('/')))).count();
+        for (int n = 2; n <= 4; n++) {
+            int pior = piorPrimeiraQuebra(regras, n), grupo = total - (int) partesDeChefe * (regras.xpPorTipo().get("parte") - pior);
+            System.out.println("grupo de " + n + ": o pior recebe " + pior + " por parte na 1ª quebra; " + partesDeChefe + " partes de chefão; total " + grupo);
+            assertTrue(grupo >= dez, "grupo de " + n + ": o pior jogador sem repetir o chefão fica em " + grupo + " XP, abaixo do 10 (" + dez + ")");
+        }
     }
 
     @Test

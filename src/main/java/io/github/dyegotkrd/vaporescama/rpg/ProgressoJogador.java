@@ -177,6 +177,7 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
             case "parte" -> Component.translatable("vaporescama.descoberta.parte", Component.translatable("vaporescama.parte." + partes[1]),
                     Component.translatable("entity." + VaporEscama.MODID + "." + partes[0]));
             case "processado" -> item(partes[1]);
+            case "drop" -> item(resto);
             default -> Component.translatable("vaporescama.descoberta.reforco", item(partes[0]), Component.translatable("vaporescama.lado." + partes[1]));
         };
     }

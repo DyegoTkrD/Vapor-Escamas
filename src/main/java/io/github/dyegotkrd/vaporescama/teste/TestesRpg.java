@@ -748,4 +748,49 @@ public final class TestesRpg {
         c.discard();
         a.succeed();
     }
+
+    // PLAN-0018: página do diário por drop
+
+    /** Engrenagem posta no inventário (a mesma via de baú e troca): {@code drop:engrenagem} uma vez, com o XP do JSON. */
+    @GameTest(template = "piso_3x3")
+    public static void dropNoInventarioDaXpUmaVez(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.getInventory().add(new ItemStack(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get()));
+        io.github.dyegotkrd.vaporescama.rpg.EventosRpg.conferirDrops(p);
+        a.assertValueEqual(pr(p).chaves(), List.of("drop:engrenagem"), "chaves");
+        a.assertTrue(xp("drop") > 0, "drop sem XP no progressao.json");
+        a.assertValueEqual(pr(p).xp(), xp("drop"), "XP da primeira engrenagem");
+        p.getInventory().add(new ItemStack(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get()));
+        io.github.dyegotkrd.vaporescama.rpg.EventosRpg.conferirDrops(p);
+        a.assertValueEqual(pr(p).xp(), xp("drop"), "XP depois da segunda engrenagem");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void itemForaDaTagNaoDa(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.getInventory().add(new ItemStack(Items.DIRT));
+        p.getInventory().add(new ItemStack(Minerios.TODOS.get(0).bruto().get())); // item do mod, mas fora da tag
+        io.github.dyegotkrd.vaporescama.rpg.EventosRpg.conferirDrops(p);
+        a.assertValueEqual(pr(p).chaves(), List.of(), "chaves");
+        a.succeed();
+    }
+
+    /** Prova o ouvinte do tick, não só a função: 20 ticks do jogador com a engrenagem no inventário. */
+    @GameTest(template = "piso_3x3")
+    public static void ouvinteDoTickConfereDrops(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.getInventory().add(new ItemStack(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get()));
+        for (int i = 0; i < 20; i++) {
+            p.doTick();
+        }
+        a.assertValueEqual(pr(p).chaves(), List.of("drop:engrenagem"), "chaves depois de 20 ticks");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void nomeDaDescobertaDeDrop(GameTestHelper a) {
+        a.assertValueEqual(ProgressoJogador.nome("drop:engrenagem"), io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get().getDescription(), "nome");
+        a.succeed();
+    }
 }

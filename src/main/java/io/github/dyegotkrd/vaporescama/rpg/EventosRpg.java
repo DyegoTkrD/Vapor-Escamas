@@ -40,6 +40,12 @@ public final class EventosRpg {
                 RedeRpg.enviar(quem, RedeRpg.classe(alvo));
             }
         });
+        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            // ritmo de verificação, não balanceamento (regra 2): até 1 s entre pegar o drop e a página
+            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 0) {
+                conferirDrops(p);
+            }
+        });
         bus.addListener((OnDatapackSyncEvent e) -> e.getRelevantPlayers().forEach(RedeRpg::enviarEstado)); // /reload muda as regras
     }
 
@@ -99,6 +105,22 @@ public final class EventosRpg {
             return "";
         }
         return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));
+    }
+
+    /**
+     * Página do diário por drop (PLAN-0018): cada item da tag {@code drops_de_monstro} no inventário, venha de onde vier
+     * (chão, saída de máquina, baú, troca), registra {@code drop:<item>} na primeira vez.
+     */
+    public static void conferirDrops(ServerPlayer p) {
+        var chaves = ProgressoJogador.de(p).chaves();
+        var inv = p.getInventory(); // os 41 espaços: bolsa, armadura e mão secundária
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack pilha = inv.getItem(i);
+            if (pilha.is(io.github.dyegotkrd.vaporescama.entidade.Mobs.TAG_DROPS)) {
+                Descobertas.chaveDrop(BuiltInRegistries.ITEM.getKey(pilha.getItem()))
+                        .filter(k -> !chaves.contains(k)).ifPresent(k -> ProgressoJogador.ganhar(p, k));
+            }
+        }
     }
 
     /**
