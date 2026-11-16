@@ -230,6 +230,21 @@ public final class TestesMontagem {
         });
     }
 
+    /** Revisão rodada 1: tags comuns (outros mods acham as armas e a picareta) e Afiação no martelo. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void tagsComunsEAfiacaoNoMartelo(GameTestHelper a) {
+        var afiacao = a.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        a.assertTrue(afiacao.value().isSupportedItem(marteloMontado()), "o martelo não aceita Afiação");
+        for (Item i : List.of(Equipamentos.LAMINA.get(), Equipamentos.MARTELO.get(), Equipamentos.MACHADO_DE_ORICALCO.get())) {
+            a.assertTrue(new ItemStack(i).is(net.neoforged.neoforge.common.Tags.Items.MELEE_WEAPON_TOOLS), i + " fora de c:tools/melee_weapon");
+        }
+        a.assertTrue(new ItemStack(Equipamentos.PICARETA_DE_ORICALCO.get()).is(net.neoforged.neoforge.common.Tags.Items.MINING_TOOL_TOOLS),
+                "picareta fora de c:tools/mining_tool");
+        a.assertTrue(marteloMontado().is(net.neoforged.neoforge.common.Tags.Items.TOOLS_MACE), "martelo fora de c:tools/mace");
+        a.succeed();
+    }
+
     /** Chassi e empunhadura de oricalco dão mais durabilidade que os de ferro e madeira, na conta do data map. */
     @GameTest(template = "piso_3x3", timeoutTicks = 20)
     public static void partesDeOricalcoDaoMaisDurabilidade(GameTestHelper a) {

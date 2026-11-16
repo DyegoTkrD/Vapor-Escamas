@@ -139,4 +139,40 @@ class ParteArmaTest {
             ArmaMontadaTipo.CODEC.parse(JsonOps.INSTANCE, e.getValue()).getOrThrow(m -> new AssertionError(e.getKey() + ": " + m));
         }
     }
+
+    private static ParteArma parte(JsonObject partes, String item) {
+        return ParteArma.CODEC.parse(JsonOps.INSTANCE, partes.get(item)).getOrThrow();
+    }
+
+    /**
+     * Revisão da rodada 1 (números nos arquivos do mod): lâmina básica 9 a 1,6 e martelo básico 12 a 1,0; nenhuma
+     * combinação de chassi, empunhadura e engraxada passa de 2,0 de velocidade; com as mesmas partes, o martelo tem
+     * DPS abaixo da lâmina. Imprime a tabela do log.
+     */
+    @Test
+    void numerosDasArmasDoTier1() throws Exception {
+        JsonObject partes = valores("parte_arma.json");
+        double engraxada = Reforco.CODEC.parse(JsonOps.INSTANCE, valores("reforco.json").get("vaporescama:oleo_de_caldrax")).getOrThrow()
+                .arma().orElseThrow().velocidadeAtaque();
+        String[] chassis = {"vaporescama:chassi", "vaporescama:chassi_de_oricalco"};
+        String[] empunhaduras = {"minecraft:stick", "vaporescama:empunhadura_de_oricalco"};
+        StringBuilder tabela = new StringBuilder("| chassi | empunhadura | engraxada | lâmina | DPS | martelo | DPS |\n");
+        for (String c : chassis) for (String e : empunhaduras) for (boolean g : new boolean[]{false, true}) {
+            ParteArma.Soma l = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, c), parte(partes, e)));
+            ParteArma.Soma m = ParteArma.somar(List.of(parte(partes, "vaporescama:ponta_de_cauda"), parte(partes, c), parte(partes, e)));
+            double vl = l.velocidadeAtaque() + (g ? engraxada : 0), vm = m.velocidadeAtaque() + (g ? engraxada : 0);
+            String caso = c + " + " + e + (g ? " engraxada" : "");
+            assertTrue(vl <= 2.0 + 1e-9 && vm <= 2.0 + 1e-9, caso + ": velocidade " + vl + " / " + vm + " passa de 2,0");
+            assertTrue(m.dano() * vm < l.dano() * vl, caso + ": martelo " + m.dano() * vm + " de DPS, lâmina " + l.dano() * vl);
+            tabela.append(String.format(java.util.Locale.ROOT, "| %s | %s | %s | %.1f / %.1f | %.2f | %.1f / %.1f | %.2f |%n",
+                    c, e, g ? "sim" : "não", l.dano(), vl, l.dano() * vl, m.dano(), vm, m.dano() * vm));
+        }
+        System.out.println(tabela);
+        ParteArma.Soma basica = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, chassis[0]), parte(partes, empunhaduras[0])));
+        ParteArma.Soma martelo = ParteArma.somar(List.of(parte(partes, "vaporescama:ponta_de_cauda"), parte(partes, chassis[0]), parte(partes, empunhaduras[0])));
+        assertEquals(9, basica.dano(), 1e-9, "dano da lâmina básica");
+        assertEquals(1.6, basica.velocidadeAtaque(), 1e-9, "velocidade da lâmina básica");
+        assertEquals(12, martelo.dano(), 1e-9, "dano do martelo básico");
+        assertEquals(1.0, martelo.velocidadeAtaque(), 1e-9, "velocidade do martelo básico");
+    }
 }

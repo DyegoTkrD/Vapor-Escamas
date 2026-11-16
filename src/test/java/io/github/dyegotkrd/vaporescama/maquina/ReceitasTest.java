@@ -52,6 +52,13 @@ class ReceitasTest {
         assertTrue(pede(receita("montadora"), "vaporescama:chassi"), "a montadora deixou de pedir o chassi");
     }
 
+    /** PLAN-0009, revisão rodada 1: glândula e escama ganham destino nas estações de equipamento. */
+    @Test
+    void montadoraPedeGlandulaEAjustePedeEscama() throws Exception {
+        assertTrue(pede(receita("montadora"), "vaporescama:glandula_de_pressao"), "a montadora não pede a glândula");
+        assertTrue(pede(receita("bancada_ajuste"), "vaporescama:escama_termica"), "a bancada de ajuste não pede a escama");
+    }
+
     /** PLAN-0007, Fase 1: a bancada pede escama; sem glândula nem chifre, a primeira morte basta para caldeira e lâmina. */
     @Test
     void bancadaComEscamaSemGlandulaNemChifre() throws Exception {

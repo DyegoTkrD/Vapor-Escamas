@@ -194,6 +194,11 @@ final class DadosVapor {
             tag(ItemTags.SHOVELS).add(Equipamentos.PA_DE_ORICALCO.get());
             tag(ItemTags.HOES).add(Equipamentos.ENXADA_DE_ORICALCO.get());
             tag(ItemTags.DURABILITY_ENCHANTABLE).add(Equipamentos.MARTELO.get());
+            // Revisão rodada 1: tags comuns para outros mods; Afiação no martelo (na bigorna: a mesa usa #sword_enchantable).
+            tag(ItemTags.SHARP_WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
+            tag(Tags.Items.MELEE_WEAPON_TOOLS).add(Equipamentos.LAMINA.get(), Equipamentos.MARTELO.get(), Equipamentos.MACHADO_DE_ORICALCO.get());
+            tag(Tags.Items.MINING_TOOL_TOOLS).add(Equipamentos.PICARETA_DE_ORICALCO.get());
+            tag(Tags.Items.TOOLS_MACE).add(Equipamentos.MARTELO.get());
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
                 filha(Tags.Items.RAW_MATERIALS, m.tagItem("raw_materials"), m.bruto().get());
@@ -268,9 +273,11 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.CHASSI.get()).pattern(" I ").pattern("ITI").pattern(" I ")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get())
                     .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
-            // PLAN-0009: a lâmina de chifre fica sem receita (item legado); as armas saem da montadora. Receita proposta.
-            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MONTADORA.get()).pattern("TIT").pattern("ICI").pattern("III")
+            // PLAN-0009: a lâmina de chifre fica sem receita (item legado); as armas saem da montadora. Receita proposta;
+            // a glândula dá destino à segunda glândula (revisão, rodada 1).
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MONTADORA.get()).pattern("TIT").pattern("ICI").pattern("IGI")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get()).define('C', Equipamentos.CHASSI.get())
+                    .define('G', Maquinas.GLANDULA_DE_PRESSAO.get())
                     .unlockedBy("tem_chassi", has(Equipamentos.CHASSI.get())).save(saida);
             // PLAN-0009, Fase 5: partes e ferramentas de oricalco, sempre pela tag do lingote.
             var oricalco = Minerios.ORICALCO.tagItem("ingots");
@@ -289,9 +296,10 @@ final class DadosVapor {
             armadura(saida, Equipamentos.PEITORAL_DE_ADAMANTINO.get(), adamantino, estelar, "AEA", "AAA", "AAA");
             armadura(saida, Equipamentos.CALCAS_DE_ADAMANTINO.get(), adamantino, estelar, "AAA", "AEA", "A A");
             armadura(saida, Equipamentos.BOTAS_DE_ADAMANTINO.get(), adamantino, estelar, "AEA", "A A");
-            // Proposta: lingotes de oricalco, um tubo e uma bigorna.
-            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.AJUSTE.get()).pattern("OTO").pattern("OBO").pattern("OOO")
+            // Proposta: lingotes de oricalco, um tubo, uma bigorna e duas escamas (destino da escama, revisão, rodada 1).
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.AJUSTE.get()).pattern("OTO").pattern("EBE").pattern("OOO")
                     .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)
+                    .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
         }
     }

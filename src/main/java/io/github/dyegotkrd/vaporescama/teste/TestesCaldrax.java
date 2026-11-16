@@ -297,6 +297,9 @@ public final class TestesCaldrax {
             esquivando.moveTo(a.absoluteVec(new Vec3(6.5, 1, 4.5)));
             c.aplicarGolpe(c.ataqueEfetivo("superaquecimento"), d);
             a.assertTrue(parado.getHealth() < parado.getMaxHealth(), "quem estava na área não levou dano");
+            DamageSource fonte = parado.getLastDamageSource();
+            a.assertTrue(fonte != null && fonte.is(io.github.dyegotkrd.vaporescama.equipamento.Habilidades.VAPOR),
+                    "o superaquecimento não foi dano de vapor: " + (fonte == null ? "nenhum" : fonte.typeHolder()));
             a.assertTrue(esquivando.getHealth() == esquivando.getMaxHealth(), "quem esquivou levou dano");
             a.succeed();
         });

@@ -5,6 +5,9 @@
     "B": {
       "item": "minecraft:anvil"
     },
+    "E": {
+      "item": "vaporescama:escama_termica"
+    },
     "O": {
       "tag": "c:ingots/orichalcum"
     },
@@ -14,7 +17,7 @@
   },
   "pattern": [
     "OTO",
-    "OBO",
+    "EBE",
     "OOO"
   ],
   "result": {

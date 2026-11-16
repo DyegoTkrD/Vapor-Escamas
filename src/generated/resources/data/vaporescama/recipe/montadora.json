@@ -5,6 +5,9 @@
     "C": {
       "item": "vaporescama:chassi"
     },
+    "G": {
+      "item": "vaporescama:glandula_de_pressao"
+    },
     "I": {
       "tag": "c:ingots/iron"
     },
@@ -15,7 +18,7 @@
   "pattern": [
     "TIT",
     "ICI",
-    "III"
+    "IGI"
   ],
   "result": {
     "count": 1,

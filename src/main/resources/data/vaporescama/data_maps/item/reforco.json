@@ -1,7 +1,7 @@
 {
   "values": {
-    "vaporescama:oleo_de_caldrax": {"nome": "vaporescama.reforco.engraxada", "arma": {"velocidade_ataque": 0.4},
+    "vaporescama:oleo_de_caldrax": {"nome": "vaporescama.reforco.engraxada", "arma": {"velocidade_ataque": 0.3},
                                     "armadura": {"habilidades": {"folego": {"fator_custo": 0.8}}}},
-    "vaporescama:escama_termica": {"nome": "vaporescama.reforco.forrada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.25}}}}
+    "vaporescama:escama_termica": {"nome": "vaporescama.reforco.forrada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.5}}}}
   }
 }
