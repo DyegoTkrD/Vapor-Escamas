@@ -71,6 +71,8 @@ public final class Dados {
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Isca de Caldrax");
+            add(VaporEscama.BUSSOLA_DE_VAPOR.get(), "Bússola de vapor");
+            add("item.vaporescama.bussola_de_vapor.dica", "Aponta para o covil que você ainda não visitou");
             add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Carcaça de Caldrax");
             add(Maquinas.BANCADA.get(), "Bancada de Dissecação");
             add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get(), "Respiradouro");
@@ -172,6 +174,8 @@ public final class Dados {
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
             add(VaporEscama.ISCA_DE_CALDRAX.get(), "Caldrax Bait");
+            add(VaporEscama.BUSSOLA_DE_VAPOR.get(), "Steam Compass");
+            add("item.vaporescama.bussola_de_vapor.dica", "Points to the lair you have not visited yet");
             add(VaporEscama.CARCACA_DE_CALDRAX.get(), "Caldrax Carcass");
             add(Maquinas.BANCADA.get(), "Dissection Bench");
             add(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get(), "Steam Vent");

@@ -16,6 +16,7 @@ public class VaporEscamaCliente {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, io.github.dyegotkrd.vaporescama.ConfigCliente.SPEC);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(VaporEscamaCliente::barraDeChefe);
         modBus.addListener(VaporEscamaCliente::renderizadores);
+        modBus.addListener(VaporEscamaCliente::propriedades);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
         modBus.addListener(EsquivaCliente::teclas);
@@ -32,6 +33,16 @@ public class VaporEscamaCliente {
                 && t.getKey().startsWith("entity." + VaporEscama.MODID + ".")) {
             event.setCanceled(true);
         }
+    }
+
+    /** Ponteiro da bússola de vapor (PLAN-0014): o mesmo "angle" da bússola do jogo, com o alvo do lodestone_tracker. */
+    private static void propriedades(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(VaporEscama.BUSSOLA_DE_VAPOR.get(),
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),
+                new net.minecraft.client.renderer.item.CompassItemPropertyFunction((nivel, item, dono) -> {
+                    var alvo = item.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+                    return alvo == null ? null : alvo.target().orElse(null); // sem alvo: gira à toa
+                })));
     }
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {

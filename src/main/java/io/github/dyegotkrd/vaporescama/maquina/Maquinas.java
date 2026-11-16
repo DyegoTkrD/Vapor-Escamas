@@ -107,6 +107,7 @@ public final class Maquinas {
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
                 saida.accept(VaporEscama.ISCA_DE_CALDRAX.get());
+                saida.accept(VaporEscama.BUSSOLA_DE_VAPOR.get());
                 saida.accept(VaporEscama.CARCACA_DE_CALDRAX.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());

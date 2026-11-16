@@ -454,6 +454,35 @@ public final class TestesCovil {
         semJogadores(nivel); // os jogadores em sobrevivência contariam na vida dos testes seguintes
     }
 
+    /** Bússola de vapor (PLAN-0014): quem entra no raio de um covil registrado passa a tê-lo como visitado; quem fica fora, não. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 60)
+    public static void entrarNoCovilMarcaVisitado(GameTestHelper a) {
+        double raio = dados().numero("raio_covil");
+        ServerPlayer dentro = jogador(a, 5.5, 5.5), fora = jogador(a, 4.5, 4.5 + raio + 4);
+        registro(a).registrar(centro(a), Caldrax.ID);
+        a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(dentro, centro(a)), "visitado antes de entrar");
+        a.succeedWhen(() -> {
+            a.assertTrue(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(dentro, centro(a)), "quem entrou não ficou com o covil visitado");
+            a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(fora, centro(a)), "quem ficou fora ficou com o covil visitado");
+            registro(a).remover(centro(a));
+        });
+    }
+
+    /**
+     * Sem covil possível no raio (o mundo de GameTest é plano, sem o conjunto de estruturas; e fora do Overworld nunca há):
+     * a bússola fica sem alvo e gira à toa, mesmo com um alvo antigo no item.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void bussolaSemCovilGira(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 1.5, 1.5);
+        var item = new net.minecraft.world.item.ItemStack(VaporEscama.BUSSOLA_DE_VAPOR.get());
+        item.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(
+                java.util.Optional.of(net.minecraft.core.GlobalPos.of(a.getLevel().dimension(), centro(a))), false));
+        io.github.dyegotkrd.vaporescama.covil.BussolaItem.atualizar(a.getLevel(), item, p, dados().numero("bussola_raio"));
+        a.assertTrue(item.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER) == null, "a bússola ficou com alvo sem covil possível");
+        a.succeed();
+    }
+
     /** A peça montada numa arena pequena (raio 4, altura 3): núcleo no centro, ar em cima, escada e coluna do poço, casca. */
     @GameTest(template = "piso_9x9")
     public static void pecaMontaAArena(GameTestHelper a) {

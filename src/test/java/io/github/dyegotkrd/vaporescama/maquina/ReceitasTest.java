@@ -80,4 +80,10 @@ class ReceitasTest {
             assertFalse(chaves.toString().contains("vaporescama:orichalcum_ingot"), r + " pede o lingote pelo item");
         }
     }
+
+    /** PLAN-0014: a bússola de vapor pede o respiradouro, que só nasce no covil. */
+    @Test
+    void bussolaPedeORespiradouro() throws Exception {
+        assertTrue(pede(receita("bussola_de_vapor"), "vaporescama:respiradouro"), "a bússola de vapor não pede o respiradouro");
+    }
 }

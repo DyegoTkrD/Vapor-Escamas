@@ -22,6 +22,13 @@ public final class MarcaGlandula {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> RECEBIDA = TIPOS.register("glandula_recebida",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    /**
+     * Chunks de início dos covis que o jogador já visitou (PLAN-0014, bússola de vapor; marcados em {@code Covis.aoTick}).
+     * Aqui porque esta classe carrega no construtor do mod, antes do registro dos attachments.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<Long>>> COVIS_VISITADOS = TIPOS.register("covis_visitados",
+            () -> AttachmentType.<java.util.List<Long>>builder(() -> java.util.List.of()).serialize(Codec.LONG.listOf()).copyOnDeath().build());
+
     public static boolean recebeu(Player jogador) {
         return jogador.getData(RECEBIDA);
     }

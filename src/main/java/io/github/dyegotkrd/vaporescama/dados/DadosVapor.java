@@ -240,6 +240,11 @@ final class DadosVapor {
 
         @Override
         protected void buildRecipes(RecipeOutput saida) {
+            // Bússola de vapor (PLAN-0014): o respiradouro só nasce no covil, então a primeira bússola vem do primeiro covil.
+            ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VaporEscama.BUSSOLA_DE_VAPOR.get()).pattern(" R ").pattern("CBC")
+                    .define('R', io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get()).define('C', Tags.Items.INGOTS_COPPER)
+                    .define('B', Items.COMPASS).unlockedBy("tem_respiradouro", has(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get()))
+                    .save(saida);
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO.get(), 8).pattern("CCC")
                     .define('C', Tags.Items.INGOTS_COPPER).unlockedBy("tem_cobre", has(Tags.Items.INGOTS_COPPER)).save(saida);
             // A glândula de pressão é o núcleo da caldeira: sem caçar o Caldrax, não há vapor (GDD, seção 7).

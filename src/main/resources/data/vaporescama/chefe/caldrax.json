@@ -50,5 +50,7 @@
   "isca_aviso": 100,
   "fora_ticks": 100,
   "fora_cura": 0.1,
-  "glandula_primeira_morte": 1
+  "glandula_primeira_morte": 1,
+  "bussola_raio": 1600,
+  "bussola_intervalo": 100
 }

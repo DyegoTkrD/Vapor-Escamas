@@ -48,6 +48,10 @@ class DadosChefeTest {
         g.remove("vida_janela_golpe");
         var eg = assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(g));
         assertTrue(eg.getMessage().contains("vida_janela_golpe"), eg.getMessage());
+        JsonObject b = json("/data/vaporescama/chefe/caldrax.json");
+        b.remove("bussola_raio");
+        var eb = assertThrows(IllegalArgumentException.class, () -> DadosChefe.ler(b));
+        assertTrue(eb.getMessage().contains("bussola_raio"), eb.getMessage());
     }
 
     @Test

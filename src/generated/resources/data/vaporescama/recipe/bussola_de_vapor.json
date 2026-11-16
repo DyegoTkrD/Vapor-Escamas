@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "minecraft:compass"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "item": "vaporescama:respiradouro"
+    }
+  },
+  "pattern": [
+    " R ",
+    "CBC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:bussola_de_vapor"
+  }
+}

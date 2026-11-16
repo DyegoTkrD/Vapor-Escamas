@@ -55,6 +55,10 @@ public class VaporEscama {
     public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_CALDRAX = ITENS.register("isca_de_caldrax",
             () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties()));
 
+    /** Aponta para o covil ainda não visitado mais perto (PLAN-0014). */
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.BussolaItem> BUSSOLA_DE_VAPOR = ITENS.register("bussola_de_vapor",
+            () -> new io.github.dyegotkrd.vaporescama.covil.BussolaItem(new Item.Properties().stacksTo(1)));
+
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
         io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas

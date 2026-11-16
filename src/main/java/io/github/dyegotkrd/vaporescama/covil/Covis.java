@@ -31,6 +31,15 @@ public final class Covis {
                 && p.distanceToSqr(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5) <= raio * raio);
     }
 
+    /** Quem está no raio do covil passa a tê-lo como visitado: a bússola de vapor aponta para o próximo (PLAN-0014). */
+    static void marcarVisitados(ServerLevel nivel, BlockPos centro, double raio) {
+        for (var p : nivel.players()) {
+            if (p.isAlive() && !p.isSpectator() && p.distanceToSqr(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5) <= raio * raio) {
+                BussolaItem.marcarVisitado(p, centro);
+            }
+        }
+    }
+
     public static void aoTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel nivel)) {
             return;
@@ -41,6 +50,9 @@ public final class Covis {
             var dados = DadosChefe.de(c.chefe);
             if (dados.isEmpty()) {
                 continue;
+            }
+            if (agora % INTERVALO == 0) {
+                marcarVisitados(nivel, c.centro, raio(c.chefe));
             }
             if (c.estado() == RegraCovil.Estado.CHAMADO) {
                 if (agora % 5 == 0) {

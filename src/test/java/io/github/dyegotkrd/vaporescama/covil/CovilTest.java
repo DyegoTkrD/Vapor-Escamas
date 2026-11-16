@@ -110,4 +110,20 @@ class CovilTest {
         r.morreu(a, 60, atual);
         assertEquals(20, r.de(a).orElseThrow().tickMorte());
     }
+
+    /** Bússola de vapor (PLAN-0014): a mais perto não visitada, dentro do raio; empate fica com a primeira dada. */
+    @Test
+    void buscaPulaVisitadoRespeitaRaioEEmpate() {
+        var perto = new BuscaCovil.Candidata(1, 0);      // centro a (24, 8)
+        var meio = new BuscaCovil.Candidata(-3, 0);      // (−40, 8)
+        var longe = new BuscaCovil.Candidata(10, 10);    // (168, 168)
+        var empate = new BuscaCovil.Candidata(-2, 0);    // (−24, 8): mesma distância que "perto"
+        var todas = java.util.List.of(longe, meio, perto, empate);
+        assertEquals(java.util.List.of(perto, empate, meio, longe), BuscaCovil.ordenadas(0, 8, todas, java.util.Set.of(), 1000));
+        assertEquals(java.util.List.of(empate, meio, longe), BuscaCovil.ordenadas(0, 8, todas, java.util.Set.of(perto.chave()), 1000));
+        assertEquals(java.util.List.of(perto, empate, meio), BuscaCovil.ordenadas(0, 8, todas, java.util.Set.of(), 100));
+        assertTrue(BuscaCovil.ordenadas(0, 8, todas, java.util.Set.of(), 10).isEmpty());
+        // a chave é a mesma do ChunkPos do jogo (é o que Covis grava ao marcar)
+        assertEquals(new net.minecraft.world.level.ChunkPos(-3, 7).toLong(), new BuscaCovil.Candidata(-3, 7).chave());
+    }
 }
