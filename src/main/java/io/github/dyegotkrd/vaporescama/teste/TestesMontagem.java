@@ -325,6 +325,43 @@ public final class TestesMontagem {
         a.succeed();
     }
 
+    /** Revisão rodada 1: o martelo tem a durabilidade da soma das partes e o golpe gasta 1, como a lâmina. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void durabilidadeDoMarteloESomaDasPartes(GameTestHelper a) {
+        ItemStack martelo = marteloMontado();
+        int soma = ParteArma.daArma(martelo).orElseThrow().durabilidade();
+        a.assertValueEqual(martelo.getMaxDamage(), soma, "durabilidade do martelo");
+        a.assertTrue(soma != new ItemStack(Equipamentos.MARTELO.get()).getMaxDamage(), "a soma é a do registro: o teste não prova nada");
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, martelo);
+        var boneco = a.spawn(VaporEscama.BONECO_TESTE.get(), new Vec3(1.5, 1, 1.5));
+        p.moveTo(boneco.getX(), boneco.getY(), boneco.getZ() - 1.5, 0, 0);
+        p.attack(boneco);
+        a.assertValueEqual(p.getMainHandItem().getDamageValue(), 1, "dano no martelo depois do golpe");
+        a.succeed();
+    }
+
+    /** Revisão rodada 1: na bigorna, lâmina gasta mais lingote de ferro ou de oricalco repara e as partes ficam. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void bigornaReparaEMantemAsPartes(GameTestHelper a) {
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        for (Item lingote : List.of(Items.IRON_INGOT, io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO.lingote().get())) {
+            ItemStack gasta = laminaMontada();
+            gasta.setDamageValue(gasta.getMaxDamage() - 1);
+            var menu = new net.minecraft.world.inventory.AnvilMenu(0, p.getInventory(),
+                    net.minecraft.world.inventory.ContainerLevelAccess.create(a.getLevel(), a.absolutePos(MONTADORA)));
+            menu.getSlot(0).set(gasta.copy());
+            menu.getSlot(1).set(new ItemStack(lingote));
+            menu.createResult();
+            ItemStack r = menu.getSlot(2).getItem();
+            a.assertTrue(r.is(Equipamentos.LAMINA.get()), "a bigorna não reparou com " + lingote + ": " + r);
+            a.assertTrue(r.getDamageValue() < gasta.getDamageValue(), "não reparou com " + lingote + ": dano " + r.getDamageValue());
+            a.assertValueEqual(r.get(Componentes.PARTES.get()), gasta.get(Componentes.PARTES.get()), "partes depois da bigorna com " + lingote);
+        }
+        a.succeed();
+    }
+
     /** Revisão rodada 1: tags comuns (outros mods acham as armas e a picareta) e Afiação no martelo. */
     @GameTest(template = "piso_3x3", timeoutTicks = 20)
     public static void tagsComunsEAfiacaoNoMartelo(GameTestHelper a) {

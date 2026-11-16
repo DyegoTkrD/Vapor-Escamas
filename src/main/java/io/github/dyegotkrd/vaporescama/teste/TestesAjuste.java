@@ -130,4 +130,47 @@ public final class TestesAjuste {
         vaporNaFaixa(a);
         naoComeca(a, be, "saída ocupada");
     }
+
+    /** Revisão rodada 1: no estouro a bancada quebra e solta o que tinha (a lâmina com as partes e os óleos). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void estouroSoltaOsItens(GameTestHelper a) {
+        ItemStack lamina = TestesMontagem.laminaMontada();
+        bancada(a, lamina.copy(), oleo(2));
+        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("bancada_ajuste", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Ajuste.class).orElseThrow();
+        rede(a).adicionar((d.faixa().estouro() + 1) * rede(a).volume() - rede(a).vapor());
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.AJUSTE.get(), BANCADA);
+            var soltos = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(a.absolutePos(BANCADA)).inflate(3)).stream().map(e -> e.getItem()).toList();
+            a.assertTrue(soltos.stream().anyMatch(i -> ItemStack.isSameItemSameComponents(i, lamina)), "a lâmina não caiu inteira: " + soltos);
+            a.assertValueEqual(soltos.stream().filter(i -> i.is(VaporEscama.OLEO_DE_CALDRAX.get())).mapToInt(ItemStack::getCount).sum(), 2, "óleos soltos");
+        });
+    }
+
+    /**
+     * Revisão rodada 1: vazando (acima da máxima, abaixo do estouro), a bancada trabalha no fator máximo, gasta
+     * {@code fator_vazamento} vezes o consumo e mostra perigo.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void vazandoGastaMaisEMostraPerigo(GameTestHelper a) {
+        BancadaAjusteBE be = bancada(a, TestesMontagem.laminaMontada(), oleo(2));
+        var d = io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.de("bancada_ajuste", io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas.Ajuste.class).orElseThrow();
+        double pressao = (d.faixa().maxima() + d.faixa().estouro()) / 2, cheio = pressao * rede(a).volume();
+        a.assertTrue(d.fatorVazamento() > 1, "fator_vazamento 1 no JSON: o teste não prova nada");
+        double[] gasto = {0};
+        rede(a).adicionar(cheio - rede(a).vapor());
+        a.onEachTick(() -> {
+            gasto[0] += cheio - rede(a).vapor();
+            rede(a).adicionar(cheio - rede(a).vapor());
+        });
+        a.runAfterDelay(20, () -> {
+            double total = gasto[0] + cheio - rede(a).vapor();
+            double esperado = be.progresso() / d.fatorMaximo() * d.consumo() * d.fatorVazamento();
+            a.assertTrue(be.progresso() > 0, "não trabalhou vazando");
+            a.assertTrue(Math.abs(total - esperado) < 1e-6, "gastou " + total + " em " + be.progresso() + " de progresso; esperado " + esperado);
+            a.assertTrue(a.getBlockState(BANCADA).getValue(io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PROPRIEDADE)
+                    == io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PERIGO, "o bloco não mostra perigo");
+            a.succeed();
+        });
+    }
 }
