@@ -1,5 +1,6 @@
 package io.github.dyegotkrd.vaporescama.equipamento;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import net.minecraft.core.Holder;
@@ -9,11 +10,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.slf4j.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Componentes de pilha do equipamento (PLAN-0009). Guardam qual item, nunca números: os números ficam nos data maps
@@ -24,7 +29,28 @@ public final class Componentes {
 
     public static final DeferredRegister.DataComponents REGISTRO = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, VaporEscama.MODID);
 
-    private static final Codec<List<Holder<Item>>> LISTA = BuiltInRegistries.ITEM.holderByNameCodec().listOf();
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * Lista de ids, leniente: id que não está no registro (item de outro mod removido, renomeado) sai da lista com aviso
+     * no log, em vez de falhar o codec e o jogo descartar a pilha inteira (revisão do PLAN-0009, rodada 1).
+     */
+    private static final Codec<List<Holder<Item>>> LISTA = Codec.STRING.listOf().xmap(Componentes::resolver,
+            l -> l.stream().map(h -> BuiltInRegistries.ITEM.getKey(h.value()).toString()).toList());
+
+    static List<Holder<Item>> resolver(List<String> ids) {
+        List<Holder<Item>> itens = new ArrayList<>();
+        for (String id : ids) {
+            ResourceLocation rl = ResourceLocation.tryParse(id);
+            Optional<Holder.Reference<Item>> h = rl == null ? Optional.empty() : BuiltInRegistries.ITEM.getHolder(rl);
+            if (h.isPresent()) {
+                itens.add(h.get());
+            } else {
+                LOGGER.warn("Vapor & Escama: item '{}' não existe no registro; descartado do componente da pilha", id);
+            }
+        }
+        return List.copyOf(itens);
+    }
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Holder<Item>>> LISTA_REDE =
             ByteBufCodecs.holderRegistry(Registries.ITEM).apply(ByteBufCodecs.list());
 

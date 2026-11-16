@@ -230,6 +230,38 @@ public final class TestesMontagem {
         });
     }
 
+    private static net.minecraft.nbt.ListTag ids(String... ids) {
+        var l = new net.minecraft.nbt.ListTag();
+        for (String id : ids) l.add(net.minecraft.nbt.StringTag.valueOf(id));
+        return l;
+    }
+
+    /**
+     * Revisão rodada 1: a arma montada salva e carrega igual; com um id que não existe mais (item de outro mod removido)
+     * em {@code partes} e em {@code reforcos}, a pilha carrega e só o id some, nos dois componentes.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void armaSalvaECarregaMesmoComItemQueSumiu(GameTestHelper a) {
+        var registros = a.getLevel().registryAccess();
+        ItemStack lamina = laminaMontada();
+        lamina.set(Componentes.REFORCOS.get(), List.of(VaporEscama.OLEO_DE_CALDRAX.get().builtInRegistryHolder()));
+        ItemStack lida = ItemStack.parse(registros, lamina.save(registros)).orElse(ItemStack.EMPTY);
+        a.assertTrue(ItemStack.isSameItemSameComponents(lamina, lida), "salvar e carregar mudou a lâmina: " + lida.getComponentsPatch());
+        var tag = (net.minecraft.nbt.CompoundTag) lamina.save(registros);
+        var componentes = tag.getCompound("components");
+        componentes.put("vaporescama:partes", ids("vaporescama:chifre_incandescente", "outromod:sumiu", "vaporescama:chassi", "minecraft:stick"));
+        componentes.put("vaporescama:reforcos", ids("outromod:oleo", "vaporescama:oleo_de_caldrax"));
+        // Sem erro nenhum: o ItemStack.parse do jogo aceita resultado parcial, mas quem lê com result() ou getOrThrow
+        // (outros mods, componentes aninhados) perderia a pilha inteira.
+        var lido = ItemStack.CODEC.parse(registros.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag);
+        a.assertTrue(lido.error().isEmpty(), "o codec falhou com id inexistente: " + lido.error().map(e -> e.message()).orElse(""));
+        ItemStack sobrou = lido.result().orElse(ItemStack.EMPTY);
+        a.assertTrue(sobrou.is(Equipamentos.LAMINA.get()), "a pilha com id inexistente não carregou: " + sobrou);
+        a.assertValueEqual(sobrou.get(Componentes.PARTES.get()), lamina.get(Componentes.PARTES.get()), "partes sem o id inexistente");
+        a.assertValueEqual(sobrou.get(Componentes.REFORCOS.get()), lamina.get(Componentes.REFORCOS.get()), "reforços sem o id inexistente");
+        a.succeed();
+    }
+
     /** Revisão rodada 1: tags comuns (outros mods acham as armas e a picareta) e Afiação no martelo. */
     @GameTest(template = "piso_3x3", timeoutTicks = 20)
     public static void tagsComunsEAfiacaoNoMartelo(GameTestHelper a) {

@@ -175,4 +175,25 @@ class ParteArmaTest {
         assertEquals(12, martelo.dano(), 1e-9, "dano do martelo básico");
         assertEquals(1.0, martelo.velocidadeAtaque(), 1e-9, "velocidade do martelo básico");
     }
+
+    private static <T> void idaEVolta(Codec<T> codec, String arquivo) throws Exception {
+        for (var e : valores(arquivo).entrySet()) {
+            T lido = codec.parse(JsonOps.INSTANCE, e.getValue()).getOrThrow(m -> new AssertionError(e.getKey() + ": " + m));
+            var nbt = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, lido).getOrThrow(m -> new AssertionError(e.getKey() + " (gravar): " + m));
+            T volta = codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, nbt).getOrThrow(m -> new AssertionError(e.getKey() + " (ler " + nbt + "): " + m));
+            assertEquals(lido, volta, arquivo + " " + e.getKey() + " pelo NBT: " + nbt);
+        }
+    }
+
+    /**
+     * Revisão rodada 1: os data maps sincronizados vão ao cliente pelo codec em NBT; cada entrada dos arquivos do mod
+     * vai e volta igual (habilidades por PASSTHROUGH, campo estrito, opcionais).
+     */
+    @Test
+    void dataMapsVaoEVoltamPeloNbt() throws Exception {
+        idaEVolta(ParteArma.CODEC, "parte_arma.json");
+        idaEVolta(ArmaMontadaTipo.CODEC, "arma_montada.json");
+        idaEVolta(Reforco.CODEC, "reforco.json");
+        idaEVolta(Equipamento.CODEC, "equipamento.json");
+    }
 }
