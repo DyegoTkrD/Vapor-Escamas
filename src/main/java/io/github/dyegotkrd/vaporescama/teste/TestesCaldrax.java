@@ -468,4 +468,66 @@ public final class TestesCaldrax {
         }
         a.succeed();
     }
+
+    // ------------------------------------------------------------ PLAN-0009, Fase 3: ponta da cauda e martelo
+
+    private static boolean caiuOuPegou(GameTestHelper a, Caldrax c, ServerPlayer p, net.minecraft.world.item.Item item, int qtd) {
+        int noChao = a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, c.getBoundingBox().inflate(8),
+                e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        return noChao + p.getInventory().countItem(item) >= qtd;
+    }
+
+    /** Quebrar a cauda solta a ponta (pontas_quebra_cauda) além das escamas. */
+    @GameTest(template = "piso_9x9")
+    public static void quebrarACaudaSoltaPontaEEscamas(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        int pontas = (int) d.numero("pontas_quebra_cauda"), escamas = (int) d.numero("escamas_quebra_cauda");
+        a.assertTrue(pontas > 0, "pontas_quebra_cauda 0 no JSON: o teste não prova nada");
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.laminaMontada());
+        ate(c, "cauda", deJogador(a, p), 20);
+        a.assertTrue(c.quebrada("cauda"), "a cauda não quebrou");
+        a.succeedWhen(() -> {
+            a.assertTrue(caiuOuPegou(a, c, p, VaporEscama.PONTA_DE_CAUDA.get(), pontas), "a ponta da cauda não caiu");
+            a.assertTrue(caiuOuPegou(a, c, p, VaporEscama.ESCAMA_TERMICA.get(), escamas), "as escamas não caíram");
+        });
+    }
+
+    /** O martelo montado (ponta da cauda) derruba pela cabeça e não corta a cauda, que exige lâmina. */
+    @GameTest(template = "piso_9x9")
+    public static void marteloMontadoAcumulaTomboENaoCortaACauda(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
+        ate(c, "cauda", deJogador(a, p), 20);
+        a.assertFalse(c.quebrada("cauda"), "o martelo cortou a cauda");
+        a.assertTrue(golpesAteTombo(a, p) < 99, "o martelo não derrubou pela cabeça");
+        a.succeed();
+    }
+
+    /** Golpes de 10 na cabeça de um Caldrax novo até o tombo. */
+    private static int golpesAteTombo(GameTestHelper a, ServerPlayer p) {
+        Caldrax c = caldrax(a);
+        int n = 0;
+        while (c.maquina().estado() != MaquinaEstadosChefe.Estado.TOMBO && n < 99) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("cabeca"), deJogador(a, p), 10);
+            n++;
+        }
+        c.discard();
+        return n;
+    }
+
+    /** {@code atordoar}: com o mesmo dano, o martelo de cauda derruba em menos golpes que a maça (na tag martelos, sem a habilidade). */
+    @GameTest(template = "piso_9x9")
+    public static void atordoarDerrubaEmMenosGolpes(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.MACE));
+        int maca = golpesAteTombo(a, p);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
+        int martelo = golpesAteTombo(a, p);
+        a.assertTrue(martelo < maca, "martelo de cauda " + martelo + " golpes, maça " + maca);
+        a.succeed();
+    }
 }

@@ -575,7 +575,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
                 acumuloCabeca = 0;
                 disparar(maquina.tombar((int) d.numero("tombo_duracao")));
             } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO) {
-                acumuloCabeca += limitado;
+                // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator.
+                double fator = fonte.getEntity() instanceof Player p
+                        ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
+                acumuloCabeca += limitado * fator;
                 if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
                     acumuloCabeca = 0;
                     disparar(maquina.tombar((int) d.numero("tombo_duracao")));
@@ -608,10 +611,16 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         disparar("break." + parte.nome);
         level().playSound(null, parte.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
         // A parte cai na hora da quebra: o chifre incandescente só existe quebrando o chifre (GDD, seção 7).
-        ItemStack drop = parte.nome.equals("chifre")
-                ? new ItemStack(VaporEscama.CHIFRE_INCANDESCENTE.get())
-                : new ItemStack(VaporEscama.ESCAMA_TERMICA.get(), (int) d.numero("escamas_quebra_cauda"));
-        spawnAtLocation(drop, (float) (parte.getY() - getY()));
+        // A cauda solta a ponta (cabeça do martelo, PLAN-0009) junto das escamas.
+        List<ItemStack> drops = parte.nome.equals("chifre")
+                ? List.of(new ItemStack(VaporEscama.CHIFRE_INCANDESCENTE.get()))
+                : List.of(new ItemStack(VaporEscama.ESCAMA_TERMICA.get(), (int) d.numero("escamas_quebra_cauda")),
+                        new ItemStack(VaporEscama.PONTA_DE_CAUDA.get(), (int) d.numero("pontas_quebra_cauda")));
+        for (ItemStack drop : drops) {
+            if (!drop.isEmpty()) {
+                spawnAtLocation(drop, (float) (parte.getY() - getY()));
+            }
+        }
     }
 
     public void definirCentro(net.minecraft.core.BlockPos pos) {

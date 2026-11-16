@@ -47,6 +47,8 @@ public class VaporEscama {
     public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
     public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
     public static final DeferredItem<Item> OLEO_DE_CALDRAX = ITENS.registerSimpleItem("oleo_de_caldrax");
+    /** Cai ao quebrar a cauda (PLAN-0009): a cabeça do martelo. */
+    public static final DeferredItem<Item> PONTA_DE_CAUDA = ITENS.registerSimpleItem("ponta_de_cauda");
     /** Cai do Caldrax; a Bancada de Dissecação tira dela a glândula, escamas e óleo (PLAN-0007). */
     public static final DeferredItem<Item> CARCACA_DE_CALDRAX = ITENS.registerSimpleItem("carcaca_de_caldrax");
     /** Chama o Caldrax de volta ao covil (PLAN-0007). */

@@ -160,6 +160,9 @@ public final class TestesEquipamento {
             Files.createDirectories(p.resolve("data/vaporescama/tags/item"));
             Files.writeString(p.resolve("data/vaporescama/tags/item/martelos.json"), "{\"values\": [\"minecraft:stick\"]}");
             Files.writeString(p.resolve("data/vaporescama/tags/item/laminas.json"), "{\"values\": [\"minecraft:blaze_rod\"]}");
+            // PLAN-0009: tipo de arma de 4 partes declarado só por dado, sobre a espada de madeira.
+            Files.writeString(p.resolve("data/vaporescama/data_maps/item/arma_montada.json"), "{\"values\": {\"minecraft:wooden_sword\": "
+                    + "{\"golpe\": \"lamina\", \"partes\": [\"cabeca\", \"chassi\", \"chassi\", \"empunhadura\"]}}}");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -213,5 +216,30 @@ public final class TestesEquipamento {
     private static Golpe.Tipo tipo(GameTestHelper a, net.minecraft.world.item.Item item) {
         ServerPlayer p = jogadorCom(a, new ItemStack(item));
         return Caldrax.golpe(a.getLevel().damageSources().playerAttack(p), 1).tipo();
+    }
+
+    /**
+     * O número de partes é dado (PLAN-0009, "Partes de uma arma"): o pacote declara um tipo de 4 partes na espada de
+     * madeira; a montadora monta chifre, chassi, chassi e graveto nela, e não monta chifre, chassi e chassi.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 700, batch = LOTE_RELOAD)
+    public static void tipoDe4PartesPorDado(GameTestHelper a) {
+        var chifre = VaporEscama.CHIFRE_INCANDESCENTE.get();
+        var chassi = Equipamentos.CHASSI.get();
+        var quatro = TestesMontagem.montadora(a, new net.minecraft.core.BlockPos(0, 1, 0), chifre, chassi, chassi, Items.STICK);
+        var tres = TestesMontagem.montadora(a, new net.minecraft.core.BlockPos(2, 1, 2), chifre, chassi, chassi);
+        a.onEachTick(() -> {
+            for (var pos : List.of(new net.minecraft.core.BlockPos(0, 1, 0), new net.minecraft.core.BlockPos(2, 1, 2))) {
+                var r = io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(pos));
+                r.adicionar(5 * r.volume() - r.vapor());
+            }
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(recarga.isDone() && !recarga.isCompletedExceptionally(), "recarga em andamento ou falhou");
+            ItemStack saida = quatro.itens().getStackInSlot(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.SAIDA);
+            a.assertTrue(saida.is(Items.WOODEN_SWORD), "saída com 4 partes: " + saida + " (progresso " + quatro.progresso() + ")");
+            a.assertValueEqual(saida.get(io.github.dyegotkrd.vaporescama.equipamento.Componentes.PARTES.get()).size(), 4, "partes da arma");
+            a.assertValueEqual(tres.progresso(), 0.0, "progresso com chifre, chassi e chassi");
+        });
     }
 }

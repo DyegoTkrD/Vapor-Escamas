@@ -79,11 +79,35 @@ def lamina_montada():
     return img
 
 
+ESC_L, ESC, ESC_S = (m.hexa(c) for c in m.RAMPAS["escama"])
+
+
+def martelo():
+    """Martelo montado (PLAN-0009): cabo de madeira na diagonal, bloco do chassi e, em cima, a cabeça de ponta de
+    cauda atravessada (perpendicular ao cabo), com esporões de osso e uma placa quente."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for y in range(16):
+        for x in range(16):
+            a, b = x - y, x + y  # a: ao longo do cabo (sobe à direita); b: atravessado
+            if abs(a - 7) <= 3 and abs(b - 15) <= 6:  # cabeça
+                borda = abs(a - 7) >= 2.5 or abs(b - 15) >= 5.5
+                img.putpixel((x, y), ESC_S if borda else ESC_L if a > 7 else ESC)
+            elif abs(a - 2) <= 1 and abs(b - 15) <= 1:  # chassi
+                img.putpixel((x, y), COB if (a, b) == (2, 15) else FER_L if a > 2 else FER_S if a < 2 else FER)
+            elif -13 <= a <= 0 and b in (14, 15):  # cabo
+                img.putpixel((x, y), MAD_S if b == 14 else MAD_L if a % 3 == 0 else MAD)
+    for x, y in ((8, 0), (15, 7)):  # esporões nas pontas da cabeça
+        img.putpixel((x, y), PAR_L)
+    img.putpixel((11, 3), QUENTE)  # placa quente
+    return img
+
+
 def main(saida: Path):
     saida.mkdir(parents=True, exist_ok=True)
     chassi().save(saida / "chassi.png")
     lamina().save(saida / "lamina_de_chifre.png")
     lamina_montada().save(saida / "lamina.png")
+    martelo().save(saida / "martelo.png")
     print(f"equipamento: {saida}")
 
 

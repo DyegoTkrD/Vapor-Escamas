@@ -38,6 +38,7 @@
   "janela_alvo": 200,
   "pausa_entre_ataques": 10,
   "escamas_quebra_cauda": 2,
+  "pontas_quebra_cauda": 1,
   "longe_ticks": 200,
   "longe_cura": 0.1,
   "raio_covil": 20,

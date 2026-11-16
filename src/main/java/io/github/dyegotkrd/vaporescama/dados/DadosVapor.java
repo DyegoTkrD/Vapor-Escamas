@@ -181,7 +181,9 @@ final class DadosVapor {
             copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
             tag(Equipamento.LAMINAS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).add(Equipamentos.LAMINA_DE_CHIFRE.get());
             tag(ItemTags.SWORDS).add(Equipamentos.LAMINA.get());
-            tag(Equipamento.MARTELOS).add(Items.MACE);
+            tag(Equipamento.MARTELOS).add(Items.MACE).add(Equipamentos.MARTELO.get());
+            tag(ItemTags.WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
+            tag(ItemTags.DURABILITY_ENCHANTABLE).add(Equipamentos.MARTELO.get());
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
                 filha(Tags.Items.RAW_MATERIALS, m.tagItem("raw_materials"), m.bruto().get());

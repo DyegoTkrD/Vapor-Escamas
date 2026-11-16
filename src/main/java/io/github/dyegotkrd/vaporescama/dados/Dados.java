@@ -40,6 +40,8 @@ public final class Dados {
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
             handheldItem(Equipamentos.LAMINA.get());
+            handheldItem(Equipamentos.MARTELO.get());
+            basicItem(VaporEscama.PONTA_DE_CAUDA.get());
         }
 
         private void ovo(String nome) {
@@ -79,6 +81,8 @@ public final class Dados {
             add(Equipamentos.CHASSI.get(), "Chassi");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Lâmina de chifre");
             add(Equipamentos.LAMINA.get(), "Lâmina");
+            add(Equipamentos.MARTELO.get(), "Martelo");
+            add(VaporEscama.PONTA_DE_CAUDA.get(), "Ponta de cauda");
             add(Maquinas.MONTADORA.get(), "Montadora a vapor");
             add("vaporescama.jei.montagem", "Montagem");
             add("vaporescama.dica.partes", "Partes:");
@@ -160,6 +164,8 @@ public final class Dados {
             add(Equipamentos.CHASSI.get(), "Chassis");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Horn Blade");
             add(Equipamentos.LAMINA.get(), "Blade");
+            add(Equipamentos.MARTELO.get(), "Hammer");
+            add(VaporEscama.PONTA_DE_CAUDA.get(), "Tail Tip");
             add(Maquinas.MONTADORA.get(), "Steam Assembler");
             add("vaporescama.jei.montagem", "Assembly");
             add("vaporescama.dica.partes", "Parts:");

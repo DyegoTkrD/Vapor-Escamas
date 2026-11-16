@@ -31,6 +31,9 @@ public final class Equipamentos {
     public static final DeferredItem<ArmaMontada.Lamina> LAMINA = VaporEscama.ITENS.register("lamina",
             () -> new ArmaMontada.Lamina(ArmaMontada.propriedades()));
 
+    public static final DeferredItem<ArmaMontada.Martelo> MARTELO = VaporEscama.ITENS.register("martelo",
+            () -> new ArmaMontada.Martelo(ArmaMontada.propriedades()));
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

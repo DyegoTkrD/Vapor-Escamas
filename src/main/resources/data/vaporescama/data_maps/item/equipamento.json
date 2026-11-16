@@ -31,6 +31,7 @@
     "minecraft:netherite_shovel": {"corte": 1},
     "minecraft:netherite_hoe": {"corte": 1},
     "vaporescama:lamina_de_chifre": {"corte": 2, "dano": 7, "velocidade_ataque": 1.6},
-    "vaporescama:lamina": {"encaixes": 1}
+    "vaporescama:lamina": {"encaixes": 1},
+    "vaporescama:martelo": {"encaixes": 1}
   }
 }

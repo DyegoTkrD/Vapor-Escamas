@@ -2,6 +2,8 @@
   "values": {
     "vaporescama:chifre_incandescente": {"parte": "cabeca", "golpe": "lamina", "corte": 2, "dano": 6, "velocidade_ataque": 1.0,
                                          "durabilidade": 200, "habilidades": {"incendiar": {"segundos": 4}}},
+    "vaporescama:ponta_de_cauda": {"parte": "cabeca", "golpe": "martelo", "corte": 2, "dano": 8, "velocidade_ataque": 0.6,
+                                   "durabilidade": 250, "habilidades": {"atordoar": {"fator": 1.5}}},
     "vaporescama:chassi": {"parte": "chassi", "dano": 1, "velocidade_ataque": 0.4, "durabilidade": 250},
     "minecraft:stick": {"parte": "empunhadura", "velocidade_ataque": 0.2, "durabilidade": 50}
   }

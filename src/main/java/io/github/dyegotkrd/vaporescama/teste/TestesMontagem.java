@@ -43,6 +43,11 @@ public final class TestesMontagem {
         return montada(Equipamentos.LAMINA.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
     }
 
+    /** Martelo montado: ponta da cauda, chassi de ferro e graveto. */
+    public static ItemStack marteloMontado() {
+        return montada(Equipamentos.MARTELO.get(), VaporEscama.PONTA_DE_CAUDA.get(), Equipamentos.CHASSI.get(), Items.STICK);
+    }
+
     public static ItemStack montada(Item arma, Item... partes) {
         ItemStack r = new ItemStack(arma);
         r.set(Componentes.PARTES.get(), java.util.Arrays.stream(partes).map(Item::builtInRegistryHolder).map(h -> (Holder<Item>) h).toList());
@@ -211,5 +216,17 @@ public final class TestesMontagem {
             boneco.discard();
         }
         a.succeed();
+    }
+
+    /** O golpe da cabeça escolhe o item: ponta da cauda, chassi e graveto dão o martelo (o chifre dá a lâmina, acima). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void montadoraEscolheOMarteloPelaCabeca(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.PONTA_DE_CAUDA.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        pressao(a, MONTADORA, 5);
+        a.succeedWhen(() -> {
+            ItemStack saida = be.itens().getStackInSlot(MontadoraBE.SAIDA);
+            a.assertTrue(saida.is(Equipamentos.MARTELO.get()), "saída: " + saida + " (progresso " + be.progresso() + ")");
+            a.assertTrue(saida.is(Equipamento.MARTELOS), "o martelo fora da tag martelos");
+        });
     }
 }

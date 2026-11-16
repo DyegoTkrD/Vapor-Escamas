@@ -1,5 +1,6 @@
 {
   "values": {
-    "vaporescama:lamina": {"golpe": "lamina", "partes": ["cabeca", "chassi", "empunhadura"]}
+    "vaporescama:lamina": {"golpe": "lamina", "partes": ["cabeca", "chassi", "empunhadura"]},
+    "vaporescama:martelo": {"golpe": "martelo", "partes": ["cabeca", "chassi", "empunhadura"]}
   }
 }

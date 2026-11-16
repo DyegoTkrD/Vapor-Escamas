@@ -102,6 +102,26 @@ def isca():
     return img
 
 
+def ponta_de_cauda():
+    """Ponta de cauda (PLAN-0009): clava de escama na diagonal, fina no corte (embaixo à esquerda, carne à mostra) e
+    grossa na ponta (em cima à direita), com esporões de osso um tom acima. A cabeça do martelo."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    ven_l, ven, ven_s = (m.hexa(c) for c in m.RAMPAS["ventre"])
+    for y in range(16):
+        for x in range(16):
+            u, v = (x - y) / 2, (x + y) / 2 - 7.5  # u: do corte (-7) à ponta (+7); v: de lado
+            meia = 1.0 + 2.6 * (u + 7) / 14
+            if -6.5 <= u <= 6.5 and abs(v) <= meia:
+                borda = abs(v) > meia - 1 or u > 5.5
+                c = ESC_S if borda else (ESC_L if v < 0 else ESC)
+                if u < -5.5:
+                    c = ven_s if borda else MORNO  # o corte
+                img.putpixel((x, y), c)
+    for x, y in ((9, 2), (12, 2), (13, 5), (14, 8)):  # esporões
+        img.putpixel((x, y), PAR_L)
+    return img
+
+
 def main(saida: Path):
     saida.mkdir(parents=True, exist_ok=True)
     escama().save(saida / "escama_termica.png")
@@ -109,6 +129,7 @@ def main(saida: Path):
     oleo().save(saida / "oleo_de_caldrax.png")
     isca().save(saida / "isca_de_caldrax.png")
     carcaca().save(saida / "carcaca_de_caldrax.png")
+    ponta_de_cauda().save(saida / "ponta_de_cauda.png")
     print(f"drops_caldrax: {saida}")
 
 
