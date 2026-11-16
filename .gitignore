@@ -14,6 +14,7 @@ out/
 
 .run/
 run-gametest/
+run-cliente2/
 
 ### Eclipse ###
 .apt_generated

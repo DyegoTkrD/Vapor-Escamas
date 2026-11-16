@@ -1,0 +1,22 @@
+Vapor & Escama ${mod_version} — como entrar no servidor
+
+Precisa de Minecraft: Java Edition original (o servidor confere a conta).
+
+1. Mande seu nick do Minecraft para o Dyego: o servidor só aceita quem está na lista.
+2. Instale o NeoForge ${neo_version} para o Minecraft ${minecraft_version}:
+   baixe o instalador em https://neoforged.net (versão ${neo_version}), abra o .jar,
+   escolha "Install client" e confirme. Abra o launcher oficial uma vez com o perfil
+   "Minecraft ${minecraft_version}" comum antes, se o instalador pedir.
+3. No launcher oficial aparece o perfil "neoforge". Rode uma vez e feche o jogo:
+   isso cria a pasta mods/.
+4. Copie os dois arquivos da pasta mods/ deste zip para a pasta mods/ do jogo:
+     Windows: %APPDATA%\\.minecraft\\mods
+     Linux:   ~/.minecraft/mods
+     macOS:   ~/Library/Application Support/minecraft/mods
+   São o mod (vaporescama-${mod_version}.jar) e o GeckoLib ${geckolib_version}, que o mod exige.
+   Não ponha outras versões deles junto.
+5. Abra o jogo pelo perfil "neoforge", Multijogador > Adicionar servidor, e use o
+   endereço que o Dyego mandar (porta padrão 25565).
+
+Se der "versão diferente" ou "mod faltando": confira o NeoForge ${neo_version} e os
+dois jars acima. O Dyego manda um zip novo quando o mod for atualizado.

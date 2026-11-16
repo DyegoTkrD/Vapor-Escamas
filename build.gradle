@@ -65,6 +65,13 @@ neoForge {
             client()
         }
 
+        // Segundo cliente para testar multiplayer na mesma máquina (PLAN-0013): pasta e nome próprios.
+        client2 {
+            client()
+            gameDirectory = project.file('run-cliente2')
+            programArguments.addAll '--username', 'Jogador2'
+        }
+
         server {
             server()
             programArgument '--nogui'
@@ -197,4 +204,22 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+// Servidor dos amigos (PLAN-0013): o jar do mod e o do GeckoLib juntos, para a VPS (servidor/atualizar-lpd.sh)
+// e para o pacote que vai aos amigos.
+var modsServidor = tasks.register('modsServidor', Sync) {
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath.filter { it.name.startsWith('geckolib-') })
+    into layout.buildDirectory.dir('mods-servidor')
+}
+
+tasks.register('pacoteAmigos', Zip) {
+    from(modsServidor) { into 'mods' }
+    from('servidor/LEIAME-amigos.txt') {
+        expand(minecraft_version: minecraft_version, neo_version: neo_version, mod_version: mod_version,
+                geckolib_version: geckolib_version)
+    }
+    archiveFileName = "vapor-escama-amigos-${mod_version}.zip"
+    destinationDirectory = layout.buildDirectory
 }
