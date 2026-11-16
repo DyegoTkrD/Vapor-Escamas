@@ -43,6 +43,12 @@ public record ReceitaTriturador(Ingredient entrada, int quantidade, ItemStack re
         return resultado.copy();
     }
 
+    /** A entrada como ingrediente (PLAN-0015): é por aqui que {@code Usos} e outros mods acham onde o item é usado. */
+    @Override
+    public net.minecraft.core.NonNullList<Ingredient> getIngredients() {
+        return net.minecraft.core.NonNullList.of(Ingredient.EMPTY, entrada);
+    }
+
     @Override
     public boolean canCraftInDimensions(int largura, int altura) {
         return true;

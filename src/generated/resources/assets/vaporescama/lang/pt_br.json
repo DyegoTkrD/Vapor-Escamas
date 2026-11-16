@@ -178,6 +178,15 @@
   "vaporescama.dica.partes": "Partes:",
   "vaporescama.dica.reforco": " %s",
   "vaporescama.dica.sem_partes": "Sem partes: monte na montadora a vapor",
+  "vaporescama.efeito.armadura": "%s de armadura",
+  "vaporescama.efeito.atordoar.fator": "%s%% no atordoamento",
+  "vaporescama.efeito.dano": "%s de dano",
+  "vaporescama.efeito.folego.fator_custo": "%s%% no custo do fôlego",
+  "vaporescama.efeito.folego.fator_regen": "%s%% na recuperação do fôlego",
+  "vaporescama.efeito.incendiar.segundos": "incendeia por %s s",
+  "vaporescama.efeito.protecao_termica.reducao": "%s de proteção térmica",
+  "vaporescama.efeito.resistencia": "%s de resistência",
+  "vaporescama.efeito.velocidade_ataque": "%s de velocidade de ataque",
   "vaporescama.isca.chama": "O chão treme. Algo sobe das profundezas...",
   "vaporescama.isca.chefao_vivo": "O dono deste covil ainda está vivo.",
   "vaporescama.isca.fora_de_covil": "Nada aqui sente o cheiro da isca. Use-a num covil.",
@@ -214,5 +223,11 @@
   "vaporescama.reforco.rebitada": "Rebitada",
   "vaporescama.tela.faixa.alta": "Alta",
   "vaporescama.tela.faixa.baixa": "Baixa",
-  "vaporescama.tela.faixa.ok": "Boa"
+  "vaporescama.tela.faixa.ok": "Boa",
+  "vaporescama.uso.combustivel": " Combustível: %s s",
+  "vaporescama.uso.parte": " Parte de arma: %s (%s)",
+  "vaporescama.uso.receita": " %s → %s",
+  "vaporescama.uso.receita.parte": " %s → %s (%s de arma)",
+  "vaporescama.uso.reforco": " Reforço %s na %s: %s (%s)",
+  "vaporescama.uso.titulo": "Usado em:"
 }

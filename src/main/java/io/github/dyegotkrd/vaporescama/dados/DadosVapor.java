@@ -208,6 +208,10 @@ final class DadosVapor {
                 filha(Tags.Items.INGOTS, m.tagItem("ingots"), m.lingote().get());
             }
             Minerios.POS_DO_JOGO_BASE.forEach(p -> filha(Tags.Items.DUSTS, p.tagItem("dusts"), p.po().get()));
+            var drops = tag(io.github.dyegotkrd.vaporescama.entidade.Mobs.TAG_DROPS);
+            io.github.dyegotkrd.vaporescama.entidade.Mobs.DROPS.forEach(d -> drops.add(d.get()));
+            drops.add(VaporEscama.CARCACA_DE_CALDRAX.get(), VaporEscama.ESCAMA_TERMICA.get(), Maquinas.GLANDULA_DE_PRESSAO.get(),
+                    VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

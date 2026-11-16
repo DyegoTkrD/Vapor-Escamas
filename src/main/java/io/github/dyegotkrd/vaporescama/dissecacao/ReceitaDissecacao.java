@@ -47,6 +47,12 @@ public record ReceitaDissecacao(Ingredient entrada, List<ItemStack> resultados, 
         return resultados.get(0).copy();
     }
 
+    /** A entrada como ingrediente (PLAN-0015): é por aqui que {@code Usos} e outros mods acham onde o item é usado. */
+    @Override
+    public net.minecraft.core.NonNullList<Ingredient> getIngredients() {
+        return net.minecraft.core.NonNullList.of(Ingredient.EMPTY, entrada);
+    }
+
     @Override
     public boolean canCraftInDimensions(int largura, int altura) {
         return true;

@@ -178,6 +178,15 @@
   "vaporescama.dica.partes": "Parts:",
   "vaporescama.dica.reforco": " %s",
   "vaporescama.dica.sem_partes": "No parts: assemble it in the steam assembler",
+  "vaporescama.efeito.armadura": "%s armor",
+  "vaporescama.efeito.atordoar.fator": "%s%% stun",
+  "vaporescama.efeito.dano": "%s damage",
+  "vaporescama.efeito.folego.fator_custo": "%s%% breath cost",
+  "vaporescama.efeito.folego.fator_regen": "%s%% breath recovery",
+  "vaporescama.efeito.incendiar.segundos": "sets on fire for %s s",
+  "vaporescama.efeito.protecao_termica.reducao": "%s heat protection",
+  "vaporescama.efeito.resistencia": "%s toughness",
+  "vaporescama.efeito.velocidade_ataque": "%s attack speed",
   "vaporescama.isca.chama": "The ground trembles. Something rises from below...",
   "vaporescama.isca.chefao_vivo": "The master of this lair is still alive.",
   "vaporescama.isca.fora_de_covil": "Nothing here smells the bait. Use it in a lair.",
@@ -214,5 +223,11 @@
   "vaporescama.reforco.rebitada": "Riveted",
   "vaporescama.tela.faixa.alta": "High",
   "vaporescama.tela.faixa.baixa": "Low",
-  "vaporescama.tela.faixa.ok": "Good"
+  "vaporescama.tela.faixa.ok": "Good",
+  "vaporescama.uso.combustivel": " Fuel: %s s",
+  "vaporescama.uso.parte": " Weapon part: %s (%s)",
+  "vaporescama.uso.receita": " %s → %s",
+  "vaporescama.uso.receita.parte": " %s → %s (weapon %s)",
+  "vaporescama.uso.reforco": " %s reinforcement on %s: %s (%s)",
+  "vaporescama.uso.titulo": "Used in:"
 }

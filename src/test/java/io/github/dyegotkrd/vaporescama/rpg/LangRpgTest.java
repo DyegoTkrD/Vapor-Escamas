@@ -34,4 +34,37 @@ class LangRpgTest {
             assertTrue(pt.has("vaporescama.parte." + parte), "sem texto: parte " + parte);
         }
     }
+
+    /** PLAN-0015: cada efeito que um reforço do {@code reforco.json} soma tem texto nas duas línguas, e as linhas de uso também. */
+    @Test
+    void efeitosDosReforcosComTexto() throws IOException {
+        var reforcos = JsonParser.parseString(Files.readString(AlcanceNivelTest.recurso("/data/vaporescama/data_maps/item/reforco.json")))
+                .getAsJsonObject().getAsJsonObject("values");
+        var chaves = new java.util.TreeSet<String>(java.util.List.of("vaporescama.uso.titulo", "vaporescama.uso.reforco", "vaporescama.uso.parte",
+                "vaporescama.uso.receita", "vaporescama.uso.receita.parte", "vaporescama.uso.combustivel"));
+        for (var r : reforcos.entrySet()) {
+            for (String lado : new String[] {"arma", "armadura"}) {
+                var l = r.getValue().getAsJsonObject().getAsJsonObject(lado);
+                if (l == null) {
+                    continue;
+                }
+                for (var campo : l.entrySet()) {
+                    if (!campo.getKey().equals("habilidades")) {
+                        chaves.add("vaporescama.efeito." + campo.getKey());
+                        continue;
+                    }
+                    for (var h : campo.getValue().getAsJsonObject().entrySet()) {
+                        h.getValue().getAsJsonObject().keySet().forEach(param -> chaves.add("vaporescama.efeito." + h.getKey() + "." + param));
+                    }
+                }
+            }
+        }
+        assertTrue(chaves.size() > 6, "nenhum efeito lido de reforco.json");
+        var pt = lang("pt_br");
+        var en = lang("en_us");
+        for (String c : chaves) {
+            assertTrue(pt.has(c), "sem texto em pt_br: " + c);
+            assertTrue(en.has(c), "sem texto em en_us: " + c);
+        }
+    }
 }

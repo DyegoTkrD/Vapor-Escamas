@@ -1,0 +1,163 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.Mobs;
+import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
+import io.github.dyegotkrd.vaporescama.equipamento.Reforco;
+import io.github.dyegotkrd.vaporescama.equipamento.Usos;
+import io.github.dyegotkrd.vaporescama.equipamento.Usos.Uso;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Onde cada drop é usado (PLAN-0015). Os valores esperados vêm do data map e da receita, não de constante aqui. */
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesUsos {
+    private TestesUsos() {}
+
+    private static List<Uso> usos(GameTestHelper a, ItemLike item) {
+        return Usos.de(new ItemStack(item), a.getLevel());
+    }
+
+    private static <T extends Uso> List<T> doTipo(List<Uso> usos, Class<T> tipo) {
+        return usos.stream().filter(tipo::isInstance).map(tipo::cast).toList();
+    }
+
+    private static List<Uso.Receita> naEstacao(List<Uso> usos, ItemLike estacao) {
+        return doTipo(usos, Uso.Receita.class).stream().filter(r -> r.estacao().is(estacao.asItem())).toList();
+    }
+
+    /** Resultado da receita do mod pelo id ({@code triturador/placa_rebitada}). */
+    private static ItemStack resultado(GameTestHelper a, String receita) {
+        return a.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, receita)).orElseThrow()
+                .value().getResultItem(a.getLevel().registryAccess());
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void todoDropTemUso(GameTestHelper a) {
+        var naTag = BuiltInRegistries.ITEM.getTag(Mobs.TAG_DROPS).orElseThrow().stream().map(h -> h.value()).toList();
+        Stream.concat(Mobs.DROPS.stream().map(d -> (Item) d.get()), Stream.of(VaporEscama.CARCACA_DE_CALDRAX.get(), VaporEscama.ESCAMA_TERMICA.get(),
+                        Maquinas.GLANDULA_DE_PRESSAO.get(), VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get()))
+                .forEach(d -> a.assertTrue(naTag.contains(d), "fora da tag drops_de_monstro: " + BuiltInRegistries.ITEM.getKey(d)));
+        a.assertTrue(naTag.size() == 13, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 13");
+        for (Item d : naTag) {
+            a.assertFalse(usos(a, d).isEmpty(), "drop sem uso: " + BuiltInRegistries.ITEM.getKey(d));
+        }
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void usosDaPlaca(GameTestHelper a) {
+        var usos = usos(a, Mobs.PLACA_REBITADA.get());
+        Reforco dado = Reforco.de(new ItemStack(Mobs.PLACA_REBITADA.get())).orElseThrow();
+        var reforcos = doTipo(usos, Uso.Reforco.class);
+        a.assertTrue(reforcos.size() == 1, "esperado um reforço, veio " + reforcos);
+        var r = reforcos.get(0);
+        a.assertTrue(r.nome().equals("vaporescama.reforco.rebitada") && r.nome().equals(dado.nome()), "nome do reforço: " + r.nome());
+        a.assertTrue(r.lado().equals("armadura"), "lado do reforço: " + r.lado());
+        a.assertTrue(r.numeros().equals(dado.armadura().orElseThrow()), "números do reforço " + r.numeros() + " ≠ data map " + dado.armadura());
+        var tritura = naEstacao(usos, Maquinas.TRITURADOR.get());
+        a.assertTrue(tritura.size() == 1 && ItemStack.matches(tritura.get(0).resultado(), resultado(a, "triturador/placa_rebitada")),
+                "triturador da placa: " + tritura);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void usosDaEngrenagem(GameTestHelper a) {
+        var usos = usos(a, Mobs.ENGRENAGEM.get());
+        var mesa = naEstacao(usos, Items.CRAFTING_TABLE);
+        a.assertTrue(mesa.stream().anyMatch(r -> r.resultado().is(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI_ENGRENADO.get())
+                && ParteArma.de(r.resultado()).map(p -> p.parte() == ParteArma.Tipo.CHASSI).orElse(false)), "mesa da engrenagem sem o chassi engrenado: " + mesa);
+        var tritura = naEstacao(usos, Maquinas.TRITURADOR.get());
+        a.assertTrue(tritura.size() == 1 && ItemStack.matches(tritura.get(0).resultado(), resultado(a, "triturador/engrenagem")),
+                "triturador da engrenagem: " + tritura);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void usosDaGlandula(GameTestHelper a) {
+        var usos = usos(a, Mobs.GLANDULA_DE_OLEO.get());
+        var reforcos = doTipo(usos, Uso.Reforco.class);
+        a.assertTrue(reforcos.size() == 1 && reforcos.get(0).lado().equals("armadura") && reforcos.get(0).nome().equals("vaporescama.reforco.engraxada"),
+                "reforço da glândula: " + reforcos);
+        var queima = doTipo(usos, Uso.Combustivel.class);
+        int esperado = new ItemStack(Mobs.GLANDULA_DE_OLEO.get()).getBurnTime(RecipeType.SMELTING);
+        a.assertTrue(esperado > 0 && queima.size() == 1 && queima.get(0).ticks() == esperado, "combustível da glândula: " + queima + ", esperado " + esperado);
+        a.succeed();
+    }
+
+    /** Decisão d: a mandíbula só vai ao triturador. */
+    @GameTest(template = "piso_3x3")
+    public static void usosDaMandibula(GameTestHelper a) {
+        var usos = usos(a, Mobs.MANDIBULA_MECANICA.get());
+        a.assertTrue(usos.size() == 1 && naEstacao(usos, Maquinas.TRITURADOR.get()).size() == 1
+                && ItemStack.matches(((Uso.Receita) usos.get(0)).resultado(), resultado(a, "triturador/mandibula_mecanica")), "usos da mandíbula: " + usos);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void usosDoOleo(GameTestHelper a) {
+        var usos = usos(a, VaporEscama.OLEO_DE_CALDRAX.get());
+        Reforco dado = Reforco.de(new ItemStack(VaporEscama.OLEO_DE_CALDRAX.get())).orElseThrow();
+        var reforcos = doTipo(usos, Uso.Reforco.class);
+        a.assertTrue(reforcos.size() == 2 && reforcos.get(0).lado().equals("arma") && reforcos.get(0).numeros().equals(dado.arma().orElseThrow())
+                && reforcos.get(1).lado().equals("armadura") && reforcos.get(1).numeros().equals(dado.armadura().orElseThrow()), "reforços do óleo: " + reforcos);
+        var tritura = naEstacao(usos, Maquinas.TRITURADOR.get());
+        a.assertTrue(tritura.size() == 1 && tritura.get(0).resultado().is(VaporEscama.ISCA_DE_CALDRAX.get()), "triturador do óleo: " + tritura);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void itemSemUso(GameTestHelper a) {
+        var usos = usos(a, VaporEscama.DIARIO_DE_CAMPO.get());
+        a.assertTrue(usos.isEmpty(), "diário com usos: " + usos);
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void textoDoFolego(GameTestHelper a) {
+        var r = doTipo(usos(a, Mobs.MEMBRANA_DE_FOLE.get()), Uso.Reforco.class);
+        a.assertTrue(r.size() == 1, "reforços da membrana: " + r);
+        double fator = r.get(0).numeros().habilidades().mapa().get("folego").get("fator_regen");
+        String esperado = "+" + Math.round((fator - 1) * 100);
+        var achado = traduzivel(Usos.texto(r.get(0)), "vaporescama.efeito.folego.fator_regen");
+        a.assertTrue(achado != null && achado.getArgs().length == 1 && esperado.equals(String.valueOf(achado.getArgs()[0])),
+                "efeito do fôlego na linha: " + (achado == null ? "sem a chave" : List.of(achado.getArgs())) + ", esperado " + esperado);
+        a.assertTrue(traduzivel(Usos.texto(r.get(0)), "vaporescama.efeito.folego.fator_custo") == null, "fator neutro (1) apareceu na linha");
+        a.succeed();
+    }
+
+    private static TranslatableContents traduzivel(Component c, String chave) {
+        if (c.getContents() instanceof TranslatableContents t) {
+            if (t.getKey().equals(chave)) {
+                return t;
+            }
+            for (Object arg : t.getArgs()) {
+                if (arg instanceof Component filho && traduzivel(filho, chave) instanceof TranslatableContents achado) {
+                    return achado;
+                }
+            }
+        }
+        for (Component filho : c.getSiblings()) {
+            if (traduzivel(filho, chave) instanceof TranslatableContents achado) {
+                return achado;
+            }
+        }
+        return null;
+    }
+}
