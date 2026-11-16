@@ -252,6 +252,46 @@ public final class TestesCaldrax {
         a.succeed();
     }
 
+    // ---------------------------------------------------------------- barra de vida (PLAN-0010, revisão rodada 1)
+
+    private static final String LOTE_BARRA = "vaporescama_caldrax_barra";
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_BARRA)
+    public static void depoisBarra(net.minecraft.server.level.ServerLevel n) { Jogadores.nenhum(n); }
+
+    /**
+     * Relato do Dyego (2026-11-16): a barra aparecia a muitos blocos (seguia o rastreio). Aparece a até
+     * {@code barra_distancia}, some só depois da histerese, e quem chega de longe só a vê dentro da distância.
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE_BARRA)
+    public static void barraSoParaQuemEstaPerto(GameTestHelper a) {
+        Caldrax c = caldrax(a);
+        var d = DadosMonstro.de(Caldrax.ID).orElseThrow();
+        double dist = d.numero("barra_distancia"), folga = d.numero("barra_histerese");
+        a.assertTrue(folga > 1, "barra_histerese até 1: o teste não prova a histerese");
+        ServerPlayer perto = a.makeMockServerPlayerInLevel(), longe = a.makeMockServerPlayerInLevel();
+        Vec3 o = c.position();
+        java.util.function.BiConsumer<ServerPlayer, Double> por = (p, x) -> p.moveTo(o.x + x, o.y, o.z, 0, 0);
+        por.accept(perto, dist - 1);
+        por.accept(longe, dist + folga + 4);
+        c.atualizarBarra(d);
+        a.assertTrue(c.barraVisivelPara(perto), "sem barra a " + (dist - 1));
+        a.assertFalse(c.barraVisivelPara(longe), "barra a " + (dist + folga + 4));
+        por.accept(perto, dist + folga - 1);
+        c.atualizarBarra(d);
+        a.assertTrue(c.barraVisivelPara(perto), "a barra sumiu dentro da histerese, a " + (dist + folga - 1));
+        por.accept(perto, dist + folga + 1);
+        c.atualizarBarra(d);
+        a.assertFalse(c.barraVisivelPara(perto), "a barra não sumiu a " + (dist + folga + 1));
+        por.accept(longe, dist + 1);
+        c.atualizarBarra(d);
+        a.assertFalse(c.barraVisivelPara(longe), "quem chega de longe viu a barra a " + (dist + 1));
+        por.accept(longe, dist);
+        c.atualizarBarra(d);
+        a.assertTrue(c.barraVisivelPara(longe), "sem barra a " + dist + " para quem chegou de longe");
+        a.succeed();
+    }
+
     // ---------------------------------------------------------------- luta em grupo (PLAN-0014, Fase 4)
     // Cada teste que conta jogadores em sobrevivência num lote só dele: os lotes rodam um de cada vez, e os testes de
     // um lote rodam juntos, perto uns dos outros. Antes e depois, nenhum jogador no servidor.

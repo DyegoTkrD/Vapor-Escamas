@@ -78,7 +78,10 @@ public class Caldrax extends Monstro {
     private net.minecraft.core.BlockPos centro; // para onde volta quando o alvo foge (Fase 7); padrão: onde nasceu
     private net.minecraft.core.BlockPos covil; // centro do covil (PLAN-0007); nulo: nascido por ovo ou comando, não volta
     private int ticksFora;
-    /** Barra de chefão: o servidor sempre manda; o cliente só desenha com a opção barraDeVida ligada (GDD, D4). */
+    /**
+     * Barra de chefão: o servidor manda a quem está a até {@code barra_distancia} ({@link #atualizarBarra}); o cliente só
+     * desenha com a opção barraDeVida ligada (GDD, D4).
+     */
     private final ServerBossEvent barra = new ServerBossEvent(Component.translatable("entity.vaporescama." + ID),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
@@ -199,6 +202,7 @@ public class Caldrax extends Monstro {
     @Override
     protected void antesDaLuta(DadosMonstro.Criatura d) {
         barra.setProgress(getHealth() / getMaxHealth());
+        atualizarBarra(d);
         Player maisPerto = level().getNearestPlayer(this, -1);
         respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanceTo(maisPerto));
         if (covil != null) {
@@ -562,10 +566,29 @@ public class Caldrax extends Monstro {
         return covil;
     }
 
-    @Override
-    public void startSeenByPlayer(ServerPlayer jogador) {
-        super.startSeenByPlayer(jogador);
-        barra.addPlayer(jogador);
+    /**
+     * A barra é de quem está na luta, decidido por jogador a cada tick (relato do Dyego, 2026-11-16: ela seguia o alcance
+     * de rastreio e aparecia a muitos blocos). Aparece a até {@code barra_distancia}; some só passando de
+     * {@code barra_distancia + barra_histerese}, para não piscar na borda. Público para os testes.
+     */
+    public void atualizarBarra(DadosMonstro.Criatura d) {
+        double mostra = d.numero("barra_distancia"), esconde = mostra + d.numero("barra_histerese");
+        for (ServerPlayer p : List.copyOf(barra.getPlayers())) {
+            if (p.isRemoved() || p.level() != level() || distanceToSqr(p) > esconde * esconde) {
+                barra.removePlayer(p);
+            }
+        }
+        if (level() instanceof ServerLevel s) {
+            for (ServerPlayer p : s.players()) {
+                if (distanceToSqr(p) <= mostra * mostra) {
+                    barra.addPlayer(p);
+                }
+            }
+        }
+    }
+
+    public boolean barraVisivelPara(ServerPlayer jogador) {
+        return barra.getPlayers().contains(jogador);
     }
 
     @Override
@@ -675,6 +698,7 @@ public class Caldrax extends Monstro {
         if (motivo.shouldDestroy() || motivo == RemovalReason.CHANGED_DIMENSION) {
             liberarCovil();
         }
+        barra.removeAllPlayers();
         super.remove(motivo);
     }
 
