@@ -7,6 +7,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.datafixers.util.Pair;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -26,14 +28,18 @@ import java.util.Optional;
  * (PLAN-0007; Regras Invioláveis, regra 2): {@code corte} contra a dureza das partes, {@code dano} e
  * {@code velocidade_ataque} como a dica do item mostra (o total, não o modificador). Recarrega com /reload, aceita item
  * de outro mod e vai para o cliente (a dica do item usa). Item sem entrada: corte 0 e atributos do próprio item.
- * Durabilidade e encantabilidade ficam no {@code Tier} em Java: são fixadas no registro do item.
+ * Durabilidade e encantabilidade ficam no {@code Tier} em Java: são fixadas no registro do item. PLAN-0009: {@code encaixes}
+ * (quantos reforços a peça recebe) e {@code habilidades} ({@link Habilidades}); a arma montada soma as partes ({@link #de}).
  */
-public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Optional<Double> velocidadeAtaque) {
+public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Optional<Double> velocidadeAtaque,
+                          Optional<Integer> encaixes, Habilidades habilidades) {
     public static final Codec<Equipamento> CODEC = RecordCodecBuilder.create(i -> i.group(
             campo(Codec.intRange(0, Integer.MAX_VALUE), "corte").optionalFieldOf("corte").forGetter(Equipamento::corte),
             campo(Codec.doubleRange(0, Double.MAX_VALUE), "dano").optionalFieldOf("dano").forGetter(Equipamento::dano),
             campo(Codec.doubleRange(Double.MIN_VALUE, Double.MAX_VALUE), "velocidade_ataque").optionalFieldOf("velocidade_ataque")
-                    .forGetter(Equipamento::velocidadeAtaque)
+                    .forGetter(Equipamento::velocidadeAtaque),
+            campo(Codec.intRange(0, 16), "encaixes").optionalFieldOf("encaixes").forGetter(Equipamento::encaixes),
+            campo(Habilidades.CODEC, "habilidades").optionalFieldOf("habilidades", Habilidades.NENHUMA).forGetter(Equipamento::habilidades)
     ).apply(i, Equipamento::new));
 
     /** Tipo de golpe por tag (PLAN-0009): fora das duas, o golpe é {@code OUTRO}. */
@@ -45,7 +51,7 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
             .synced(CODEC, false).build();
 
     /** O erro do codec do jogo não diz o campo; este diz ("campo 'corte': Not a number: dois"). */
-    private static <T> Codec<T> campo(Codec<T> codec, String nome) {
+    static <T> Codec<T> campo(Codec<T> codec, String nome) {
         return Codec.of(codec, new Decoder<>() {
             @Override
             public <O> DataResult<Pair<T, O>> decode(DynamicOps<O> ops, O entrada) {
@@ -56,10 +62,25 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
 
     public static void registrar(RegisterDataMapTypesEvent event) {
         event.register(TIPO);
+        event.register(ParteArma.TIPO);
+        event.register(ArmaMontadaTipo.TIPO);
     }
 
+    /**
+     * Porta única dos números efetivos de uma pilha (PLAN-0009): arma montada (componente {@code partes}) soma as
+     * partes ({@link ParteArma#somar}), com encaixes e habilidades do item; sem o componente, o data map do item.
+     * Calculado a cada leitura: /reload muda as armas já feitas.
+     */
     public static Optional<Equipamento> de(ItemStack item) {
-        return Optional.ofNullable(item.getItemHolder().getData(TIPO));
+        Equipamento base = item.getItemHolder().getData(TIPO);
+        List<Holder<Item>> partes = item.get(Componentes.PARTES.get());
+        if (partes == null) {
+            return Optional.ofNullable(base);
+        }
+        ParteArma.Soma s = ParteArma.somar(partes.stream().map(h -> h.getData(ParteArma.TIPO)).filter(java.util.Objects::nonNull).toList());
+        Optional<Integer> encaixes = base == null ? Optional.empty() : base.encaixes();
+        Habilidades h = base == null ? s.habilidades() : s.habilidades().mais(base.habilidades());
+        return Optional.of(new Equipamento(Optional.of(s.corte()), Optional.of(s.dano()), Optional.of(s.velocidadeAtaque()), encaixes, h));
     }
 
     /** Nível de corte da arma; sem entrada no data map (arma de outro mod, mão vazia), 0. */

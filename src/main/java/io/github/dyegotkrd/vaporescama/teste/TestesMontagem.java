@@ -1,0 +1,215 @@
+package io.github.dyegotkrd.vaporescama.teste;
+
+import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
+import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
+import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
+import io.github.dyegotkrd.vaporescama.montagem.MontadoraBE;
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
+import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
+import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+
+import java.util.List;
+
+/** Montadora a vapor e armas montadas (PLAN-0009, Fase 2). */
+@GameTestHolder(VaporEscama.MODID)
+@PrefixGameTestTemplate(false)
+public final class TestesMontagem {
+    private TestesMontagem() {}
+
+    private static final BlockPos MONTADORA = new BlockPos(0, 1, 0);
+
+    /** Lâmina montada como a montadora faz: chifre, chassi de ferro e graveto. */
+    public static ItemStack laminaMontada() {
+        return montada(Equipamentos.LAMINA.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+    }
+
+    public static ItemStack montada(Item arma, Item... partes) {
+        ItemStack r = new ItemStack(arma);
+        r.set(Componentes.PARTES.get(), java.util.Arrays.stream(partes).map(Item::builtInRegistryHolder).map(h -> (Holder<Item>) h).toList());
+        return r;
+    }
+
+    private static RedeVapor rede(GameTestHelper a, BlockPos pos) {
+        return GerenciadorRedes.de(a.getLevel()).rede(a.absolutePos(pos));
+    }
+
+    static MontadoraBE montadora(GameTestHelper a, BlockPos pos, Item... partes) {
+        a.setBlock(pos, Maquinas.MONTADORA.get());
+        MontadoraBE be = a.getBlockEntity(pos);
+        var tela = (IItemHandlerModifiable) be.itensDaTela();
+        for (int i = 0; i < partes.length; i++) {
+            if (partes[i] != null) {
+                tela.setStackInSlot(i, new ItemStack(partes[i], 2));
+            }
+        }
+        return be;
+    }
+
+    /** Mantém a pressão da rede da máquina em {@code pressao} no começo de cada tick. */
+    private static void pressao(GameTestHelper a, BlockPos pos, double pressao) {
+        RedeVapor r = rede(a, pos);
+        r.adicionar(pressao * r.volume() - r.vapor());
+        a.onEachTick(() -> rede(a, pos).adicionar(pressao * rede(a, pos).volume() - rede(a, pos).vapor()));
+    }
+
+    private static DadosMaquinas.Montadora dados() {
+        return DadosMaquinas.de("montadora", DadosMaquinas.Montadora.class).orElseThrow();
+    }
+
+    /** Chifre, chassi e graveto de cima para baixo, com vapor: sai a lâmina com as três partes, uma unidade de cada gasta. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void montadoraMontaALamina(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        pressao(a, MONTADORA, 5);
+        a.succeedWhen(() -> {
+            ItemStack saida = be.itens().getStackInSlot(MontadoraBE.SAIDA);
+            a.assertTrue(saida.is(Equipamentos.LAMINA.get()), "saída: " + saida);
+            List<Holder<Item>> partes = saida.get(Componentes.PARTES.get());
+            a.assertValueEqual(partes, List.of(VaporEscama.CHIFRE_INCANDESCENTE.get().builtInRegistryHolder(),
+                    Equipamentos.CHASSI.get().builtInRegistryHolder(), Items.STICK.builtInRegistryHolder()), "partes da lâmina");
+            for (int i = 0; i < 3; i++) {
+                a.assertValueEqual(be.itens().getStackInSlot(i).getCount(), 1, "sobra no compartimento " + i);
+            }
+            a.assertValueEqual(Equipamento.corte(saida), 2, "corte da lâmina montada (o da cabeça)");
+        });
+    }
+
+    private static void naoComeca(GameTestHelper a, MontadoraBE be, String caso) {
+        pressao(a, MONTADORA, 5);
+        a.runAfterDelay(30, () -> {
+            a.assertValueEqual(be.progresso(), 0.0, "progresso com " + caso);
+            for (int i = 0; i < MontadoraBE.PARTES; i++) {
+                ItemStack p = be.itens().getStackInSlot(i);
+                a.assertTrue(p.isEmpty() || p.getCount() == 2, "gastou parte com " + caso);
+            }
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void montadoraNaoComecaComOrdemTrocada(GameTestHelper a) {
+        naoComeca(a, montadora(a, MONTADORA, Equipamentos.CHASSI.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), Items.STICK), "ordem trocada");
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void montadoraNaoComecaComBuraco(GameTestHelper a) {
+        naoComeca(a, montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), null, Equipamentos.CHASSI.get(), Items.STICK), "buraco");
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void montadoraNaoComecaComSaidaOcupada(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        ((IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MontadoraBE.SAIDA, laminaMontada());
+        naoComeca(a, be, "saída ocupada");
+    }
+
+    /** Sem vapor não monta. Item sem parte_arma não entra no compartimento. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void montadoraSemVaporNaoMontaERecusaItemQueNaoEParte(GameTestHelper a) {
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        a.assertValueEqual(be.itens().insertItem(3, new ItemStack(Items.DIAMOND), false).getCount(), 1, "diamante aceito como parte");
+        a.assertValueEqual(be.itens().insertItem(MontadoraBE.SAIDA, new ItemStack(Items.STICK), false).getCount(), 1, "funil pôs na saída");
+        a.runAfterDelay(30, () -> {
+            a.assertValueEqual(be.progresso(), 0.0, "progresso sem vapor");
+            a.succeed();
+        });
+    }
+
+    /** Na máxima da faixa a montagem leva duracao / fator_maximo ticks; na mínima, duracao (PLAN-0009, "Pressão acelera"). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 400)
+    public static void pressaoMaximaMontaEmMetadeDoTempo(GameTestHelper a) {
+        BlockPos outra = new BlockPos(2, 1, 2); // não encosta: outra rede
+        MontadoraBE min = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        MontadoraBE max = montadora(a, outra, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        var d = dados();
+        a.assertTrue(d.fatorMaximo() > 1, "fator_maximo 1 no JSON: o teste não prova nada");
+        pressao(a, MONTADORA, d.faixa().minima());
+        pressao(a, outra, d.faixa().maxima());
+        long inicio = a.getTick();
+        long[] fim = {-1, -1};
+        a.onEachTick(() -> {
+            if (fim[0] < 0 && !min.itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[0] = a.getTick() - inicio;
+            if (fim[1] < 0 && !max.itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[1] = a.getTick() - inicio;
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(fim[0] >= 0 && fim[1] >= 0, "ainda montando");
+            long esperadoMax = (long) Math.ceil(d.duracao() / d.fatorMaximo());
+            a.assertTrue(Math.abs(fim[0] - d.duracao()) <= 2, "na mínima levou " + fim[0] + ", esperado " + d.duracao());
+            a.assertTrue(Math.abs(fim[1] - esperadoMax) <= 2, "na máxima levou " + fim[1] + ", esperado " + esperadoMax);
+        });
+    }
+
+    /** A durabilidade da arma montada é a soma das partes, o golpe gasta e a arma quebra no fim. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void durabilidadeDaLaminaESomaDasPartes(GameTestHelper a) {
+        ItemStack lamina = laminaMontada();
+        int soma = ParteArma.somar(List.of(VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK).stream()
+                .map(i -> ParteArma.de(new ItemStack(i)).orElseThrow()).toList()).durabilidade();
+        a.assertValueEqual(lamina.getMaxDamage(), soma, "durabilidade da lâmina");
+        a.assertTrue(soma != new ItemStack(Equipamentos.LAMINA.get()).getMaxDamage(), "a soma é a do registro: o teste não prova nada");
+        ServerPlayer p = a.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, lamina);
+        var boneco = a.spawn(VaporEscama.BONECO_TESTE.get(), new Vec3(1.5, 1, 1.5));
+        p.moveTo(boneco.getX(), boneco.getY(), boneco.getZ() - 1.5, 0, 0);
+        p.attack(boneco);
+        ItemStack naMao = p.getMainHandItem();
+        a.assertValueEqual(naMao.getDamageValue(), 1, "dano na lâmina depois do golpe");
+        naMao.hurtAndBreak(soma - 2, p, EquipmentSlot.MAINHAND);
+        a.assertTrue(p.getMainHandItem().is(Equipamentos.LAMINA.get()), "quebrou antes do fim");
+        p.getMainHandItem().hurtAndBreak(1, p, EquipmentSlot.MAINHAND);
+        a.assertTrue(p.getMainHandItem().isEmpty(), "não quebrou com a soma gasta: " + p.getMainHandItem().getDamageValue());
+        a.succeed();
+    }
+
+    /** Duas lâminas gastas na grade não dão resultado: o reparo do jogo base faria uma lâmina sem partes. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void reparoNaGradeNaoPerdeAsPartes(GameTestHelper a) {
+        ItemStack x = laminaMontada(), y = laminaMontada();
+        x.setDamageValue(100);
+        y.setDamageValue(100);
+        var entrada = CraftingInput.of(2, 1, List.of(x, y));
+        var r = a.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, entrada, a.getLevel());
+        a.assertTrue(r.isEmpty(), "a grade repara a lâmina: " + r.map(h -> h.value().assemble(entrada, a.getLevel().registryAccess())
+                + " partes " + h.value().assemble(entrada, a.getLevel().registryAccess()).get(Componentes.PARTES.get())).orElse(""));
+        a.succeed();
+    }
+
+    /** {@code incendiar}: a lâmina de chifre montada põe fogo no alvo; a espada de ferro não. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 20)
+    public static void laminaMontadaIncendeiaEspadaNao(GameTestHelper a) {
+        for (ItemStack arma : List.of(laminaMontada(), new ItemStack(Items.IRON_SWORD))) {
+            ServerPlayer p = a.makeMockServerPlayerInLevel();
+            p.setGameMode(GameType.SURVIVAL);
+            p.setItemInHand(InteractionHand.MAIN_HAND, arma);
+            var boneco = a.spawn(VaporEscama.BONECO_TESTE.get(), new Vec3(1.5, 1, 1.5));
+            p.moveTo(boneco.getX(), boneco.getY(), boneco.getZ() - 1.5, 0, 0);
+            p.attack(boneco);
+            boolean temFogo = arma.is(Equipamentos.LAMINA.get());
+            a.assertTrue(boneco.getHealth() < boneco.getMaxHealth(), "o golpe não acertou com " + arma);
+            a.assertValueEqual(boneco.getRemainingFireTicks() > 0, temFogo, "fogo no alvo com " + arma);
+            boneco.discard();
+        }
+        a.succeed();
+    }
+}

@@ -69,6 +69,7 @@ final class DadosVapor {
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
+            porEstado(Maquinas.MONTADORA.get(), "montadora");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -179,6 +180,7 @@ final class DadosVapor {
             copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
             copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
             tag(Equipamento.LAMINAS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).add(Equipamentos.LAMINA_DE_CHIFRE.get());
+            tag(ItemTags.SWORDS).add(Equipamentos.LAMINA.get());
             tag(Equipamento.MARTELOS).add(Items.MACE);
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
@@ -236,9 +238,10 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.CHASSI.get()).pattern(" I ").pattern("ITI").pattern(" I ")
                     .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get())
                     .unlockedBy("tem_tubo", has(Maquinas.TUBO.get())).save(saida);
-            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.LAMINA_DE_CHIFRE.get()).pattern("H").pattern("C")
-                    .define('H', VaporEscama.CHIFRE_INCANDESCENTE.get()).define('C', Equipamentos.CHASSI.get())
-                    .unlockedBy("tem_chifre", has(VaporEscama.CHIFRE_INCANDESCENTE.get())).save(saida);
+            // PLAN-0009: a lâmina de chifre fica sem receita (item legado); as armas saem da montadora. Receita proposta.
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.MONTADORA.get()).pattern("TIT").pattern("ICI").pattern("III")
+                    .define('I', Tags.Items.INGOTS_IRON).define('T', Maquinas.TUBO.get()).define('C', Equipamentos.CHASSI.get())
+                    .unlockedBy("tem_chassi", has(Equipamentos.CHASSI.get())).save(saida);
         }
     }
 }

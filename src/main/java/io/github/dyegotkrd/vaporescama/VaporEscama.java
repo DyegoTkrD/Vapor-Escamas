@@ -68,6 +68,9 @@ public class VaporEscama {
         io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.TIPOS.register(modBus);
         ITENS.register(modBus);
         modBus.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::registrar);
+        io.github.dyegotkrd.vaporescama.equipamento.Componentes.REGISTRO.register(modBus);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.ArmaMontadaTipo::aoAtualizar);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Habilidades::aoCausarDano);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::aoCalcularAtributos);
         modBus.addListener(VaporEscama::atributos);
         modBus.addListener(VaporEscama::abaCriativa);

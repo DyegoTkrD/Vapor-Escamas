@@ -3,15 +3,15 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "vaporescama:lamina_de_chifre"
+        "recipe": "vaporescama:montadora"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "tem_chifre": {
+    "tem_chassi": {
       "conditions": {
         "items": [
           {
-            "items": "vaporescama:chifre_incandescente"
+            "items": "vaporescama:chassi"
           }
         ]
       },
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "tem_chifre"
+      "tem_chassi"
     ]
   ],
   "rewards": {
     "recipes": [
-      "vaporescama:lamina_de_chifre"
+      "vaporescama:montadora"
     ]
   }
 }

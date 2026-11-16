@@ -1,0 +1,125 @@
+package io.github.dyegotkrd.vaporescama.equipamento;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Habilidades de uma peça (PLAN-0009): campo {@code habilidades} dos data maps de equipamento, parte e reforço, um
+ * mapa nome → parâmetros. Nome desconhecido, parâmetro desconhecido, faltando ou fora da faixa: erro na carga, com o
+ * campo. Os números são dado (regra 2); o efeito de cada habilidade é código (o evento dela).
+ * Juntar duas peças soma o parâmetro, menos os fatores, que multiplicam.
+ */
+public record Habilidades(Map<String, Map<String, Double>> mapa) {
+    public static final Habilidades NENHUMA = new Habilidades(Map.of());
+
+    /** {@code padrao} nulo: obrigatório. {@code produto}: fator, que multiplica ao juntar (neutro 1); o resto soma (neutro 0). */
+    record Param(double min, double max, Double padrao, boolean produto) {}
+
+    /** As habilidades do tier 1 e os parâmetros de cada uma. */
+    static final Map<String, Map<String, Param>> TIPOS = Map.of(
+            "incendiar", Map.of("segundos", new Param(0, 600, null, false)),
+            "atordoar", Map.of("fator", new Param(0, 100, null, true)),
+            "protecao_termica", Map.of("reducao", new Param(0, 1, null, false)),
+            "folego", Map.of("fator_custo", new Param(0, 100, 1.0, true), "fator_regen", new Param(0, 100, 1.0, true)));
+
+    public static final Codec<Habilidades> CODEC = Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.PASSTHROUGH))
+            .comapFlatMap(Habilidades::validar, h -> {
+                Map<String, Map<String, Dynamic<?>>> saida = new HashMap<>();
+                h.mapa.forEach((n, ps) -> {
+                    Map<String, Dynamic<?>> m = new HashMap<>();
+                    ps.forEach((p, v) -> m.put(p, new Dynamic<>(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonPrimitive(v))));
+                    saida.put(n, m);
+                });
+                return saida;
+            });
+
+    private static DataResult<Habilidades> validar(Map<String, Map<String, Dynamic<?>>> lido) {
+        Map<String, Map<String, Double>> mapa = new TreeMap<>();
+        for (var h : lido.entrySet()) {
+            Map<String, Param> params = TIPOS.get(h.getKey());
+            if (params == null) {
+                return DataResult.error(() -> "campo '" + h.getKey() + "': habilidade desconhecida (conhecidas: " + new TreeMap<>(TIPOS).keySet() + ")");
+            }
+            for (String p : h.getValue().keySet()) {
+                if (!params.containsKey(p)) {
+                    return DataResult.error(() -> "campo '" + h.getKey() + "." + p + "': parâmetro desconhecido (conhecidos: " + params.keySet() + ")");
+                }
+            }
+            Map<String, Double> valores = new TreeMap<>();
+            for (var p : params.entrySet()) {
+                String campo = h.getKey() + "." + p.getKey();
+                Dynamic<?> v = h.getValue().get(p.getKey());
+                double valor;
+                if (v == null) {
+                    if (p.getValue().padrao() == null) {
+                        return DataResult.error(() -> "campo '" + campo + "' faltando");
+                    }
+                    valor = p.getValue().padrao();
+                } else {
+                    var n = v.asNumber();
+                    if (n.error().isPresent()) {
+                        return DataResult.error(() -> "campo '" + campo + "': " + n.error().get().message());
+                    }
+                    valor = n.getOrThrow().doubleValue();
+                }
+                if (valor < p.getValue().min() || valor > p.getValue().max()) {
+                    double v2 = valor;
+                    return DataResult.error(() -> "campo '" + campo + "' fora da faixa [" + p.getValue().min() + ", " + p.getValue().max() + "]: " + v2);
+                }
+                valores.put(p.getKey(), valor);
+            }
+            mapa.put(h.getKey(), Map.copyOf(valores));
+        }
+        return DataResult.success(new Habilidades(Map.copyOf(mapa)));
+    }
+
+    public boolean tem(String habilidade) {
+        return mapa.containsKey(habilidade);
+    }
+
+    /** Parâmetro da habilidade; sem a habilidade, o neutro (1 para fator, 0 para o resto). */
+    public double valor(String habilidade, String parametro) {
+        Map<String, Double> ps = mapa.get(habilidade);
+        if (ps != null && ps.containsKey(parametro)) {
+            return ps.get(parametro);
+        }
+        return TIPOS.get(habilidade).get(parametro).produto() ? 1 : 0;
+    }
+
+    /** As duas juntas: mesma habilidade nas duas soma o parâmetro (fator multiplica). */
+    public Habilidades mais(Habilidades outra) {
+        if (outra.mapa.isEmpty()) {
+            return this;
+        }
+        if (mapa.isEmpty()) {
+            return outra;
+        }
+        Map<String, Map<String, Double>> soma = new TreeMap<>(mapa);
+        outra.mapa.forEach((nome, ps) -> soma.merge(nome, ps, (a, b) -> {
+            Map<String, Double> m = new LinkedHashMap<>(a);
+            b.forEach((p, v) -> m.merge(p, v, (x, y) -> TIPOS.get(nome).get(p).produto() ? x * y : x + y));
+            return Map.copyOf(m);
+        }));
+        return new Habilidades(Map.copyOf(soma));
+    }
+
+    // ------------------------------------------------------------ efeitos
+
+    /** {@code incendiar}: golpe corpo a corpo de jogador com arma que tem a habilidade põe fogo no alvo. */
+    public static void aoCausarDano(LivingDamageEvent.Post event) {
+        if (event.getSource().getEntity() instanceof Player p && event.getSource().getDirectEntity() == p) {
+            double segundos = Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("incendiar", "segundos")).orElse(0.0);
+            if (segundos > 0) {
+                event.getEntity().igniteForSeconds((float) segundos);
+            }
+        }
+    }
+}

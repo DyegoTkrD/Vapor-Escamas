@@ -46,6 +46,16 @@ public class MenuMaquina extends AbstractContainerMenu {
                 new Compartimento(124, 17, true, MaquinaProcessoBE.SAIDA_ACEITA),
                 new Compartimento(124, 35, true, MaquinaProcessoBE.SAIDA_ACEITA),
                 new Compartimento(124, 53, true, MaquinaProcessoBE.SAIDA_ACEITA)),
+        /**
+         * Montadora a vapor (PLAN-0009): os cinco compartimentos de parte em linha, da esquerda (cima da arma) para a
+         * direita (cabo), e a saída. Em coluna não cabem acima do inventário.
+         */
+        MONTADORA(new Compartimento(44, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
+                new Compartimento(62, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
+                new Compartimento(80, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
+                new Compartimento(98, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
+                new Compartimento(116, 17, false, io.github.dyegotkrd.vaporescama.montagem.MontadoraBE.PARTE_ACEITA),
+                new Compartimento(124, 44, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         CONVERSOR;
 
         public final Compartimento[] slots;

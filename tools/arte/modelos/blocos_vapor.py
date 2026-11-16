@@ -105,6 +105,34 @@ def bancada_de_dissecacao(estado):
     return img
 
 
+def montadora(estado):
+    """Montadora a vapor (PLAN-0009): chapa de ferro com uma armação de chassi em H no meio e um pistão de latão que
+    desce sobre ela; funcionando, o pistão está embaixo e sai vapor dos lados; perigo, pistão incandescente e rachaduras."""
+    img = base("ferro", "montadora")
+    lat_l, lat, lat_s = (m.hexa(c) for c in m.RAMPAS["latao"])
+    fer_l = m.hexa(m.RAMPAS["ferro"][0])
+    for y in range(9, 15):  # armação do chassi (H), presa na base
+        for x in (4, 11):
+            img.putpixel((x, y), fer_l)
+    ret(img, 4, 11, 12, 12, fer_l)
+    ret(img, 6, 11, 10, 12, m.hexa("#B5613C"))  # tubo de cobre do chassi
+    ret(img, 2, 14, 14, 15, FUL)  # bancada
+    desce = estado != "parada"
+    topo = 7 if desce else 4
+    ret(img, 7, 1, 9, topo, lat_s)  # haste
+    ret(img, 5, topo, 11, topo + 2, lat)  # cabeça do pistão
+    ret(img, 5, topo, 11, topo + 1, lat_l)
+    if estado == "funcionando":
+        for x, y in ((2, 9), (3, 8), (13, 9), (12, 8), (2, 7), (13, 7)):
+            img.putpixel((x, y), m.hexa("#E8E4DA"))
+    if estado == "perigo":
+        ret(img, 5, topo, 11, topo + 2, INCAND)
+        for x, y in ((1, 2), (2, 3), (13, 2), (14, 3), (1, 12), (14, 12)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 6, 0, 10, 1, m.hexa("#7A5524"))  # boca da tubulação de vapor
+    return img
+
+
 ARD_L, ARD, ARD_S = m.hexa("#5A5A60"), m.hexa("#3E3E44"), m.hexa("#26262B")  # ardósia funda
 
 
@@ -215,6 +243,7 @@ def main(raiz: Path):
         caldeira(e).save(b / f"caldeira_{e}.png")
         fornalha_vapor(e).save(b / f"fornalha_vapor_{e}.png")
         bancada_de_dissecacao(e).save(b / f"bancada_de_dissecacao_{e}.png")
+        montadora(e).save(b / f"montadora_{e}.png")
         triturador(e).save(b / f"triturador_{e}.png")
         conversor(e).save(b / f"conversor_{e}.png")
     for p in range(8):

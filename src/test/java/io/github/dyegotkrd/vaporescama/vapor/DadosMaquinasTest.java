@@ -65,6 +65,9 @@ class DadosMaquinasTest {
         JsonObject v = doMod("fornalha_vapor");
         v.addProperty("fator_velocidade", 0);
         recusa("fornalha_vapor", v, "campo 'fator_velocidade' precisa ser maior que 0");
+        JsonObject mo = doMod("montadora");
+        mo.addProperty("fator_maximo", 0.5);
+        recusa("montadora", mo, "campo 'fator_maximo' fora da faixa");
         JsonObject x = doMod("caldeira");
         x.getAsJsonObject("faixa").addProperty("minima", 10);
         recusa("caldeira", x, "campo 'faixa' precisa de mínima ≤ máxima ≤ estouro");

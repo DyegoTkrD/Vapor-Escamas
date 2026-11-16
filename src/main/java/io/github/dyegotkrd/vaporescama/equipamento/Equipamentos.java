@@ -27,6 +27,10 @@ public final class Equipamentos {
     public static final DeferredItem<SwordItem> LAMINA_DE_CHIFRE = VaporEscama.ITENS.register("lamina_de_chifre",
             () -> new SwordItem(CHIFRE, new Item.Properties()));
 
+    /** Armas montadas (PLAN-0009): números das partes; tipo de golpe por tag (lâmina em {@code laminas}). */
+    public static final DeferredItem<ArmaMontada.Lamina> LAMINA = VaporEscama.ITENS.register("lamina",
+            () -> new ArmaMontada.Lamina(ArmaMontada.propriedades()));
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

@@ -23,16 +23,78 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import io.github.dyegotkrd.vaporescama.equipamento.ArmaMontadaTipo;
+import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
+import io.github.dyegotkrd.vaporescama.equipamento.ParteArma;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-/** Receitas do triturador e da dissecação no JEI e a fornalha a vapor como catalisador da fundição. Só carrega quando o JEI está instalado. */
+/** Receitas do triturador, da dissecação e da montagem (PLAN-0009) no JEI e a fornalha a vapor como catalisador da fundição. Só carrega quando o JEI está instalado. */
 @JeiPlugin
 public class PluginJei implements IModPlugin {
     static final RecipeType<ReceitaTriturador> TRITURADOR = RecipeType.create(VaporEscama.MODID, "triturador", ReceitaTriturador.class);
     static final RecipeType<ReceitaDissecacao> DISSECACAO = RecipeType.create(VaporEscama.MODID, "dissecacao", ReceitaDissecacao.class);
+    static final RecipeType<Montagem> MONTAGEM = RecipeType.create(VaporEscama.MODID, "montagem", Montagem.class);
+
+    /** Uma montagem no JEI (PLAN-0009): cada encaixe com as partes que cabem nele e a arma montada com as primeiras. */
+    record Montagem(List<List<ItemStack>> partes, ItemStack arma) {}
+
+    /** Gerada dos data maps {@code arma_montada} e {@code parte_arma}: uma por tipo de arma e cabeça. */
+    static List<Montagem> montagens() {
+        Map<ResourceKey<Item>, ParteArma> partes = BuiltInRegistries.ITEM.getDataMap(ParteArma.TIPO);
+        List<Montagem> r = new ArrayList<>();
+        BuiltInRegistries.ITEM.getDataMap(ArmaMontadaTipo.TIPO).forEach((arma, tipo) -> partes.forEach((cabeca, p) -> {
+            if (p.parte() != ParteArma.Tipo.CABECA || p.golpe().orElse(null) != tipo.golpe()) {
+                return;
+            }
+            List<List<ItemStack>> encaixes = new ArrayList<>();
+            for (ParteArma.Tipo t : tipo.partes()) {
+                encaixes.add(t == ParteArma.Tipo.CABECA ? List.of(pilha(cabeca))
+                        : partes.entrySet().stream().filter(e -> e.getValue().parte() == t).map(e -> pilha(e.getKey())).toList());
+            }
+            if (encaixes.stream().anyMatch(List::isEmpty)) {
+                return;
+            }
+            ItemStack montada = pilha(arma);
+            montada.set(Componentes.PARTES.get(), encaixes.stream().map(l -> l.get(0).getItemHolder()).toList());
+            r.add(new Montagem(encaixes, montada));
+        }));
+        return r;
+    }
+
+    private static ItemStack pilha(ResourceKey<Item> item) {
+        return new ItemStack(BuiltInRegistries.ITEM.getOrThrow(item));
+    }
 
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "jei");
+    }
+
+    /** A lâmina e o martelo montados são um ingrediente por combinação de partes. */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registro) {
+        BuiltInRegistries.ITEM.getDataMap(ArmaMontadaTipo.TIPO).keySet().forEach(k -> registro.registerSubtypeInterpreter(
+                BuiltInRegistries.ITEM.getOrThrow(k), new ISubtypeInterpreter<>() {
+                    @Override
+                    public Object getSubtypeData(ItemStack pilha, UidContext contexto) {
+                        return pilha.get(Componentes.PARTES.get());
+                    }
+
+                    @Override
+                    public String getLegacyStringSubtypeInfo(ItemStack pilha, UidContext contexto) {
+                        var partes = pilha.get(Componentes.PARTES.get());
+                        return partes == null ? "" : partes.stream().map(h -> h.unwrapKey().map(Object::toString).orElse("?")).collect(Collectors.joining(","));
+                    }
+                }));
     }
 
     @Override
@@ -41,6 +103,8 @@ public class PluginJei implements IModPlugin {
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.TRITURADOR.get()))));
         registro.addRecipeCategories(new CategoriaDissecacao(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.BANCADA.get()))));
+        registro.addRecipeCategories(new CategoriaMontagem(registro.getJeiHelpers().getGuiHelper()
+                .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.MONTADORA.get()))));
     }
 
     @Override
@@ -52,12 +116,14 @@ public class PluginJei implements IModPlugin {
             registro.addRecipes(DISSECACAO, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_DISSECACAO.get())
                     .stream().map(RecipeHolder::value).toList());
         }
+        registro.addRecipes(MONTAGEM, montagens());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registro) {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR.get()), TRITURADOR);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
         registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
     }
@@ -146,6 +212,47 @@ public class PluginJei implements IModPlugin {
             if (receita.tierMinimo() > 1) {
                 g.drawString(fonte, Component.translatable("vaporescama.jei.tier", receita.tierMinimo()), 1, 21, 0xFF404040, false);
             }
+        }
+    }
+
+    /** Montagem (PLAN-0009): as partes da esquerda (cima da arma) para a direita, e a arma. */
+    private record CategoriaMontagem(IDrawable icone) implements IRecipeCategory<Montagem> {
+        @Override
+        public RecipeType<Montagem> getRecipeType() {
+            return MONTAGEM;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("vaporescama.jei.montagem");
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icone;
+        }
+
+        @Override
+        public int getWidth() {
+            return 18 * ArmaMontadaTipo.MAX_PARTES + 40;
+        }
+
+        @Override
+        public int getHeight() {
+            return 20;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder layout, Montagem m, IFocusGroup focos) {
+            for (int i = 0; i < m.partes().size(); i++) {
+                layout.addSlot(RecipeIngredientRole.INPUT, 1 + 18 * i, 1).addItemStacks(m.partes().get(i));
+            }
+            layout.addSlot(RecipeIngredientRole.OUTPUT, getWidth() - 18, 1).addItemStack(m.arma());
+        }
+
+        @Override
+        public void draw(Montagem m, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
+            g.drawString(Minecraft.getInstance().font, "→", getWidth() - 30, 6, 0xFF404040, false);
         }
     }
 }

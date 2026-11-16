@@ -60,6 +60,8 @@ public final class Maquinas {
             metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", BancadaBlock::new, metal(MapColor.METAL));
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock> MONTADORA = bloco("montadora",
+            io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock::new, metal(MapColor.METAL));
 
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
@@ -72,6 +74,8 @@ public final class Maquinas {
             () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BancadaBE>> BANCADA_BE = BES.register("bancada_de_dissecacao",
             () -> BlockEntityType.Builder.of(BancadaBE::new, BANCADA.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.montagem.MontadoraBE>> MONTADORA_BE =
+            BES.register("montadora", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE::new, MONTADORA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 
@@ -87,7 +91,7 @@ public final class Maquinas {
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
 
-    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA);
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -102,6 +106,7 @@ public final class Maquinas {
                 saida.accept(VaporEscama.CARCACA_DE_CALDRAX.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.CHASSI.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
                 io.github.dyegotkrd.vaporescama.mundo.Minerios.ITENS.getEntries().forEach(i -> saida.accept(i.get()));
             }).build());
@@ -122,6 +127,7 @@ public final class Maquinas {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TRITURADOR_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FORNALHA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BANCADA_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MONTADORA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
     }
 }

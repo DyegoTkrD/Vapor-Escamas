@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/montadora_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/montadora_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/montadora_perigo"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "vaporescama:chassi"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    "TIT",
+    "ICI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:montadora"
+  }
+}

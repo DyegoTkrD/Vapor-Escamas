@@ -84,4 +84,17 @@ class VaporTest {
         }
         assertEquals(3, rede.pressao(), E);
     }
+
+    /** PLAN-0009: fator da pressão nas estações; na mínima 1, na máxima o fator máximo, reto entre as duas. */
+    @Test
+    void fatorDaPressaoNaFaixa() {
+        FaixaTrabalho f = new FaixaTrabalho(2, 10, 12);
+        assertEquals(1, f.fatorPressao(2, 2), E);
+        assertEquals(2, f.fatorPressao(10, 2), E);
+        assertEquals(1.5, f.fatorPressao(6, 2), E);
+        assertEquals(2, f.fatorPressao(11, 2), E, "vazando fica no máximo");
+        assertEquals(1, f.fatorPressao(1, 2), E);
+        assertEquals(3.5, f.fatorPressao(6, 6), E);
+        assertEquals(3, new FaixaTrabalho(4, 4, 8).fatorPressao(4, 3), E, "faixa de um ponto");
+    }
 }

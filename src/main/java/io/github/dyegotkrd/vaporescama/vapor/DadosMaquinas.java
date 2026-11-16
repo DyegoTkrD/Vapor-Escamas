@@ -65,25 +65,41 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Bancada(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tier)
             implements Processo {}
 
+    /**
+     * Estação de equipamento (PLAN-0009): várias entradas, uma saída, {@code duracao} ticks por peça divididos pelo
+     * fator da pressão ({@link FaixaTrabalho#fatorPressao}), que chega a {@code fatorMaximo} na máxima da faixa.
+     */
+    public interface Estacao extends Processo {
+        int duracao();
+
+        double fatorMaximo();
+    }
+
+    /** Montadora a vapor (PLAN-0009). */
+    public record Montadora(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, double fatorMaximo)
+            implements Estacao {}
+
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
-    static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.of(
-            "tubo", j -> new Tubo(j.numero("volume")),
-            "tanque_vapor", j -> new Tanque(j.numero("volume")),
-            "manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1)),
-            "valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1)),
-            "caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
-                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao")),
-            "triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
-            "fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE)),
-            "bancada", j -> new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1)),
-            "conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
-                    j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE)));
+    static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
+            Map.entry("tubo", j -> new Tubo(j.numero("volume"))),
+            Map.entry("tanque_vapor", j -> new Tanque(j.numero("volume"))),
+            Map.entry("manometro", j -> new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1))),
+            Map.entry("valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1))),
+            Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
+                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"))),
+            Map.entry("triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
+            Map.entry("fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
+            Map.entry("bancada", j -> new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1))),
+            Map.entry("conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
+                    j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
+            Map.entry("montadora", j -> new Montadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))));
 
     private static volatile Map<String, Maquina> atuais = Map.of();
     /** Muda a cada carga: quem guardou algo calculado dos dados (o volume das redes) sabe que precisa refazer. */

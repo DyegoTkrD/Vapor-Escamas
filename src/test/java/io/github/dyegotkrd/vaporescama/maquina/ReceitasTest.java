@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Receitas geradas pelo runData (src/generated): o que o loop do M3 exige delas (PLAN-0007). */
@@ -40,13 +41,15 @@ class ReceitasTest {
         assertTrue(pede(receita("caldeira"), "vaporescama:glandula_de_pressao"), "a caldeira deixou de pedir a glândula");
     }
 
-    /** PLAN-0007, Fase 3: o chassi sai de ferro e tubo; a lâmina, do chifre e do chassi (gerados pelo runData). */
+    /**
+     * PLAN-0007, Fase 3: o chassi sai de ferro e tubo. PLAN-0009: a lâmina de chifre fica sem receita (as armas saem da
+     * montadora), e a montadora pede o chassi.
+     */
     @Test
-    void chassiELaminaDeChifre() throws Exception {
+    void chassiMontadoraESemReceitaDaLaminaDeChifre() throws Exception {
         assertTrue(pede(receita("chassi"), "vaporescama:tubo"), "o chassi deixou de pedir o tubo");
-        JsonObject lamina = receita("lamina_de_chifre");
-        assertTrue(pede(lamina, "vaporescama:chifre_incandescente"), "a lâmina deixou de pedir o chifre");
-        assertTrue(pede(lamina, "vaporescama:chassi"), "a lâmina deixou de pedir o chassi");
+        assertNull(ReceitasTest.class.getResourceAsStream("/data/vaporescama/recipe/lamina_de_chifre.json"), "a lâmina de chifre ainda tem receita");
+        assertTrue(pede(receita("montadora"), "vaporescama:chassi"), "a montadora deixou de pedir o chassi");
     }
 
     /** PLAN-0007, Fase 1: a bancada pede escama; sem glândula nem chifre, a primeira morte basta para caldeira e lâmina. */

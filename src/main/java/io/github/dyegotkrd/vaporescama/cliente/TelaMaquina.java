@@ -75,6 +75,7 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
                 chama(g, x0 + 81, y0 + 36, menu.numero(COMBUSTIVEL) > 0);
             }
             case TRITURADOR, FORNALHA, BANCADA -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
+            case MONTADORA -> barra(g, x0 + 78, y0 + 48, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
             case CONVERSOR -> coluna(g, x0 + 120, y0 + 16, 14, 56, menu.numero(FE), menu.numero(FE_MAX), ELETRICO);
         }
     }

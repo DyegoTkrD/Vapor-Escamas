@@ -39,6 +39,7 @@ public final class Dados {
             basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
+            handheldItem(Equipamentos.LAMINA.get());
         }
 
         private void ovo(String nome) {
@@ -77,6 +78,18 @@ public final class Dados {
             add("vaporescama.isca.ja_chamado", "Ele já está a caminho.");
             add(Equipamentos.CHASSI.get(), "Chassi");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Lâmina de chifre");
+            add(Equipamentos.LAMINA.get(), "Lâmina");
+            add(Maquinas.MONTADORA.get(), "Montadora a vapor");
+            add("vaporescama.jei.montagem", "Montagem");
+            add("vaporescama.dica.partes", "Partes:");
+            add("vaporescama.dica.parte", " %s: %s");
+            add("vaporescama.parte.cabeca", "Cabeça");
+            add("vaporescama.parte.chassi", "Chassi");
+            add("vaporescama.parte.empunhadura", "Empunhadura");
+            add("vaporescama.dica.corte", "Corte %s");
+            add("vaporescama.dica.encaixes", "Encaixes %s/%s");
+            add("vaporescama.dica.reforco", " %s");
+            add("vaporescama.dica.sem_partes", "Sem partes: monte na montadora a vapor");
             add(Maquinas.TUBO.get(), "Tubo de vapor");
             add(Maquinas.MANOMETRO.get(), "Manômetro");
             add(Maquinas.VALVULA.get(), "Válvula de alívio");
@@ -146,6 +159,18 @@ public final class Dados {
             add("vaporescama.isca.ja_chamado", "It is already on its way.");
             add(Equipamentos.CHASSI.get(), "Chassis");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Horn Blade");
+            add(Equipamentos.LAMINA.get(), "Blade");
+            add(Maquinas.MONTADORA.get(), "Steam Assembler");
+            add("vaporescama.jei.montagem", "Assembly");
+            add("vaporescama.dica.partes", "Parts:");
+            add("vaporescama.dica.parte", " %s: %s");
+            add("vaporescama.parte.cabeca", "Head");
+            add("vaporescama.parte.chassi", "Chassis");
+            add("vaporescama.parte.empunhadura", "Grip");
+            add("vaporescama.dica.corte", "Cut %s");
+            add("vaporescama.dica.encaixes", "Slots %s/%s");
+            add("vaporescama.dica.reforco", " %s");
+            add("vaporescama.dica.sem_partes", "No parts: assemble it in the steam assembler");
             add(Maquinas.TUBO.get(), "Steam Pipe");
             add(Maquinas.MANOMETRO.get(), "Pressure Gauge");
             add(Maquinas.VALVULA.get(), "Relief Valve");

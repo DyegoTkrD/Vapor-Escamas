@@ -19,4 +19,16 @@ public record FaixaTrabalho(double minima, double maxima, double estouro) {
         }
         return pressao >= minima ? Estado.FUNCIONANDO : Estado.PARADA;
     }
+
+    /**
+     * Quanto a pressão acelera uma estação (PLAN-0009): 1 na mínima, {@code fatorMaximo} na máxima, reto entre as duas;
+     * abaixo da mínima 1, acima da máxima (vazando) fica em {@code fatorMaximo}.
+     */
+    public double fatorPressao(double pressao, double fatorMaximo) {
+        if (maxima <= minima) {
+            return pressao >= maxima ? fatorMaximo : 1;
+        }
+        double t = Math.clamp((pressao - minima) / (maxima - minima), 0, 1);
+        return 1 + t * (fatorMaximo - 1);
+    }
 }

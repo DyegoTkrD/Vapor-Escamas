@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-/** Data map de equipamento e lâmina de chifre (PLAN-0007, Fase 3). */
+/** Data map de equipamento e lâmina de chifre (PLAN-0007, Fase 3); lâmina montada e tags de golpe (PLAN-0009). */
 @GameTestHolder(VaporEscama.MODID)
 @PrefixGameTestTemplate(false)
 public final class TestesEquipamento {
@@ -61,34 +61,41 @@ public final class TestesEquipamento {
         Parte mole = new Parte("teste", 100, corte, false, 0);
         a.assertTrue(dura.receber(Caldrax.golpe(fonte, 10)) == Parte.Resultado.RICOCHETE, "dureza " + (corte + 1) + " não ricocheteou");
         a.assertTrue(mole.receber(Caldrax.golpe(fonte, 10)) != Parte.Resultado.RICOCHETE, "dureza " + corte + " ricocheteou");
-        a.assertTrue(Equipamento.corte(new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get())) > corte,
+        a.assertTrue(Equipamento.corte(TestesMontagem.laminaMontada()) > corte,
                 "a lâmina do mod devia cortar mais que o jogo base (GDD: jogo base até 1, T1 do mod 2)");
+        a.assertValueEqual(Equipamento.corte(new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get())), 2, "corte da lâmina de chifre legada");
         a.succeed();
     }
 
-    /** Item sem entrada no data map (arma de outro mod, graveto): corte 0, sem erro. */
+    /**
+     * Item sem entrada no data map (arma de outro mod, mão vazia): corte 0, sem erro. PLAN-0009: a lâmina sem o
+     * componente {@code partes} (dado corrompido) também, e o golpe dela não lança erro.
+     */
     @GameTest(template = "piso_9x9")
     public static void itemSemEntradaTemCorteZero(GameTestHelper a) {
-        a.assertTrue(Equipamento.de(new ItemStack(Items.STICK)).isEmpty(), "o graveto ganhou entrada");
+        ItemStack semPartes = new ItemStack(Equipamentos.LAMINA.get());
+        a.assertValueEqual(Equipamento.corte(semPartes), 0, "corte da lâmina sem partes");
+        a.assertValueEqual(Caldrax.golpe(a.getLevel().damageSources().playerAttack(jogadorCom(a, semPartes)), 5).corte(), 0, "golpe da lâmina sem partes");
+        a.assertTrue(Equipamento.de(new ItemStack(Items.BONE)).isEmpty(), "o osso ganhou entrada");
         a.assertValueEqual(Equipamento.corte(new ItemStack(Items.STICK)), 0, "corte do graveto");
         a.assertValueEqual(Equipamento.corte(ItemStack.EMPTY), 0, "corte da mão vazia");
         a.succeed();
     }
 
-    /** A lâmina de chifre é lâmina: corta a cauda, que exige lâmina (GDD, seção 4). */
+    /** A lâmina montada é lâmina: corta a cauda, que exige lâmina (GDD, seção 4). Versão montada do teste do PLAN-0007. */
     @GameTest(template = "piso_9x9")
-    public static void laminaDeChifreCortaACauda(GameTestHelper a) {
+    public static void laminaMontadaCortaACauda(GameTestHelper a) {
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true);
         c.mirar(0);
         c.ataqueEfetivo("investida"); // aplica os dados
-        ServerPlayer p = jogadorCom(a, new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get()));
+        ServerPlayer p = jogadorCom(a, TestesMontagem.laminaMontada());
         var fonte = a.getLevel().damageSources().playerAttack(p);
         for (int i = 0; i < 20 && !c.quebrada("cauda"); i++) {
             c.invulnerableTime = 0;
             c.hurtParte(c.parteEntidade("cauda"), fonte, 100);
         }
-        a.assertTrue(c.quebrada("cauda"), "a lâmina de chifre não cortou a cauda");
+        a.assertTrue(c.quebrada("cauda"), "a lâmina montada não cortou a cauda");
         a.succeed();
     }
 
