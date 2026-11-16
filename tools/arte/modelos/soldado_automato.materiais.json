@@ -1,0 +1,19 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "caldeira": "cobre",
+    "caldeira_toco": "cobre",
+    "fornalha": "brasa",
+    "chamine": "latao",
+    "cabeca#1": "olho",
+    "cabeca#2": "latao",
+    "braco_esq#0": "latao",
+    "braco_dir#0": "latao",
+    "baioneta": "dente",
+    "pistao#1": "latao",
+    "canela_esq#1": "fuligem",
+    "canela_dir#1": "fuligem"
+  },
+  "partes": {"caldeira": ["caldeira"]},
+  "estagios": 2
+}

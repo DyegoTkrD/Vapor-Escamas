@@ -22,6 +22,28 @@ class AnimacoesTest {
         }
     }
 
+    /** PLAN-0010: todo mob tem cada animação que dispara, e cada ataque do JSON dele está na lista de disparáveis. */
+    @Test
+    void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
+        java.util.Map<String, java.util.List<String>> mobs = java.util.Map.of(
+                io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS);
+        for (var e : mobs.entrySet()) {
+            JsonObject animacoes = animacoes(e.getKey());
+            for (String nome : java.util.List.of("idle", "walk")) {
+                assertTrue(animacoes.has(nome), e.getKey() + ": " + nome);
+            }
+            for (String nome : e.getValue()) {
+                assertTrue(animacoes.has(nome), e.getKey() + ": " + nome);
+            }
+            String caminho = "/data/vaporescama/monstro/" + e.getKey() + ".json";
+            try (var leitor = new InputStreamReader(AnimacoesTest.class.getResourceAsStream(caminho), StandardCharsets.UTF_8)) {
+                for (String ataque : JsonParser.parseReader(leitor).getAsJsonObject().getAsJsonObject("ataques").keySet()) {
+                    assertTrue(e.getValue().contains("attack." + ataque), e.getKey() + ": ataque '" + ataque + "' fora dos disparáveis");
+                }
+            }
+        }
+    }
+
     @Test
     void caldraxTemTodaAnimacaoQueOCodigoPede() throws Exception {
         JsonObject animacoes = animacoes(Caldrax.ID);

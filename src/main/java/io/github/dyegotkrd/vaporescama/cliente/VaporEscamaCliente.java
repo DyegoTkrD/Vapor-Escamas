@@ -49,5 +49,7 @@ public class VaporEscamaCliente {
         event.registerEntityRenderer(VaporEscama.BONECO_TESTE.get(), ctx -> new GeoEntityRenderer<BonecoTeste>(ctx,
                 new DefaultedEntityGeoModel<>(VaporEscama.BONECO_TESTE.getId())));
         event.registerEntityRenderer(VaporEscama.CALDRAX.get(), RenderizadorCaldrax::new);
+        event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO.get(), ctx -> new RenderizadorMonstro<>(
+                ctx, io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO.getId(), java.util.List.of("caldeira"), 0.5f));
     }
 }

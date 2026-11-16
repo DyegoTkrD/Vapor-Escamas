@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:placa_rebitada" },
+  "resultado": { "id": "minecraft:iron_nugget", "count": 4 }
+}

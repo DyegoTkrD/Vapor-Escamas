@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.dados;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.mundo.Minerios;
@@ -32,6 +33,9 @@ public final class Dados {
         protected void registerModels() {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
+            ovo(Mobs.OVO_SOLDADO_AUTOMATO.getId().getPath());
+            basicItem(Mobs.ENGRENAGEM.get());
+            basicItem(Mobs.PLACA_REBITADA.get());
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
             basicItem(VaporEscama.CHIFRE_INCANDESCENTE.get());
             basicItem(VaporEscama.OLEO_DE_CALDRAX.get());
@@ -67,6 +71,10 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Ovo gerador de boneco de teste");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
+            add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
+            add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
+            add(Mobs.ENGRENAGEM.get(), "Engrenagem");
+            add(Mobs.PLACA_REBITADA.get(), "Placa rebitada");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
@@ -170,6 +178,10 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
+            add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
+            add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");
+            add(Mobs.ENGRENAGEM.get(), "Gear");
+            add(Mobs.PLACA_REBITADA.get(), "Riveted Plate");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");

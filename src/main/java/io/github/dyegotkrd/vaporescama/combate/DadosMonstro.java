@@ -44,7 +44,12 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                             "bussola_raio", "bussola_intervalo", "bussola_recarga"),
                     List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura", "fora_cura"),
                     List.of("investida", "jato", "cauda", "superaquecimento"),
-                    List.of("chifre", "cauda")));
+                    List.of("chifre", "cauda")),
+            "soldado_automato", new Declaracao(
+                    List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira"),
+                    List.of("pistao_sem_caldeira"),
+                    List.of("estocada", "pistao"),
+                    List.of("caldeira")));
     /** Teto de {@code bussola_raio}: custo da busca no servidor, não balanceamento (PLAN-0014, rodada 1). */
     static final double BUSSOLA_RAIO_MAX = 3200;
 
@@ -72,7 +77,7 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
+    public void apply(Map<ResourceLocation, JsonElement> arquivos, ResourceManager recursos, ProfilerFiller perfil) {
         Map<String, Criatura> novos = new HashMap<>(atuais);
         // Arquivo inválido mantém o anterior; arquivo que sumiu leva a criatura junto (ela para de agir, como diz o log).
         novos.keySet().removeIf(c -> !arquivos.containsKey(ResourceLocation.fromNamespaceAndPath("vaporescama", c)));

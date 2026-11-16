@@ -172,9 +172,12 @@ class DadosMonstroTest {
     /** O erro "falta caldrax.json" sai desta lista: sem o arquivo, o Caldrax aparece; com ele, nada. */
     @Test
     void chefaoEsperadoSemArquivoEApontado() {
-        assertEquals(java.util.List.of("caldrax"), DadosMonstro.ausentes(java.util.Set.of()));
-        assertEquals(java.util.List.of(), DadosMonstro.ausentes(java.util.Set.of(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax"))));
+        var outros = DadosMonstro.CRIATURAS.keySet().stream().filter(c -> !c.equals("caldrax"))
+                .map(c -> net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", c)).collect(java.util.stream.Collectors.toSet());
+        assertEquals(java.util.List.of("caldrax"), DadosMonstro.ausentes(outros));
+        var todos = new java.util.HashSet<>(outros);
+        todos.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vaporescama", "caldrax"));
+        assertEquals(java.util.List.of(), DadosMonstro.ausentes(todos));
     }
 
     /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */

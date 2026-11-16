@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:engrenagem" },
+  "resultado": { "id": "minecraft:iron_nugget", "count": 3 }
+}
