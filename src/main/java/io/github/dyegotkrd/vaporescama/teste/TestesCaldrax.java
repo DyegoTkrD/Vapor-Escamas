@@ -511,15 +511,61 @@ public final class TestesCaldrax {
 
     /** Golpes de 10 na cabeça de um Caldrax novo até o tombo. */
     private static int golpesAteTombo(GameTestHelper a, ServerPlayer p) {
+        return golpesAteTombo(a, deJogador(a, p));
+    }
+
+    private static int golpesAteTombo(GameTestHelper a, DamageSource fonte) {
         Caldrax c = caldrax(a);
-        int n = 0;
-        while (c.maquina().estado() != MaquinaEstadosChefe.Estado.TOMBO && n < 99) {
-            c.invulnerableTime = 0;
-            c.hurtParte(c.parteEntidade("cabeca"), deJogador(a, p), 10);
-            n++;
-        }
+        int n = golpesNaCabeca(c, fonte, 99);
         c.discard();
         return n;
+    }
+
+    /** Golpes de 10 na cabeça até o tombo, no máximo {@code max}; devolve quantos deu. */
+    private static int golpesNaCabeca(Caldrax c, DamageSource fonte, int max) {
+        int n = 0;
+        while (c.maquina().estado() != MaquinaEstadosChefe.Estado.TOMBO && n < max) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("cabeca"), fonte, 10);
+            n++;
+        }
+        return n;
+    }
+
+    /**
+     * Revisão rodada 1: depois de um tombo, a cabeça não acumula outro antes de {@code tombo_imunidade} ticks do fim
+     * (o martelo engraxado derrubava de novo antes do próximo ataque). Passada a imunidade, derruba de novo.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 400)
+    public static void marteloNaoEncadeiaTombos(GameTestHelper a) {
+        var d = DadosChefe.de(Caldrax.ID).orElseThrow();
+        Caldrax c = caldrax(a);
+        ServerPlayer p = jogador(a, 4.5, 8);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
+        a.assertTrue(golpesNaCabeca(c, deJogador(a, p), 99) < 99, "o martelo não derrubou");
+        for (int i = 0; i < d.numero("tombo_duracao"); i++) {
+            c.maquina().tick(); // a IA está desligada: o teste acaba o tombo
+        }
+        a.assertTrue(c.maquina().estado() != MaquinaEstadosChefe.Estado.TOMBO, "o tombo não acabou");
+        a.assertValueEqual(golpesNaCabeca(c, deJogador(a, p), 10), 10, "golpes sem tombar logo depois do tombo (10 = não tombou)");
+        a.runAfterDelay((long) (d.numero("tombo_duracao") + d.numero("tombo_imunidade")) + 1, () -> {
+            a.assertTrue(golpesNaCabeca(c, deJogador(a, p), 99) < 99, "passada a imunidade, o martelo não derrubou de novo");
+            a.succeed();
+        });
+    }
+
+    /** Revisão rodada 1: {@code atordoar} só vale no golpe direto; flecha de quem segura o martelo acumula como sem ele. */
+    @GameTest(template = "piso_9x9")
+    public static void atordoarNaoValeComFlecha(GameTestHelper a) {
+        ServerPlayer p = jogador(a, 4.5, 8);
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(a.getLevel(), p, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        DamageSource fonte = a.getLevel().damageSources().arrow(flecha, p);
+        int semMartelo = golpesAteTombo(a, fonte);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
+        int comMartelo = golpesAteTombo(a, fonte);
+        a.assertValueEqual(comMartelo, semMartelo, "flechas até o tombo segurando o martelo (sem ele: " + semMartelo + ")");
+        a.assertTrue(golpesAteTombo(a, p) < semMartelo, "o golpe direto do martelo não atordoa mais que a flecha: o teste não prova nada");
+        a.succeed();
     }
 
     /** {@code atordoar}: com o mesmo dano, o martelo de cauda derruba em menos golpes que a maça (na tag martelos, sem a habilidade). */

@@ -27,6 +27,7 @@
   "tombo_dano_cabeca": 40,
   "tombo_duracao": 50,
   "tombo_curto": 30,
+  "tombo_imunidade": 100,
   "superaquecimento_vida": 0.3,
   "escudo_desativado": 100,
   "fracao_ricochete": 0.1,

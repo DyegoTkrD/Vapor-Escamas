@@ -96,6 +96,8 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     private boolean investidaQuebra; // investida contra alvo entocado: abre caminho (Fase 7)
     private int ticksLonge;
     private double acumuloCabeca;
+    /** Até quando a cabeça não acumula tombo (revisão do PLAN-0009: o martelo encadeava tombos). Tempo de jogo. */
+    private long imuneTomboAte;
     private int pausa;
     private float yawGolpe;
     private CompoundTag partesSalvas;
@@ -444,13 +446,19 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         }
         // Superaquecimento que não foi interrompido: explode e cai num tombo curto (resposta do Dyego, 2026-11-15).
         if (antes == MaquinaEstadosChefe.Estado.GOLPE && ataqueAntes != null && ataqueAntes.nome().equals("superaquecimento")) {
-            disparar(maquina.tombar((int) d.numero("tombo_curto")));
+            disparar(tombar((int) d.numero("tombo_curto"), d));
             return;
         }
         if (maquina.estado() == MaquinaEstadosChefe.Estado.OCIOSO) {
             pausa = (int) d.numero("pausa_entre_ataques");
         }
         disparar(anim);
+    }
+
+    /** Tomba por {@code duracao} ticks; a cabeça só volta a acumular tombo {@code tombo_imunidade} ticks depois do fim. */
+    private String tombar(int duracao, DadosChefe.Chefe d) {
+        imuneTomboAte = level().getGameTime() + duracao + (long) d.numero("tombo_imunidade");
+        return maquina.tombar(duracao);
     }
 
     private void disparar(String anim) {
@@ -575,16 +583,17 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
                     && maquina.ataque().nome().equals("superaquecimento");
             if (jogador && superaquecendo) {
+                // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
                 acumuloCabeca = 0;
-                disparar(maquina.tombar((int) d.numero("tombo_duracao")));
-            } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO) {
-                // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator.
-                double fator = fonte.getEntity() instanceof Player p
+                disparar(tombar((int) d.numero("tombo_duracao"), d));
+            } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO && level().getGameTime() >= imuneTomboAte) {
+                // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
+                double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
                         ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
                 acumuloCabeca += limitado * fator;
                 if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
                     acumuloCabeca = 0;
-                    disparar(maquina.tombar((int) d.numero("tombo_duracao")));
+                    disparar(tombar((int) d.numero("tombo_duracao"), d));
                 }
             }
             return hurt(fonte, dano);
