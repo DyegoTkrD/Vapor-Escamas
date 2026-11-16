@@ -237,6 +237,34 @@ public final class TestesVapor {
 
     /** Caldeira com carvão, pressão 15: some, e fica só a glândula (PLAN-0014, Fase 1). Nos dois lotes de explosão. */
     private static void estouroDevolveSoAGlandula(GameTestHelper a) {
+        estouroDevolve(a, 1);
+    }
+
+    private static final String LOTE_ESTOURO_ZERO = "vaporescama_dados_estouro_zero";
+
+    @BeforeBatch(batch = LOTE_ESTOURO_ZERO)
+    public static void glandulasEstouroZero(ServerLevel nivel) {
+        var arquivos = arquivosDoMod(nivel);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "caldeira");
+        var caldeira = arquivos.get(id).getAsJsonObject().deepCopy();
+        caldeira.addProperty("glandulas_estouro", 0);
+        arquivos.put(id, caldeira);
+        DadosMaquinas.carregar(arquivos);
+    }
+
+    @AfterBatch(batch = LOTE_ESTOURO_ZERO)
+    public static void glandulasEstouroDeVolta(ServerLevel nivel) {
+        DadosMaquinas.carregar(arquivosDoMod(nivel));
+    }
+
+    /** {@code glandulas_estouro} 0 desliga a devolução: o estouro não deixa nada (PLAN-0014, rodada 1). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_ESTOURO_ZERO)
+    public static void estouroComGlandulasZeroNaoDevolveNada(GameTestHelper a) {
+        a.assertValueEqual(DadosMaquinas.de("caldeira", DadosMaquinas.Caldeira.class).orElseThrow().glandulasEstouro(), 0, "glandulas_estouro do lote");
+        estouroDevolve(a, 0);
+    }
+
+    private static void estouroDevolve(GameTestHelper a, int esperadas) {
         a.setBlock(1, 1, 1, Maquinas.CALDEIRA.get());
         CaldeiraBE be = a.getBlockEntity(new BlockPos(1, 1, 1));
         be.itens().insertItem(0, new ItemStack(Items.COAL, 8), false);
@@ -252,7 +280,7 @@ public final class TestesVapor {
                     outros += item.getItem().getCount();
                 }
             }
-            a.assertValueEqual(glandulas, 1, "glândulas no chão depois do estouro");
+            a.assertValueEqual(glandulas, esperadas, "glândulas no chão depois do estouro");
             a.assertValueEqual(outros, 0, "carvão ou caldeira no chão depois do estouro");
         });
     }

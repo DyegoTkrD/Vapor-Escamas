@@ -171,10 +171,31 @@ public final class TestesDissecacao {
         return p;
     }
 
-    private static void matar(GameTestHelper a, ServerPlayer p) {
+    /**
+     * Caldrax sem IA com a vida do JSON (PLAN-0014, rodada 1): sem isso ele fica com os 20 de vida padrão do jogo, e
+     * um golpe de 1 dava exatos 5%, a contribuição mínima, por acaso.
+     */
+    private static Caldrax caldrax(GameTestHelper a) {
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
         c.setNoAi(true);
-        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        double vida = DadosChefe.de(Caldrax.ID).orElseThrow().vida();
+        c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(vida);
+        c.setHealth((float) vida);
+        return c;
+    }
+
+    /** Golpe de uma vez e meia a contribuição mínima: quem bateu fica elegível ao drop, com folga. */
+    private static void golpe(GameTestHelper a, Caldrax c, ServerPlayer p) {
+        double minima = io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get();
+        c.invulnerableTime = 0; // golpes em ticks diferentes: na invulnerabilidade o golpe não tiraria vida
+        c.hurt(a.getLevel().damageSources().playerAttack(p), (float) Math.max(1, c.getMaxHealth() * minima * 1.5));
+        a.assertTrue(io.github.dyegotkrd.vaporescama.combate.Regras.contribuiu(c.danoTotal(p.getUUID()), c.getMaxHealth(), minima),
+                "o golpe não passou da contribuição mínima: " + c.danoTotal(p.getUUID()));
+    }
+
+    private static void matar(GameTestHelper a, ServerPlayer p) {
+        Caldrax c = caldrax(a);
+        golpe(a, c, p);
         c.die(a.getLevel().damageSources().generic()); // kill() passaria pelo teto de dano
     }
 
@@ -233,9 +254,8 @@ public final class TestesDissecacao {
         ServerPlayer p = jogadorEm(a, 1.5, 8);
         var isca = VaporEscama.ISCA_DE_CALDRAX.get();
         for (int i = 0; i < 2; i++) {
-            Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-            c.setNoAi(true);
-            c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+            Caldrax c = caldrax(a);
+            golpe(a, c, p);
             c.die(a.getLevel().damageSources().generic());
             a.assertValueEqual(p.getInventory().countItem(isca), 1, "iscas depois da morte " + (i + 1));
         }
@@ -248,11 +268,9 @@ public final class TestesDissecacao {
     public static void abateComMarcadoNovoEQuemNaoBateu(GameTestHelper a) {
         ServerPlayer pa = jogadorEm(a, 1.5, 8), pb = jogadorEm(a, 7.5, 8), pc = jogadorEm(a, 4.5, 8);
         pa.setData(MarcaGlandula.RECEBIDA, true);
-        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-        c.setNoAi(true);
-        c.hurt(a.getLevel().damageSources().playerAttack(pa), 1);
-        c.invulnerableTime = 0; // golpes em ticks diferentes: na invulnerabilidade, o de B não tiraria vida e não contaria (PLAN-0014)
-        c.hurt(a.getLevel().damageSources().playerAttack(pb), 1);
+        Caldrax c = caldrax(a);
+        golpe(a, c, pa);
+        golpe(a, c, pb);
         c.die(a.getLevel().damageSources().generic());
         var g = Maquinas.GLANDULA_DE_PRESSAO.get();
         var carcaca = VaporEscama.CARCACA_DE_CALDRAX.get();
@@ -265,13 +283,15 @@ public final class TestesDissecacao {
         a.succeed();
     }
 
-    /** Revisão, rodada 1: jogador morto na hora do abate: a rolagem e a glândula caem no chão; a marca não é gasta. */
+    /**
+     * Revisão, rodada 1: jogador morto na hora do abate: a rolagem e a glândula caem no chão; a marca não é gasta.
+     * A isca grátis não cai (PLAN-0014, rodada 1) e a marca dela também fica livre.
+     */
     @GameTest(template = "piso_9x9")
     public static void jogadorMortoNaHoraDoAbate(GameTestHelper a) {
         ServerPlayer p = jogador(a);
-        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-        c.setNoAi(true);
-        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        Caldrax c = caldrax(a);
+        golpe(a, c, p);
         p.setHealth(0);
         p.die(a.getLevel().damageSources().generic());
         a.assertFalse(p.isAlive(), "o jogador não morreu");
@@ -279,21 +299,53 @@ public final class TestesDissecacao {
         a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
         a.assertValueEqual(noChao(a, c, Maquinas.GLANDULA_DE_PRESSAO.get()), 1, "glândula no chão");
         a.assertFalse(MarcaGlandula.recebeu(p), "a marca foi gasta com o jogador morto");
+        a.assertTrue(DadosChefe.de(Caldrax.ID).orElseThrow().numero("isca_primeira_morte") > 0, "isca_primeira_morte desligada: o teste não prova nada");
+        a.assertValueEqual(noChao(a, c, VaporEscama.ISCA_DE_CALDRAX.get()), 0, "iscas no chão para o jogador morto");
+        a.assertFalse(p.getData(MarcaGlandula.ISCA_RECEBIDA), "a marca da isca foi gasta com o jogador morto");
         a.succeed();
     }
 
-    /** Revisão, rodada 1: quem bateu e saiu do servidor tem a rolagem no chão; a glândula garantida não cai (outro a pegaria). */
+    /** Revisão, rodada 1: quem bateu e saiu do servidor tem a rolagem no chão; a glândula e a isca garantidas não caem (outro a pegaria). */
     @GameTest(template = "piso_9x9")
     public static void jogadorAusenteTemARolagemNoChao(GameTestHelper a) {
         ServerPlayer p = jogador(a);
-        Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-        c.setNoAi(true);
-        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        Caldrax c = caldrax(a);
+        golpe(a, c, p);
         a.getLevel().getServer().getPlayerList().remove(p);
         a.assertTrue(a.getLevel().getPlayerByUUID(p.getUUID()) == null, "o jogador ainda está no mundo");
         c.die(a.getLevel().damageSources().generic());
         a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
         a.assertValueEqual(noChao(a, c, Maquinas.GLANDULA_DE_PRESSAO.get()), 0, "glândula no chão para o ausente");
+        a.assertValueEqual(noChao(a, c, VaporEscama.ISCA_DE_CALDRAX.get()), 0, "iscas no chão para o ausente");
+        a.succeed();
+    }
+
+    /** PLAN-0014, rodada 1: só um tapa abaixo da contribuição mínima e a morte por outra causa: uma rolagem no chão. */
+    @GameTest(template = "piso_9x9")
+    public static void semElegivelARolagemCaiNoChao(GameTestHelper a) {
+        ServerPlayer p = jogador(a);
+        Caldrax c = caldrax(a);
+        double minima = io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get();
+        a.assertTrue(minima * c.getMaxHealth() > 1, "contribuição mínima abaixo de 1 de dano: o teste não prova nada");
+        c.hurt(a.getLevel().damageSources().playerAttack(p), 1);
+        c.die(a.getLevel().damageSources().generic());
+        a.assertValueEqual(noChao(a, c, VaporEscama.CARCACA_DE_CALDRAX.get()), 1, "carcaça no chão");
+        a.assertTrue(p.getInventory().isEmpty(), "o tapa recebeu algo");
+        a.assertFalse(MarcaGlandula.recebeu(p), "o tapa gastou a marca da glândula");
+        a.succeed();
+    }
+
+    /** PLAN-0014, rodada 1: a morte do Caldrax marca o covil como visitado para quem bateu, mesmo longe do núcleo. */
+    @GameTest(template = "piso_9x9")
+    public static void morteMarcaOCovilVisitadoParaQuemBateu(GameTestHelper a) {
+        ServerPlayer bateu = jogadorEm(a, 1.5, 8), olhou = jogadorEm(a, 7.5, 8);
+        Caldrax c = caldrax(a);
+        BlockPos covil = a.absolutePos(new BlockPos(4, 1, 4)).offset(200, 0, 0); // núcleo longe: o raio não marca ninguém
+        c.definirCovil(covil);
+        golpe(a, c, bateu);
+        c.die(a.getLevel().damageSources().generic());
+        a.assertTrue(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(bateu, covil), "quem bateu não ficou com o covil visitado");
+        a.assertFalse(io.github.dyegotkrd.vaporescama.covil.BussolaItem.visitou(olhou, covil), "quem não bateu ficou com o covil visitado");
         a.succeed();
     }
 }

@@ -749,8 +749,10 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
      * inventário dele, com a primeira glândula se ainda não a recebeu. Morto na hora (inventário esvaziado, na tela de
      * morte) ou fora do servidor: a rolagem cai no chão onde o Caldrax morreu (revisão do PLAN-0007, rodada 1). A
      * glândula garantida cai junto para o morto, que está ali e volta para pegar; para o ausente não cai (outro a
-     * pegaria). Nos dois casos a marca não é gasta: a próxima morte com ele vivo entrega.
-     * Sem jogador nenhum (morto por mob ou comando), uma rolagem no chão, como o jogo base.
+     * pegaria). Nos dois casos a marca não é gasta: a próxima morte com ele vivo entrega. A isca grátis só vai ao vivo
+     * (PLAN-0014, rodada 1: no chão, qualquer um a pegava e a marca seguia livre, num ciclo sem fim).
+     * Sem jogador nenhum (morto por mob ou comando), ou sem ninguém que passou da contribuição mínima (um tapa e a morte
+     * por lava ou lobo), uma rolagem no chão, como o jogo base.
      */
     @Override
     protected void dropFromLootTable(DamageSource fonte, boolean porJogador) {
@@ -762,10 +764,12 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
         int primeira = DadosChefe.de(ID).map(d -> (int) d.numero("glandula_primeira_morte")).orElse(0);
         int iscas = DadosChefe.de(ID).map(d -> (int) d.numero("isca_primeira_morte")).orElse(0);
         double minima = ConfigServidor.CONTRIBUICAO_MINIMA.get();
+        boolean alguem = false;
         for (UUID id : danoPor.keySet()) {
             if (!Regras.contribuiu(danoTotal(id), getMaxHealth(), minima)) {
                 continue; // o tapa de amigo não leva rolagem nem gasta a marca da glândula (PLAN-0014)
             }
+            alguem = true;
             Player p = level().getPlayerByUUID(id);
             boolean vivo = p != null && p.isAlive();
             LootParams.Builder params = new LootParams.Builder((ServerLevel) level())
@@ -781,14 +785,15 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
             } else if (p != null && primeira > 0 && !io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.recebeu(p)) {
                 spawnAtLocation(new ItemStack(io.github.dyegotkrd.vaporescama.maquina.Maquinas.GLANDULA_DE_PRESSAO.get(), primeira));
             }
-            // Isca grátis da primeira morte (PLAN-0014), com a mesma regra da glândula para o morto e o ausente.
-            var marcaIsca = io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.ISCA_RECEBIDA.get();
-            ItemStack isca = new ItemStack(VaporEscama.ISCA_DE_CALDRAX.get(), Math.max(0, iscas));
+            // Isca grátis da primeira morte (PLAN-0014): só ao vivo; o morto e o ausente recebem na próxima vitória viva.
             if (vivo) {
-                io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregarUmaVez(p, marcaIsca, isca);
-            } else if (p != null && !isca.isEmpty() && !p.getData(marcaIsca)) {
-                spawnAtLocation(isca);
+                io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.entregarUmaVez(p,
+                        io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.ISCA_RECEBIDA.get(),
+                        new ItemStack(VaporEscama.ISCA_DE_CALDRAX.get(), Math.max(0, iscas)));
             }
+        }
+        if (!alguem) {
+            super.dropFromLootTable(fonte, porJogador);
         }
     }
 
@@ -808,9 +813,26 @@ public class Caldrax extends PathfinderMob implements GeoEntity {
     public void die(DamageSource fonte) {
         super.die(fonte);
         liberarCovil();
+        marcarCovilVisitado();
         if (!level().isClientSide()) {
             getNavigation().stop();
             triggerAnim(CONTROLADOR, "death");
+        }
+    }
+
+    /**
+     * Quem bateu e está no servidor passa a ter o covil como visitado (PLAN-0014, rodada 1): a bússola não aponta para o
+     * covil já limpo, mesmo que a luta tenha sido longe do núcleo (o Caldrax arrastado para fora do raio).
+     */
+    private void marcarCovilVisitado() {
+        if (covil == null || level().isClientSide()) {
+            return;
+        }
+        for (UUID id : danoPor.keySet()) {
+            Player p = level().getPlayerByUUID(id);
+            if (p != null) {
+                io.github.dyegotkrd.vaporescama.covil.BussolaItem.marcarVisitado(p, covil);
+            }
         }
     }
 
