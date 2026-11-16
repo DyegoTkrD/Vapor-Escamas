@@ -56,4 +56,39 @@ class MusicaLutaTest {
     void voltaNoMeioDaSaida() {
         assertEquals(0.5f + 1f / MusicaLuta.ENTRADA, MusicaLuta.volume(0.5f, true), 1e-6);
     }
+
+    private static final MusicaLuta.Estado AUSENTE = MusicaLuta.Estado.AUSENTE, PARADA = MusicaLuta.Estado.PARADA, VIVA = MusicaLuta.Estado.VIVA;
+    private static final long AGORA = 1000, LONGE = AGORA - MusicaLuta.ESPERA_TENTATIVA;
+
+    /** Revisão, rodada 1: viva e ainda não (ou não mais) ativa no motor não é motivo para criar outra; era uma por tick. */
+    @Test
+    void naoCriaOutraComUmaViva() {
+        for (boolean ativa : new boolean[] {false, true}) {
+            assertFalse(MusicaLuta.criar(VIVA, ativa, true, 1, 1, AGORA, LONGE), "criou com uma viva, ativa no motor " + ativa);
+        }
+        assertTrue(MusicaLuta.criar(AUSENTE, false, true, 1, 1, AGORA, LONGE), "não criou sem nenhuma");
+        assertTrue(MusicaLuta.criar(PARADA, false, true, 1, 1, AGORA, LONGE), "não criou depois da saída");
+        assertFalse(MusicaLuta.criar(AUSENTE, false, false, 1, 1, AGORA, LONGE), "criou fora da luta");
+    }
+
+    @Test
+    void naoCriaComVolumeZero() {
+        assertFalse(MusicaLuta.criar(AUSENTE, false, true, 0, 1, AGORA, LONGE), "criou com Música em 0");
+        assertFalse(MusicaLuta.criar(AUSENTE, false, true, 1, 0, AGORA, LONGE), "criou com o volume mestre em 0");
+    }
+
+    @Test
+    void tentativasEspacadas() {
+        assertFalse(MusicaLuta.criar(AUSENTE, false, true, 1, 1, AGORA, LONGE + 1), "tentou de novo antes de " + MusicaLuta.ESPERA_TENTATIVA + " ticks");
+        assertTrue(MusicaLuta.criar(AUSENTE, false, true, 1, 1, AGORA, LONGE));
+    }
+
+    /** Revisão, rodada 1: depois de sair do mundo a instância fica não parada e sem canal; calar aí calava o jogo para sempre. */
+    @Test
+    void soCalaOJogoComANossaAtiva() {
+        assertTrue(MusicaLuta.calar(VIVA, true));
+        assertFalse(MusicaLuta.calar(VIVA, false), "calou com a nossa fora do motor");
+        assertFalse(MusicaLuta.calar(PARADA, true), "calou com a nossa parada");
+        assertFalse(MusicaLuta.calar(AUSENTE, false), "calou sem a nossa");
+    }
 }

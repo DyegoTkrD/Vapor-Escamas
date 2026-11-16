@@ -40,19 +40,57 @@ public final class MusicaLuta {
                 && deveTocar(mc.gui.getBossOverlay().shouldPlayMusic(), mc.player.isAlive(), mc.level.dimension() == Level.END);
     }
 
+    /** A instância da música: nenhuma, parada (saiu no fade) ou viva (não parada; o motor pode ainda não a contar como ativa). */
+    enum Estado { AUSENTE, PARADA, VIVA }
+
+    /** Ticks entre duas criações: o {@code play} pode falhar (canais cheios, motor carregando) e não se tenta a cada tick. */
+    static final int ESPERA_TENTATIVA = 20;
+
+    private static long ticks, ultimaTentativa = -ESPERA_TENTATIVA;
+
+    /**
+     * Cria a instância? Só na luta, sem outra viva e com "Música" e o volume mestre acima de 0 (o motor descarta o canal
+     * em volume 0 e a instância seria recriada sem parar: revisão, rodada 1). Viva conta pelo {@code isStopped}, não pelo
+     * {@code isActive} do motor, que fica falso por até 20 ticks quando o canal cai (volume 0).
+     */
+    static boolean criar(Estado e, boolean ativaNoMotor, boolean luta, float musica, float mestre, long agora, long ultima) {
+        return luta && e != Estado.VIVA && musica > 0 && mestre > 0 && agora - ultima >= ESPERA_TENTATIVA;
+    }
+
+    /** Cala a música do jogo base? Só com a nossa viva e de fato ativa no motor: sem isso, sair do mundo calaria o jogo para sempre. */
+    static boolean calar(Estado e, boolean ativaNoMotor) {
+        return e == Estado.VIVA && ativaNoMotor;
+    }
+
+    private static Estado estado() {
+        return atual == null ? Estado.AUSENTE : atual.isStopped() ? Estado.PARADA : Estado.VIVA;
+    }
+
     static void tick(ClientTickEvent.Post event) {
-        var sons = Minecraft.getInstance().getSoundManager();
-        // instância que ainda está saindo volta a subir no tick() dela; só cria se não há nenhuma tocando
-        if (deveAgora() && (atual == null || !sons.isActive(atual))) {
+        var mc = Minecraft.getInstance();
+        var sons = mc.getSoundManager();
+        ticks++;
+        // instância que ainda está saindo volta a subir no tick() dela; só cria se não há nenhuma viva
+        if (criar(estado(), atual != null && sons.isActive(atual), deveAgora(), mc.options.getSoundSourceVolume(SoundSource.MUSIC),
+                mc.options.getSoundSourceVolume(SoundSource.MASTER), ticks, ultimaTentativa)) {
+            ultimaTentativa = ticks;
             atual = new Instancia();
             sons.play(atual);
+            if (!sons.isActive(atual)) {
+                atual = null; // o play falhou: tenta de novo daqui a ESPERA_TENTATIVA ticks
+            }
         }
     }
 
     static void musicaDoJogo(SelectMusicEvent event) {
-        if (atual != null && !atual.isStopped()) {
+        if (calar(estado(), atual != null && Minecraft.getInstance().getSoundManager().isActive(atual))) {
             event.setMusic(null);
         }
+    }
+
+    /** Sair do mundo e recarregar o motor de som param os canais sem parar a instância: esquece a nossa. */
+    static void esquecer() {
+        atual = null;
     }
 
     private static final class Instancia extends AbstractTickableSoundInstance {

@@ -28,6 +28,8 @@ public class VaporEscamaCliente {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(DicaEquipamento::aoDica);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MusicaLuta::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MusicaLuta::musicaDoJogo);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> MusicaLuta.esquecer());
+        modBus.addListener((net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent e) -> MusicaLuta.esquecer());
     }
 
     /** Sem barra de vida (GDD, D4), a menos que o jogador ligue a opção. */
