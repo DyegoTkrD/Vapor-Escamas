@@ -390,18 +390,31 @@ public final class TestesMonstros {
         soltaNaMorte(a, Mobs.LAGARTO_DE_FULIGEM.get(), Mobs.GLANDULA_DE_OLEO.get());
     }
 
-    /** Nasce de dia, ao ar livre, mas só com lava a até {@code raio_lava} blocos. */
-    @GameTest(template = "piso_9x9")
+    /**
+     * De dia ou de noite, num ponto escuro com lava a até {@code raio_lava} blocos (decisão do Dyego, 2026-11-16: a lava
+     * ilumina, ele nasce na penumbra em volta dela). Sem lava, não; claro, ao lado da lava, não. O piso do molde é o y 1.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
     public static void lagartoSoNascePertoDeLava(GameTestHelper a) {
-        a.setBlock(new BlockPos(1, 0, 1), Blocks.STONE); // chão onde mob nasce (o piso do molde não serve)
-        BlockPos pos = a.absolutePos(new BlockPos(1, 1, 1));
-        int raio = (int) dados(LagartoDeFuligem.ID).numero("raio_lava");
-        a.assertTrue(raio >= 6, "raio_lava abaixo de 6: a lava do teste fica fora");
+        var d = dados(LagartoDeFuligem.ID);
+        BlockPos pos = a.absolutePos(new BlockPos(1, 2, 1));
+        a.assertTrue(d.numero("raio_lava") >= 6, "raio_lava abaixo de 6: a lava do teste fica fora");
+        a.assertTrue(d.numero("luz_max_spawn") >= 2 && d.numero("luz_max_spawn") < 13, "luz_max_spawn fora de 2 a 12: o teste não prova a luz");
         a.assertFalse(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "nasceu sem lava perto");
-        a.setBlock(new BlockPos(7, 1, 7), Blocks.LAVA);
-        a.assertTrue(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "não nasceu com lava a 6 blocos");
-        a.setBlock(new BlockPos(7, 1, 7), Blocks.AIR);
-        a.succeed();
+        BlockPos longe = new BlockPos(7, 1, 7), perto = new BlockPos(2, 1, 1);
+        a.setBlock(longe.below(), Blocks.STONE);
+        a.setBlock(longe, Blocks.LAVA); // no piso, a 6 + 6 na horizontal e 1 abaixo: luz 2 no ponto
+        a.runAfterDelay(20, () -> {
+            a.assertTrue(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "não nasceu no escuro com lava a 6 blocos");
+            a.setBlock(perto.below(), Blocks.STONE);
+            a.setBlock(perto, Blocks.LAVA); // ao lado: luz 13 no ponto
+        });
+        a.runAfterDelay(40, () -> {
+            a.assertFalse(aceitaAlgumaVez(Mobs::lagarto, Mobs.LAGARTO_DE_FULIGEM.get(), a.getLevel(), pos, 8), "nasceu claro, ao lado da lava");
+            a.setBlock(longe, Blocks.STONE);
+            a.setBlock(perto, Blocks.STONE);
+            a.succeed();
+        });
     }
 
     @GameTest(template = "piso_3x3")
@@ -457,13 +470,34 @@ public final class TestesMonstros {
     @GameTest(template = "piso_9x9", batch = LOTE_CAES)
     public static void soldadoNasceComCaes(GameTestHelper a) {
         var nivel = a.getLevel();
-        SoldadoAutomato natural = soldadoNascido(a, new Vec3(2.5, 1, 2.5), MobSpawnType.NATURAL);
+        SoldadoAutomato natural = soldadoNascido(a, new Vec3(2.5, 2, 2.5), MobSpawnType.NATURAL);
         int caes = nivel.getEntitiesOfClass(CaoMecanico.class, natural.getBoundingBox().inflate(3)).size();
         a.assertTrue(caes >= 2 && caes <= 3, "o soldado natural veio com " + caes + " cães (esperado 2 a 3)");
-        SoldadoAutomato ovo = soldadoNascido(a, new Vec3(7.5, 1, 7.5), MobSpawnType.SPAWN_EGG);
+        SoldadoAutomato ovo = soldadoNascido(a, new Vec3(7.5, 2, 7.5), MobSpawnType.SPAWN_EGG);
         a.assertValueEqual(nivel.getEntitiesOfClass(CaoMecanico.class, ovo.getBoundingBox().inflate(1.5)).size(), 0, "cães do soldado do ovo");
         // Nascidos com IA: tirar do mundo, senão andam e atacam os jogadores simulados dos outros testes.
         nivel.getEntitiesOfClass(Monstro.class, natural.getBoundingBox().inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+        a.succeed();
+    }
+
+    /** Cercado de pedra, o soldado traz só cão que cabe em lugar livre (revisão, rodada 1: os cães nasciam dentro da parede). */
+    @GameTest(template = "piso_9x9", batch = LOTE_CAES)
+    public static void caesNaoNascemNaParede(GameTestHelper a) {
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(2, 2, 2), new BlockPos(6, 3, 6))) {
+            a.setBlock(p, Blocks.STONE);
+        }
+        a.setBlock(new BlockPos(4, 2, 4), Blocks.AIR);
+        a.setBlock(new BlockPos(4, 3, 4), Blocks.AIR);
+        var nivel = a.getLevel();
+        SoldadoAutomato s = soldadoNascido(a, new Vec3(4.5, 2, 4.5), MobSpawnType.NATURAL);
+        var caes = nivel.getEntitiesOfClass(CaoMecanico.class, s.getBoundingBox().inflate(3));
+        for (CaoMecanico c : caes) {
+            a.assertTrue(nivel.noCollision(c), "cão nascido dentro do bloco em " + c.blockPosition());
+        }
+        nivel.getEntitiesOfClass(Monstro.class, s.getBoundingBox().inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(2, 2, 2), new BlockPos(6, 3, 6))) {
+            a.setBlock(p, Blocks.AIR);
+        }
         a.succeed();
     }
 
@@ -679,6 +713,37 @@ public final class TestesMonstros {
             a.assertTrue(embaixo.getHealth() == embaixo.getMaxHealth(), "a rajada atravessou o telhado");
             for (BlockPos p : BlockPos.betweenClosed(new BlockPos(3, 4, 3), new BlockPos(5, 4, 5))) {
                 a.setBlock(p, Blocks.AIR);
+            }
+            a.succeed();
+        });
+    }
+
+    /**
+     * Alvo inalcançável (no alto de um pilar de 2 blocos): o caminho acaba a cada tick, e mesmo assim o mob pede caminho novo no
+     * máximo a cada 10 ticks (revisão, rodada 1: pedia por tick).
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void alvoInalcancavelSemCaminhoPorTick(GameTestHelper a) {
+        for (int y = 2; y <= 3; y++) {
+            a.setBlock(new BlockPos(4, y, 8), Blocks.STONE);
+        }
+        SoldadoAutomato s = mob(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 2, 1.5));
+        s.setNoAi(false);
+        COM_IA.add(s);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 8.5);
+        Vec3 topo = a.absoluteVec(new Vec3(4.5, 4, 8.5)); // pilar de 2: o mob não sobe e ainda vê o jogador do pé dele
+        p.moveTo(topo.x, topo.y, topo.z, 0, 0);
+        int[] antes = {-1};
+        a.runAfterDelay(40, () -> {
+            a.assertTrue(s.getTarget() == p, "o soldado não mirou o jogador do pilar: o teste não prova nada");
+            antes[0] = s.caminhos();
+        });
+        a.runAfterDelay(140, () -> {
+            a.assertTrue(s.getTarget() == p, "o soldado não mirou o jogador do pilar: o teste não prova nada");
+            int pedidos = s.caminhos() - antes[0];
+            a.assertTrue(pedidos >= 1 && pedidos <= 11, pedidos + " caminhos pedidos em 100 ticks (esperado de 1 a 11)");
+            for (int y = 2; y <= 3; y++) {
+                a.setBlock(new BlockPos(4, y, 8), Blocks.AIR);
             }
             a.succeed();
         });

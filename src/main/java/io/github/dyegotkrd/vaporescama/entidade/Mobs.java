@@ -128,24 +128,44 @@ public final class Mobs {
         return DadosMonstro.de(BesouroCouracado.ID).map(d -> y <= d.numero("altura_max_spawn")).orElse(false);
     }
 
-    /** Lagarto: de dia ou de noite (resposta do Dyego à pergunta 4), com lava a até {@code raio_lava} blocos. */
+    /**
+     * Lagarto: de dia ou de noite (resposta do Dyego à pergunta 4), num ponto com luz de bloco até {@code luz_max_spawn}
+     * e lava a até {@code raio_lava} blocos (decisão do Dyego, 2026-11-16: a lava ilumina, ele nasce na penumbra em volta).
+     * A conta em {@link RegraSpawn#lagarto}.
+     */
     public static boolean lagarto(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
-        return nivel.getDifficulty() != Difficulty.PEACEFUL && Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso)
-                && DadosMonstro.de(LagartoDeFuligem.ID).map(d -> lavaPerto(nivel, pos, (int) d.numero("raio_lava"))).orElse(false);
+        var dados = DadosMonstro.de(LagartoDeFuligem.ID);
+        if (dados.isEmpty()) {
+            return false;
+        }
+        var d = dados.get();
+        return RegraSpawn.lagarto(nivel.getDifficulty() == Difficulty.PEACEFUL, Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso),
+                nivel.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos), (int) d.numero("luz_max_spawn"),
+                () -> lavaPerto(nivel, pos, (int) d.numero("raio_lava"), motivo == MobSpawnType.CHUNK_GENERATION));
     }
 
-    /** Lava a até {@code raio} blocos na horizontal e 2 na vertical (perto do chão onde nasce; a caixa toda seria cara). */
-    public static boolean lavaPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio) {
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-raio, -2, -raio), pos.offset(raio, 2, raio))) {
-            if (nivel.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) {
-                return true;
+    /**
+     * Lava a até {@code raio} blocos na horizontal, de 2 em 2 (poça de lava tem mais de um bloco), e 2 na vertical. Na
+     * geração de mundo, só dentro do chunk do ponto ({@link RegraSpawn#faixa}).
+     */
+    public static boolean lavaPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio, boolean soNoChunk) {
+        int[] fx = RegraSpawn.faixa(pos.getX(), raio, soNoChunk), fz = RegraSpawn.faixa(pos.getZ(), raio, soNoChunk);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = fx[0]; x <= fx[1]; x += 2) {
+            for (int z = fz[0]; z <= fz[1]; z += 2) {
+                for (int y = pos.getY() - 2; y <= pos.getY() + 2; y++) {
+                    if (nivel.getFluidState(p.set(x, y, z)).is(net.minecraft.tags.FluidTags.LAVA)) {
+                        return true;
+                    }
+                }
             }
         }
         return false;
     }
 
-    /** Ave: ao ar livre e no escuro (de noite). */
+    /** Ave: ao ar livre e no escuro (de noite). A conta em {@link RegraSpawn#ave}. */
     public static boolean ave(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
-        return nivel.canSeeSky(pos) && noEscuro(tipo, nivel, motivo, pos, acaso);
+        return RegraSpawn.ave(nivel.getDifficulty() == Difficulty.PEACEFUL, nivel.canSeeSky(pos), Monster.isDarkEnoughToSpawn(nivel, pos, acaso),
+                Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso));
     }
 }

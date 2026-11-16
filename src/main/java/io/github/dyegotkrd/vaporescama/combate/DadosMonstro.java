@@ -56,7 +56,7 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("fracao_ricochete"),
                     List.of("investida", "mordida"),
                     List.of("carapaca")),
-            "lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava"), List.of(), List.of("mordida"), List.of()),
+            "lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava", "luz_max_spawn"), List.of(), List.of("mordida"), List.of()),
             "cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of()),
             "ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of()));
     /** Teto de {@code bussola_raio}: custo da busca no servidor, não balanceamento (PLAN-0014, rodada 1). */

@@ -11,5 +11,6 @@
     { "ataque": "mordida", "dist_min": 0, "dist_max": 1.4, "peso": 1 }
   ],
   "partes": {},
-  "raio_lava": 8
+  "raio_lava": 12,
+  "luz_max_spawn": 7
 }

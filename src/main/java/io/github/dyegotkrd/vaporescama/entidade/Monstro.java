@@ -79,6 +79,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     /** Vida das partes lida do NBT, aplicada quando os dados chegam. */
     protected CompoundTag partesSalvas;
     private ParteMonstro[] partesEntidade = new ParteMonstro[0];
+    private int proximoCaminho;
+    private int caminhos;
 
     protected Monstro(EntityType<? extends Monstro> tipo, Level nivel) {
         super(tipo, nivel);
@@ -256,11 +258,21 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         }
     }
 
-    /** Caminho novo a cada 10 ticks ou quando o anterior acaba: busca de caminho por tick, com vários mobs, pesa no servidor. */
+    /**
+     * Caminho novo a cada 10 a 20 ticks, mesmo com o anterior acabado: com o alvo inalcançável o caminho acaba a cada
+     * tick, e busca de caminho por tick, com vários mobs, pesa no servidor (revisão, rodada 1).
+     */
     protected void perseguir(Player alvo, DadosMonstro.Criatura d) {
-        if (getNavigation().isDone() || tickCount % 10 == 0) {
+        if (tickCount >= proximoCaminho) {
+            proximoCaminho = tickCount + 10 + acaso.nextInt(11);
+            caminhos++;
             getNavigation().moveTo(alvo, 1.0);
         }
+    }
+
+    /** Quantos caminhos novos {@link #perseguir} pediu (testes). */
+    public int caminhos() {
+        return caminhos;
     }
 
     /** A distância que a tabela de escolha lê (a ave, que ataca de cima, usa a horizontal). */

@@ -1,0 +1,38 @@
+package io.github.dyegotkrd.vaporescama.entidade;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Regras de spawn da ave e do lagarto, com o caso positivo que o GameTest não alcança (revisão do PLAN-0010, rodada 1). */
+class RegraSpawnTest {
+    @Test
+    void aveNasceAoArLivreDeNoite() {
+        assertTrue(RegraSpawn.ave(false, true, true, true), "ao ar livre, no escuro, em chão de mob");
+        assertFalse(RegraSpawn.ave(false, false, true, true), "sob teto");
+        assertFalse(RegraSpawn.ave(false, true, false, true), "de dia (claro)");
+        assertFalse(RegraSpawn.ave(true, true, true, true), "no pacífico");
+        assertFalse(RegraSpawn.ave(false, true, true, false), "fora do chão de mob");
+    }
+
+    @Test
+    void lagartoNaPenumbraPertoDeLava() {
+        assertTrue(RegraSpawn.lagarto(false, true, 3, 7, () -> true), "ponto escuro com lava no raio");
+        assertTrue(RegraSpawn.lagarto(false, true, 7, 7, () -> true), "no limite da luz");
+        assertFalse(RegraSpawn.lagarto(false, true, 14, 7, () -> true), "ponto claro ao lado da lava");
+        assertFalse(RegraSpawn.lagarto(false, true, 0, 7, () -> false), "sem lava");
+        assertFalse(RegraSpawn.lagarto(true, true, 0, 7, () -> true), "no pacífico");
+        assertFalse(RegraSpawn.lagarto(false, false, 0, 7, () -> true), "fora do chão de mob");
+        assertFalse(RegraSpawn.lagarto(false, true, 14, 7, () -> { throw new AssertionError("varreu a lava num ponto claro"); }),
+                "a varredura de lava é a última conta");
+    }
+
+    @Test
+    void varreduraSoNoChunkNaGeracao() {
+        assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");
+        assertArrayEquals(new int[] {16, 31}, RegraSpawn.faixa(20, 12, true), "geração: só o chunk 16–31");
+        assertArrayEquals(new int[] {-16, -1}, RegraSpawn.faixa(-3, 20, true), "geração, coordenada negativa: chunk −16 a −1");
+    }
+}

@@ -1,0 +1,38 @@
+package io.github.dyegotkrd.vaporescama.entidade;
+
+import java.util.function.BooleanSupplier;
+
+/**
+ * As regras de spawn da ave e do lagarto, puras (PLAN-0010, revisão rodada 1): no GameTest nenhuma posição vê o céu,
+ * então o caso positivo da ave só se prova aqui. {@link Mobs} lê o mundo e chama estas contas.
+ */
+public final class RegraSpawn {
+    private RegraSpawn() {}
+
+    /** Ave: fora do pacífico, vendo o céu, no escuro (de noite) e em chão onde mob nasce. */
+    public static boolean ave(boolean pacifico, boolean veCeu, boolean escuro, boolean chaoDeMob) {
+        return !pacifico && veCeu && escuro && chaoDeMob;
+    }
+
+    /**
+     * Lagarto: de dia ou de noite, fora do pacífico, em chão de mob, num ponto com luz de bloco até {@code luzMax} (a
+     * lava ilumina: ele nasce na penumbra em volta dela) e com lava perto. A lava é a conta cara: só por último.
+     */
+    public static boolean lagarto(boolean pacifico, boolean chaoDeMob, int luzDeBloco, int luzMax, BooleanSupplier lavaPerto) {
+        return !pacifico && chaoDeMob && luzDeBloco <= luzMax && lavaPerto.getAsBoolean();
+    }
+
+    /**
+     * Faixa {@code [de, até]} da varredura num eixo: {@code raio} em volta de {@code centro}; na geração de mundo, cortada
+     * ao chunk do centro (a região da geração não deve ler os vizinhos).
+     */
+    public static int[] faixa(int centro, int raio, boolean soNoChunk) {
+        int de = centro - raio, ate = centro + raio;
+        if (soNoChunk) {
+            int min = (centro >> 4) << 4;
+            de = Math.max(de, min);
+            ate = Math.min(ate, min + 15);
+        }
+        return new int[] {de, ate};
+    }
+}

@@ -103,7 +103,7 @@ public class SoldadoAutomato extends Monstro implements Enemy {
         return min + acaso.nextInt(max - min + 1);
     }
 
-    // shortcut: os cães nascem a até 1,5 bloco em volta, sem conferir parede; mudar para posição livre se aparecerem presos
+    /** Os cães nascem a até 1,5 bloco em volta, em lugar sem bloco (até 3 tentativas cada); sem lugar, o cão não vem. */
     private void trazerCaes(ServerLevelAccessor nivel, DifficultyInstance dificuldade, DadosMonstro.Criatura d) {
         int n = caes(d, getRandom());
         for (int i = 0; i < n; i++) {
@@ -111,9 +111,14 @@ public class SoldadoAutomato extends Monstro implements Enemy {
             if (cao == null) {
                 continue;
             }
-            cao.moveTo(getX() + (getRandom().nextDouble() - 0.5) * 3, getY(), getZ() + (getRandom().nextDouble() - 0.5) * 3, getYRot(), 0);
-            cao.finalizeSpawn(nivel, dificuldade, MobSpawnType.REINFORCEMENT, null);
-            nivel.addFreshEntityWithPassengers(cao);
+            for (int tentativa = 0; tentativa < 3; tentativa++) {
+                cao.moveTo(getX() + (getRandom().nextDouble() - 0.5) * 3, getY(), getZ() + (getRandom().nextDouble() - 0.5) * 3, getYRot(), 0);
+                if (nivel.noCollision(cao)) {
+                    cao.finalizeSpawn(nivel, dificuldade, MobSpawnType.REINFORCEMENT, null);
+                    nivel.addFreshEntityWithPassengers(cao);
+                    break;
+                }
+            }
         }
     }
 
