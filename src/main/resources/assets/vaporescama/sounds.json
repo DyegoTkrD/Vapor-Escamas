@@ -41,142 +41,142 @@
   },
   "caldrax.dano": {
     "subtitle": "subtitles.vaporescama.caldrax.dano",
-    "sounds": [{"name": "entity.generic.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:caldrax/dano"}]
   },
   "caldrax.morte": {
     "subtitle": "subtitles.vaporescama.caldrax.morte",
-    "sounds": [{"name": "entity.generic.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:caldrax/morte"}]
   },
   "soldado_automato.ambiente": {
     "subtitle": "subtitles.vaporescama.soldado_automato.ambiente",
-    "sounds": [{"name": "block.chain.step", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/ambiente"}]
   },
   "soldado_automato.dano": {
     "subtitle": "subtitles.vaporescama.soldado_automato.dano",
-    "sounds": [{"name": "entity.iron_golem.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/dano"}]
   },
   "soldado_automato.morte": {
     "subtitle": "subtitles.vaporescama.soldado_automato.morte",
-    "sounds": [{"name": "entity.iron_golem.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/morte"}]
   },
   "soldado_automato.aviso.estocada": {
     "subtitle": "subtitles.vaporescama.soldado_automato.aviso.estocada",
-    "sounds": [{"name": "block.piston.contract", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/aviso/estocada"}]
   },
   "soldado_automato.aviso.pistao": {
     "subtitle": "subtitles.vaporescama.soldado_automato.aviso.pistao",
-    "sounds": [{"name": "block.fire.extinguish", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/aviso/pistao"}]
   },
   "soldado_automato.golpe.estocada": {
     "subtitle": "subtitles.vaporescama.soldado_automato.golpe.estocada",
-    "sounds": [{"name": "entity.iron_golem.attack", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/golpe/estocada"}]
   },
   "soldado_automato.golpe.pistao": {
     "subtitle": "subtitles.vaporescama.soldado_automato.golpe.pistao",
-    "sounds": [{"name": "block.piston.extend", "type": "event"}]
+    "sounds": [{"name": "vaporescama:soldado_automato/golpe/pistao"}]
   },
   "besouro_couracado.ambiente": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.ambiente",
-    "sounds": [{"name": "entity.spider.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/ambiente"}]
   },
   "besouro_couracado.dano": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.dano",
-    "sounds": [{"name": "entity.spider.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/dano"}]
   },
   "besouro_couracado.morte": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.morte",
-    "sounds": [{"name": "entity.spider.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/morte"}]
   },
   "besouro_couracado.aviso.investida": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.aviso.investida",
-    "sounds": [{"name": "entity.spider.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/aviso/investida"}]
   },
   "besouro_couracado.aviso.mordida": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.aviso.mordida",
-    "sounds": [{"name": "entity.spider.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/aviso/mordida"}]
   },
   "besouro_couracado.golpe.investida": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.golpe.investida",
-    "sounds": [{"name": "entity.spider.step", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/golpe/investida"}]
   },
   "besouro_couracado.golpe.mordida": {
     "subtitle": "subtitles.vaporescama.besouro_couracado.golpe.mordida",
-    "sounds": [{"name": "entity.evoker_fangs.attack", "type": "event"}]
+    "sounds": [{"name": "vaporescama:besouro_couracado/golpe/mordida"}]
   },
   "cao_mecanico.ambiente": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.ambiente",
-    "sounds": [{"name": "entity.wolf.pant", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/ambiente"}]
   },
   "cao_mecanico.dano": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.dano",
-    "sounds": [{"name": "entity.wolf.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/dano"}]
   },
   "cao_mecanico.morte": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.morte",
-    "sounds": [{"name": "entity.wolf.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/morte"}]
   },
   "cao_mecanico.aviso.mordida": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.aviso.mordida",
-    "sounds": [{"name": "entity.wolf.growl", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/aviso/mordida"}]
   },
   "cao_mecanico.aviso.bote": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.aviso.bote",
-    "sounds": [{"name": "entity.wolf.growl", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/aviso/bote"}]
   },
   "cao_mecanico.golpe.mordida": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.golpe.mordida",
-    "sounds": [{"name": "entity.evoker_fangs.attack", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/golpe/mordida"}]
   },
   "cao_mecanico.golpe.bote": {
     "subtitle": "subtitles.vaporescama.cao_mecanico.golpe.bote",
-    "sounds": [{"name": "entity.evoker_fangs.attack", "type": "event"}]
+    "sounds": [{"name": "vaporescama:cao_mecanico/golpe/bote"}]
   },
   "lagarto_de_fuligem.ambiente": {
     "subtitle": "subtitles.vaporescama.lagarto_de_fuligem.ambiente",
-    "sounds": [{"name": "entity.silverfish.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:lagarto_de_fuligem/ambiente", "volume": 0.5}]
   },
   "lagarto_de_fuligem.dano": {
     "subtitle": "subtitles.vaporescama.lagarto_de_fuligem.dano",
-    "sounds": [{"name": "entity.silverfish.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:lagarto_de_fuligem/dano"}]
   },
   "lagarto_de_fuligem.morte": {
     "subtitle": "subtitles.vaporescama.lagarto_de_fuligem.morte",
-    "sounds": [{"name": "entity.silverfish.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:lagarto_de_fuligem/morte"}]
   },
   "lagarto_de_fuligem.aviso.mordida": {
     "subtitle": "subtitles.vaporescama.lagarto_de_fuligem.aviso.mordida",
-    "sounds": [{"name": "entity.silverfish.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:lagarto_de_fuligem/aviso/mordida", "volume": 0.8}]
   },
   "lagarto_de_fuligem.golpe.mordida": {
     "subtitle": "subtitles.vaporescama.lagarto_de_fuligem.golpe.mordida",
-    "sounds": [{"name": "entity.evoker_fangs.attack", "type": "event"}]
+    "sounds": [{"name": "vaporescama:lagarto_de_fuligem/golpe/mordida"}]
   },
   "ave_de_fole.ambiente": {
     "subtitle": "subtitles.vaporescama.ave_de_fole.ambiente",
-    "sounds": [{"name": "entity.phantom.ambient", "type": "event"}]
+    "sounds": [{"name": "vaporescama:ave_de_fole/ambiente"}]
   },
   "ave_de_fole.dano": {
     "subtitle": "subtitles.vaporescama.ave_de_fole.dano",
-    "sounds": [{"name": "entity.phantom.hurt", "type": "event"}]
+    "sounds": [{"name": "vaporescama:ave_de_fole/dano"}]
   },
   "ave_de_fole.morte": {
     "subtitle": "subtitles.vaporescama.ave_de_fole.morte",
-    "sounds": [{"name": "entity.phantom.death", "type": "event"}]
+    "sounds": [{"name": "vaporescama:ave_de_fole/morte"}]
   },
   "ave_de_fole.aviso.rajada": {
     "subtitle": "subtitles.vaporescama.ave_de_fole.aviso.rajada",
-    "sounds": [{"name": "entity.phantom.swoop", "type": "event"}]
+    "sounds": [{"name": "vaporescama:ave_de_fole/aviso/rajada"}]
   },
   "ave_de_fole.golpe.rajada": {
     "subtitle": "subtitles.vaporescama.ave_de_fole.golpe.rajada",
-    "sounds": [{"name": "entity.blaze.shoot", "type": "event"}]
+    "sounds": [{"name": "vaporescama:ave_de_fole/golpe/rajada"}]
   },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
-    "sounds": [{"name": "entity.warden.nearby_closer", "type": "event", "volume": 2.0, "pitch": 0.6}]
+    "sounds": [{"name": "vaporescama:covil/isca", "attenuation_distance": 32}]
   },
   "covil.nascer": {
     "subtitle": "subtitles.vaporescama.covil.nascer",
-    "sounds": [{"name": "entity.ravager.roar", "type": "event", "volume": 2.0, "pitch": 0.7}]
+    "sounds": [{"name": "vaporescama:covil/nascer", "attenuation_distance": 32}]
   }
 }

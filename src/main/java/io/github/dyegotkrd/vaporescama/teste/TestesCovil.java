@@ -203,7 +203,7 @@ public final class TestesCovil {
         int desde = TestesMonstros.SONS.size();
         usar(a, p);
         a.assertTrue(p.getMainHandItem().isEmpty(), "a isca não foi consumida");
-        a.assertValueEqual(noCentro(a, desde), List.of(Sons.ISCA.get()), "sons no centro ao usar a isca");
+        a.assertValueEqual(noCentro(a, desde).stream().map(s -> s.getLocation()).toList(), List.of(Sons.ISCA.getId()), "sons no centro ao usar a isca");
         a.assertTrue(registro(a).de(centro(a)).orElseThrow().estado() == RegraCovil.Estado.CHAMADO, "o covil não foi chamado");
         int aviso = (int) dados().numero("isca_aviso");
         a.runAfterDelay(aviso - 5, () -> a.assertTrue(caldraxNoCentro(a).isEmpty(), "nasceu antes do aviso"));

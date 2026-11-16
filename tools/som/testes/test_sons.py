@@ -16,10 +16,13 @@ ARQUIVOS = sorted(PASTA.rglob("*.ogg"))
 LIMIAR = 0.02  # RMS dos primeiros 20 ms; silêncio de verdade dá ~0
 
 
-def avisos_do_caldrax() -> dict[str, float]:
-    """Segundos de aviso de cada ataque, de ``monstro/caldrax.json`` (ticks / 20)."""
-    dados = json.loads((MOD / "data/vaporescama/monstro/caldrax.json").read_text(encoding="utf-8"))
-    return {nome: a["aviso"] / 20 for nome, a in dados["ataques"].items()}
+def avisos() -> dict[str, float]:
+    """Segundos de aviso de cada ataque de todo ``monstro/*.json`` (ticks / 20), por ``<id>/aviso/<ataque>``."""
+    tempos = {}
+    for arquivo in sorted((MOD / "data/vaporescama/monstro").glob("*.json")):
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        tempos.update({f"{arquivo.stem}/aviso/{nome}": a["aviso"] / 20 for nome, a in dados["ataques"].items()})
+    return tempos
 
 
 def rms_inicio(x: np.ndarray, taxa: int) -> float:
@@ -58,10 +61,17 @@ def test_arquivo_do_mod_mono_e_sem_silencio(arquivo):
     assert rms_inicio(x, taxa) > LIMIAR, f"{arquivo.name}: silêncio no começo"
 
 
-@pytest.mark.parametrize("ataque", avisos_do_caldrax())
-def test_aviso_cabe_no_aviso_do_ataque(ataque):
-    arquivo = PASTA / "caldrax/aviso" / f"{ataque}.ogg"
+@pytest.mark.parametrize("aviso", avisos())
+def test_aviso_cabe_no_aviso_do_ataque(aviso):
+    arquivo = PASTA / f"{aviso}.ogg"
     if not arquivo.exists():
-        pytest.skip(f"{ataque}: ainda com o provisório do jogo base")
-    limite = avisos_do_caldrax()[ataque]
-    assert sf.info(arquivo).duration <= limite, f"{ataque}: {sf.info(arquivo).duration:.2f} s, o aviso tem {limite:.2f} s"
+        pytest.skip(f"{aviso}: ainda com o provisório do jogo base")
+    limite = avisos()[aviso]
+    assert sf.info(arquivo).duration <= limite, f"{aviso}: {sf.info(arquivo).duration:.2f} s, o aviso tem {limite:.2f} s"
+
+
+def test_todo_ogg_tem_credito():
+    """Todo arquivo de som tem a linha de origem no ``CREDITOS.md`` (pré-requisito da alpha pública)."""
+    creditos = (MOD.parents[2] / "CREDITOS.md").read_text(encoding="utf-8")
+    sem = [str(p.relative_to(PASTA)) for p in ARQUIVOS if f"| `{p.relative_to(PASTA)}` |" not in creditos]
+    assert not sem, f"sem linha no CREDITOS.md: {sem}"

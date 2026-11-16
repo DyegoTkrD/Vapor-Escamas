@@ -598,7 +598,12 @@ public final class TestesMonstros {
     private static final String LOTE_IA = "vaporescama_monstro_ia";
     private static final List<Monstro> COM_IA = new CopyOnWriteArrayList<>();
 
-    record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som, net.minecraft.sounds.SoundSource fonte) {}
+    record Ouvido(Vec3 onde, net.minecraft.sounds.SoundEvent som, net.minecraft.sounds.SoundSource fonte) {
+        @Override
+        public String toString() {
+            return som.getLocation().getPath() + "/" + fonte; // o SoundEvent não se imprime pelo nome
+        }
+    }
 
     static final List<Ouvido> SONS = new CopyOnWriteArrayList<>(); // também lido por TestesCaldrax
 
@@ -711,7 +716,7 @@ public final class TestesMonstros {
                 a.assertTrue(aviso != null && golpe != null, m.id() + "." + ataque + ": sem aviso ou golpe em Sons");
                 int desde = SONS.size();
                 m.iniciar(m.ataqueEfetivo(ataque));
-                a.assertValueEqual(ouvidos(m, desde).stream().map(Ouvido::som).toList(), List.of(aviso), m.id() + "." + ataque + ": sons ao iniciar");
+                a.assertValueEqual(ouvidos(m, desde).stream().map(o -> o.som().getLocation()).toList(), List.of(aviso.getLocation()), m.id() + "." + ataque + ": sons ao iniciar");
                 a.assertTrue(m.somGolpe(ataque) == golpe, m.id() + "." + ataque + ": golpe " + m.somGolpe(ataque));
                 avisos.add(aviso);
                 golpes.add(golpe);
