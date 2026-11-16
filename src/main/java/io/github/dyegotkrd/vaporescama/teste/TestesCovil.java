@@ -361,39 +361,34 @@ public final class TestesCovil {
     }
 
     /**
-     * Empurrado para fora do raio, com a IA rodando (o tick de verdade): volta ao centro e cura em fora_ticks, antes da
-     * resposta "longe" (longe_ticks), que também cura e volta. Fora da área do teste não há chão nem chunk rodando:
-     * o chunk é forçado e o Caldrax flutua (sem gravidade) até voltar.
+     * Fora do raio, com a IA rodando (o tick de verdade): volta ao centro e cura em fora_ticks, antes da resposta "longe"
+     * (longe_ticks), que também cura e volta. O Caldrax fica na área do teste e o covil é posto a raio_covil + 3 blocos
+     * dela: o GameTest só começa com os chunks da estrutura rodando entidade, e nenhum chunk de fora entra na conta
+     * (PLAN-0014, rodada 1: o chunk forçado fora da área chegava a rodar entidade dezenas de ticks depois, ou não chegava).
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 400, batch = LOTE_IA)
     public static void foraDoCovilComIAVoltaECura(GameTestHelper a) {
         var d = dados();
         a.assertTrue(d.numero("fora_ticks") + 30 < d.numero("longe_ticks"), "fora_ticks perto de longe_ticks: o teste não separa as duas");
+        BlockPos covil = centro(a).offset(-(int) d.numero("raio_covil") - 3, 0, 0);
         Caldrax c = a.spawn(VaporEscama.CALDRAX.get(), new Vec3(4.5, 1, 4.5));
-        registro(a).registrar(centro(a), Caldrax.ID);
-        registro(a).nasceu(centro(a), c.getUUID());
-        c.definirCovil(centro(a));
-        Vec3 fora = Vec3.atBottomCenterOf(centro(a)).add(d.numero("raio_covil") + 3, 0, 0);
-        COVIS.add(centro(a));
-        forcar(a.getLevel(), new net.minecraft.world.level.ChunkPos(BlockPos.containing(fora)));
-        long[] saiu = new long[1];
+        registro(a).registrar(covil, Caldrax.ID);
+        registro(a).nasceu(covil, c.getUUID());
+        c.definirCovil(covil);
+        COVIS.add(covil); // o @AfterBatch tira o covil do registro e o Caldrax, que voltou para fora da área
+        c.setHealth(c.getMaxHealth() / 2);
+        c.setNoGravity(true);
+        long saiu = a.getLevel().getGameTime();
         a.startSequence()
-                // o chunk forçado passa a rodar entidade (esperar tempo fixo às vezes não bastava: "ainda fora")
-                .thenWaitUntil(() -> a.assertTrue(a.getLevel().isPositionEntityTicking(BlockPos.containing(fora)), "chunk de fora ainda parado"))
-                .thenExecute(() -> {
-                    c.setHealth(c.getMaxHealth() / 2);
-                    c.setNoGravity(true);
-                    c.teleportTo(fora.x, fora.y, fora.z);
-                    saiu[0] = a.getLevel().getGameTime();
-                })
                 .thenWaitUntil(() -> {
-                    a.assertTrue(c.blockPosition().equals(centro(a)), "ainda fora: " + c.blockPosition());
+                    a.assertTrue(c.blockPosition().equals(covil), "ainda fora: " + c.blockPosition());
                     a.assertTrue(c.getHealth() > c.getMaxHealth() / 2 + 1e-3, "voltou sem curar: " + c.getHealth());
                 })
                 .thenExecute(() -> {
-                    long levou = a.getLevel().getGameTime() - saiu[0];
+                    long levou = a.getLevel().getGameTime() - saiu;
                     a.assertTrue(levou < d.numero("longe_ticks"), "voltou em " + levou + " ticks: foi a resposta \"longe\", não a do covil");
-                    limpar(a); // o resto (chunk forçado) fica para o @AfterBatch, que roda também se o teste falhar
+                    c.discard();
+                    registro(a).remover(covil);
                 })
                 .thenSucceed();
     }

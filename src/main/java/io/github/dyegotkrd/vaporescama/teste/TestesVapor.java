@@ -451,15 +451,27 @@ public final class TestesVapor {
         ConversorBE be = a.getBlockEntity(pos);
         rede(a, 1, 1, 1).adicionar(6); // volume 2: pressão 3; gera até cair abaixo da mínima (2) e para
         var chunk = a.getLevel().getChunkAt(a.absolutePos(pos));
+        // A luz do setBlock chega ao chunk pela thread de luz e marca o chunk quando o servidor tem folga: sob carga, ticks
+        // depois. Por isso não basta uma janela fixa: espera 3 ticks seguidos sem marca. O conversor que gravasse a cada
+        // tick nunca deixaria a janela limpa (PLAN-0014, rodada 1).
+        int[] limpos = {-1};
+        a.onEachTick(() -> {
+            if (limpos[0] >= 0) {
+                limpos[0] = chunk.isUnsaved() ? 0 : limpos[0] + 1;
+                chunk.setUnsaved(false);
+            }
+        });
         a.startSequence()
                 .thenWaitUntil(() -> a.assertTrue(be.energia().getEnergyStored() > 0 && rede(a, 1, 1, 1).pressao() < 2, "ainda gerando"))
-                .thenIdle(2)
-                .thenExecute(() -> chunk.setUnsaved(false))
-                .thenIdle(3)
-                .thenExecute(() -> a.assertFalse(chunk.isUnsaved(), "o conversor parado gravou sem mudar nada"))
+                .thenExecute(() -> {
+                    chunk.setUnsaved(false);
+                    limpos[0] = 0;
+                })
+                .thenWaitUntil(() -> a.assertTrue(limpos[0] >= 3, "o conversor parado gravou sem mudar nada"))
                 .thenExecute(() -> {
                     var cap = a.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
                             a.absolutePos(pos), Direction.UP);
+                    chunk.setUnsaved(false); // no mesmo tick: nada assíncrono entra entre a limpeza e a extração
                     a.assertTrue(cap.extractEnergy(10, false) > 0, "nada extraído");
                     a.assertTrue(chunk.isUnsaved(), "FE tirada pela capability não marcou o chunk para salvar");
                 })
@@ -563,10 +575,17 @@ public final class TestesVapor {
         int esperado = (int) Math.round(receita / dadosFornalha().fatorVelocidade());
         a.assertTrue(esperado < receita, "o fator do JSON devia acelerar a fundição");
         vaporNaFaixa(a);
-        a.runAfterDelay(esperado - 2, () -> a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "pronto cedo demais"));
-        a.runAfterDelay(esperado + 2, () -> {
-            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "não ficou pronto em " + esperado + " ticks");
-            a.succeed();
+        // Conta os ticks de trabalho da fornalha (o progresso), não os do teste: o lingote sai no tick em que o progresso
+        // chegaria a `esperado`, então o último progresso visto com a saída vazia é esperado − 1 (PLAN-0014, rodada 1).
+        int[] ultimo = {0};
+        a.onEachTick(() -> {
+            if (be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty()) {
+                ultimo[0] = be.progresso();
+            }
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "ainda sem lingote");
+            a.assertValueEqual(ultimo[0], esperado - 1, "ticks de trabalho antes do lingote (esperado " + esperado + ")");
         });
     }
 
