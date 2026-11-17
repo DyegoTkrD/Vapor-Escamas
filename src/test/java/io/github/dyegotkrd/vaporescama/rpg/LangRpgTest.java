@@ -35,6 +35,60 @@ class LangRpgTest {
         }
     }
 
+    /** Palavra = sequência de letras; número, sinal e {@code %s} não contam (PLAN-0021, decisão e). */
+    static int palavras(String texto) {
+        var m = java.util.regex.Pattern.compile("\\p{L}+").matcher(texto.replaceAll("%(\\d+\\$)?[sd%]", ""));
+        int n = 0;
+        while (m.find()) {
+            n++;
+        }
+        return n;
+    }
+
+    /**
+     * PLAN-0021 (TASK-0052, "muito texto"): página do Guia até 40 palavras, aviso do chefe até 4, foco e perks de uma
+     * classe até 40, nas duas línguas. A tabela vai para a saída do teste (o XML do relatório).
+     */
+    @Test
+    void paginasComPoucoTexto() throws IOException {
+        var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
+        var regras = RpgTest.regrasDoMod();
+        java.util.List<String> erros = new java.util.ArrayList<>();
+        for (String l : new String[] {"pt_br", "en_us"}) {
+            var lang = lang(l);
+            for (var p : paginas) {
+                int n = palavras(lang.get("vaporescama.diario.guia." + p.id() + ".texto").getAsString());
+                System.out.printf("%s  página %-14s %3d%n", l, p.id(), n);
+                if (n > 40) {
+                    erros.add("página '" + p.id() + "' (" + l + ") tem " + n + " palavras; máximo 40");
+                }
+                for (String a : p.avisos()) {
+                    assertTrue(lang.has("vaporescama.diario.aviso." + a), "sem texto em " + l + ": aviso " + a);
+                }
+            }
+            for (var e : lang.entrySet()) {
+                if (e.getKey().startsWith("vaporescama.diario.aviso.")) {
+                    int n = palavras(e.getValue().getAsString());
+                    System.out.printf("%s  aviso  %-14s %3d%n", l, e.getKey().substring(25), n);
+                    if (n > 4) {
+                        erros.add("aviso '" + e.getKey().substring(25) + "' (" + l + ") tem " + n + " palavras; máximo 4");
+                    }
+                }
+            }
+            for (var c : regras.classes().entrySet()) {
+                int n = palavras(lang.get("vaporescama.classe." + c.getKey() + ".foco").getAsString());
+                for (String perk : c.getValue().perks().keySet()) {
+                    n += palavras(lang.get("vaporescama.perk." + perk).getAsString());
+                }
+                System.out.printf("%s  classe %-14s %3d%n", l, c.getKey(), n);
+                if (n > 40) {
+                    erros.add("classe '" + c.getKey() + "' (" + l + ") tem " + n + " palavras no foco e perks; máximo 40");
+                }
+            }
+        }
+        assertTrue(erros.isEmpty(), String.join("; ", erros));
+    }
+
     /** PLAN-0015: o nome e cada efeito que um reforço do {@code reforco.json} soma tem texto nas duas línguas, e as linhas de uso também. */
     @Test
     void efeitosDosReforcosComTexto() throws IOException {

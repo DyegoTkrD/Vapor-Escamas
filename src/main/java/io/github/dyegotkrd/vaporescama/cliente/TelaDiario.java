@@ -1,57 +1,84 @@
 package io.github.dyegotkrd.vaporescama.cliente;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.Mobs;
+import io.github.dyegotkrd.vaporescama.equipamento.Usos;
+import io.github.dyegotkrd.vaporescama.rpg.Descobertas;
 import io.github.dyegotkrd.vaporescama.rpg.Guia;
+import io.github.dyegotkrd.vaporescama.rpg.Indice;
 import io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador;
 import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.IntConsumer;
 
 /**
- * O diário de campo (PLAN-0011, TASK-0036): livro aberto com as abas Guia (páginas abertas pelas descobertas: lista à
- * esquerda, texto à direita), Classe (nível, XP, as classes com os perks por degrau e a escolha, que é definitiva) e
- * Drops (PLAN-0018: ícones dos drops já pegos, na ordem da tag; a página é a dica "Usado em:", gerada por {@link
- * io.github.dyegotkrd.vaporescama.equipamento.Usos}).
- * Bestiário e Covis entram depois como abas novas. O servidor decide tudo; a tela só mostra e pede.
+ * O diário de campo (PLAN-0011, TASK-0036), livro de figuras desde o PLAN-0021: as abas Guia e Drops abrem num índice
+ * de ícones paginado ({@link Indice}); a página é dupla, com a gravura à esquerda (ícone em 3×, receita, fluxo, silhueta)
+ * e, à direita, o título e até 40 palavras (Guia) ou os usos em ícones (Drops, {@link Usos}). Setas ◀ ▶ percorrem as
+ * páginas sem voltar ao índice. Classe: nível, XP e as classes com os perks. O servidor decide tudo; a tela só mostra e pede.
  */
 public class TelaDiario extends Screen {
     private static final ResourceLocation FUNDO = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario.png");
-    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10;
-    /** Escala do texto miúdo (foco, perks, degraus): em tamanho cheio a classe não cabe na página. */
+    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, ALTURA = A - TOPO - 30, BAIXO = A - 26;
+    /** Sprites na faixa livre da folha (tools/arte/modelos/diario.py): u, v, largura, altura; a seta com o mouse em cima fica logo abaixo. */
+    private static final int[] MOLDURA = {12, 180, 18, 18}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
+    /** Escala do texto miúdo (foco, perks, degraus). */
     private static final float MIUDO = 0.75f;
     // Tinta escura sobre o papel (tools/arte/modelos/diario.py); cinza para o travado, verde-oliva para o ativo.
     private static final int TINTA = 0xFF2C2018, APAGADO = 0xFF7A6A55, ATIVO = 0xFF3F6B2A, BARRA = 0xFFB8893A, BARRA_FUNDO = 0xFFB9A98A;
 
     private enum Aba { GUIA, CLASSE, DROPS }
-    private static final int ICONE = 18, POR_LINHA = 5, PASSO = 21;
 
     private static Aba aba = Aba.GUIA;
-    private static String paginaAtual = "inicio";
+    /** A página aberta de cada aba ({@code null}: o índice) e a folha do índice; ficam entre aberturas da tela. */
+    private static String paginaAtual;
+    private static Item dropAtual;
+    private static int folha;
     private int rolagem;
     private int x0, y0;
     private RedeRpg.EstadoRpg visto;
-    private List<Guia.Pagina> abertas = List.of();
-    private static Item dropAtual;
-    private List<ItemStack> drops = List.of();
-    /** A página do drop escolhido, calculada ao montar a tela (escolher o ícone, estado novo), não a cada quadro. */
-    private List<FormattedCharSequence> paginaDrop = List.of();
+    /** As páginas da aba, na ordem do índice. */
+    private final List<Entrada> entradas = new ArrayList<>();
+    private int aberta = -1;
+    /** O que a página aberta desenha, montado ao abrir (não a cada quadro, TASK-0040). */
+    private Component titulo = Component.empty();
+    private List<FormattedCharSequence> linhas = List.of();
+    private Guia.Pagina guiaAberta;
+    private ItemStack gravura = ItemStack.EMPTY;
+    /** {@code Usos.de} por item enquanto a tela está aberta (TASK-0049): trocar de aba ou de página não refaz a busca. */
+    private final Map<Item, List<Usos.Uso>> usos = new HashMap<>();
+    private final List<Alvo> alvos = new ArrayList<>();
+    private Alvo voltar;
+    /** O que está sob o mouse neste quadro: um item ou um texto, desenhado por cima de tudo. */
+    private ItemStack dicaItem = ItemStack.EMPTY;
+    private Component dicaTexto;
+
+    private record Entrada(ItemStack icone, Component nome, Runnable abrir) {}
+
+    /** Área clicável desenhada à mão (ícone do índice, setas); {@code sprite} nulo: não é seta. */
+    private record Alvo(int x, int y, int l, int a, int[] sprite, Runnable acao) {
+        boolean sob(double mx, double my) {
+            return mx >= x && mx < x + l && my >= y && my < y + a;
+        }
+    }
 
     public TelaDiario() {
         super(Component.translatable("vaporescama.diario.titulo"));
@@ -62,73 +89,139 @@ public class TelaDiario extends Screen {
         x0 = (width - L) / 2;
         y0 = (height - A) / 2 + 10;
         visto = DiarioCliente.estado;
+        alvos.clear();
+        entradas.clear();
+        aberta = -1;
+        voltar = null;
         for (Aba a : Aba.values()) {
             var b = addRenderableWidget(Button.builder(Component.translatable("vaporescama.diario.aba." + a.name().toLowerCase()), x -> {
                 aba = a;
+                folha = 0;
+                rolagem = 0; // a rolagem não passa de uma aba para outra (TASK-0049)
                 rebuildWidgets();
             }).bounds(x0 + 8 + a.ordinal() * 64, y0 - 20, 60, 18).build());
             b.active = aba != a;
         }
-        if (aba == Aba.GUIA) {
-            abertas = Guia.abertas(DiarioCliente.paginas(), DiarioCliente.chaves(visto));
-            if (abertas.stream().noneMatch(p -> p.id().equals(paginaAtual)) && !abertas.isEmpty()) {
-                paginaAtual = abertas.get(0).id();
+        switch (aba) {
+            case GUIA -> montarGuia();
+            case DROPS -> montarDrops();
+            case CLASSE -> {
+                montarClasse();
+                return;
             }
-            for (int i = 0; i < abertas.size(); i++) {
-                String id = abertas.get(i).id();
-                var b = addRenderableWidget(Button.builder(Component.translatable("vaporescama.diario.guia." + id + ".titulo"), x -> {
-                    paginaAtual = id;
-                    rolagem = 0;
-                    rebuildWidgets();
-                }).bounds(x0 + ESQ, y0 + TOPO + i * 20, PAGINA, 18).build());
-                b.active = !id.equals(paginaAtual);
-            }
-        } else if (aba == Aba.DROPS) {
-            drops();
-        } else if (visto != null) {
-            int i = 0;
-            for (String classe : visto.classes().keySet()) {
-                int vaga = visto.principal().isEmpty() ? ProgressoJogador.PRINCIPAL
-                        : visto.secundaria().isEmpty() && !classe.equals(visto.principal()) ? ProgressoJogador.SECUNDARIA : -1;
-                if (vaga >= 0 && i < 2) {
-                    String chave = vaga == ProgressoJogador.PRINCIPAL ? "vaporescama.diario.escolher_principal" : "vaporescama.diario.escolher_secundaria";
-                    addRenderableWidget(Button.builder(Component.translatable(chave), x -> confirmar(vaga, classe))
-                            .bounds(x0 + (i == 0 ? ESQ : DIR), y0 + A - 30, PAGINA, 18).build());
-                }
-                i++;
+        }
+        if (aberta < 0) {
+            montarIndice();
+            return;
+        }
+        setas(aberta, entradas.size(), i -> entradas.get(i).abrir().run());
+        int largura = font.width(Component.translatable("vaporescama.diario.voltar"));
+        voltar = new Alvo(x0 + ESQ + (PAGINA - largura) / 2, y0 + BAIXO, largura, 9, null, () -> abrir(null));
+        alvos.add(voltar);
+    }
+
+    private void montarGuia() {
+        var abertas = Guia.abertas(DiarioCliente.paginas(), DiarioCliente.chaves(visto));
+        for (int i = 0; i < abertas.size(); i++) {
+            Guia.Pagina p = abertas.get(i);
+            entradas.add(new Entrada(p.icone().map(TelaDiario::pilha).orElse(ItemStack.EMPTY),
+                    Component.translatable("vaporescama.diario.guia." + p.id() + ".titulo"), () -> abrir(p.id())));
+            if (p.id().equals(paginaAtual)) {
+                aberta = i;
+                guiaAberta = p;
+                titulo = entradas.get(i).nome();
+                gravura = entradas.get(i).icone();
+                linhas = font.split(Component.translatable("vaporescama.diario.guia." + p.id() + ".texto"), PAGINA);
             }
         }
     }
 
-    private void drops() {
+    private void montarDrops() {
         var chaves = DiarioCliente.chaves(visto);
-        drops = new ArrayList<>();
-        for (var h : BuiltInRegistries.ITEM.getTagOrEmpty(io.github.dyegotkrd.vaporescama.entidade.Mobs.TAG_DROPS)) {
-            if (io.github.dyegotkrd.vaporescama.rpg.Descobertas.chaveDrop(BuiltInRegistries.ITEM.getKey(h.value())).filter(chaves::contains).isPresent()) {
-                drops.add(new ItemStack(h.value()));
+        List<ItemStack> dropsDescobertos = new ArrayList<>();
+        for (var h : BuiltInRegistries.ITEM.getTagOrEmpty(Mobs.TAG_DROPS)) {
+            if (Descobertas.chaveDrop(BuiltInRegistries.ITEM.getKey(h.value())).filter(chaves::contains).isPresent()) {
+                dropsDescobertos.add(new ItemStack(h.value()));
             }
         }
-        if (drops.stream().noneMatch(d -> d.is(dropAtual)) && !drops.isEmpty()) {
-            dropAtual = drops.get(0).getItem();
-        }
-        for (int i = 0; i < drops.size(); i++) {
-            Item item = drops.get(i).getItem();
-            var b = addRenderableWidget(Button.builder(Component.empty(), x -> {
-                dropAtual = item;
-                rolagem = 0;
-                rebuildWidgets();
-            }).bounds(x0 + ESQ + (i % POR_LINHA) * PASSO, y0 + TOPO + (i / POR_LINHA) * PASSO, ICONE, ICONE).tooltip(Tooltip.create(item.getDescription())).build());
-            b.active = item != dropAtual;
-        }
-        List<FormattedCharSequence> linhas = new ArrayList<>();
-        drops.stream().filter(d -> d.is(dropAtual)).findFirst().ifPresent(d -> {
-            var usos = io.github.dyegotkrd.vaporescama.equipamento.Usos.de(d, minecraft.level);
-            if (!usos.isEmpty()) {
-                linhas.addAll(font.split(Component.translatable("vaporescama.uso.titulo"), PAGINA));
+        for (int i = 0; i < dropsDescobertos.size(); i++) {
+            ItemStack d = dropsDescobertos.get(i);
+            entradas.add(new Entrada(d, d.getHoverName(), () -> abrir(d.getItem())));
+            if (d.is(dropAtual)) {
+                aberta = i;
+                titulo = d.getHoverName();
+                gravura = d;
+                List<FormattedCharSequence> l = new ArrayList<>();
+                usosDe(d).forEach(u -> l.addAll(font.split(Usos.texto(u), PAGINA)));
+                linhas = l;
             }
-            usos.forEach(u -> linhas.addAll(font.split(io.github.dyegotkrd.vaporescama.equipamento.Usos.texto(u), PAGINA)));
+        }
+    }
+
+    private List<Usos.Uso> usosDe(ItemStack d) {
+        return usos.computeIfAbsent(d.getItem(), i -> Usos.de(d, minecraft.level));
+    }
+
+    /** Abre a página (id do Guia ou item do drop); {@code null} volta ao índice, na folha onde a página está. */
+    private void abrir(Object pagina) {
+        if (pagina == null && aberta >= 0) {
+            folha = Indice.posicao(aberta).pagina();
+        }
+        if (aba == Aba.GUIA) {
+            paginaAtual = (String) pagina;
+        } else {
+            dropAtual = (Item) pagina;
+        }
+        rolagem = 0;
+        rebuildWidgets();
+    }
+
+    private void montarIndice() {
+        int folhas = Indice.paginas(entradas.size());
+        folha = Math.max(0, Math.min(folha, folhas - 1));
+        for (int i = 0; i < entradas.size(); i++) {
+            var pos = Indice.posicao(i);
+            if (pos.pagina() == folha) {
+                alvos.add(new Alvo(x0 + ESQ + pos.x(), y0 + TOPO + pos.y(), Indice.ICONE, Indice.ICONE, null, entradas.get(i).abrir()));
+            }
+        }
+        setas(folha, folhas, f -> {
+            folha = f;
+            rebuildWidgets();
         });
-        paginaDrop = linhas;
+    }
+
+    /** ◀ ▶ embaixo do livro, quando há para onde ir. */
+    private void setas(int atual, int total, IntConsumer ir) {
+        if (atual > 0) {
+            alvos.add(new Alvo(x0 + ESQ, y0 + BAIXO, VOLTAR[2], VOLTAR[3], VOLTAR, () -> ir.accept(atual - 1)));
+        }
+        if (atual < total - 1) {
+            alvos.add(new Alvo(x0 + DIR + PAGINA - AVANCAR[2], y0 + BAIXO, AVANCAR[2], AVANCAR[3], AVANCAR, () -> ir.accept(atual + 1)));
+        }
+    }
+
+    private void montarClasse() {
+        if (visto == null) {
+            return;
+        }
+        int i = 0;
+        for (String classe : visto.classes().keySet()) {
+            int vaga = visto.principal().isEmpty() ? ProgressoJogador.PRINCIPAL
+                    : visto.secundaria().isEmpty() && !classe.equals(visto.principal()) ? ProgressoJogador.SECUNDARIA : -1;
+            if (vaga >= 0 && i < 2) {
+                String chave = vaga == ProgressoJogador.PRINCIPAL ? "vaporescama.diario.escolher_principal" : "vaporescama.diario.escolher_secundaria";
+                addRenderableWidget(Button.builder(Component.translatable(chave), x -> confirmar(vaga, classe))
+                        .bounds(x0 + (i == 0 ? ESQ : DIR), y0 + A - 30, PAGINA, 18).build());
+            }
+            i++;
+        }
+    }
+
+    /** O item de um id do {@code guia.json}; id que não existe vira pilha vazia (o GameTest {@code idsDoGuiaExistem} cobra). */
+    static ItemStack pilha(String id) {
+        var rl = ResourceLocation.tryParse(id);
+        return rl == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.getOptional(rl).map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
     /** A confirmação do jogo base, dizendo que é definitivo; o "sim" manda o pedido, e o servidor decide. */
@@ -160,49 +253,134 @@ public class TelaDiario extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         super.render(g, mouseX, mouseY, parcial);
-        switch (aba) {
-            case GUIA -> guia(g);
-            case CLASSE -> classe(g);
-            case DROPS -> drops(g);
+        dicaItem = ItemStack.EMPTY;
+        dicaTexto = null;
+        if (aba == Aba.CLASSE) {
+            classe(g);
+        } else if (entradas.isEmpty()) {
+            if (aba == Aba.DROPS) {
+                texto(g, Component.translatable("vaporescama.diario.drops.vazio"), x0 + ESQ, y0 + TOPO, APAGADO, 1);
+            }
+        } else if (aberta < 0) {
+            indice(g, mouseX, mouseY);
+        } else {
+            if (aba == Aba.GUIA) {
+                gravuraGuia(g, mouseX, mouseY);
+                pagina(g, titulo, linhas);
+            } else {
+                desenharDrops(g, mouseX, mouseY);
+            }
+            Component v = Component.translatable("vaporescama.diario.voltar");
+            g.drawString(font, voltar.sob(mouseX, mouseY) ? v.copy().withStyle(ChatFormatting.UNDERLINE) : v, voltar.x(), voltar.y() + 1, APAGADO, false);
+        }
+        for (Alvo a : alvos) {
+            if (a.sprite() != null) {
+                int[] s = a.sprite();
+                g.blit(FUNDO, a.x(), a.y(), s[0], s[1] + (a.sob(mouseX, mouseY) ? s[3] + 1 : 0), s[2], s[3]);
+            }
+        }
+        if (!dicaItem.isEmpty()) {
+            g.renderTooltip(font, dicaItem, mouseX, mouseY);
+        } else if (dicaTexto != null) {
+            g.renderTooltip(font, font.split(dicaTexto, 180), mouseX, mouseY);
         }
     }
 
-    private void guia(GuiGraphics g) {
-        if (abertas.isEmpty()) {
-            return;
+    /** Índice: a grade de ícones da folha à esquerda; à direita, o nome da aba e como usar. */
+    private void indice(GuiGraphics g, int mouseX, int mouseY) {
+        for (int i = 0; i < entradas.size(); i++) {
+            var pos = Indice.posicao(i);
+            if (pos.pagina() == folha) {
+                int x = x0 + ESQ + pos.x(), y = y0 + TOPO + pos.y();
+                moldura(g, x, y);
+                icone(g, entradas.get(i).icone(), x + 1, y + 1, 1, mouseX, mouseY);
+                if (mouseX >= x && mouseX < x + Indice.ICONE && mouseY >= y && mouseY < y + Indice.ICONE) {
+                    dicaItem = ItemStack.EMPTY;
+                    dicaTexto = entradas.get(i).nome(); // o nome da página, não o do item
+                }
+            }
         }
-        pagina(g, Component.translatable("vaporescama.diario.guia." + paginaAtual + ".titulo"),
-                font.split(Component.translatable("vaporescama.diario.guia." + paginaAtual + ".texto"), PAGINA));
+        int folhas = Indice.paginas(entradas.size());
+        Component nome = Component.translatable("vaporescama.diario.aba." + aba.name().toLowerCase());
+        pagina(g, folhas > 1 ? nome.copy().append(" " + (folha + 1) + "/" + folhas) : nome,
+                font.split(Component.translatable("vaporescama.diario.indice"), PAGINA));
     }
 
-    private void drops(GuiGraphics g) {
-        if (drops.isEmpty()) {
-            texto(g, Component.translatable("vaporescama.diario.drops.vazio"), x0 + ESQ, y0 + TOPO, APAGADO, 1);
+    private void moldura(GuiGraphics g, int x, int y) {
+        g.blit(FUNDO, x, y, MOLDURA[0], MOLDURA[1], MOLDURA[2], MOLDURA[3]);
+    }
+
+    /** Ícone de item em escala inteira (1×, 2× ou 3×: escala quebrada borra o pixel); com o mouse em cima, a dica do item. */
+    private void icone(GuiGraphics g, ItemStack pilha, int x, int y, int escala, int mouseX, int mouseY) {
+        if (pilha.isEmpty()) {
             return;
         }
-        for (int i = 0; i < drops.size(); i++) { // o ícone por cima do botão
-            g.renderItem(drops.get(i), x0 + ESQ + (i % POR_LINHA) * PASSO + 1, y0 + TOPO + (i / POR_LINHA) * PASSO + 1);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(escala, escala, 1);
+        g.renderItem(pilha, 0, 0);
+        g.renderItemDecorations(font, pilha, 0, 0);
+        g.pose().popPose();
+        if (mouseX >= x && mouseX < x + 16 * escala && mouseY >= y && mouseY < y + 16 * escala) {
+            dicaItem = pilha;
         }
-        pagina(g, dropAtual.getDescription(), paginaDrop);
+    }
+
+    /** O ícone grande no alto da página da esquerda. */
+    private void iconeGrande(GuiGraphics g, int mouseX, int mouseY) {
+        icone(g, gravura, x0 + ESQ + (PAGINA - 48) / 2, y0 + TOPO, 3, mouseX, mouseY);
+    }
+
+    /** A gravura da página do Guia, à esquerda. */
+    private void gravuraGuia(GuiGraphics g, int mouseX, int mouseY) {
+        iconeGrande(g, mouseX, mouseY);
+    }
+
+    private void desenharDrops(GuiGraphics g, int mouseX, int mouseY) {
+        iconeGrande(g, mouseX, mouseY);
+        pagina(g, titulo, linhas);
     }
 
     /** A página da direita: título em negrito e as linhas já quebradas, com a rolagem do mouse. */
     private void pagina(GuiGraphics g, Component titulo, List<FormattedCharSequence> linhas) {
         g.drawString(font, titulo.copy().withStyle(ChatFormatting.BOLD), x0 + DIR, y0 + TOPO, TINTA, false);
-        int cabe = (A - TOPO - 30) / LINHA;
+        int cabe = (ALTURA - 16) / LINHA;
         rolagem = Math.max(0, Math.min(rolagem, linhas.size() - cabe));
         for (int i = 0; i < cabe && i + rolagem < linhas.size(); i++) {
             g.drawString(font, linhas.get(i + rolagem), x0 + DIR, y0 + TOPO + 16 + i * LINHA, TINTA, false);
         }
         if (linhas.size() > cabe) {
-            g.drawString(font, (rolagem > 0 ? "▲ " : "  ") + (rolagem + cabe < linhas.size() ? "▼" : ""), x0 + DIR + PAGINA - 16, y0 + A - 14, APAGADO, false);
+            g.drawString(font, (rolagem > 0 ? "▲ " : "  ") + (rolagem + cabe < linhas.size() ? "▼" : ""), x0 + DIR + PAGINA - 30, y0 + BAIXO + 1, APAGADO, false);
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int botao) {
+        if (botao == 0) {
+            for (Alvo a : List.copyOf(alvos)) {
+                if (a.sob(mouseX, mouseY)) {
+                    a.acao().run();
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, botao);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         rolagem -= (int) Math.signum(scrollY);
         return true;
+    }
+
+    /** A tecla que abre o diário também o fecha (TASK-0040). */
+    @Override
+    public boolean keyPressed(int tecla, int codigo, int modificadores) {
+        if (DiarioCliente.TECLA.matches(tecla, codigo)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(tecla, codigo, modificadores);
     }
 
     private void classe(GuiGraphics g) {
@@ -256,15 +434,15 @@ public class TelaDiario extends Screen {
 
     /** Texto quebrado na largura da página, na escala dada (a página tem 104 px); devolve o y seguinte. */
     private int texto(GuiGraphics g, Component c, int x, int y, int cor, float escala) {
-        var linhas = font.split(c, (int) ((x0 + (x < x0 + DIR ? ESQ : DIR) + PAGINA - x) / escala)); // até a borda da página
+        var quebradas = font.split(c, (int) ((x0 + (x < x0 + DIR ? ESQ : DIR) + PAGINA - x) / escala)); // até a borda da página
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(escala, escala, 1);
-        for (int i = 0; i < linhas.size(); i++) {
-            g.drawString(font, linhas.get(i), 0, i * LINHA, cor, false);
+        for (int i = 0; i < quebradas.size(); i++) {
+            g.drawString(font, quebradas.get(i), 0, i * LINHA, cor, false);
         }
         g.pose().popPose();
-        return y + (int) Math.ceil(linhas.size() * LINHA * escala);
+        return y + (int) Math.ceil(quebradas.size() * LINHA * escala);
     }
 
     /** No mundo local a tela não pausa: a escolha de classe chega ao servidor na hora, não ao fechar. */

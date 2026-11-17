@@ -6,14 +6,18 @@ import com.mojang.logging.LogUtils;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.rpg.Guia;
 import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
+import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -38,7 +42,10 @@ public final class DiarioCliente {
     private static final Logger LOGGER = LogUtils.getLogger();
     static final KeyMapping TECLA = new KeyMapping("key.vaporescama.diario", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.vaporescama");
     static final ResourceLocation GUIA = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "diario/guia.json");
-    private static final SystemToast.SystemToastId AVISO = new SystemToast.SystemToastId(5000L);
+    /** Guia e drop em avisos separados (TASK-0049): um não apaga o outro. */
+    private static final Aviso AVISO_GUIA = new Aviso(), AVISO_DROP = new Aviso();
+    /** O {@code guia.json} lido uma vez e relido no recarregamento de recursos (F3+T), não a cada estado (TASK-0040). */
+    private static volatile List<Guia.Pagina> paginas = List.of();
 
     static volatile RedeRpg.EstadoRpg estado;
     /** Classes por id de entidade; limpo ao sair do mundo. */
@@ -46,6 +53,7 @@ public final class DiarioCliente {
 
     static void iniciar(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(TECLA));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) r -> paginas = ler(r)));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             while (TECLA.consumeClick()) {
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().screen == null) {
@@ -70,9 +78,13 @@ public final class DiarioCliente {
         Minecraft.getInstance().setScreen(new TelaDiario());
     }
 
-    /** As páginas do {@code guia.json} (recurso do cliente: recarrega com F3+T); com erro, nenhuma e o erro no log. */
     static List<Guia.Pagina> paginas() {
-        var recurso = Minecraft.getInstance().getResourceManager().getResource(GUIA);
+        return paginas;
+    }
+
+    /** As páginas do {@code guia.json} (recurso do cliente); com erro, nenhuma e o erro no log. */
+    private static List<Guia.Pagina> ler(ResourceManager recursos) {
+        var recurso = recursos.getResource(GUIA);
         if (recurso.isEmpty()) {
             LOGGER.error("Vapor & Escama: assets/{}/diario/guia.json não encontrado", VaporEscama.MODID);
             return List.of();
@@ -96,20 +108,33 @@ public final class DiarioCliente {
         if (antes == null) {
             return;
         }
-        var paginas = paginas();
         var jaAbertas = Guia.abertas(paginas, chaves(antes));
-        for (var p : Guia.abertas(paginas, chaves(novo))) {
-            if (!jaAbertas.contains(p)) {
-                SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), AVISO, Component.translatable("vaporescama.diario.titulo"),
-                        Component.translatable("vaporescama.diario.guia." + p.id() + ".titulo"));
-            }
-        }
+        AVISO_GUIA.somar(Guia.abertas(paginas, chaves(novo)).stream().filter(p -> !jaAbertas.contains(p))
+                .map(p -> (Component) Component.translatable("vaporescama.diario.guia." + p.id() + ".titulo")).toList());
         var antigas = chaves(antes);
-        for (String k : novo.chaves()) { // página de drop (PLAN-0018): o mesmo aviso, com o nome do item
-            if (k.startsWith("drop:") && !antigas.contains(k)) {
-                SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), AVISO, Component.translatable("vaporescama.diario.titulo"),
-                        io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.nome(k));
+        AVISO_DROP.somar(novo.chaves().stream().filter(k -> k.startsWith("drop:") && !antigas.contains(k)) // página de drop (PLAN-0018)
+                .map(io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador::nome).toList());
+    }
+
+    /**
+     * Um aviso por tipo de página. Páginas que chegam com o aviso ainda na tela somam ("3 páginas novas"): o servidor
+     * manda um estado por drop, e no primeiro login com vários drops os avisos se apagavam no último nome (TASK-0049).
+     */
+    private static final class Aviso {
+        private static final long TEMPO = 5000L;
+        private final SystemToast.SystemToastId id = new SystemToast.SystemToastId(TEMPO);
+        private int novas;
+        private long ate;
+
+        void somar(List<Component> nomes) {
+            if (nomes.isEmpty()) {
+                return;
             }
+            long agora = Util.getMillis();
+            novas = agora < ate ? novas + nomes.size() : nomes.size();
+            ate = agora + TEMPO;
+            SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), id, Component.translatable("vaporescama.diario.titulo"),
+                    novas == 1 ? nomes.get(0) : Component.translatable("vaporescama.diario.paginas_novas", novas));
         }
     }
 }

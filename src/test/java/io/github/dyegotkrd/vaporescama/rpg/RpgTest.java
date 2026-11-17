@@ -100,11 +100,58 @@ class RpgTest {
     @Test
     void guiaAbreComQualquerChaveNaOrdemDoArquivo() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(List.of("inicio"), Guia.abertas(paginas, Set.of()).stream().map(Guia.Pagina::id).toList());
-        assertEquals(List.of("inicio", "caldeira", "montagem"), Guia.abertas(paginas, Set.of("maquina:bancada_ajuste", "maquina:caldeira"))
+        assertEquals(List.of("inicio", "respiradouros"), Guia.abertas(paginas, Set.of()).stream().map(Guia.Pagina::id).toList());
+        assertEquals(List.of("inicio", "respiradouros", "caldeira", "montagem"), Guia.abertas(paginas, Set.of("maquina:bancada_ajuste", "maquina:caldeira"))
                 .stream().map(Guia.Pagina::id).toList(), "montagem abre com uma das duas chaves");
         var e = assertThrows(IllegalArgumentException.class, () -> Guia.ler(JsonParser.parseString("{\"paginas\": [{\"id\": \"x\"}]}")));
         assertTrue(e.getMessage().contains("paginas[0].abre_com"), e.getMessage());
+    }
+
+    /** PLAN-0021: o {@code guia.json} com uma página trocada; o resto é o do mod. */
+    private static IllegalArgumentException guiaComPagina(int indice, String pagina) throws IOException {
+        var json = JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)).getAsJsonObject();
+        json.getAsJsonArray("paginas").set(indice, JsonParser.parseString(pagina));
+        return assertThrows(IllegalArgumentException.class, () -> Guia.ler(json));
+    }
+
+    @Test
+    void guiaPedeGravura() throws IOException {
+        var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
+        assertEquals(8, paginas.size());
+        for (var p : paginas) {
+            assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
+        }
+        var e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquina\"}");
+        assertEquals("paginas[2]: precisa de item, fluxo ou imagem", e.getMessage());
+        e = guiaComPagina(4, "{\"id\": \"triturador\", \"abre_com\": [], \"tipo\": \"estacao\", \"item\": \"vaporescama:triturador\"}");
+        assertTrue(e.getMessage().contains("paginas[4].receita") && e.getMessage().contains("faltando"), e.getMessage());
+        e = guiaComPagina(3, "{\"id\": \"rede_vapor\", \"abre_com\": [], \"tipo\": \"fluxo\", \"fluxo\": [\"vaporescama:tubo\"]}");
+        assertTrue(e.getMessage().contains("paginas[3].fluxo"), e.getMessage());
+    }
+
+    @Test
+    void guiaRecusaTipoDesconhecido() throws IOException {
+        var e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquna\", \"item\": \"vaporescama:caldeira\"}");
+        assertTrue(e.getMessage().contains("campo 'paginas[2].tipo'") && e.getMessage().contains("maquna"), e.getMessage());
+        e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"item\": \"vaporescama:caldeira\"}");
+        assertTrue(e.getMessage().contains("campo 'paginas[2].tipo' faltando"), e.getMessage());
+    }
+
+    /** A grade do índice: 25 por página, nada fora dos 104×138 da página do livro (TASK-0049: transbordava com 31). */
+    @Test
+    void indicePaginado() {
+        int[][] casos = {{0, 0}, {25, 1}, {26, 2}, {31, 2}, {51, 3}};
+        for (int[] c : casos) {
+            assertEquals(c[1], Indice.paginas(c[0]), c[0] + " ícones");
+            for (int i = 0; i < c[0]; i++) {
+                var pos = Indice.posicao(i);
+                assertTrue(pos.pagina() < c[1], "ícone " + i + " de " + c[0] + " na página " + pos.pagina());
+                assertTrue(pos.x() >= 0 && pos.x() + Indice.ICONE <= 104 && pos.y() >= 0 && pos.y() + Indice.ICONE <= 138,
+                        "ícone " + i + " fora da página: " + pos);
+            }
+        }
+        assertEquals(new Indice.Posicao(1, 0, 0), Indice.posicao(25), "o 26º abre a segunda página");
+        assertEquals(new Indice.Posicao(0, 4 * Indice.PASSO, 4 * Indice.PASSO), Indice.posicao(24));
     }
 
     @Test

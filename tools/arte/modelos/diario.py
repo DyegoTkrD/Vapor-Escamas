@@ -3,7 +3,9 @@
     uv run modelos/diario.py ../../src/main/resources/assets/vaporescama/textures
 
 Capa de couro com cantos de latão; páginas claras, para o texto escuro do jogo base ler bem; lombada no meio
-(a aba Guia usa a página da esquerda para a lista e a da direita para o texto; a aba Classe, uma classe por página).
+(PLAN-0021: a página da esquerda é a gravura, a da direita o título e o texto; a aba Classe, uma classe por página).
+Abaixo do livro (y >= 180), os sprites que a tela desenha: seta, moldura de espaço, nuvem de vapor e as setas de
+página (cada uma com a versão de mouse em cima logo abaixo). As posições estão em `SPRITES` e na `TelaDiario`.
 """
 import sys
 from pathlib import Path
@@ -72,11 +74,53 @@ def tela():
     return img
 
 
+# u, v, desenho. Letras: T tinta (couro escuro), t couro, L/A/S latão, P/p/q papel, V/v/w vapor.
+CORES = {"T": COU_S, "t": COU, "L": LAT_L, "A": LAT, "S": LAT_S, "P": PAPEL_L, "p": PAPEL, "q": PAPEL_S,
+         "V": m.hexa(m.RAMPAS["vapor"][0]), "v": m.hexa(m.RAMPAS["vapor"][1]), "w": m.hexa(m.RAMPAS["vapor"][2])}
+_SETA = ("......T...", "......TT..", "TTTTTTTTT.", "TTTTTTTTTT", "TTTTTTTTT.", "......TT..", "......T...")
+_VOLTAR = ("......T..", ".....TT..", "....TTT..", "...TTTT..", "..TTTTT..", "...TTTT..", "....TTT..", ".....TT..", "......T..")
+_MOLDURA = tuple("q" * 18 if y == 0 else ("q" + "p" * 16 + "P" if y < 17 else "q" + "P" * 17) for y in range(18))
+_VAPOR = ("....VV......", "..VVvvV.VV..", ".VvvvvVVvvV.", "VvvvvvvvvvvV", "VvvvvvvvvvwV", ".wvvvvvvvww.", "..wwwwwwww..", "............")
+
+
+def _avesso(d):
+    return tuple(linha[::-1] for linha in d)
+
+
+def _sob(d):
+    return tuple(linha.replace("T", "A") for linha in d)
+
+
+SPRITES = {
+    "seta": (0, 180, _SETA),
+    "moldura": (12, 180, _MOLDURA),
+    "vapor": (32, 180, _VAPOR),
+    "voltar": (46, 180, _VOLTAR),
+    "voltar_sob": (46, 190, _sob(_VOLTAR)),
+    "avancar": (56, 180, _avesso(_VOLTAR)),
+    "avancar_sob": (56, 190, _sob(_avesso(_VOLTAR))),
+}
+
+
+def caixa(nome):
+    u, v, d = SPRITES[nome]
+    return u, v, len(d[0]), len(d)
+
+
+def sprites(img):
+    for u, v, d in SPRITES.values():
+        for y, linha in enumerate(d):
+            for x, c in enumerate(linha):
+                if c != ".":
+                    img.putpixel((u + x, v + y), CORES[c])
+    return img
+
+
 def main(texturas: Path):
     (texturas / "item").mkdir(parents=True, exist_ok=True)
     (texturas / "gui").mkdir(parents=True, exist_ok=True)
     icone().save(texturas / "item" / "diario_de_campo.png")
-    tela().save(texturas / "gui" / "diario.png")
+    sprites(tela()).save(texturas / "gui" / "diario.png")
     print(f"diário: {texturas}/item/diario_de_campo.png, {texturas}/gui/diario.png")
 
 

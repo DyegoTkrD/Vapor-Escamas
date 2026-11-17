@@ -1,11 +1,12 @@
 {
   "paginas": [
-    {"id": "inicio", "abre_com": []},
-    {"id": "caldeira", "abre_com": ["maquina:caldeira"]},
-    {"id": "rede_vapor", "abre_com": ["maquina:tubo"]},
-    {"id": "triturador", "abre_com": ["maquina:triturador"]},
-    {"id": "luta", "abre_com": ["covil:covil_caldrax"]},
-    {"id": "covil_isca", "abre_com": ["chefe:caldrax"]},
-    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"]}
+    {"id": "inicio", "abre_com": [], "tipo": "maquina", "item": "vaporescama:diario_de_campo", "receita": "vaporescama:diario_de_campo"},
+    {"id": "respiradouros", "abre_com": [], "tipo": "fluxo", "fluxo": ["vaporescama:respiradouro", "vaporescama:glandula_de_pressao", "vaporescama:caldeira"]},
+    {"id": "caldeira", "abre_com": ["maquina:caldeira"], "tipo": "maquina", "item": "vaporescama:caldeira", "receita": "vaporescama:caldeira"},
+    {"id": "rede_vapor", "abre_com": ["maquina:tubo"], "tipo": "fluxo", "fluxo": ["vaporescama:caldeira", "vaporescama:tubo", "vaporescama:triturador", "vaporescama:valvula"]},
+    {"id": "triturador", "abre_com": ["maquina:triturador"], "tipo": "estacao", "item": "vaporescama:triturador", "receita": "vaporescama:triturador/ferro_bruto"},
+    {"id": "luta", "abre_com": ["covil:covil_caldrax"], "tipo": "maquina", "item": "vaporescama:chifre_incandescente"},
+    {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
   ]
 }
