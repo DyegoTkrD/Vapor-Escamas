@@ -587,7 +587,7 @@ public class TelaDiario extends Screen {
         }
     }
 
-    /** Uma classe: nome (e a vaga, se escolhida), foco e cada perk com o valor de agora e os degraus. */
+    /** Uma classe: broche em 3× e nome (e a vaga, se escolhida), foco e um perk por linha, com o valor de agora em negrito e os degraus. */
     private void bloco(GuiGraphics g, String classe, Map<String, Map<Integer, Double>> perks, int x, int y) {
         boolean principal = classe.equals(visto.principal()), secundaria = classe.equals(visto.secundaria());
         MutableComponent nome = Component.translatable("vaporescama.classe." + classe).withStyle(ChatFormatting.BOLD);
@@ -595,14 +595,16 @@ public class TelaDiario extends Screen {
             nome.append(Component.literal(" · ").append(principal ? Component.translatable("vaporescama.diario.principal")
                     : Component.translatable("vaporescama.diario.secundaria", visto.teto())).withStyle(ChatFormatting.ITALIC));
         }
-        y = texto(g, nome, x, y, TINTA, 1) + 2;
+        g.blit(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/entity/broche/" + classe + ".png"), x, y, 15, 15, 0, 0, 5, 5, 5, 5);
+        y = Math.max(texto(g, nome, x + 18, y + 4, TINTA, 1), y + 15) + 2;
         y = texto(g, Component.translatable("vaporescama.classe." + classe + ".foco"), x, y, APAGADO, MIUDO) + 4;
         int nivelEfetivo = principal ? visto.nivel() : secundaria ? Math.min(visto.nivel(), visto.teto()) : 0;
         for (var p : new TreeMap<>(perks).entrySet()) {
             var degraus = new TreeMap<>(p.getValue());
             var agora = degraus.floorEntry(nivelEfetivo);
             double valor = agora != null ? agora.getValue() : degraus.isEmpty() ? 0 : degraus.firstEntry().getValue();
-            y = texto(g, Component.translatable("vaporescama.perk." + p.getKey(), valor(p.getKey(), valor)), x, y, agora != null ? ATIVO : TINTA, MIUDO);
+            Component numero = Component.literal(valor(p.getKey(), valor)).withStyle(ChatFormatting.BOLD);
+            y = texto(g, Component.translatable("vaporescama.perk." + p.getKey(), numero), x, y, agora != null ? ATIVO : TINTA, MIUDO);
             List<String> lista = new ArrayList<>();
             degraus.forEach((n, v) -> lista.add(Component.translatable("vaporescama.diario.degrau", n).getString()
                     + (p.getKey().equals("manometro_exato") ? "" : ": " + valor(p.getKey(), v))));
