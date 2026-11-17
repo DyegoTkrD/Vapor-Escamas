@@ -137,6 +137,18 @@ class RpgTest {
         assertTrue(e.getMessage().contains("campo 'paginas[2].tipo' faltando"), e.getMessage());
     }
 
+    /** O tipo chefe: os avisos são ataques que o código do chefão dispara (os mesmos que o {@code caldrax.json} tem de ter). */
+    @Test
+    void avisosSaoAtaquesDoChefe() throws IOException {
+        var luta = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA))).stream().filter(p -> p.id().equals("luta")).findFirst().orElseThrow();
+        assertEquals("chefe", luta.tipo());
+        assertEquals(Set.copyOf(luta.avisos()), Set.copyOf(io.github.dyegotkrd.vaporescama.combate.DadosMonstro.ataquesDeclarados("caldrax")), "um aviso por ataque");
+        var e = guiaComPagina(5, "{\"id\": \"luta\", \"abre_com\": [], \"tipo\": \"chefe\", \"imagem\": \"vaporescama:x.png\", \"chefe\": \"caldrax\", \"avisos\": [\"investda\"]}");
+        assertTrue(e.getMessage().contains("paginas[5].avisos[0]") && e.getMessage().contains("investda"), e.getMessage());
+        e = guiaComPagina(5, "{\"id\": \"luta\", \"abre_com\": [], \"tipo\": \"chefe\", \"imagem\": \"vaporescama:x.png\", \"chefe\": \"caldrx\", \"avisos\": []}");
+        assertTrue(e.getMessage().contains("paginas[5].chefe") && e.getMessage().contains("caldrx"), e.getMessage());
+    }
+
     /** A grade do índice: 25 por página, nada fora dos 104×138 da página do livro (TASK-0049: transbordava com 31). */
     @Test
     void indicePaginado() {

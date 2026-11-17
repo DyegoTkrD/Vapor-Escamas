@@ -51,7 +51,7 @@ import org.slf4j.Logger;
  */
 public class TelaDiario extends Screen {
     private static final ResourceLocation FUNDO = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario.png");
-    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, USO = 28, ALTURA = A - TOPO - 30, BAIXO = A - 26;
+    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, USO = 28, SILHUETA = 72, ALTURA = A - TOPO - 30, BAIXO = A - 26;
     /** Sprites na faixa livre da folha (tools/arte/modelos/diario.py): u, v, largura, altura; a seta com o mouse em cima fica logo abaixo. */
     private static final int[] SETA = {0, 180, 10, 7}, MOLDURA = {12, 180, 18, 18}, VAPOR = {32, 180, 12, 8}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
     /** Escala do texto miúdo (foco, perks, degraus). */
@@ -364,6 +364,10 @@ public class TelaDiario extends Screen {
             fluxo(g, mouseX, mouseY);
             return;
         }
+        if (guiaAberta.tipo().equals("chefe")) {
+            chefe(g);
+            return;
+        }
         iconeGrande(g, mouseX, mouseY);
         if (receita instanceof CraftingRecipe r) {
             grade(g, r, x0 + ESQ + 7, y0 + TOPO + 58, mouseX, mouseY);
@@ -435,6 +439,23 @@ public class TelaDiario extends Screen {
                 g.pose().popPose();
                 sprite(g, VAPOR, x + 14, y + 20);
             }
+        }
+    }
+
+    /**
+     * Chefe: a silhueta (104×72, gerada por {@code tools/arte/modelos/diario_caldrax.py}, partes quebráveis em latão) e,
+     * embaixo, um pictograma por aviso com até 4 palavras ao lado.
+     */
+    private void chefe(GuiGraphics g) {
+        var imagem = ResourceLocation.tryParse(guiaAberta.imagem().orElseThrow());
+        if (imagem != null) {
+            g.blit(imagem, x0 + ESQ, y0 + TOPO, 0, 0, PAGINA, SILHUETA, PAGINA, SILHUETA);
+        }
+        var avisos = guiaAberta.avisos();
+        for (int i = 0; i < avisos.size(); i++) {
+            int y = y0 + TOPO + SILHUETA + 2 + i * 16;
+            g.blit(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario/aviso/" + avisos.get(i) + ".png"), x0 + ESQ, y, 0, 0, 16, 16, 16, 16);
+            texto(g, Component.translatable("vaporescama.diario.aviso." + avisos.get(i)), x0 + ESQ + 19, y + 1, TINTA, MIUDO);
         }
     }
 
