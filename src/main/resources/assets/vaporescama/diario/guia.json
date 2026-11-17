@@ -1,12 +1,18 @@
 {
   "paginas": [
-    {"id": "inicio", "abre_com": [], "tipo": "maquina", "item": "vaporescama:diario_de_campo", "receita": "vaporescama:diario_de_campo"},
+    {"id": "inicio", "abre_com": [], "tipo": "maquina", "item": "vaporescama:diario_de_campo",
+     "rotulos": [{"item": "vaporescama:caldeira", "chave": "maquina"}, {"item": "vaporescama:chifre_incandescente", "chave": "parte"},
+                 {"item": "vaporescama:respiradouro", "chave": "covil"}]},
     {"id": "respiradouros", "abre_com": [], "tipo": "fluxo", "fluxo": ["vaporescama:respiradouro", "vaporescama:glandula_de_pressao", "vaporescama:caldeira"]},
     {"id": "caldeira", "abre_com": ["maquina:caldeira"], "tipo": "maquina", "item": "vaporescama:caldeira", "receita": "vaporescama:caldeira"},
     {"id": "rede_vapor", "abre_com": ["maquina:tubo"], "tipo": "fluxo", "fluxo": ["vaporescama:caldeira", "vaporescama:tubo", "vaporescama:triturador", "vaporescama:valvula"]},
-    {"id": "triturador", "abre_com": ["maquina:triturador"], "tipo": "estacao", "item": "vaporescama:triturador", "receita": "vaporescama:triturador/ferro_bruto"},
+    {"id": "tubo", "abre_com": ["maquina:tubo"], "tipo": "maquina", "item": "vaporescama:tubo", "receita": "vaporescama:tubo"},
+    {"id": "valvula", "abre_com": ["maquina:caldeira", "maquina:valvula"], "tipo": "maquina", "item": "vaporescama:valvula", "receita": "vaporescama:valvula"},
+    {"id": "triturador", "abre_com": ["maquina:triturador"], "tipo": "estacao", "item": "vaporescama:triturador", "receita": "vaporescama:triturador/ferro_bruto",
+     "mesa": "vaporescama:triturador"},
     {"id": "luta", "abre_com": ["covil:covil_caldrax"], "tipo": "chefe", "item": "vaporescama:chifre_incandescente",
-     "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"]},
+     "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"],
+     "detalhe": "vaporescama:textures/gui/diario/caldrax_sem_cauda.png"},
     {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
     {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
   ]

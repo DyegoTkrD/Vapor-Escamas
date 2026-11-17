@@ -58,6 +58,14 @@ class LangRpgTest {
             var lang = lang(l);
             for (var p : paginas) {
                 int n = palavras(lang.get("vaporescama.diario.guia." + p.id() + ".texto").getAsString());
+                for (var r : p.rotulos()) { // rodada 2: os rótulos da gravura contam na página
+                    assertTrue(lang.has("vaporescama.diario.rotulo." + r.chave()), "sem texto em " + l + ": rótulo " + r.chave());
+                    int nr = palavras(lang.get("vaporescama.diario.rotulo." + r.chave()).getAsString());
+                    if (nr > 4) {
+                        erros.add("rótulo '" + r.chave() + "' (" + l + ") tem " + nr + " palavras; máximo 4");
+                    }
+                    n += nr;
+                }
                 System.out.printf("%s  página %-14s %3d%n", l, p.id(), n);
                 if (n > 40) {
                     erros.add("página '" + p.id() + "' (" + l + ") tem " + n + " palavras; máximo 40");

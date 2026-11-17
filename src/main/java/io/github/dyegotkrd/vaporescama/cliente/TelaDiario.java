@@ -51,7 +51,7 @@ import org.slf4j.Logger;
  */
 public class TelaDiario extends Screen {
     private static final ResourceLocation FUNDO = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario.png");
-    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, USO = 28, SILHUETA = 72, ALTURA = A - TOPO - 30, BAIXO = A - 26;
+    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, USO = 28, SILHUETA = 72, DETALHE = 48, ALTURA = A - TOPO - 30, BAIXO = A - 26;
     /** Sprites na faixa livre da folha (tools/arte/modelos/diario.py): u, v, largura, altura; a seta com o mouse em cima fica logo abaixo. */
     private static final int[] SETA = {0, 180, 10, 7}, MOLDURA = {12, 180, 18, 18}, VAPOR = {32, 180, 12, 8}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
     /** Escala do texto miúdo (foco, perks, degraus). */
@@ -81,6 +81,8 @@ public class TelaDiario extends Screen {
     private Guia.Pagina guiaAberta;
     /** A receita da página, lida do {@code RecipeManager} do cliente ao abrir; {@code null} sem receita ou se ela sumiu. */
     private Recipe<?> receita;
+    /** A receita de mesa de uma página de estação (rodada 2), desenhada no lugar do ícone grande. */
+    private Recipe<?> mesa;
     private ItemStack gravura = ItemStack.EMPTY;
     /** {@code Usos.de} por item enquanto a tela está aberta (TASK-0049): trocar de aba ou de página não refaz a busca. */
     private final Map<Item, List<Usos.Uso>> usos = new HashMap<>();
@@ -152,6 +154,7 @@ public class TelaDiario extends Screen {
                 gravura = entradas.get(i).icone();
                 linhas = font.split(Component.translatable("vaporescama.diario.guia." + p.id() + ".texto"), PAGINA);
                 receita = p.receita().map(TelaDiario::receita).orElse(null);
+                mesa = p.mesa().map(TelaDiario::receita).orElse(null);
             }
         }
     }
@@ -293,7 +296,9 @@ public class TelaDiario extends Screen {
         } else {
             if (aba == Aba.GUIA) {
                 gravuraGuia(g, mouseX, mouseY);
-                pagina(g, titulo, linhas);
+                pagina(g, titulo, linhas, guiaAberta.detalhe().isPresent() ? ALTURA - DETALHE : ALTURA);
+                guiaAberta.detalhe().map(ResourceLocation::tryParse).ifPresent(d ->
+                        g.blit(d, x0 + DIR, y0 + TOPO + ALTURA - DETALHE, 0, 0, PAGINA, DETALHE, PAGINA, DETALHE));
             } else {
                 desenharDrops(g, mouseX, mouseY);
             }
@@ -368,11 +373,24 @@ public class TelaDiario extends Screen {
             chefe(g);
             return;
         }
-        iconeGrande(g, mouseX, mouseY);
+        int abaixo = TOPO + 58; // embaixo do ícone grande
+        if (mesa instanceof CraftingRecipe m) { // estação com a receita de mesa: a grade fica no lugar do ícone (o resultado é ele)
+            grade(g, m, x0 + ESQ + 7, y0 + TOPO, mouseX, mouseY);
+            abaixo = TOPO + 62;
+        } else {
+            iconeGrande(g, mouseX, mouseY);
+        }
         if (receita instanceof CraftingRecipe r) {
-            grade(g, r, x0 + ESQ + 7, y0 + TOPO + 58, mouseX, mouseY);
+            grade(g, r, x0 + ESQ + 7, y0 + abaixo, mouseX, mouseY);
         } else if (receita != null) {
-            estacao(g, receita, x0 + ESQ + 4, y0 + TOPO + 58, mouseX, mouseY);
+            estacao(g, receita, x0 + ESQ + 4, y0 + abaixo, mouseX, mouseY);
+        }
+        var rotulos = guiaAberta.rotulos();
+        for (int i = 0; i < rotulos.size(); i++) { // rodada 2: ícone + texto curto (ex.: o que dá XP no início)
+            int x = x0 + ESQ + 4, y = y0 + abaixo + i * 18;
+            moldura(g, x, y);
+            icone(g, pilha(rotulos.get(i).item()), x + 1, y + 1, 1, mouseX, mouseY);
+            texto(g, Component.translatable("vaporescama.diario.rotulo." + rotulos.get(i).chave()), x + 22, y + 6, TINTA, MIUDO);
         }
     }
 
@@ -525,8 +543,13 @@ public class TelaDiario extends Screen {
 
     /** A página da direita: título em negrito e as linhas já quebradas, com a rolagem do mouse. */
     private void pagina(GuiGraphics g, Component titulo, List<FormattedCharSequence> linhas) {
+        pagina(g, titulo, linhas, ALTURA);
+    }
+
+    /** {@code altura}: quanto da página o texto pode ocupar (o resto é de uma gravura embaixo). */
+    private void pagina(GuiGraphics g, Component titulo, List<FormattedCharSequence> linhas, int altura) {
         g.drawString(font, titulo.copy().withStyle(ChatFormatting.BOLD), x0 + DIR, y0 + TOPO, TINTA, false);
-        int cabe = (ALTURA - 16) / LINHA;
+        int cabe = (altura - 16) / LINHA;
         rolagem = Math.max(0, Math.min(rolagem, linhas.size() - cabe));
         for (int i = 0; i < cabe && i + rolagem < linhas.size(); i++) {
             g.drawString(font, linhas.get(i + rolagem), x0 + DIR, y0 + TOPO + 16 + i * LINHA, TINTA, false);

@@ -19,6 +19,9 @@ import java.util.Set;
  * <li>{@code fluxo}: os itens de {@code fluxo} em fila, com setas e vapor</li>
  * <li>{@code chefe}: a {@code imagem} (silhueta) e os pictogramas de {@code avisos}, ataques do {@code chefe}</li>
  * </ul>
+ * Rodada 2 (pedidos do Dyego): {@code maquina} sem receita aceita {@code rotulos} (ícone + texto curto, até 4);
+ * {@code estacao} aceita {@code mesa}, a receita de mesa da estação, desenhada no lugar do ícone grande; {@code chefe}
+ * aceita {@code detalhe}, uma segunda gravura (104×48) embaixo do texto.
  */
 public final class Guia {
     private Guia() {}
@@ -26,10 +29,16 @@ public final class Guia {
     public static final Set<String> TIPOS = Set.of("maquina", "estacao", "fluxo", "chefe");
     /** O fluxo desenha um item a cada 30 px na página de 138: cabem 5. */
     public static final int FLUXO_PASSO = 30, FLUXO_MAXIMO = 5;
+    /** Rótulos em linhas de 18 px embaixo do ícone grande (que ocupa 58 dos 138): cabem 4. */
+    public static final int ROTULOS_MAXIMO = 4;
+
+    /** Um rótulo com ícone: o item e a chave do texto ({@code vaporescama.diario.rotulo.<chave>}). */
+    public record Rotulo(String item, String chave) {}
 
     /** Ids como texto ({@code vaporescama:caldeira}); quem desenha resolve no registro e no {@code RecipeManager}. */
     public record Pagina(String id, List<String> abreCom, String tipo, Optional<String> item, Optional<String> receita,
-                         List<String> fluxo, Optional<String> imagem, Optional<String> chefe, List<String> avisos) {
+                         List<String> fluxo, Optional<String> imagem, Optional<String> chefe, List<String> avisos,
+                         Optional<String> mesa, List<Rotulo> rotulos, Optional<String> detalhe) {
         /** O ícone da página no índice: o item, ou o primeiro do fluxo. */
         public Optional<String> icone() {
             return item.or(() -> fluxo.stream().findFirst());
@@ -84,9 +93,32 @@ public final class Guia {
                     }
                 }
             }
-            saida.add(new Pagina(p.texto("id"), abreCom, tipo, item, receita, fluxo, imagem, chefe, avisos));
+            Optional<String> mesa = opcional(p, "mesa"), detalhe = opcional(p, "detalhe");
+            so(p, mesa.isPresent(), "mesa", tipo, "estacao");
+            so(p, detalhe.isPresent(), "detalhe", tipo, "chefe");
+            List<Rotulo> rotulos = new ArrayList<>();
+            if (p.tem("rotulos")) {
+                so(p, true, "rotulos", tipo, "maquina");
+                if (receita.isPresent()) {
+                    throw p.erro("rotulos", "não cabem com a receita: use um ou outro");
+                }
+                for (LeitorJson r : p.lista("rotulos")) {
+                    rotulos.add(new Rotulo(r.texto("item"), r.texto("chave")));
+                }
+                if (rotulos.isEmpty() || rotulos.size() > ROTULOS_MAXIMO) {
+                    throw p.erro("rotulos", "precisa de 1 a " + ROTULOS_MAXIMO + " rótulos, tem " + rotulos.size());
+                }
+            }
+            saida.add(new Pagina(p.texto("id"), abreCom, tipo, item, receita, fluxo, imagem, chefe, avisos, mesa, List.copyOf(rotulos), detalhe));
         }
         return List.copyOf(saida);
+    }
+
+    /** Campo que só um tipo de página desenha: em outro tipo, é erro (o desenho o ignoraria em silêncio). */
+    private static void so(LeitorJson p, boolean tem, String campo, String tipo, String aceito) {
+        if (tem && !tipo.equals(aceito)) {
+            throw p.erro(campo, "só vale no tipo " + aceito + ", não em " + tipo);
+        }
     }
 
     private static Optional<String> opcional(LeitorJson p, String campo) {

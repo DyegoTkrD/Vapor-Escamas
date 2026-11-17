@@ -42,19 +42,21 @@ public final class TestesDiario {
         for (var p : paginas()) {
             List<String> itens = new ArrayList<>(p.fluxo());
             p.item().ifPresent(itens::add);
+            p.rotulos().forEach(r -> itens.add(r.item()));
             for (String id : itens) {
                 var rl = ResourceLocation.tryParse(id);
                 if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
                     faltando.add(p.id() + ": item " + id);
                 }
             }
-            p.receita().ifPresent(id -> {
+            java.util.stream.Stream.concat(p.receita().stream(), p.mesa().stream()).forEach(id -> {
                 var rl = ResourceLocation.tryParse(id);
                 if (rl == null || a.getLevel().getRecipeManager().byKey(rl).isEmpty()) {
                     faltando.add(p.id() + ": receita " + id);
                 }
             });
-            p.imagem().filter(id -> !recurso(id, "", "")).ifPresent(id -> faltando.add(p.id() + ": imagem " + id));
+            java.util.stream.Stream.concat(p.imagem().stream(), p.detalhe().stream()).filter(id -> !recurso(id, "", ""))
+                    .forEach(id -> faltando.add(p.id() + ": imagem " + id));
             for (String aviso : p.avisos()) {
                 if (!recurso(VaporEscama.MODID + ":" + aviso, "textures/gui/diario/aviso/", ".png")) {
                     faltando.add(p.id() + ": pictograma do aviso " + aviso);

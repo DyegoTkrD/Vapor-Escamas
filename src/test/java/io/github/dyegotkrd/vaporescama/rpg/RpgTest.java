@@ -101,7 +101,7 @@ class RpgTest {
     void guiaAbreComQualquerChaveNaOrdemDoArquivo() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
         assertEquals(List.of("inicio", "respiradouros"), Guia.abertas(paginas, Set.of()).stream().map(Guia.Pagina::id).toList());
-        assertEquals(List.of("inicio", "respiradouros", "caldeira", "montagem"), Guia.abertas(paginas, Set.of("maquina:bancada_ajuste", "maquina:caldeira"))
+        assertEquals(List.of("inicio", "respiradouros", "caldeira", "valvula", "montagem"), Guia.abertas(paginas, Set.of("maquina:bancada_ajuste", "maquina:caldeira"))
                 .stream().map(Guia.Pagina::id).toList(), "montagem abre com uma das duas chaves");
         var e = assertThrows(IllegalArgumentException.class, () -> Guia.ler(JsonParser.parseString("{\"paginas\": [{\"id\": \"x\"}]}")));
         assertTrue(e.getMessage().contains("paginas[0].abre_com"), e.getMessage());
@@ -117,7 +117,7 @@ class RpgTest {
     @Test
     void guiaPedeGravura() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(8, paginas.size());
+        assertEquals(10, paginas.size());
         for (var p : paginas) {
             assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
         }
@@ -150,6 +150,28 @@ class RpgTest {
         assertTrue(e.getMessage().contains("paginas[5].avisos[0]") && e.getMessage().contains("investda"), e.getMessage());
         e = guiaComPagina(5, "{\"id\": \"luta\", \"abre_com\": [], \"tipo\": \"chefe\", \"imagem\": \"vaporescama:x.png\", \"chefe\": \"caldrx\", \"avisos\": []}");
         assertTrue(e.getMessage().contains("paginas[5].chefe") && e.getMessage().contains("caldrx"), e.getMessage());
+    }
+
+    /** Rodada 2: rótulos só em máquina sem receita (até 4), mesa só em estação, detalhe só em chefe. */
+    @Test
+    void camposDaRodada2SoNoTipoCerto() throws IOException {
+        var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
+        var porId = new HashMap<String, Guia.Pagina>();
+        paginas.forEach(p -> porId.put(p.id(), p));
+        assertEquals(3, porId.get("inicio").rotulos().size());
+        assertEquals(java.util.Optional.of("vaporescama:triturador"), porId.get("triturador").mesa());
+        assertTrue(porId.get("luta").detalhe().isPresent());
+        String r = "{\"item\": \"vaporescama:caldeira\", \"chave\": \"maquina\"}";
+        var e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquina\", \"item\": \"vaporescama:caldeira\", \"mesa\": \"vaporescama:caldeira\"}");
+        assertTrue(e.getMessage().contains("paginas[2].mesa") && e.getMessage().contains("estacao"), e.getMessage());
+        e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquina\", \"item\": \"vaporescama:caldeira\", \"detalhe\": \"vaporescama:x.png\"}");
+        assertTrue(e.getMessage().contains("paginas[2].detalhe") && e.getMessage().contains("chefe"), e.getMessage());
+        e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquina\", \"item\": \"vaporescama:caldeira\", \"receita\": \"vaporescama:caldeira\", \"rotulos\": [" + r + "]}");
+        assertTrue(e.getMessage().contains("paginas[2].rotulos") && e.getMessage().contains("receita"), e.getMessage());
+        e = guiaComPagina(2, "{\"id\": \"caldeira\", \"abre_com\": [], \"tipo\": \"maquina\", \"item\": \"vaporescama:caldeira\", \"rotulos\": [" + (r + ", ").repeat(4) + r + "]}");
+        assertTrue(e.getMessage().contains("paginas[2].rotulos") && e.getMessage().contains("tem 5"), e.getMessage());
+        e = guiaComPagina(3, "{\"id\": \"rede_vapor\", \"abre_com\": [], \"tipo\": \"fluxo\", \"fluxo\": [\"vaporescama:tubo\", \"vaporescama:valvula\"], \"rotulos\": [" + r + "]}");
+        assertTrue(e.getMessage().contains("paginas[3].rotulos") && e.getMessage().contains("maquina"), e.getMessage());
     }
 
     /** A grade do índice: 25 por página, nada fora dos 104×138 da página do livro (TASK-0049: transbordava com 31). */

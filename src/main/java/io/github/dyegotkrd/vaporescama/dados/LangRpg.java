@@ -18,6 +18,9 @@ final class LangRpg {
         add.accept("vaporescama.diario.nova_pagina", "Diário de campo: %s");
         add.accept("vaporescama.diario.indice", "Clique numa figura para abrir a página.");
         add.accept("vaporescama.diario.voltar", "Índice");
+        add.accept("vaporescama.diario.rotulo.maquina", "Máquina posta");
+        add.accept("vaporescama.diario.rotulo.parte", "Parte quebrada");
+        add.accept("vaporescama.diario.rotulo.covil", "Covil achado");
         add.accept("vaporescama.diario.paginas_novas", "%s páginas novas");
         add.accept("vaporescama.diario.uso.vazio", "Sem uso conhecido.");
         add.accept("vaporescama.diario.aviso.investida", "Esquive para o lado");
@@ -70,21 +73,25 @@ final class LangRpg {
         add.accept("vaporescama.tela.faixa.ok", "Boa");
         add.accept("vaporescama.tela.faixa.alta", "Alta");
         guia(add, "inicio", "O diário",
-                "Tudo que você faz pela primeira vez dá XP; o XP sobe seu nível, até o 10.\n\nNa aba Classe, escolha a principal (é para sempre) e depois uma secundária.\n\nPara que serve um drop? Veja a aba Drops.");
+                "A primeira vez de cada coisa dá XP, e o XP sobe seu nível até o 10.\n\nNa aba Classe, escolha a principal (é para sempre) e depois uma secundária.");
         guia(add, "respiradouros", "Respiradouros",
                 "Procure respiradouros de vapor na superfície: embaixo deles mora o Caldrax.\n\nNa primeira vitória, ele deixa glândulas de pressão. Sem glândula, não há caldeira.");
         guia(add, "caldeira", "A caldeira",
                 "A caldeira queima combustível e enche a rede de vapor. Passou do estouro, ela explode.\n\nPonha uma válvula antes de acender: ela solta o excesso. O manômetro mostra a pressão.");
         guia(add, "rede_vapor", "A rede de vapor",
                 "Tubos ligam caldeira e máquinas: uma rede, uma pressão.\n\nCada máquina tem uma faixa: abaixo, para; acima, vaza e gasta mais; no estouro, quebra. O tanque aumenta o volume.");
+        guia(add, "tubo", "O tubo",
+                "O tubo leva o vapor da caldeira às máquinas. Tubos encostados formam uma rede só, com uma pressão só.");
+        guia(add, "valvula", "A válvula",
+                "A válvula solta o excesso de vapor antes do estouro. Ponha uma em toda rede com caldeira, antes de acender.");
         guia(add, "triturador", "O triturador",
                 "O triturador faz de um minério bruto dois pós, e o pó funde em lingote.\n\nDois óleos de Caldrax viram isca, que chama o Caldrax de volta ao covil.");
         guia(add, "luta", "A luta com o Caldrax",
-                "Todo golpe tem aviso: pose, som e brasa. Esquive com Alt esquerdo (gasta fôlego).\n\nQuebre as partes marcadas em latão.\n\nGolpes na cabeça o derrubam; caído, bata à vontade.");
+                "Todo golpe tem aviso: pose, som e brasa. Esquive com Alt (gasta fôlego). Golpes na cabeça o derrubam.");
         guia(add, "covil_isca", "Depois da caçada",
-                "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca; usada no covil, ela chama o Caldrax. Sem isca, ele volta sozinho em alguns dias.");
+                "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca, que chama o Caldrax ao covil. Sem isca, ele volta em alguns dias.");
         guia(add, "montagem", "Montagem e ajuste",
-                "A montadora junta cabeça, chassi e empunhadura numa arma. Lâmina corta a cauda; martelo derruba.\n\nA bancada de ajuste põe reforços nos encaixes: óleo engraxa, escama forra, placa rebita.");
+                "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -99,6 +106,9 @@ final class LangRpg {
         add.accept("vaporescama.diario.nova_pagina", "Field journal: %s");
         add.accept("vaporescama.diario.indice", "Click a picture to open its page.");
         add.accept("vaporescama.diario.voltar", "Index");
+        add.accept("vaporescama.diario.rotulo.maquina", "Machine placed");
+        add.accept("vaporescama.diario.rotulo.parte", "Part broken");
+        add.accept("vaporescama.diario.rotulo.covil", "Lair found");
         add.accept("vaporescama.diario.paginas_novas", "%s new pages");
         add.accept("vaporescama.diario.uso.vazio", "No known use.");
         add.accept("vaporescama.diario.aviso.investida", "Dodge to the side");
@@ -151,17 +161,21 @@ final class LangRpg {
         add.accept("vaporescama.tela.faixa.ok", "Good");
         add.accept("vaporescama.tela.faixa.alta", "High");
         guia(add, "inicio", "The journal",
-                "Everything you do for the first time gives XP; XP raises your level, up to 10.\n\nIn the Class tab, choose your main class (it is final), later a secondary one.\n\nWhat is a drop for? See the Drops tab.");
+                "The first time you do anything gives XP, and XP raises your level up to 10.\n\nIn the Class tab, choose your main class (it is final), later a secondary one.");
         guia(add, "respiradouros", "Steam vents",
                 "Look for steam vents on the surface: the Caldrax lives under them.\n\nThe first time you defeat it, it leaves pressure glands. No gland, no boiler.");
         guia(add, "caldeira", "The boiler",
                 "The boiler burns fuel and fills the network with steam. Past the burst point, it explodes.\n\nPut a valve on before lighting it: the valve releases the excess. The gauge shows the pressure.");
         guia(add, "rede_vapor", "The steam network",
                 "Pipes join boiler and machines: one network, one pressure.\n\nEach machine has a range: below it, it stops; above it, it leaks and uses more; at the burst point, it breaks. The tank adds volume.");
+        guia(add, "tubo", "The pipe",
+                "Pipes carry steam from the boiler to the machines. Touching pipes form one network, with one pressure.");
+        guia(add, "valvula", "The valve",
+                "The valve releases extra steam before the burst point. Put one on every network with a boiler, before lighting it.");
         guia(add, "triturador", "The crusher",
                 "The crusher turns one raw ore into two dusts, and dust smelts into an ingot.\n\nTwo Caldrax oils become bait, which calls the Caldrax back to its lair.");
         guia(add, "luta", "Fighting the Caldrax",
-                "Every attack has a warning: pose, sound and embers. Dodge with left Alt (it costs breath).\n\nBreak the parts marked in brass.\n\nHits to the head knock it down; while it is down, hit freely.");
+                "Every attack is telegraphed: pose, sound, embers. Dodge with Alt (costs breath). Head hits knock it down.");
         guia(add, "covil_isca", "After the hunt",
                 "The carcass goes to the dissection bench: gland, scales and oil.\n\nTwo oils in the crusher make bait; used in the lair, it calls the Caldrax. Without bait, it comes back by itself in a few days.");
         guia(add, "montagem", "Assembly and tuning",
