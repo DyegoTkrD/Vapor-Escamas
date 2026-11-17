@@ -11,6 +11,7 @@ import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
+import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.maquina.ReceitaTriturador;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -26,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -49,7 +51,7 @@ import org.slf4j.Logger;
  */
 public class TelaDiario extends Screen {
     private static final ResourceLocation FUNDO = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario.png");
-    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, ALTURA = A - TOPO - 30, BAIXO = A - 26;
+    private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, USO = 28, ALTURA = A - TOPO - 30, BAIXO = A - 26;
     /** Sprites na faixa livre da folha (tools/arte/modelos/diario.py): u, v, largura, altura; a seta com o mouse em cima fica logo abaixo. */
     private static final int[] SETA = {0, 180, 10, 7}, MOLDURA = {12, 180, 18, 18}, VAPOR = {32, 180, 12, 8}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
     /** Escala do texto miúdo (foco, perks, degraus). */
@@ -169,9 +171,6 @@ public class TelaDiario extends Screen {
                 aberta = i;
                 titulo = d.getHoverName();
                 gravura = d;
-                List<FormattedCharSequence> l = new ArrayList<>();
-                usosDe(d).forEach(u -> l.addAll(font.split(Usos.texto(u), PAGINA)));
-                linhas = l;
             }
         }
     }
@@ -449,9 +448,58 @@ public class TelaDiario extends Screen {
         g.blit(FUNDO, x, y, s[0], s[1], s[2], s[3]);
     }
 
+    /**
+     * Página do drop: o ícone em 3× à esquerda; à direita, o nome e uma linha por uso, drop → estação → resultado, com o
+     * rótulo curto ({@link Usos#rotulo}) em destaque; a frase inteira ({@link Usos#texto}) é a dica da linha.
+     */
     private void desenharDrops(GuiGraphics g, int mouseX, int mouseY) {
-        iconeGrande(g, mouseX, mouseY);
-        pagina(g, titulo, linhas);
+        icone(g, gravura, x0 + ESQ + (PAGINA - 48) / 2, y0 + TOPO + (ALTURA - 48) / 2, 3, mouseX, mouseY);
+        g.drawString(font, titulo.copy().withStyle(ChatFormatting.BOLD), x0 + DIR, y0 + TOPO, TINTA, false);
+        var lista = usosDe(gravura);
+        if (lista.isEmpty()) { // datapack que apagou o uso (TASK-0049)
+            texto(g, Component.translatable("vaporescama.diario.uso.vazio"), x0 + DIR, y0 + TOPO + 16, APAGADO, 1);
+            return;
+        }
+        int cabe = (ALTURA - 16) / USO;
+        rolagem = Math.max(0, Math.min(rolagem, lista.size() - cabe));
+        for (int i = 0; i < cabe && i + rolagem < lista.size(); i++) {
+            var u = lista.get(i + rolagem);
+            int x = x0 + DIR, y = y0 + TOPO + 16 + i * USO;
+            usoEmIcones(g, u, x, y, mouseX, mouseY);
+            if (mouseX >= x && mouseX < x + PAGINA && mouseY >= y && mouseY < y + USO) {
+                dicaItem = ItemStack.EMPTY;
+                dicaTexto = Usos.texto(u);
+            }
+        }
+        if (lista.size() > cabe) {
+            g.drawString(font, (rolagem > 0 ? "▲ " : "  ") + (rolagem + cabe < lista.size() ? "▼" : ""), x0 + DIR + PAGINA - 30, y0 + BAIXO + 1, APAGADO, false);
+        }
+    }
+
+    /** Uma linha de uso: o drop (com a quantidade que a receita gasta) → a estação → o resultado; o rótulo embaixo. */
+    private void usoEmIcones(GuiGraphics g, Usos.Uso u, int x, int y, int mouseX, int mouseY) {
+        ItemStack drop = u instanceof Usos.Uso.Receita r ? gravura.copyWithCount(r.quantidade()) : gravura;
+        ItemStack estacao = switch (u) {
+            case Usos.Uso.Reforco r -> new ItemStack(Maquinas.AJUSTE.get());
+            case Usos.Uso.Parte p -> new ItemStack(Maquinas.MONTADORA.get());
+            case Usos.Uso.Receita r -> r.estacao();
+            case Usos.Uso.Combustivel c -> new ItemStack(Items.FURNACE);
+        };
+        // arma e armadura sem item próprio: a espada e o peitoral do jogo base dizem "arma" e "armadura" de longe
+        ItemStack resultado = switch (u) {
+            case Usos.Uso.Reforco r -> new ItemStack(r.lado().equals("arma") ? Items.IRON_SWORD : Items.IRON_CHESTPLATE);
+            case Usos.Uso.Parte p -> new ItemStack(Items.IRON_SWORD);
+            case Usos.Uso.Receita r -> r.resultado();
+            case Usos.Uso.Combustivel c -> ItemStack.EMPTY;
+        };
+        icone(g, drop, x, y + 1, 1, mouseX, mouseY);
+        sprite(g, SETA, x + 18, y + 5);
+        icone(g, estacao, x + 30, y + 1, 1, mouseX, mouseY);
+        if (!resultado.isEmpty()) {
+            sprite(g, SETA, x + 48, y + 5);
+            icone(g, resultado, x + 60, y + 1, 1, mouseX, mouseY);
+        }
+        texto(g, Usos.rotulo(u).copy().withStyle(ChatFormatting.BOLD), x, y + 18, ATIVO, MIUDO);
     }
 
     /** A página da direita: título em negrito e as linhas já quebradas, com a rolagem do mouse. */

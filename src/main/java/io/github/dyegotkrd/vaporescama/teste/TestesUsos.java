@@ -182,6 +182,67 @@ public final class TestesUsos {
         a.succeed();
     }
 
+    /**
+     * PLAN-0021: cada uso de cada drop da tag tem rótulo de até 4 palavras nas duas línguas (o texto resolvido pelo lang
+     * gerado), e o rótulo da Dentada traz o dano do {@code reforco.json}.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void rotuloDeCadaDrop(GameTestHelper a) {
+        var langs = List.of(lang("pt_br"), lang("en_us"));
+        var naTag = BuiltInRegistries.ITEM.getTag(Mobs.TAG_DROPS).orElseThrow().stream().map(h -> h.value()).toList();
+        int usosVistos = 0;
+        for (Item d : naTag) {
+            for (Uso u : usos(a, d)) {
+                usosVistos++;
+                for (var lang : langs) {
+                    String texto = resolver(Usos.rotulo(u), lang);
+                    long palavras = java.util.regex.Pattern.compile("\\p{L}+").matcher(texto).results().count();
+                    a.assertTrue(palavras <= 4, "rótulo de " + BuiltInRegistries.ITEM.getKey(d) + " com " + palavras + " palavras: '" + texto + "'");
+                }
+            }
+        }
+        a.assertTrue(usosVistos >= naTag.size(), "usos lidos: " + usosVistos);
+        var mandibula = doTipo(usos(a, Mobs.MANDIBULA_MECANICA.get()), Uso.Reforco.class).get(0);
+        double dano = Reforco.de(new ItemStack(Mobs.MANDIBULA_MECANICA.get())).orElseThrow().arma().orElseThrow().dano();
+        String esperado = "+" + net.minecraft.world.item.component.ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(dano);
+        var t = traduzivel(Usos.rotulo(mandibula), "vaporescama.efeito.dano");
+        a.assertTrue(dano > 0 && t != null && esperado.equals(String.valueOf(t.getArgs()[0])),
+                "rótulo da mandíbula sem o dano: " + (t == null ? "sem a chave" : List.of(t.getArgs())) + ", esperado " + esperado);
+        a.succeed();
+    }
+
+    private static com.google.gson.JsonObject lang(String l) {
+        try (var leitor = new java.io.InputStreamReader(TestesUsos.class.getResourceAsStream("/assets/vaporescama/lang/" + l + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            return com.google.gson.JsonParser.parseReader(leitor).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** O texto do componente pelo lang dado (o servidor de teste não tem o idioma do cliente); chave sem texto é erro. */
+    private static String resolver(Component c, com.google.gson.JsonObject lang) {
+        StringBuilder sb = new StringBuilder();
+        if (c.getContents() instanceof TranslatableContents t) {
+            if (!lang.has(t.getKey())) {
+                throw new net.minecraft.gametest.framework.GameTestAssertException("sem texto no lang: " + t.getKey());
+            }
+            String formato = lang.get(t.getKey()).getAsString().replace("%%", "%");
+            int arg = 0;
+            for (String pedaco : formato.split("%s", -1)) {
+                if (arg > 0) {
+                    Object v = t.getArgs()[arg - 1];
+                    sb.append(v instanceof Component filho ? resolver(filho, lang) : String.valueOf(v));
+                }
+                sb.append(pedaco);
+                arg++;
+            }
+        } else if (c.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents p) {
+            sb.append(p.text());
+        }
+        c.getSiblings().forEach(f -> sb.append(resolver(f, lang)));
+        return sb.toString();
+    }
+
     private static TranslatableContents traduzivel(Component c, String chave) {
         if (c.getContents() instanceof TranslatableContents t) {
             if (t.getKey().equals(chave)) {

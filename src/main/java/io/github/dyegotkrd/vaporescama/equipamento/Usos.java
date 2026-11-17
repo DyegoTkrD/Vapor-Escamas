@@ -102,6 +102,29 @@ public final class Usos {
         };
     }
 
+    /**
+     * O rótulo curto da linha de uso na página do drop (PLAN-0021), até 4 palavras: os mesmos números de {@link #texto},
+     * sem a frase. Reforço: os efeitos com sinal; parte: o nome da parte; receita: "×N" (rende mais de um) e "N%" (chance
+     * extra), vazio sem nenhum dos dois; combustível: os segundos.
+     */
+    public static Component rotulo(Uso uso) {
+        return switch (uso) {
+            case Uso.Reforco r -> efeitos(r.numeros());
+            case Uso.Parte p -> Component.translatable("vaporescama.parte." + p.tipo().getSerializedName());
+            case Uso.Receita r -> {
+                List<String> partes = new ArrayList<>();
+                if (r.resultado().getCount() > 1) {
+                    partes.add("×" + r.resultado().getCount());
+                }
+                if (r.chanceExtra() > 0) {
+                    partes.add(numero(r.chanceExtra() * 100.0) + "%");
+                }
+                yield Component.literal(String.join(" · ", partes));
+            }
+            case Uso.Combustivel c -> Component.literal(numero(c.ticks() / 20.0) + " s");
+        };
+    }
+
     private static Component nome(ItemLike item) {
         return new ItemStack(item).getHoverName();
     }
