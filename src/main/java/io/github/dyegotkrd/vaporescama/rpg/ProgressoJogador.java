@@ -29,6 +29,11 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ProgressoJogador VAZIO = new ProgressoJogador(0, List.of(), "", "", false);
     public static final int PRINCIPAL = 0, SECUNDARIA = 1;
+    /**
+     * Teto de sanidade do XP que o comando de operador aceita (PLAN-0020). Não é número de balanceamento: só impede um
+     * erro de digitação de levar o XP perto do limite do int; o XP do nível 10 vem da curva em JSON, muito abaixo disto.
+     */
+    public static final int XP_MAXIMO_COMANDO = 1_000_000;
 
     public ProgressoJogador {
         chaves = List.copyOf(chaves);
@@ -128,7 +133,7 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
         } else {
             parciais.put(chave, pago + xp);
         }
-        var depois = new ProgressoJogador(antes.xp() + xp, ordem, antes.principal(), antes.secundaria(), antes.boasVindas(), parciais);
+        var depois = new ProgressoJogador((int) Math.min((long) antes.xp() + xp, Integer.MAX_VALUE), ordem, antes.principal(), antes.secundaria(), antes.boasVindas(), parciais);
         p.setData(TIPO, depois);
         p.displayClientMessage(fechou ? Component.translatable("vaporescama.descoberta", nome(chave), xp)
                 : Component.translatable("vaporescama.descoberta.parcial", nome(chave), xp, pago + xp, cheio), true);
@@ -171,14 +176,18 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
         RedeRpg.enviarClasseATodos(p);
     }
 
-    /** Comando de operador (PLAN-0020): define o XP (só ele), manda o estado ao cliente e registra quem fez. */
-    public static void definirXp(ServerPlayer p, int xp, String operador) {
+    /** Comando de operador (PLAN-0020): define o XP (só ele), manda o estado ao cliente e registra quem fez. @return o progresso de antes; null se recusou (XP negativo) */
+    public static ProgressoJogador definirXp(ServerPlayer p, int xp, String operador) {
         var antes = de(p);
+        if (xp < 0) {
+            return null;
+        }
         var depois = antes.comXp(xp);
         p.setData(TIPO, depois);
         RedeRpg.enviarEstado(p);
         LOGGER.info("Vapor & Escama: {} definiu o XP de {}: {} -> {} (nível {})", operador, p.getGameProfile().getName(),
                 antes.xp(), xp, depois.nivel(DadosRpg.regras()));
+        return antes;
     }
 
     /** Nome da descoberta para a barra de ação, em lang no cliente. */

@@ -485,7 +485,7 @@ public final class TestesRpg {
         a.assertValueEqual(pr(p).xp(), curva.inicio(10), "XP no nível 10");
         a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 10, "nível 10");
         a.assertTrue(msgs.size() == 1 && msgs.get(0).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
-                && t.getKey().equals("vaporescama.comando.xp.definido") && t.getArgs()[2].equals(10), "mensagem de lang com o nível: " + msgs);
+                && t.getKey().equals("vaporescama.comando.xp.definido") && t.getArgs().length == 5 && t.getArgs()[1].equals(0) && t.getArgs()[2].equals(1) && t.getArgs()[3].equals(curva.inicio(10)) && t.getArgs()[4].equals(10), "mensagem de lang com XP e nível de antes e de depois: " + msgs);
         xp(a, p, 2, "nivel 1");
         a.assertValueEqual(pr(p).xp(), 0, "XP no nível 1");
         a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 1, "nível 1");
@@ -505,6 +505,53 @@ public final class TestesRpg {
         a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 10, "nível continua 10");
         xp(a, p, 2, "nivel 11");
         a.assertValueEqual(pr(p).xp(), alto, "nivel 11 não executa");
+        a.succeed();
+    }
+
+    /** O parser recusa o que o argumento não aceita: lança {@code CommandSyntaxException}, sem rodar o comando. */
+    private static void recusadoPeloParser(GameTestHelper a, ServerPlayer p, String comando) {
+        var servidor = a.getLevel().getServer();
+        var fonte = servidor.createCommandSourceStack().withEntity(p).withPermission(2);
+        try {
+            servidor.getCommands().getDispatcher().execute("vaporescama xp @s " + comando, fonte);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return;
+        } catch (RuntimeException e) {
+            a.fail("xp " + comando + " passou pelo parser e quebrou dentro do comando: " + e);
+        }
+        a.fail("xp " + comando + " não foi recusado pelo parser");
+    }
+
+    /** O teto do argumento (sanidade) é aceito; um int gigante não passa pelo parser. */
+    @GameTest(template = "piso_3x3")
+    public static void xpTetoDoArgumento(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        xp(a, p, 2, Integer.toString(ProgressoJogador.XP_MAXIMO_COMANDO));
+        a.assertValueEqual(pr(p).xp(), ProgressoJogador.XP_MAXIMO_COMANDO, "XP no teto");
+        recusadoPeloParser(a, p, "2147483647");
+        recusadoPeloParser(a, p, Integer.toString(ProgressoJogador.XP_MAXIMO_COMANDO + 1));
+        a.assertValueEqual(pr(p).xp(), ProgressoJogador.XP_MAXIMO_COMANDO, "XP depois das recusas");
+        a.succeed();
+    }
+
+    /** {@code nivel 0} e {@code nivel 11} morrem no parser, não dentro do comando. */
+    @GameTest(template = "piso_3x3")
+    public static void xpNivelForaDaFaixaEhRecusadoPeloParser(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        recusadoPeloParser(a, p, "nivel 0");
+        recusadoPeloParser(a, p, "nivel 11");
+        recusadoPeloParser(a, p, "-1");
+        a.succeed();
+    }
+
+    /** Descoberta com o XP quase no limite do int satura em vez de estourar para negativo. */
+    @GameTest(template = "piso_3x3")
+    public static void ganharSaturaOXp(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.setData(ProgressoJogador.TIPO, new ProgressoJogador(Integer.MAX_VALUE - 1, List.of(), "", "", true));
+        int ganho = ProgressoJogador.ganhar(p, "maquina:caldeira");
+        a.assertTrue(ganho > 1, "a descoberta pagou XP (" + ganho + ")");
+        a.assertValueEqual(pr(p).xp(), Integer.MAX_VALUE, "XP saturado, não negativo");
         a.succeed();
     }
 
@@ -528,6 +575,8 @@ public final class TestesRpg {
         xp(a, p, 1, "500");
         a.assertValueEqual(pr(p), cheio(), "progresso com permissão 1");
         // @s já exige permissão 2 no seletor, então o XP inalterado não prova a raiz do comando: confere o requires dela
+        var no = a.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild(VaporEscama.MODID).getChild("xp");
+        a.assertTrue(!no.canUse(a.getLevel().getServer().createCommandSourceStack().withPermission(1)), "permissão 1 não usa o ramo xp");
         var raiz = a.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild(VaporEscama.MODID);
         var servidor = a.getLevel().getServer();
         a.assertTrue(!raiz.canUse(servidor.createCommandSourceStack().withPermission(1)), "permissão 1 não usa /vaporescama");
