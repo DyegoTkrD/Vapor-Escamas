@@ -45,6 +45,11 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
         return new ProgressoJogador(xp, chaves, principal, secundaria, boasVindas, parciais);
     }
 
+    /** O mesmo progresso com outro XP (o resto fica). */
+    public ProgressoJogador comXp(int xp) {
+        return new ProgressoJogador(xp, chaves, principal, secundaria, boasVindas, parciais);
+    }
+
     /** Secundária igual à principal (save editado) é corrigida ao carregar: some a secundária, o resto fica. */
     public static final Codec<ProgressoJogador> CODEC = RecordCodecBuilder.<ProgressoJogador>create(i -> i.group(
             Codec.INT.optionalFieldOf("xp", 0).forGetter(ProgressoJogador::xp),
@@ -164,6 +169,16 @@ public record ProgressoJogador(int xp, List<String> chaves, String principal, St
         p.setData(TIPO, new ProgressoJogador(0, List.of(), "", "", de(p).boasVindas()));
         RedeRpg.enviarEstado(p);
         RedeRpg.enviarClasseATodos(p);
+    }
+
+    /** Comando de operador (PLAN-0020): define o XP (só ele), manda o estado ao cliente e registra quem fez. */
+    public static void definirXp(ServerPlayer p, int xp, String operador) {
+        var antes = de(p);
+        var depois = antes.comXp(xp);
+        p.setData(TIPO, depois);
+        RedeRpg.enviarEstado(p);
+        LOGGER.info("Vapor & Escama: {} definiu o XP de {}: {} -> {} (nível {})", operador, p.getGameProfile().getName(),
+                antes.xp(), xp, depois.nivel(DadosRpg.regras()));
     }
 
     /** Nome da descoberta para a barra de ação, em lang no cliente. */

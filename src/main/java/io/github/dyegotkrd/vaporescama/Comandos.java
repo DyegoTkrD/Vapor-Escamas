@@ -19,6 +19,15 @@ final class Comandos {
                         .executes(ctx -> recomecar(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"), false))
                         .then(Commands.literal("confirmar").executes(ctx ->
                                 recomecar(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"), true)))))
+                // PLAN-0020: define (não soma) o XP para testar perk alto; "nivel N" usa o início do nível na curva carregada.
+                .then(Commands.literal("xp").then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
+                        .then(Commands.argument("quantidade", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(ctx ->
+                                definirXp(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "quantidade"), 0)))
+                        .then(Commands.literal("nivel").then(Commands.argument("nivel", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,
+                                io.github.dyegotkrd.vaporescama.rpg.Progressao.MAXIMO)).executes(ctx ->
+                                definirXp(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"),
+                                        -1, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "nivel")))))))
                 .then(Commands.literal("arena").executes(ctx -> {
                     var fonte = ctx.getSource();
                     var centro = net.minecraft.core.BlockPos.containing(fonte.getPosition()).below();
@@ -42,6 +51,20 @@ final class Comandos {
                             fonte.sendSuccess(() -> Component.literal(nome + " em " + alvos.size() + " Caldrax"), false);
                             return alvos.size();
                         }))));
+    }
+
+    /** {@code nivel} 0 = usar {@code xp} direto; senão o XP é o início do nível. @return o nível resultante */
+    private static int definirXp(net.minecraft.commands.CommandSourceStack fonte, net.minecraft.server.level.ServerPlayer p, int xp, int nivel) {
+        var r = io.github.dyegotkrd.vaporescama.rpg.DadosRpg.regras();
+        if (r == null) {
+            fonte.sendFailure(Component.translatable("vaporescama.comando.xp.sem_regras"));
+            return 0;
+        }
+        int novo = nivel > 0 ? r.progressao().inicio(nivel) : xp;
+        io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.definirXp(p, novo, fonte.getTextName());
+        int resultante = r.progressao().nivel(novo);
+        fonte.sendSuccess(() -> Component.translatable("vaporescama.comando.xp.definido", p.getGameProfile().getName(), novo, resultante), true);
+        return resultante;
     }
 
     private static int recomecar(net.minecraft.commands.CommandSourceStack fonte, net.minecraft.server.level.ServerPlayer p, boolean confirmar) {

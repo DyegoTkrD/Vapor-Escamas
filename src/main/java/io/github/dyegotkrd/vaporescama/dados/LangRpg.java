@@ -52,6 +52,8 @@ final class LangRpg {
         add.accept("vaporescama.lado.arma", "arma");
         add.accept("vaporescama.lado.armadura", "armadura");
         add.accept("vaporescama.nivel.subiu", "Você chegou ao nível %s. Veja os perks no diário de campo.");
+        add.accept("vaporescama.comando.xp.definido", "XP de %s definido em %s (nível %s).");
+        add.accept("vaporescama.comando.xp.sem_regras", "As regras do RPG não estão carregadas: nada foi alterado.");
         add.accept("vaporescama.manometro.faixa.baixa", "Pressão baixa");
         add.accept("vaporescama.manometro.faixa.ok", "Pressão boa");
         add.accept("vaporescama.manometro.faixa.alta", "Pressão alta");
@@ -120,6 +122,8 @@ final class LangRpg {
         add.accept("vaporescama.lado.arma", "weapon");
         add.accept("vaporescama.lado.armadura", "armor");
         add.accept("vaporescama.nivel.subiu", "You reached level %s. See your perks in the field journal.");
+        add.accept("vaporescama.comando.xp.definido", "XP of %s set to %s (level %s).");
+        add.accept("vaporescama.comando.xp.sem_regras", "The RPG rules are not loaded: nothing was changed.");
         add.accept("vaporescama.manometro.faixa.baixa", "Low pressure");
         add.accept("vaporescama.manometro.faixa.ok", "Good pressure");
         add.accept("vaporescama.manometro.faixa.alta", "High pressure");

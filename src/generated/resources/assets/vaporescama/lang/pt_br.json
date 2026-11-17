@@ -138,6 +138,8 @@
   "vaporescama.classe.cacador.foco": "Foco: a luta. Mais dano nas partes, tombo mais rápido, esquiva que volta antes e gasta menos fôlego.",
   "vaporescama.classe.engenheiro": "Engenheiro",
   "vaporescama.classe.engenheiro.foco": "Foco: as máquinas que você põe. Máquinas que aguentam mais pressão, triturador que gasta menos vapor, pressão em número.",
+  "vaporescama.comando.xp.definido": "XP de %s definido em %s (nível %s).",
+  "vaporescama.comando.xp.sem_regras": "As regras do RPG não estão carregadas: nada foi alterado.",
   "vaporescama.descoberta": "Descoberta: %s +%s XP",
   "vaporescama.descoberta.covil.covil_caldrax": "Covil do Caldrax",
   "vaporescama.descoberta.parcial": "Descoberta: %s +%s XP (%s de %s)",

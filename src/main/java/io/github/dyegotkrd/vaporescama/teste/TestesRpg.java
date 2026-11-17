@@ -445,6 +445,96 @@ public final class TestesRpg {
         a.succeed();
     }
 
+    /** Roda o comando como o próprio jogador (@s: os simulados têm o mesmo nome) e devolve as mensagens que a fonte recebeu. */
+    private static List<net.minecraft.network.chat.Component> xp(GameTestHelper a, ServerPlayer p, int permissao, String comando) {
+        var servidor = a.getLevel().getServer();
+        var msgs = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        var origem = new net.minecraft.commands.CommandSource() {
+            public void sendSystemMessage(net.minecraft.network.chat.Component m) { msgs.add(m); }
+            public boolean acceptsSuccess() { return true; }
+            public boolean acceptsFailure() { return true; }
+            public boolean shouldInformAdmins() { return false; }
+        };
+        var fonte = servidor.createCommandSourceStack().withSource(origem).withEntity(p).withPermission(permissao);
+        servidor.getCommands().performPrefixedCommand(fonte, "vaporescama xp @s " + comando);
+        return msgs;
+    }
+
+    private static ProgressoJogador cheio() {
+        return new ProgressoJogador(400, List.of("maquina:caldeira", "chefe:caldrax"), "cacador", "engenheiro", true, java.util.Map.of("drop:x", 3));
+    }
+
+    /** {@code xp @s 55} define (não soma) e mexe só no XP. */
+    @GameTest(template = "piso_3x3")
+    public static void xpDefineOValor(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.setData(ProgressoJogador.TIPO, cheio());
+        xp(a, p, 2, "55");
+        var c = cheio(); // montado sem comXp, para o mutante em comXp não mexer no esperado também
+        a.assertValueEqual(pr(p), new ProgressoJogador(55, c.chaves(), c.principal(), c.secundaria(), c.boasVindas(), c.parciais()),
+                "progresso depois de xp 55");
+        a.succeed();
+    }
+
+    /** {@code nivel N} põe o XP no início do nível N da curva carregada. */
+    @GameTest(template = "piso_3x3")
+    public static void xpNivelPoeNoMinimo(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        var curva = DadosRpg.regras().progressao();
+        var msgs = xp(a, p, 2, "nivel 10");
+        a.assertValueEqual(pr(p).xp(), curva.inicio(10), "XP no nível 10");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 10, "nível 10");
+        a.assertTrue(msgs.size() == 1 && msgs.get(0).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().equals("vaporescama.comando.xp.definido") && t.getArgs()[2].equals(10), "mensagem de lang com o nível: " + msgs);
+        xp(a, p, 2, "nivel 1");
+        a.assertValueEqual(pr(p).xp(), 0, "XP no nível 1");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 1, "nível 1");
+        a.succeed();
+    }
+
+    /** Bordas: 0 XP, nível 10 com XP muito acima (guardado, sem subir), e {@code nivel 11} recusado. */
+    @GameTest(template = "piso_3x3")
+    public static void xpNivelNoLimite(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        var curva = DadosRpg.regras().progressao();
+        xp(a, p, 2, "0");
+        a.assertValueEqual(pr(p).xp(), 0, "XP 0");
+        int alto = curva.inicio(10) + 5000;
+        xp(a, p, 2, Integer.toString(alto));
+        a.assertValueEqual(pr(p).xp(), alto, "XP acima do nível 10 é guardado");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 10, "nível continua 10");
+        xp(a, p, 2, "nivel 11");
+        a.assertValueEqual(pr(p).xp(), alto, "nivel 11 não executa");
+        a.succeed();
+    }
+
+    /** Valor inválido não executa o comando. */
+    @GameTest(template = "piso_3x3")
+    public static void xpRecusaValorInvalido(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.setData(ProgressoJogador.TIPO, cheio());
+        for (String c : List.of("-1", "nivel 0", "nivel 11")) {
+            xp(a, p, 2, c);
+            a.assertValueEqual(pr(p), cheio(), "progresso depois de xp " + c);
+        }
+        a.succeed();
+    }
+
+    /** Só operador (nível 2+). */
+    @GameTest(template = "piso_3x3")
+    public static void xpSoOperador(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        p.setData(ProgressoJogador.TIPO, cheio());
+        xp(a, p, 1, "500");
+        a.assertValueEqual(pr(p), cheio(), "progresso com permissão 1");
+        // @s já exige permissão 2 no seletor, então o XP inalterado não prova a raiz do comando: confere o requires dela
+        var raiz = a.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild(VaporEscama.MODID);
+        var servidor = a.getLevel().getServer();
+        a.assertTrue(!raiz.canUse(servidor.createCommandSourceStack().withPermission(1)), "permissão 1 não usa /vaporescama");
+        a.assertTrue(raiz.canUse(servidor.createCommandSourceStack().withPermission(2)), "permissão 2 usa /vaporescama");
+        a.succeed();
+    }
+
     /** Jogador no nível 10 com a classe como principal (todos os degraus). */
     static ServerPlayer comClasse(GameTestHelper a, double x, double z, String classe) {
         ServerPlayer p = Jogadores.sobrevivencia(a, x, z);
