@@ -8,7 +8,13 @@ import io.github.dyegotkrd.vaporescama.rpg.Guia;
 import io.github.dyegotkrd.vaporescama.rpg.Indice;
 import io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador;
 import io.github.dyegotkrd.vaporescama.rpg.RedeRpg;
+import com.mojang.logging.LogUtils;
+import com.mojang.math.Axis;
+import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
+import io.github.dyegotkrd.vaporescama.maquina.ReceitaTriturador;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -20,6 +26,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -28,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.IntConsumer;
+import org.slf4j.Logger;
 
 /**
  * O diário de campo (PLAN-0011, TASK-0036), livro de figuras desde o PLAN-0021: as abas Guia e Drops abrem num índice
@@ -39,11 +51,14 @@ public class TelaDiario extends Screen {
     private static final ResourceLocation FUNDO = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "textures/gui/diario.png");
     private static final int L = 248, A = 180, PAGINA = 104, ESQ = 12, DIR = 132, TOPO = 12, LINHA = 10, ALTURA = A - TOPO - 30, BAIXO = A - 26;
     /** Sprites na faixa livre da folha (tools/arte/modelos/diario.py): u, v, largura, altura; a seta com o mouse em cima fica logo abaixo. */
-    private static final int[] MOLDURA = {12, 180, 18, 18}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
+    private static final int[] SETA = {0, 180, 10, 7}, MOLDURA = {12, 180, 18, 18}, VAPOR = {32, 180, 12, 8}, VOLTAR = {46, 180, 9, 9}, AVANCAR = {56, 180, 9, 9};
     /** Escala do texto miúdo (foco, perks, degraus). */
     private static final float MIUDO = 0.75f;
     // Tinta escura sobre o papel (tools/arte/modelos/diario.py); cinza para o travado, verde-oliva para o ativo.
     private static final int TINTA = 0xFF2C2018, APAGADO = 0xFF7A6A55, ATIVO = 0xFF3F6B2A, BARRA = 0xFFB8893A, BARRA_FUNDO = 0xFFB9A98A;
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final java.util.Set<String> AVISADAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private enum Aba { GUIA, CLASSE, DROPS }
 
@@ -62,6 +77,8 @@ public class TelaDiario extends Screen {
     private Component titulo = Component.empty();
     private List<FormattedCharSequence> linhas = List.of();
     private Guia.Pagina guiaAberta;
+    /** A receita da página, lida do {@code RecipeManager} do cliente ao abrir; {@code null} sem receita ou se ela sumiu. */
+    private Recipe<?> receita;
     private ItemStack gravura = ItemStack.EMPTY;
     /** {@code Usos.de} por item enquanto a tela está aberta (TASK-0049): trocar de aba ou de página não refaz a busca. */
     private final Map<Item, List<Usos.Uso>> usos = new HashMap<>();
@@ -132,6 +149,7 @@ public class TelaDiario extends Screen {
                 titulo = entradas.get(i).nome();
                 gravura = entradas.get(i).icone();
                 linhas = font.split(Component.translatable("vaporescama.diario.guia." + p.id() + ".texto"), PAGINA);
+                receita = p.receita().map(TelaDiario::receita).orElse(null);
             }
         }
     }
@@ -224,6 +242,16 @@ public class TelaDiario extends Screen {
         return rl == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.getOptional(rl).map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
+    /** Receita que um datapack tirou: a página fica só com o ícone, e o log avisa uma vez por id. */
+    private static Recipe<?> receita(String id) {
+        var rl = ResourceLocation.tryParse(id);
+        var achada = rl == null ? java.util.Optional.<RecipeHolder<?>>empty() : Minecraft.getInstance().level.getRecipeManager().byKey(rl);
+        if (achada.isEmpty() && AVISADAS.add(id)) {
+            LOGGER.warn("Vapor & Escama: a receita {} do guia.json não existe; a página mostra só o ícone", id);
+        }
+        return achada.map(RecipeHolder::value).orElse(null);
+    }
+
     /** A confirmação do jogo base, dizendo que é definitivo; o "sim" manda o pedido, e o servidor decide. */
     private void confirmar(int vaga, String classe) {
         Component comoVaga = vaga == ProgressoJogador.PRINCIPAL ? Component.translatable("vaporescama.diario.principal")
@@ -307,7 +335,7 @@ public class TelaDiario extends Screen {
     }
 
     private void moldura(GuiGraphics g, int x, int y) {
-        g.blit(FUNDO, x, y, MOLDURA[0], MOLDURA[1], MOLDURA[2], MOLDURA[3]);
+        sprite(g, MOLDURA, x, y);
     }
 
     /** Ícone de item em escala inteira (1×, 2× ou 3×: escala quebrada borra o pixel); com o mouse em cima, a dica do item. */
@@ -331,9 +359,94 @@ public class TelaDiario extends Screen {
         icone(g, gravura, x0 + ESQ + (PAGINA - 48) / 2, y0 + TOPO, 3, mouseX, mouseY);
     }
 
-    /** A gravura da página do Guia, à esquerda. */
+    /** A gravura da página do Guia, à esquerda, pelo tipo da página. */
     private void gravuraGuia(GuiGraphics g, int mouseX, int mouseY) {
+        if (guiaAberta.tipo().equals("fluxo")) {
+            fluxo(g, mouseX, mouseY);
+            return;
+        }
         iconeGrande(g, mouseX, mouseY);
+        if (receita instanceof CraftingRecipe r) {
+            grade(g, r, x0 + ESQ + 7, y0 + TOPO + 58, mouseX, mouseY);
+        } else if (receita != null) {
+            estacao(g, receita, x0 + ESQ + 4, y0 + TOPO + 58, mouseX, mouseY);
+        }
+    }
+
+    /** Receita de mesa: grade 3×3 de molduras, seta, resultado. 90 px de largura. */
+    private void grade(GuiGraphics g, CraftingRecipe r, int x, int y, int mouseX, int mouseY) {
+        int largura = r instanceof ShapedRecipe f ? f.getWidth() : 3;
+        var ingredientes = r.getIngredients();
+        for (int i = 0; i < 9; i++) {
+            int cx = x + (i % 3) * 18, cy = y + (i / 3) * 18;
+            moldura(g, cx, cy);
+            int col = i % 3, lin = i / 3;
+            int j = lin * largura + col;
+            if (col < largura && j < ingredientes.size()) {
+                icone(g, daVez(ingredientes.get(j)), cx + 1, cy + 1, 1, mouseX, mouseY);
+            }
+        }
+        sprite(g, SETA, x + 58, y + 23);
+        moldura(g, x + 72, y + 18);
+        icone(g, r.getResultItem(minecraft.level.registryAccess()), x + 73, y + 19, 1, mouseX, mouseY);
+    }
+
+    /**
+     * Receita de estação: entrada (com a quantidade) → a estação da página → saídas em coluna, com a chance extra
+     * embaixo. Triturador, dissecação ou qualquer receita de uma entrada.
+     */
+    private void estacao(GuiGraphics g, Recipe<?> r, int x, int y, int mouseX, int mouseY) {
+        var entrada = r.getIngredients().isEmpty() ? ItemStack.EMPTY : daVez(r.getIngredients().get(0));
+        float chance = 0;
+        if (r instanceof ReceitaTriturador t) {
+            entrada = entrada.copyWithCount(t.quantidade());
+            chance = t.chanceExtra();
+        }
+        List<ItemStack> saidas = r instanceof ReceitaDissecacao d ? d.resultados() : List.of(r.getResultItem(minecraft.level.registryAccess()));
+        int meio = y + (saidas.size() * 18) / 2 - 9;
+        moldura(g, x, meio);
+        icone(g, entrada, x + 1, meio + 1, 1, mouseX, mouseY);
+        sprite(g, SETA, x + 21, meio + 5);
+        icone(g, gravura, x + 34, meio + 1, 1, mouseX, mouseY);
+        sprite(g, SETA, x + 53, meio + 5);
+        for (int i = 0; i < saidas.size(); i++) {
+            moldura(g, x + 66, y + i * 18);
+            icone(g, saidas.get(i), x + 67, y + i * 18 + 1, 1, mouseX, mouseY);
+        }
+        if (chance > 0) {
+            texto(g, Component.literal("+1 " + Math.round(chance * 100) + "%"), x + 66, y + saidas.size() * 18 + 2, ATIVO, MIUDO);
+        }
+    }
+
+    /** Fluxo: os itens em coluna, cada um com o nome ao lado, e entre eles a seta para baixo com vapor. */
+    private void fluxo(GuiGraphics g, int mouseX, int mouseY) {
+        var itens = guiaAberta.fluxo();
+        int x = x0 + ESQ + 4;
+        for (int i = 0; i < itens.size(); i++) {
+            int y = y0 + TOPO + i * Guia.FLUXO_PASSO;
+            ItemStack pilha = pilha(itens.get(i));
+            moldura(g, x, y);
+            icone(g, pilha, x + 1, y + 1, 1, mouseX, mouseY);
+            texto(g, pilha.getHoverName(), x + 22, y + 5, TINTA, MIUDO);
+            if (i + 1 < itens.size()) {
+                g.pose().pushPose(); // a seta do livro aponta para a direita; girada, aponta para baixo
+                g.pose().translate(x + 13, y + 19, 0);
+                g.pose().mulPose(Axis.ZP.rotationDegrees(90));
+                sprite(g, SETA, 0, 0);
+                g.pose().popPose();
+                sprite(g, VAPOR, x + 14, y + 20);
+            }
+        }
+    }
+
+    /** O item da vez num ingrediente de tag: troca a cada segundo. */
+    private static ItemStack daVez(Ingredient ingrediente) {
+        ItemStack[] itens = ingrediente.getItems();
+        return itens.length == 0 ? ItemStack.EMPTY : itens[(int) (Util.getMillis() / 1000 % itens.length)];
+    }
+
+    private void sprite(GuiGraphics g, int[] s, int x, int y) {
+        g.blit(FUNDO, x, y, s[0], s[1], s[2], s[3]);
     }
 
     private void desenharDrops(GuiGraphics g, int mouseX, int mouseY) {

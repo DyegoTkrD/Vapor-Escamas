@@ -24,6 +24,8 @@ public final class Guia {
     private Guia() {}
 
     public static final Set<String> TIPOS = Set.of("maquina", "estacao", "fluxo", "chefe");
+    /** O fluxo desenha um item a cada 30 px na página de 138: cabem 5. */
+    public static final int FLUXO_PASSO = 30, FLUXO_MAXIMO = 5;
 
     /** Ids como texto ({@code vaporescama:caldeira}); quem desenha resolve no registro e no {@code RecipeManager}. */
     public record Pagina(String id, List<String> abreCom, String tipo, Optional<String> item, Optional<String> receita,
@@ -64,8 +66,8 @@ public final class Guia {
                     p.texto("receita");
                 }
                 case "fluxo" -> {
-                    if (fluxo.size() < 2) {
-                        throw p.erro("fluxo", "precisa de 2 itens ou mais");
+                    if (fluxo.size() < 2 || fluxo.size() > FLUXO_MAXIMO) {
+                        throw p.erro("fluxo", "precisa de 2 a " + FLUXO_MAXIMO + " itens, tem " + fluxo.size());
                     }
                 }
                 default -> { // chefe
