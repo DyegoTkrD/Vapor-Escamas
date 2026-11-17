@@ -208,6 +208,17 @@ public final class TestesUsos {
         var t = traduzivel(Usos.rotulo(mandibula), "vaporescama.efeito.dano");
         a.assertTrue(dano > 0 && t != null && esperado.equals(String.valueOf(t.getArgs()[0])),
                 "rótulo da mandíbula sem o dano: " + (t == null ? "sem a chave" : List.of(t.getArgs())) + ", esperado " + esperado);
+        // receita: quantos o triturador rende, lido da receita (rodada 1 da revisão)
+        int rende = resultado(a, "triturador/mandibula_mecanica").getCount();
+        var tritura = naEstacao(usos(a, Mobs.MANDIBULA_MECANICA.get()), Maquinas.TRITURADOR.get()).get(0);
+        String rotuloTritura = Usos.rotulo(tritura).getString();
+        a.assertTrue(rende > 1 && rotuloTritura.contains("×" + rende), "rótulo do triturador da mandíbula: '" + rotuloTritura + "', esperado ×" + rende);
+        // combustível: os segundos do tempo de queima do item
+        int ticks = new ItemStack(Mobs.GLANDULA_DE_OLEO.get()).getBurnTime(RecipeType.SMELTING);
+        var queima = doTipo(usos(a, Mobs.GLANDULA_DE_OLEO.get()), Uso.Combustivel.class).get(0);
+        String segundos = net.minecraft.world.item.component.ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(ticks / 20.0) + " s";
+        String rotuloQueima = Usos.rotulo(queima).getString();
+        a.assertTrue(ticks > 0 && rotuloQueima.equals(segundos), "rótulo do combustível da glândula: '" + rotuloQueima + "', esperado '" + segundos + "'");
         a.succeed();
     }
 

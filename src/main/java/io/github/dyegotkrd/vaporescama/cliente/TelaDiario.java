@@ -283,7 +283,7 @@ public class TelaDiario extends Screen {
         dicaItem = ItemStack.EMPTY;
         dicaTexto = null;
         if (aba == Aba.CLASSE) {
-            classe(g);
+            classe(g, mouseX, mouseY);
         } else if (entradas.isEmpty()) {
             if (aba == Aba.DROPS) {
                 texto(g, Component.translatable("vaporescama.diario.drops.vazio"), x0 + ESQ, y0 + TOPO, APAGADO, 1);
@@ -565,7 +565,7 @@ public class TelaDiario extends Screen {
         return super.keyPressed(tecla, codigo, modificadores);
     }
 
-    private void classe(GuiGraphics g) {
+    private void classe(GuiGraphics g, int mouseX, int mouseY) {
         if (visto == null || visto.classes().isEmpty()) {
             texto(g, Component.translatable("vaporescama.diario.sem_regras"), x0 + ESQ, y0 + TOPO, TINTA, 1);
             return;
@@ -581,14 +581,14 @@ public class TelaDiario extends Screen {
         int i = 0;
         for (var e : visto.classes().entrySet()) {
             if (i < 2) {
-                bloco(g, e.getKey(), e.getValue(), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0));
+                bloco(g, e.getKey(), e.getValue(), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0), mouseX, mouseY);
             }
             i++;
         }
     }
 
-    /** Uma classe: broche em 3× e nome (e a vaga, se escolhida), foco e um perk por linha, com o valor de agora em negrito e os degraus. */
-    private void bloco(GuiGraphics g, String classe, Map<String, Map<Integer, Double>> perks, int x, int y) {
+    /** Uma classe: broche em 3× e nome (e a vaga, se escolhida), foco e um perk por linha, com o valor de agora em negrito; os degraus, na dica do perk. */
+    private void bloco(GuiGraphics g, String classe, Map<String, Map<Integer, Double>> perks, int x, int y, int mouseX, int mouseY) {
         boolean principal = classe.equals(visto.principal()), secundaria = classe.equals(visto.secundaria());
         MutableComponent nome = Component.translatable("vaporescama.classe." + classe).withStyle(ChatFormatting.BOLD);
         if (principal || secundaria) {
@@ -604,11 +604,15 @@ public class TelaDiario extends Screen {
             var agora = degraus.floorEntry(nivelEfetivo);
             double valor = agora != null ? agora.getValue() : degraus.isEmpty() ? 0 : degraus.firstEntry().getValue();
             Component numero = Component.literal(valor(p.getKey(), valor)).withStyle(ChatFormatting.BOLD);
-            y = texto(g, Component.translatable("vaporescama.perk." + p.getKey(), numero), x, y, agora != null ? ATIVO : TINTA, MIUDO);
-            List<String> lista = new ArrayList<>();
-            degraus.forEach((n, v) -> lista.add(Component.translatable("vaporescama.diario.degrau", n).getString()
-                    + (p.getKey().equals("manometro_exato") ? "" : ": " + valor(p.getKey(), v))));
-            y = texto(g, Component.literal(String.join(" · ", lista)), x + 4, y, APAGADO, MIUDO) + 2;
+            int antes = y;
+            y = texto(g, Component.translatable("vaporescama.perk." + p.getKey(), numero), x, y, agora != null ? ATIVO : TINTA, MIUDO) + 2;
+            if (mouseX >= x && mouseX < x + PAGINA && mouseY >= antes && mouseY < y) {
+                // os degraus vão na dica: na página, o bloco do caçador encostava no botão "Escolher" (revisão, rodada 1)
+                List<String> lista = new ArrayList<>();
+                degraus.forEach((n, v) -> lista.add(Component.translatable("vaporescama.diario.degrau", n).getString()
+                        + (p.getKey().equals("manometro_exato") ? "" : ": " + valor(p.getKey(), v))));
+                dicaTexto = Component.literal(String.join(" · ", lista));
+            }
         }
     }
 

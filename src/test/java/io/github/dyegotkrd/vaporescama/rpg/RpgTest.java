@@ -127,6 +127,9 @@ class RpgTest {
         assertTrue(e.getMessage().contains("paginas[4].receita") && e.getMessage().contains("faltando"), e.getMessage());
         e = guiaComPagina(3, "{\"id\": \"rede_vapor\", \"abre_com\": [], \"tipo\": \"fluxo\", \"fluxo\": [\"vaporescama:tubo\"]}");
         assertTrue(e.getMessage().contains("paginas[3].fluxo"), e.getMessage());
+        String seis = "\"vaporescama:tubo\", ".repeat(5) + "\"vaporescama:tubo\"";
+        e = guiaComPagina(3, "{\"id\": \"rede_vapor\", \"abre_com\": [], \"tipo\": \"fluxo\", \"fluxo\": [" + seis + "]}");
+        assertTrue(e.getMessage().contains("paginas[3].fluxo") && e.getMessage().contains("tem 6"), e.getMessage());
     }
 
     @Test
