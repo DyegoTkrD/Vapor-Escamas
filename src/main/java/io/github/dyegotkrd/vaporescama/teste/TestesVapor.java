@@ -1033,6 +1033,12 @@ public final class TestesVapor {
 
     // ---- PLAN-0022, Fase 3: redutor ----
 
+    /** Pressão da rede em {@code pos}; NaN sem rede (máquina estourada), para o teste falhar em vez de derrubar o servidor. */
+    private static double pressaoOuNaN(GameTestHelper a, BlockPos pos) {
+        RedeVapor r = rede(a, pos.getX(), pos.getY(), pos.getZ());
+        return r == null ? Double.NaN : r.pressao();
+    }
+
     private static void redutor(GameTestHelper a, BlockPos pos, Direction frente) {
         a.setBlock(pos, Maquinas.REDUTOR.get().defaultBlockState().setValue(io.github.dyegotkrd.vaporescama.maquina.RedutorBlock.FRENTE, frente));
     }
@@ -1057,10 +1063,10 @@ public final class TestesVapor {
         });
         // Primeiro sem consumo: o lado fraco chega à saída e fica nela; depois o triturador trabalha com ela.
         a.startSequence()
-                .thenWaitUntil(() -> a.assertValueEqual(rede(a, 2, 1, 1).pressao(), saida, "pressão do lado fraco"))
+                .thenWaitUntil(() -> a.assertValueEqual(pressaoOuNaN(a, triturador), saida, "pressão do lado fraco"))
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    a.assertValueEqual(rede(a, 2, 1, 1).pressao(), saida, "pressão do lado fraco depois de 20 ticks");
+                    a.assertValueEqual(pressaoOuNaN(a, triturador), saida, "pressão do lado fraco depois de 20 ticks");
                     be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE, 64), false);
                 })
                 .thenWaitUntil(() -> a.assertBlockProperty(triturador, EstadoMaquina.PROPRIEDADE, EstadoMaquina.FUNCIONANDO))
