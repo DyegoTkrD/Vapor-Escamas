@@ -219,4 +219,25 @@ class CombateTest {
         }
         assertNull(Regras.escolher(opcoes, 50, List.of(), r));
     }
+
+    /**
+     * PLAN-0024: o bote sai do chão de pedra (atrito 0,6 × 0,91) e cai a menos de meio bloco do ponto em N ticks, a 6, 10 e
+     * 14 blocos, no plano e com desnível; o pico fica em até 4 blocos. A simulação é a de {@code LivingEntity.travel}.
+     */
+    @Test
+    void saltoCaiNoPontoEmNTicks() {
+        double g = 0.08, chao = 0.6 * Salto.ATRITO_AR;
+        int ticks = 11;
+        for (double dist : new double[] {6, 10, 14}) {
+            for (double dy : new double[] {0, 2, -2}) {
+                double[] v = Salto.velocidade(dist, dy, ticks, g, chao);
+                double[] fim = Salto.posicao(v, ticks, g, chao);
+                assertEquals(dist, fim[0], 0.5, "plano a " + dist + " com desnível " + dy);
+                assertEquals(dy, fim[1], 0.5, "altura a " + dist + " com desnível " + dy);
+                assertTrue(Salto.pico(v, ticks, g, chao) <= 4, "pico " + Salto.pico(v, ticks, g, chao) + " a " + dist);
+            }
+        }
+        // Do ar o primeiro tick não tem o atrito do chão: a mesma distância pede menos velocidade.
+        assertTrue(Salto.velocidade(10, 0, ticks, g, Salto.ATRITO_AR)[0] < Salto.velocidade(10, 0, ticks, g, chao)[0]);
+    }
 }

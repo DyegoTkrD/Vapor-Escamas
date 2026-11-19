@@ -28,37 +28,70 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
     public static final String PASTA = "monstro";
 
     /**
-     * O que o código Java de uma criatura lê pelo nome: números soltos (e quais deles são fração entre 0 e 1), ataques e
-     * partes. Faltando no JSON, o tick quebraria; a carga recusa antes.
+     * O que o código Java de uma criatura lê pelo nome: números soltos (e quais deles são fração entre 0 e 1, e quais são
+     * ticks, inteiros), ataques e partes. Faltando no JSON, o tick quebraria; a carga recusa antes.
      */
-    record Declaracao(List<String> numeros, List<String> fracoes, List<String> ataques, List<String> partes) {}
+    record Declaracao(List<String> numeros, List<String> fracoes, List<String> ataques, List<String> partes, List<String> ticks) {
+        Declaracao(List<String> numeros, List<String> fracoes, List<String> ataques, List<String> partes) {
+            this(numeros, fracoes, ataques, partes, List.of());
+        }
+
+        /** A declaração de um chefão: a própria mais a comum, {@link #CHEFE} (PLAN-0024). */
+        Declaracao comChefe() {
+            return new Declaracao(juntar(CHEFE.numeros, numeros), juntar(CHEFE.fracoes, fracoes), ataques, partes, juntar(CHEFE.ticks, ticks));
+        }
+
+        private static List<String> juntar(List<String> a, List<String> b) {
+            List<String> l = new ArrayList<>(a);
+            l.addAll(b);
+            return List.copyOf(l);
+        }
+    }
+
+    /**
+     * Os números que a base {@code entidade.Chefe} lê de todo chefão (PLAN-0024): vida em grupo, alvo, respostas
+     * obrigatórias, covil, tombo e barra. Ticks são inteiros: fração seria truncada sem aviso.
+     */
+    static final Declaracao CHEFE = new Declaracao(
+            List.of("fator_por_jogador", "vida_recontagem", "distancia_pausa", "janela_alvo", "alto_altura", "entocado_dureza_max",
+                    "longe_distancia", "longe_ticks", "longe_cura", "raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura",
+                    "tombo_duracao", "tombo_imunidade", "barra_distancia", "barra_histerese"),
+            List.of("longe_cura", "fora_cura"), List.of(), List.of(),
+            List.of("vida_recontagem", "janela_alvo", "longe_ticks", "isca_aviso", "fora_ticks", "tombo_duracao", "tombo_imunidade"));
 
     /** Criaturas que o código registra: sem o arquivo, é erro no log e a criatura não age. */
-    static final Map<String, Declaracao> CRIATURAS = Map.of(
-            "caldrax", new Declaracao(
-                    List.of("fator_por_jogador", "vida_recontagem", "velocidade_investida", "distancia_pausa",
-                            "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "tombo_imunidade", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
-                            "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "cauda_travar_aviso", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
-                            "janela_alvo", "escamas_quebra_cauda", "pontas_quebra_cauda",
-                            "raio_covil", "dias_retorno", "isca_aviso", "fora_ticks", "fora_cura", "glandula_primeira_morte", "isca_primeira_morte",
-                            "bussola_raio", "bussola_intervalo", "bussola_recarga",
-                            "barra_distancia", "barra_histerese"),
-                    List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura", "fora_cura"),
+    static final Map<String, Declaracao> CRIATURAS = Map.ofEntries(
+            Map.entry("caldrax", new Declaracao(
+                    List.of("velocidade_investida", "tombo_dano_cabeca", "tombo_curto", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
+                            "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "cauda_travar_aviso",
+                            "escamas_quebra_cauda", "pontas_quebra_cauda", "glandula_primeira_morte", "isca_primeira_morte",
+                            "bussola_raio", "bussola_intervalo", "bussola_recarga"),
+                    List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda"),
                     List.of("investida", "jato", "cauda", "superaquecimento"),
-                    List.of("chifre", "cauda")),
-            "soldado_automato", new Declaracao(
+                    List.of("chifre", "cauda"),
+                    List.of("tombo_curto", "cauda_travar_aviso", "escudo_desativado")).comChefe()),
+            Map.entry("aranha_caldeira", new Declaracao(
+                    List.of("tombo_dano_pernas", "tombo_quebra_perna", "tombo_curto", "sobrepressao_vida", "escudo_desativado", "fracao_ricochete",
+                            "perna_lentidao", "estocada_sem_perna", "bote_sem_perna", "bote_recuperacao_sem_perna", "bote_travar_aviso",
+                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso", "teia_puxao", "bote_alcance"),
+                    List.of("sobrepressao_vida", "fracao_ricochete", "perna_lentidao", "estocada_sem_perna", "bote_sem_perna"),
+                    List.of("estocada", "varrida", "teia", "bote", "sobrepressao"),
+                    List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),
+                    List.of("tombo_quebra_perna", "tombo_curto", "escudo_desativado", "bote_recuperacao_sem_perna", "bote_travar_aviso",
+                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso")).comChefe()),
+            Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),
                     List.of("estocada", "pistao"),
-                    List.of("caldeira")),
-            "besouro_couracado", new Declaracao(
+                    List.of("caldeira"))),
+            Map.entry("besouro_couracado", new Declaracao(
                     List.of("xp", "fracao_ricochete", "altura_max_spawn", "carapacas_quebra"),
                     List.of("fracao_ricochete"),
                     List.of("investida", "mordida"),
-                    List.of("carapaca")),
-            "lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava", "luz_max_spawn"), List.of(), List.of("mordida"), List.of()),
-            "cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of()),
-            "ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of()));
+                    List.of("carapaca"))),
+            Map.entry("lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava", "luz_max_spawn"), List.of(), List.of("mordida"), List.of())),
+            Map.entry("cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of())),
+            Map.entry("ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of())));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);
@@ -180,7 +213,8 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
         }
         Map<String, Double> numeros = new HashMap<>();
         for (String campo : decl.numeros()) {
-            numeros.put(campo, decl.fracoes().contains(campo) ? json.fracao(campo) : json.numero(campo));
+            numeros.put(campo, decl.fracoes().contains(campo) ? json.fracao(campo)
+                    : decl.ticks().contains(campo) ? json.inteiro(campo, 0) : json.numero(campo));
         }
         if (numeros.containsKey("bussola_raio") && numeros.get("bussola_raio") > BUSSOLA_RAIO_MAX) {
             throw json.erro("bussola_raio", "no máximo " + (int) BUSSOLA_RAIO_MAX + " blocos (cada busca da bússola confere as células do covil no raio)");

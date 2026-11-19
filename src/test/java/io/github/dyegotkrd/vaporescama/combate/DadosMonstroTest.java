@@ -199,6 +199,24 @@ class DadosMonstroTest {
         assertEquals(java.util.List.of(), DadosMonstro.ausentes(todos));
     }
 
+    /**
+     * PLAN-0024: os números comuns de chefão vêm da declaração {@code CHEFE}, e os ticks dela recusam fração (antes o
+     * Caldrax truncava {@code 50.5} para 50 sem aviso). A carga (apply) põe o arquivo no log; aqui, o campo.
+     */
+    @Test
+    void numeroComumDeChefeEObrigatorioETickEInteiro() throws Exception {
+        JsonObject j = json("/data/vaporescama/monstro/caldrax.json");
+        j.remove("longe_ticks");
+        recusa(j, "longe_ticks");
+        JsonObject t = json("/data/vaporescama/monstro/caldrax.json");
+        t.addProperty("tombo_duracao", 50.5);
+        var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.ler("caldrax", t));
+        assertEquals("campo 'tombo_duracao' precisa ser inteiro: 50.5", e.getMessage());
+        for (String campo : DadosMonstro.CHEFE.numeros()) {
+            assertTrue(DadosMonstro.CRIATURAS.get("caldrax").numeros().contains(campo), "caldrax sem o comum " + campo);
+        }
+    }
+
     /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */
     @Test
     void camposDoCovilSaoObrigatorios() throws Exception {

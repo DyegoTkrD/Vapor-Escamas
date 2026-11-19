@@ -1,0 +1,89 @@
+{
+  "padrao": "quitina",
+  "ossos": {
+    "corpo": "quitina",
+    "corpo#1": "quitina",
+    "cabeca": "quitina",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "queliceras_esq": "dente",
+    "queliceras_dir": "dente",
+    "abdomen": "cobre",
+    "abdomen#1": "ferro",
+    "abdomen#2": "ferro",
+    "fornalha": "brasa",
+    "carreteis": "latao",
+    "valvula": "latao",
+    "valvula#2": "latao",
+    "valvula_toco": "latao",
+    "corpo.down": "fuligem",
+    "perna_de_1_coxa": "carapaca",
+    "perna_de_1_canela": "latao",
+    "perna_de_1_canela#1": "carapaca",
+    "perna_de_1_canela#2": "fuligem",
+    "perna_de_2_coxa": "carapaca",
+    "perna_de_2_canela": "latao",
+    "perna_de_2_canela#1": "carapaca",
+    "perna_de_2_canela#2": "fuligem",
+    "perna_de_toco": "carapaca",
+    "perna_dd_1_coxa": "carapaca",
+    "perna_dd_1_canela": "latao",
+    "perna_dd_1_canela#1": "carapaca",
+    "perna_dd_1_canela#2": "fuligem",
+    "perna_dd_2_coxa": "carapaca",
+    "perna_dd_2_canela": "latao",
+    "perna_dd_2_canela#1": "carapaca",
+    "perna_dd_2_canela#2": "fuligem",
+    "perna_dd_toco": "carapaca",
+    "perna_te_1_coxa": "carapaca",
+    "perna_te_1_canela": "latao",
+    "perna_te_1_canela#1": "carapaca",
+    "perna_te_1_canela#2": "fuligem",
+    "perna_te_2_coxa": "carapaca",
+    "perna_te_2_canela": "latao",
+    "perna_te_2_canela#1": "carapaca",
+    "perna_te_2_canela#2": "fuligem",
+    "perna_te_toco": "carapaca",
+    "perna_td_1_coxa": "carapaca",
+    "perna_td_1_canela": "latao",
+    "perna_td_1_canela#1": "carapaca",
+    "perna_td_1_canela#2": "fuligem",
+    "perna_td_2_coxa": "carapaca",
+    "perna_td_2_canela": "latao",
+    "perna_td_2_canela#1": "carapaca",
+    "perna_td_2_canela#2": "fuligem",
+    "perna_td_toco": "carapaca",
+    "abdomen#3": "cobre",
+    "abdomen#4": "cobre"
+  },
+  "partes": {
+    "perna_de": [
+      "perna_de_1_coxa",
+      "perna_de_1_canela",
+      "perna_de_2_coxa",
+      "perna_de_2_canela"
+    ],
+    "perna_dd": [
+      "perna_dd_1_coxa",
+      "perna_dd_1_canela",
+      "perna_dd_2_coxa",
+      "perna_dd_2_canela"
+    ],
+    "perna_te": [
+      "perna_te_1_coxa",
+      "perna_te_1_canela",
+      "perna_te_2_coxa",
+      "perna_te_2_canela"
+    ],
+    "perna_td": [
+      "perna_td_1_coxa",
+      "perna_td_1_canela",
+      "perna_td_2_coxa",
+      "perna_td_2_canela"
+    ],
+    "valvula": [
+      "valvula"
+    ]
+  },
+  "estagios": 2
+}

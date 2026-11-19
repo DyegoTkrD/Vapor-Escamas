@@ -182,5 +182,57 @@
   "musica.caldrax": {
     "subtitle": "subtitles.vaporescama.musica.caldrax",
     "sounds": [{"name": "vaporescama:musica/caldrax_a", "stream": true}]
+  },
+  "aranha_caldeira.aviso.estocada": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.aviso.estocada",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/aviso/estocada", "attenuation_distance": 32}]
+  },
+  "aranha_caldeira.aviso.varrida": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.aviso.varrida",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/aviso/varrida", "attenuation_distance": 32}]
+  },
+  "aranha_caldeira.aviso.teia": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.aviso.teia",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/aviso/teia", "attenuation_distance": 32}]
+  },
+  "aranha_caldeira.aviso.bote": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.aviso.bote",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/aviso/bote", "attenuation_distance": 32}]
+  },
+  "aranha_caldeira.aviso.sobrepressao": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.aviso.sobrepressao",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/aviso/sobrepressao", "attenuation_distance": 32}]
+  },
+  "aranha_caldeira.golpe.estocada": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.golpe.estocada",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/golpe/estocada"}]
+  },
+  "aranha_caldeira.golpe.varrida": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.golpe.varrida",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/golpe/varrida"}]
+  },
+  "aranha_caldeira.golpe.teia": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.golpe.teia",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/golpe/teia"}]
+  },
+  "aranha_caldeira.golpe.bote": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.golpe.bote",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/golpe/bote"}]
+  },
+  "aranha_caldeira.golpe.sobrepressao": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.golpe.sobrepressao",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/golpe/sobrepressao"}]
+  },
+  "aranha_caldeira.dano": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.dano",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/dano"}]
+  },
+  "aranha_caldeira.morte": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.morte",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/morte"}]
+  },
+  "aranha_caldeira.cabo": {
+    "subtitle": "subtitles.vaporescama.aranha_caldeira.cabo",
+    "sounds": [{"name": "vaporescama:aranha_caldeira/cabo"}]
   }
 }

@@ -150,6 +150,7 @@ public final class Esquiva {
         dir = dir.normalize().scale(n.impulso());
         p.setDeltaMovement(dir.x, Math.max(p.getDeltaMovement().y, 0.1), dir.z);
         p.hurtMarked = true; // manda a velocidade ao cliente, que é quem move o jogador
+        p.removeEffect(Efeitos.PRESO); // a esquiva solta da teia da aranha (PLAN-0024)
         p.getPersistentData().putLong(ATE, agora + n.invulneravel());
         p.getPersistentData().putLong(RECARGA_ATE, agora + n.recarga());
         p.getPersistentData().putDouble(FOLEGO, folego - n.custo());
