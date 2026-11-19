@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.5,
+  "group": "moon_silver_ingot",
+  "ingredient": {
+    "tag": "c:dusts/moon_silver"
+  },
+  "result": {
+    "id": "vaporescama:moon_silver_ingot"
+  }
+}

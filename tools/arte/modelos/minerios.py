@@ -19,6 +19,8 @@ MINERIOS = {
     "orichalcum": ("#F2CC7A", "#D29A4A", "#8E5A2C"),  # cobre-dourado, vizinho do latão
     "adamantine": ("#9AAAC2", "#64748E", "#3A4558"),  # cinza-azulado escuro
     "star_iron": ("#77727E", "#4C4954", "#2C2A33"),  # ferro escuro; as pintas de brasa vêm de PINTAS_BRASA
+    "cinnabar": ("#D9604F", "#A8322E", "#5E1C26"),  # vermelhão (PLAN-0023), mais carmim que a brasa
+    "moon_silver": ("#F2F6FA", "#BCC8D8", "#7C8AA2"),  # prata azulada, mais clara que o adamantino
 }
 
 # Pós dos metais do jogo base (PLAN-0014): só o ícone do pó, nas cores do lingote do jogo base.

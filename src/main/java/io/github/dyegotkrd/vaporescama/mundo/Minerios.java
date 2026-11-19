@@ -68,6 +68,10 @@ public final class Minerios {
     public static final Minerio ADAMANTINO = minerio("adamantine", BlockTags.NEEDS_IRON_TOOL, "adamantino", "Adamantine");
     /** Reforço térmico: máquinas novas e resistência a fogo e vapor. Alto, nas montanhas ("caiu do céu"). */
     public static final Minerio FERRO_ESTELAR = minerio("star_iron", BlockTags.NEEDS_STONE_TOOL, "ferro estelar", "Star Iron");
+    /** Tier 2 (PLAN-0023): metal do aparato de média pressão. Fundo, na ardósia; picareta de ferro. */
+    public static final Minerio CINABRIO = minerio("cinnabar", BlockTags.NEEDS_IRON_TOOL, "cinábrio", "Cinnabar");
+    /** Tier 2: equipamento T2 e munição. O mais raro do mod; picareta de diamante. */
+    public static final Minerio PRATA_LUNAR = minerio("moon_silver", BlockTags.NEEDS_DIAMOND_TOOL, "prata lunar", "Moon Silver");
 
     /** Pó de um metal do jogo base (PLAN-0014): o triturador dá 2 por bruto, e ele funde no lingote do jogo base. */
     public record PoBase(String id, String nomePt, String nomeEn, DeferredItem<Item> po, Item lingote) {

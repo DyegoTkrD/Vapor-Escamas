@@ -2,6 +2,8 @@
   "values": [
     "vaporescama:orichalcum_ore",
     "vaporescama:adamantine_ore",
-    "vaporescama:star_iron_ore"
+    "vaporescama:star_iron_ore",
+    "vaporescama:cinnabar_ore",
+    "vaporescama:moon_silver_ore"
   ]
 }

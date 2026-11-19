@@ -2,6 +2,8 @@
   "values": [
     "vaporescama:deepslate_orichalcum_ore",
     "vaporescama:deepslate_adamantine_ore",
-    "vaporescama:deepslate_star_iron_ore"
+    "vaporescama:deepslate_star_iron_ore",
+    "vaporescama:deepslate_cinnabar_ore",
+    "vaporescama:deepslate_moon_silver_ore"
   ]
 }

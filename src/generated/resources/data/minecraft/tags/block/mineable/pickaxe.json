@@ -24,6 +24,10 @@
     "vaporescama:adamantine_ore",
     "vaporescama:deepslate_adamantine_ore",
     "vaporescama:star_iron_ore",
-    "vaporescama:deepslate_star_iron_ore"
+    "vaporescama:deepslate_star_iron_ore",
+    "vaporescama:cinnabar_ore",
+    "vaporescama:deepslate_cinnabar_ore",
+    "vaporescama:moon_silver_ore",
+    "vaporescama:deepslate_moon_silver_ore"
   ]
 }

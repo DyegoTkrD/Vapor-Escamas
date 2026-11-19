@@ -34,6 +34,9 @@ RAMPAS = {
     "ardosia": ("#67666A", "#4F4F53", "#34343B"),
     # Adamantino (PLAN-0009, armadura): a rampa do minério do PLAN-0008, cinza-azulado.
     "adamantino": ("#9AAAC2", "#64748E", "#3A4558"),
+    # Tier 2 (PLAN-0023): as rampas dos minérios, para o equipamento e as máquinas que vierem deles.
+    "cinabrio": ("#D9604F", "#A8322E", "#5E1C26"),
+    "prata_lunar": ("#F2F6FA", "#BCC8D8", "#7C8AA2"),
     # Mobs do Overworld tier 1 (PLAN-0010): terrosos pouco saturados, como pede o Estilo Visual para criaturas.
     "quitina": ("#5E5A48", "#45412F", "#2E2B26"),      # besouro: corpo
     "carapaca": ("#7E7860", "#5E5A48", "#45412F"),     # besouro: carapaça, a parte, um tom acima do corpo

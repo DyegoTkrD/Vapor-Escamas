@@ -88,10 +88,17 @@ class MineriosTest {
         double oricalco = blocos(FUNDO_DO_MUNDO, ate, "ore_orichalcum");
         double estelar = blocos(FUNDO_DO_MUNDO, ate, "ore_star_iron", "ore_star_iron_deep");
         double adamantino = blocos(FUNDO_DO_MUNDO, ate, "ore_adamantine");
-        String conta = String.format("%s: oricalco %.1f, ferro estelar %.1f, adamantino %.1f", onde, oricalco, estelar, adamantino);
+        double cinabrio = blocos(FUNDO_DO_MUNDO, ate, "ore_cinnabar");
+        double prata = blocos(FUNDO_DO_MUNDO, ate, "ore_moon_silver");
+        String conta = String.format("%s: oricalco %.1f, ferro estelar %.1f, cinábrio %.1f, adamantino %.1f, prata lunar %.1f",
+                onde, oricalco, estelar, cinabrio, adamantino, prata);
         System.out.println(conta);
         assertTrue(oricalco > estelar, conta);
         assertTrue(estelar > adamantino, conta);
+        // tier 2 (PLAN-0023): o cinábrio entre o oricalco e o adamantino; a prata lunar, o mais raro do mod
+        assertTrue(oricalco > cinabrio, conta);
+        assertTrue(cinabrio > adamantino, conta);
+        assertTrue(adamantino > prata, conta);
     }
 
     /** Planície: só a pedra até o nível do mar. A faixa alta do ferro estelar não conta; a funda tem de bastar. */

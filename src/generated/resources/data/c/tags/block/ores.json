@@ -2,6 +2,8 @@
   "values": [
     "#c:ores/orichalcum",
     "#c:ores/adamantine",
-    "#c:ores/star_iron"
+    "#c:ores/star_iron",
+    "#c:ores/cinnabar",
+    "#c:ores/moon_silver"
   ]
 }

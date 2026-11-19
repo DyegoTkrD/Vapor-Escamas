@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "group": "moon_silver_ingot",
+  "ingredient": {
+    "tag": "c:raw_materials/moon_silver"
+  },
+  "result": {
+    "id": "vaporescama:moon_silver_ingot"
+  }
+}

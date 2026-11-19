@@ -2,6 +2,8 @@
   "values": [
     "#c:ingots/orichalcum",
     "#c:ingots/adamantine",
-    "#c:ingots/star_iron"
+    "#c:ingots/star_iron",
+    "#c:ingots/cinnabar",
+    "#c:ingots/moon_silver"
   ]
 }
