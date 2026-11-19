@@ -35,7 +35,12 @@ class AnimacoesTest {
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.ID, io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.ID, io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.ID, io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.DISPARAVEIS),
-                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.ID, io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.DISPARAVEIS));
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.ID, io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.VermeBroca.ID, java.util.List.copyOf(new java.util.ArrayList<String>() {{
+                    addAll(io.github.dyegotkrd.vaporescama.entidade.VermeBroca.DISPARAVEIS);
+                    add("idle_enterrado"); // as animações de fundo do verme enterrado (VermeBroca.base)
+                    add("walk_enterrado");
+                }})));
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

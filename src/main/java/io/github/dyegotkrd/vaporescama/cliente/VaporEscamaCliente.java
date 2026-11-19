@@ -64,6 +64,7 @@ public class VaporEscamaCliente {
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.OPERARIO_DE_FORJA, java.util.List.of("porta"), 0.7f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.ATIRADOR_DE_REBITES, java.util.List.of(), 0.4f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.ZANGAO_DE_LATAO, java.util.List.of(), 0.3f);
+        mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.VERME_BROCA, java.util.List.of(), 0.5f);
     }
 
     private static <T extends io.github.dyegotkrd.vaporescama.entidade.Monstro> void mob(EntityRenderersEvent.RegisterRenderers event,

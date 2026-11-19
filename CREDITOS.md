@@ -79,5 +79,12 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `zangao_de_latao/aviso/zumbido.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `zangao_de_latao/golpe/ferroada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `zangao_de_latao/golpe/zumbido.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/aviso/emergir.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/aviso/chicote.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/golpe/emergir.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `verme_broca/golpe/chicote.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 
 Os originais CC0 não estão no repositório; a URL acima leva a eles. As músicas (PLAN-0019) são geradas por IA e declaradas como tal; os `wav` originais ficam fora do repositório, refazem-se com a legenda e a semente acima. Nenhum arquivo do jogo base está no repositório.

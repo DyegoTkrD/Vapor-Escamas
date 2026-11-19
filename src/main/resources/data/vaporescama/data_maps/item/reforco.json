@@ -8,6 +8,7 @@
     "vaporescama:glandula_de_oleo": {"nome": "vaporescama.reforco.engraxada", "armadura": {"habilidades": {"folego": {"fator_custo": 0.9}}}},
     "vaporescama:membrana_de_fole": {"nome": "vaporescama.reforco.foleada", "armadura": {"habilidades": {"folego": {"fator_regen": 1.25}}}},
     "vaporescama:mandibula_mecanica": {"nome": "vaporescama.reforco.dentada", "arma": {"dano": 0.5}},
-    "vaporescama:placa_de_fornalha": {"nome": "vaporescama.reforco.fornalhada", "armadura": {"habilidades": {"protecao_termica": {"reducao": 0.1}}}}
+    "vaporescama:placa_de_fornalha": {"nome": "vaporescama.reforco.fornalhada", "armadura": {"habilidades": {"protecao_termica": {"reducao": 0.1}}}},
+    "vaporescama:ponta_de_broca": {"nome": "vaporescama.reforco.brocada", "arma": {"dano": 1}}
   }
 }

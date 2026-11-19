@@ -136,6 +136,14 @@ public final class Sons {
         som("zangao_de_latao.aviso.zumbido", "Zangão zumbe grave", "Drone drones low");
         som("zangao_de_latao.golpe.ferroada", "Zangão mergulha e ferroa", "Drone dives and stings");
         som("zangao_de_latao.golpe.zumbido", "Zangão sopra para baixo", "Drone blasts downward");
+
+        som("verme_broca.ambiente", "Verme-broca mói a pedra", "Drill Worm grinds");
+        som("verme_broca.dano", "Verme-broca ferido", "Drill Worm hurts");
+        som("verme_broca.morte", "Verme-broca para", "Drill Worm dies");
+        som("verme_broca.aviso.emergir", "O chão treme", "The ground rumbles");
+        som("verme_broca.aviso.chicote", "Anéis do verme rangem", "Worm's rings creak");
+        som("verme_broca.golpe.emergir", "Verme-broca irrompe do chão", "Drill Worm bursts out");
+        som("verme_broca.golpe.chicote", "Verme chicoteia", "Worm lashes");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

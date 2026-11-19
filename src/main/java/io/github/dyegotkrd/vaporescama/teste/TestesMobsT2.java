@@ -6,6 +6,7 @@ import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja;
 import io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos;
+import io.github.dyegotkrd.vaporescama.entidade.VermeBroca;
 import io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao;
 import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
 import net.minecraft.core.BlockPos;
@@ -491,6 +492,95 @@ public final class TestesMobsT2 {
         });
     }
 
+    // ------------------------------------------------------------ verme-broca
+
+    /** Enterrado (como nasce sobre pedra), a caixa é baixa, o golpe de 10 tira 10 × {@code fracao_enterrado} e só o emergir está na escolha. */
+    @GameTest(template = "piso_9x9")
+    public static void vermeEnterradoLevaSoAFracao(GameTestHelper a) {
+        VermeBroca v = mob(a, Mobs.VERME_BROCA.get());
+        var d = dados(VermeBroca.ID);
+        a.assertTrue(v.enterrado(), "o verme sobre pedra não nasceu enterrado");
+        a.assertTrue(v.getBbHeight() < Mobs.VERME_BROCA.get().getHeight(), "enterrado com a caixa inteira: " + v.getBbHeight());
+        a.assertValueEqual(v.escolha(d).stream().map(o -> o.ataque()).toList(), List.of("emergir"), "escolha enterrado");
+        float vida = v.getHealth();
+        v.hurt(a.getLevel().damageSources().generic(), 10);
+        a.assertValueEqual(vida - v.getHealth(), (float) (10 * d.numero("fracao_enterrado")), "dano de um golpe de 10 no verme enterrado");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void emergirPegaEmVolta(GameTestHelper a) {
+        TestesMonstros.naForma(a, mob(a, Mobs.VERME_BROCA.get()), "emergir", new Vec3(4.5, 1, 2.5), new Vec3(4.5, 1, 8.0));
+    }
+
+    /**
+     * Depois de emergir fica exposto: o golpe de 10 tira 10 e o chicote substitui o emergir na escolha; passados
+     * {@code ticks_exposto} ticks, parado sobre pedra, enterra-se de novo.
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 300)
+    public static void vermeEmergeFicaExpostoEVoltaAoChao(GameTestHelper a) {
+        VermeBroca v = mob(a, Mobs.VERME_BROCA.get());
+        var d = dados(VermeBroca.ID);
+        var emergir = d.ataques().get("emergir");
+        v.setNoAi(false);
+        v.iniciar(emergir);
+        int saiu = emergir.aviso() + emergir.golpe();
+        a.runAfterDelay(saiu, () -> {
+            a.assertFalse(v.enterrado(), "depois do golpe do emergir o verme continua enterrado");
+            a.assertTrue(v.getBbHeight() == Mobs.VERME_BROCA.get().getHeight(), "exposto com a caixa baixa: " + v.getBbHeight());
+            a.assertValueEqual(v.escolha(d).stream().map(o -> o.ataque()).toList(), List.of("chicote"), "escolha exposto");
+            float vida = v.getHealth();
+            v.invulnerableTime = 0;
+            v.hurt(a.getLevel().damageSources().generic(), 10);
+            a.assertValueEqual(vida - v.getHealth(), 10f, "dano de um golpe de 10 no verme exposto");
+        });
+        a.runAfterDelay(saiu + (int) d.numero("ticks_exposto") - 10, () -> a.assertFalse(v.enterrado(), "enterrou-se antes de ticks_exposto"));
+        a.runAfterDelay(saiu + (int) d.numero("ticks_exposto") + 10, () -> {
+            a.assertTrue(v.enterrado(), "passados ticks_exposto ticks, parado sobre pedra, o verme não se enterrou");
+            a.succeed();
+        });
+    }
+
+    /** Sobre tábua (fora de {@code vaporescama:verme_cava}) ele não fica enterrado: luta exposto. */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void vermeSobreTabuaNaoSeEnterra(GameTestHelper a) {
+        a.setBlock(new BlockPos(4, 0, 4), net.minecraft.world.level.block.Blocks.OAK_PLANKS); // o piso do molde, embaixo do verme
+        VermeBroca v = mob(a, Mobs.VERME_BROCA.get());
+        v.setNoAi(false);
+        a.runAfterDelay(5, () -> {
+            a.assertFalse(v.enterrado(), "o verme ficou enterrado sobre tábua");
+            a.assertFalse(v.escolha(dados(VermeBroca.ID)).stream().anyMatch(o -> o.ataque().equals("emergir")), "sobre tábua, o emergir continua na escolha");
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void vermeSoltaPonta(GameTestHelper a) {
+        TestesMonstros.trituradorMoi(a, Mobs.PONTA_DE_BROCA.get(), Items.FLINT);
+        TestesMonstros.soltaNaMorte(a, Mobs.VERME_BROCA.get(), Mobs.PONTA_DE_BROCA.get());
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void spawnDoVermeRegistrado(GameTestHelper a) {
+        TestesMonstros.spawnRegistrado(a, VermeBroca.ID, Mobs.VERME_BROCA.get());
+        a.succeed();
+    }
+
+    /** No escuro, sobre pedra e abaixo de {@code altura_max_spawn}: sim; com luz, não. Tábua e altura: o JUnit. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void vermeNasceNoEscuroSobrePedra(GameTestHelper a) {
+        BlockPos escuro = TestesMonstros.caixaFechada(a, new BlockPos(0, 1, 0), false), claro = TestesMonstros.caixaFechada(a, new BlockPos(5, 1, 5), true);
+        a.assertTrue(escuro.getY() <= dados(VermeBroca.ID).numero("altura_max_spawn"), "o molde está acima do limite: o teste não prova o escuro");
+        a.runAfterDelay(20, () -> {
+            var tipo = Mobs.VERME_BROCA.get();
+            a.assertTrue(TestesMonstros.aceitaAlgumaVez(Mobs::verme, tipo, a.getLevel(), escuro, 32), "recusou o escuro sobre pedra");
+            a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::verme, tipo, a.getLevel(), claro, 64), "aceitou a luz");
+            TestesMonstros.desmontar(a, new BlockPos(0, 1, 0));
+            TestesMonstros.desmontar(a, new BlockPos(5, 1, 5));
+            a.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ comum aos seis
 
     record Caso(EntityType<? extends Monstro> tipo, List<Item> itens) {}
@@ -499,7 +589,8 @@ public final class TestesMobsT2 {
         return List.of(new Caso(Mobs.TECELAO_DE_CABOS.get(), List.of(Mobs.CABO_TRANCADO.get())),
                 new Caso(Mobs.OPERARIO_DE_FORJA.get(), List.of(Mobs.PLACA_DE_FORNALHA.get())),
                 new Caso(Mobs.ATIRADOR_DE_REBITES.get(), List.of(Mobs.REBITE.get())),
-                new Caso(Mobs.ZANGAO_DE_LATAO.get(), List.of(Mobs.FAVO_DE_OLEO.get())));
+                new Caso(Mobs.ZANGAO_DE_LATAO.get(), List.of(Mobs.FAVO_DE_OLEO.get())),
+                new Caso(Mobs.VERME_BROCA.get(), List.of(Mobs.PONTA_DE_BROCA.get())));
     }
 
     /** Decisão fixa: drop de equipamento só com jogador matando; morto por dano genérico, nenhum dos seis solta nada. */

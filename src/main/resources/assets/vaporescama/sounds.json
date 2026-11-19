@@ -283,6 +283,34 @@
     "subtitle": "subtitles.vaporescama.zangao_de_latao.golpe.zumbido",
     "sounds": [{"name": "vaporescama:zangao_de_latao/golpe/zumbido"}]
   },
+  "verme_broca.ambiente": {
+    "subtitle": "subtitles.vaporescama.verme_broca.ambiente",
+    "sounds": [{"name": "vaporescama:verme_broca/ambiente"}]
+  },
+  "verme_broca.dano": {
+    "subtitle": "subtitles.vaporescama.verme_broca.dano",
+    "sounds": [{"name": "vaporescama:verme_broca/dano"}]
+  },
+  "verme_broca.morte": {
+    "subtitle": "subtitles.vaporescama.verme_broca.morte",
+    "sounds": [{"name": "vaporescama:verme_broca/morte"}]
+  },
+  "verme_broca.aviso.emergir": {
+    "subtitle": "subtitles.vaporescama.verme_broca.aviso.emergir",
+    "sounds": [{"name": "vaporescama:verme_broca/aviso/emergir"}]
+  },
+  "verme_broca.aviso.chicote": {
+    "subtitle": "subtitles.vaporescama.verme_broca.aviso.chicote",
+    "sounds": [{"name": "vaporescama:verme_broca/aviso/chicote"}]
+  },
+  "verme_broca.golpe.emergir": {
+    "subtitle": "subtitles.vaporescama.verme_broca.golpe.emergir",
+    "sounds": [{"name": "vaporescama:verme_broca/golpe/emergir"}]
+  },
+  "verme_broca.golpe.chicote": {
+    "subtitle": "subtitles.vaporescama.verme_broca.golpe.chicote",
+    "sounds": [{"name": "vaporescama:verme_broca/golpe/chicote"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

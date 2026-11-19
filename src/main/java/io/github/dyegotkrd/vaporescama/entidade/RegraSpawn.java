@@ -27,6 +27,11 @@ public final class RegraSpawn {
         return !pacifico && veCeu && !escuro && chaoDeMob;
     }
 
+    /** Verme-broca (PLAN-0028): abaixo de {@code yMax}, sobre chão que cava, no escuro de monstro (que sorteia: por último). */
+    public static boolean verme(int y, int yMax, boolean chaoCavavel, BooleanSupplier escuro) {
+        return y <= yMax && chaoCavavel && escuro.getAsBoolean();
+    }
+
     /**
      * Tecelão de cabos (PLAN-0028): caverna, abaixo de {@code yMax} e sem céu, no escuro de monstro ({@code escuro}: luz,
      * pacífico e chão, a conta do soldado). O escuro sorteia: só por último.

@@ -203,11 +203,27 @@ def favo_de_oleo():
     return img
 
 
+def ponta_de_broca():
+    """A ponta da broca do verme: cone de aço em degraus, na diagonal, com a rosca escura e a base de ferro."""
+    img = _novo()
+    for i in range(12):
+        meia = max(0, (11 - i) // 3)  # larga na base (embaixo, à esquerda), fina na ponta
+        for d in range(-meia, meia + 1):
+            x, y = 2 + i + d, 13 - i + d
+            if 0 <= x < 16 and 0 <= y < 16:
+                img.putpixel((x, y), FUL if abs(d) == meia else (ACO if (i + d) % 3 else ACO_L))
+    for x, y in ((12, 3), (13, 2)):
+        img.putpixel((x, y), ACO_L)
+    for x, y in ((1, 12), (2, 14), (3, 15), (0, 13)):
+        img.putpixel((x, y), FER_S)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
           "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
           "placa_de_fornalha": placa_de_fornalha, "rebite": rebite,
-          "favo_de_oleo": favo_de_oleo}
+          "favo_de_oleo": favo_de_oleo, "ponta_de_broca": ponta_de_broca}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

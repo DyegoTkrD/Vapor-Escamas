@@ -50,6 +50,16 @@ class RegraSpawnTest {
         assertFalse(RegraSpawn.zangao(false, true, false, false), "fora do chão de mob");
     }
 
+    /** PLAN-0028: o verme só abaixo do limite, sobre chão que cava e no escuro; o escuro, que sorteia, por último. */
+    @Test
+    void vermeNoFundoSobreChaoQueCava() {
+        assertTrue(RegraSpawn.verme(0, 0, true, () -> true), "no limite, sobre pedra, no escuro");
+        assertFalse(RegraSpawn.verme(1, 0, true, () -> true), "acima do limite");
+        assertFalse(RegraSpawn.verme(-30, 0, false, () -> true), "sobre chão que não cava");
+        assertFalse(RegraSpawn.verme(-30, 0, true, () -> false), "na luz");
+        assertFalse(RegraSpawn.verme(-30, 0, false, () -> { throw new AssertionError("sorteou o escuro sobre tábua"); }), "o escuro é a última conta");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

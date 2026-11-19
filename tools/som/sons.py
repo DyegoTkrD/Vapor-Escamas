@@ -701,6 +701,71 @@ def zangao_morte(rng):
     return normalizar(misturar(normalizar(para), 0.6 * normalizar(queda)) * envelope(d, 0.003, 0.1))
 
 
+# --- Verme-broca: terra, ronco de broca e anéis de ferro
+
+def _broca(d, freq, rng):
+    """Broca girando: tom grave com harmônicos ásperos, modulado pelos dentes, e o ruído da terra."""
+    t = tempo(d)
+    giro = tom(d, freq, harmonicos=(1.0, 0.8, 0.6, 0.4, 0.3)) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 9 * t)))
+    return banda(giro, 30, 900) + 0.4 * banda(ruido(d, rng), 40, 400)
+
+
+def verme_aviso_emergir(rng):
+    """O chão tremendo: ronco grave que cresce, terra estalando e a broca subindo de tom. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    t = tempo(d)
+    tremor = banda(ruido(d, rng), 25, 120) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
+    terra = impacto(d, acelerando(0.15, 0.85, 1.0), 0.01, 100, 600, rng)
+    x = misturar(normalizar(tremor), 0.5 * normalizar(terra), 0.6 * normalizar(_broca(d, 45 * 2 ** (t / d), rng))) * crescendo(d, 1.8)
+    return normalizar(x * envelope(d, 0.005, 0.03))
+
+
+def verme_golpe_emergir(rng):
+    """Saindo do chão: estouro de terra pesado e a broca gritando grave. 0,50 s."""
+    d = 0.50
+    estouro = impacto(d, [0.0], 0.09, 30, 300, rng)
+    x = misturar(normalizar(estouro), 0.5 * normalizar(_broca(d, 70, rng) * decaimento(d, 0.2)))
+    return normalizar(x * envelope(d, 0.002, 0.12))
+
+
+def verme_aviso_chicote(rng):
+    """Os anéis do corpo rangendo ao se enrolar. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    t = tempo(d)
+    rangido = banda(tom(d, 65 * 2 ** (t / d * 0.5), harmonicos=(1.0, 0.7, 0.5, 0.3)), 40, 700)
+    aneis = impacto(d, [0.0, 0.17, 0.33], 0.015, 100, 600, rng)
+    return normalizar(misturar(normalizar(rangido), 0.6 * normalizar(aneis)) * crescendo(d, 1.2) * envelope(d, 0.003, 0.04))
+
+
+def verme_golpe_chicote(rng):
+    """O corpo chicoteando: deslocamento de ar e o baque dos anéis. 0,28 s."""
+    d = 0.28
+    x = misturar(normalizar(banda(ruido(d, rng), 90, 600) * decaimento(d, 0.05)), normalizar(impacto(d, [0.05], 0.03, 50, 400, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.07))
+
+
+def verme_ambiente(rng):
+    """Enterrado: a broca moendo pedra, abafada pela terra. 1,0 s."""
+    d = 1.0
+    return normalizar(_broca(d, 40, rng) * (0.5 + 0.5 * np.sin(np.pi * tempo(d) / d)) * envelope(d, 0.02, 0.15))
+
+
+def verme_dano(rng):
+    """Anel de ferro batido e terra caindo. 0,35 s."""
+    d = 0.35
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 200, 0.07)), normalizar(impacto(d, [0.0, 0.08], 0.03, 60, 500, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.09))
+
+
+def verme_morte(rng):
+    """A broca parando e o corpo desabando anel por anel. 1,1 s."""
+    d = 1.1
+    t = tempo(d)
+    para = _broca(d, 60 * 2 ** (-t / d * 2), rng) * decaimento(d, 0.35)
+    aneis = impacto(d, [0.4, 0.55, 0.68, 0.8], 0.04, 40, 350, rng)
+    return normalizar(misturar(normalizar(para), normalizar(aneis)) * envelope(d, 0.004, 0.12))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -776,6 +841,13 @@ SONS = {
     "zangao_de_latao/ambiente": zangao_ambiente,
     "zangao_de_latao/dano": zangao_dano,
     "zangao_de_latao/morte": zangao_morte,
+    "verme_broca/aviso/emergir": verme_aviso_emergir,
+    "verme_broca/golpe/emergir": verme_golpe_emergir,
+    "verme_broca/aviso/chicote": verme_aviso_chicote,
+    "verme_broca/golpe/chicote": verme_golpe_chicote,
+    "verme_broca/ambiente": verme_ambiente,
+    "verme_broca/dano": verme_dano,
+    "verme_broca/morte": verme_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }
