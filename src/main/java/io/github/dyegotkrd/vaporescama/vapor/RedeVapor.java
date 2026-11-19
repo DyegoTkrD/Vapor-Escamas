@@ -10,6 +10,13 @@ import java.util.List;
 public final class RedeVapor {
     private double volume;
     private double vapor;
+    /** Pressão acima da qual o tubo mais fraco da rede vaza (PLAN-0022); sem tubo, nunca. Vem do dado, não é gravado. */
+    private double teto = Double.POSITIVE_INFINITY;
+    /** Ticks seguidos acima do teto. Não é gravado: reabrir o mundo dá o prazo inteiro de novo (PLAN-0022). */
+    private int ticksAcima;
+
+    /** O que o tick do teto fez com a rede. */
+    public enum Teto { NADA, VAZOU, ESTOUROU }
 
     public RedeVapor(double volume, double vapor) {
         if (volume < 0 || vapor < 0) {
@@ -55,14 +62,48 @@ public final class RedeVapor {
         return excesso > 0 ? retirar(excesso) : 0;
     }
 
+    public double teto() {
+        return teto;
+    }
+
+    public void definirTeto(double teto) {
+        this.teto = teto;
+    }
+
+    /**
+     * Um tick do teto (PLAN-0022): acima dele, vaza {@code vazamento} do excesso e conta o tick; no
+     * {@code ticksEstouro}-ésimo seguido devolve ESTOUROU e zera a conta (quem estoura é o tubo, e a rede que sobra
+     * recomeça o prazo). No teto ou abaixo, zera a conta.
+     */
+    public Teto tickTeto(double vazamento, int ticksEstouro) {
+        if (pressao() <= teto) {
+            ticksAcima = 0;
+            return Teto.NADA;
+        }
+        retirar(vazamento * (vapor - teto * volume));
+        if (++ticksAcima >= ticksEstouro) {
+            ticksAcima = 0;
+            return Teto.ESTOUROU;
+        }
+        return Teto.VAZOU;
+    }
+
+    /** Junta as redes: volume e vapor somam; o teto é o menor (o tubo mais fraco manda) e a conta, a maior. */
     public static RedeVapor fundir(List<RedeVapor> redes) {
         double volume = 0;
         double vapor = 0;
+        double teto = Double.POSITIVE_INFINITY;
+        int ticks = 0;
         for (RedeVapor r : redes) {
             volume += r.volume;
             vapor += r.vapor;
+            teto = Math.min(teto, r.teto);
+            ticks = Math.max(ticks, r.ticksAcima);
         }
-        return new RedeVapor(volume, vapor);
+        RedeVapor nova = new RedeVapor(volume, vapor);
+        nova.teto = teto;
+        nova.ticksAcima = ticks;
+        return nova;
     }
 
     /** Reparte esta rede em pedaços com os volumes dados; o vapor vai na proporção do volume. */

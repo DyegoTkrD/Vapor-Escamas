@@ -868,4 +868,118 @@ public final class TestesVapor {
         a.assertValueEqual(rede(a, 0, 1, 1).vapor(), 17.0, "vapor depois da carga");
         a.succeed();
     }
+
+    // ---- PLAN-0022: teto do tubo. Lote próprio: o tick do teto é de todas as redes do nível. ----
+
+    private static final String LOTE_TETO = "vaporescama_teto";
+
+    /** Repõe o vapor da rede em {@code pos} até a pressão dada, a cada tick (a rede vaza e o teste segura a pressão). */
+    private static void segurarPressao(GameTestHelper a, BlockPos pos, double pressao) {
+        a.onEachTick(() -> {
+            RedeVapor r = rede(a, pos.getX(), pos.getY(), pos.getZ());
+            if (r != null) {
+                r.adicionar(pressao * r.volume() - r.vapor());
+            }
+        });
+    }
+
+    private static int itensNoChao(GameTestHelper a, BlockPos pos, net.minecraft.world.item.Item item) {
+        var area = new net.minecraft.world.phys.AABB(a.absolutePos(pos)).inflate(3);
+        return a.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()
+                .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /**
+     * Tubos comuns a 20 (teto 15): depois de {@code ticks_estouro} ticks seguidos acima, um tubo quebra e cai como item,
+     * e o manômetro do outro lado sai da rede da fonte (o tanque faz de caldeira: não estoura).
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200, batch = LOTE_TETO)
+    public static void tuboComumEstouraAcimaDoTeto(GameTestHelper a) {
+        BlockPos fonte = new BlockPos(0, 1, 1), tubo = new BlockPos(1, 1, 1), fim = new BlockPos(2, 1, 1);
+        a.setBlock(fonte, Maquinas.TANQUE.get());
+        a.setBlock(tubo, Maquinas.TUBO.get());
+        a.setBlock(fim, Maquinas.MANOMETRO.get());
+        int ticks = DadosMaquinas.de("tubo", DadosMaquinas.Tubo.class).orElseThrow().ticksEstouro();
+        long inicio = a.getTick();
+        segurarPressao(a, fonte, 20);
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.TUBO.get(), tubo);
+            a.assertTrue(a.getTick() - inicio >= ticks - 1, "estourou cedo: " + (a.getTick() - inicio) + " ticks");
+            a.assertValueEqual(itensNoChao(a, tubo, Maquinas.TUBO.get().asItem()), 1, "tubos no chão");
+            a.assertTrue(rede(a, 0, 1, 1) != rede(a, 2, 1, 1), "o manômetro continua na rede da fonte");
+        });
+    }
+
+    /** Tubo reforçado (teto 33) a 30: o dobro do prazo de estouro sem quebrar nada. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 260, batch = LOTE_TETO)
+    public static void tuboReforcadoAguentaATrinta(GameTestHelper a) {
+        BlockPos fonte = new BlockPos(0, 1, 1), tubo = new BlockPos(1, 1, 1);
+        a.setBlock(fonte, Maquinas.TANQUE.get());
+        a.setBlock(tubo, Maquinas.TUBO_REFORCADO.get());
+        a.setBlock(2, 1, 1, Maquinas.MANOMETRO.get());
+        segurarPressao(a, fonte, 30);
+        int ticks = DadosMaquinas.de("tubo_reforcado", DadosMaquinas.Tubo.class).orElseThrow().ticksEstouro();
+        a.runAfterDelay(2 * ticks + 10, () -> {
+            a.assertBlockPresent(Maquinas.TUBO_REFORCADO.get(), tubo);
+            a.assertTrue(rede(a, 0, 1, 1) == rede(a, 2, 1, 1), "a rede reforçada se partiu");
+            a.succeed();
+        });
+    }
+
+    /**
+     * O {@code pressao_extra} do Engenheiro não vale no tubo (PLAN-0017): tubo comum posto por um Engenheiro no 10, a
+     * 16, vaza e chia como qualquer outro.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_TETO)
+    public static void perkNaoValeNoTubo(GameTestHelper a) {
+        var eng = TestesRpg.comClasse(a, 0.5, 0.5, "engenheiro");
+        a.assertTrue(io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(eng, "pressao_extra") >= 1, "o Engenheiro sem pressao_extra");
+        BlockPos tubo = new BlockPos(1, 2, 1);
+        a.setBlock(1, 1, 1, Blocks.STONE);
+        TestesRpg.colocar(a, eng, new ItemStack(Maquinas.TUBO.get()), new BlockPos(1, 1, 1));
+        a.assertBlockPresent(Maquinas.TUBO.get(), tubo);
+        a.setBlock(2, 2, 1, Maquinas.MANOMETRO.get());
+        RedeVapor r = rede(a, 1, 2, 1);
+        r.adicionar(16 * r.volume());
+        double antes = r.vapor();
+        int desde = TestesMonstros.SONS.size();
+        Vec3 onde = Vec3.atCenterOf(a.absolutePos(tubo));
+        a.succeedWhen(() -> {
+            a.assertTrue(rede(a, 1, 2, 1).vapor() < antes, "o tubo do Engenheiro não vazou a 16");
+            a.assertTrue(TestesMonstros.SONS.subList(desde, TestesMonstros.SONS.size()).stream()
+                    .anyMatch(o -> o.som() == Sons.VALVULA.get() && o.onde().distanceTo(onde) < 0.5), "o tubo não chiou");
+        });
+    }
+
+    private static final String LOTE_DADOS_TUBO = "vaporescama_dados_tubo";
+
+    @AfterBatch(batch = LOTE_DADOS_TUBO)
+    public static void restaurarDadosTubo(ServerLevel nivel) {
+        DadosMaquinas.carregar(arquivosDoMod(nivel));
+    }
+
+    /** /reload com o teto do tubo em 20: a rede a 18, que vazava, para de vazar sem trocar bloco. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_DADOS_TUBO)
+    public static void reloadMudaOTetoDoTubo(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.TANQUE.get());
+        a.setBlock(1, 1, 1, Maquinas.TUBO.get());
+        RedeVapor r = rede(a, 1, 1, 1);
+        r.adicionar(18 * r.volume());
+        double[] vapor = {r.vapor()};
+        a.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    a.assertTrue(rede(a, 1, 1, 1).vapor() < vapor[0], "a 18 com teto 15 não vazou");
+                    var arquivos = arquivosDoMod(a.getLevel());
+                    var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "tubo");
+                    var tubo = arquivos.get(id).getAsJsonObject().deepCopy();
+                    tubo.addProperty("teto", 20);
+                    arquivos.put(id, tubo);
+                    DadosMaquinas.carregar(arquivos);
+                    vapor[0] = rede(a, 1, 1, 1).vapor();
+                })
+                .thenIdle(5)
+                .thenExecute(() -> a.assertValueEqual(rede(a, 1, 1, 1).vapor(), vapor[0], "vapor com teto 20"))
+                .thenSucceed();
+    }
 }

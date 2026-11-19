@@ -107,4 +107,60 @@ class VaporTest {
         assertEquals(FaixaTrabalho.Estado.VAZANDO, f.estado(13));
         assertEquals(FaixaTrabalho.Estado.ESTOURO, f.estado(15));
     }
+
+    /** PLAN-0022: rede volume 10, teto 15, vapor 170 (pressão 17): vaza 5% do excesso de 20. */
+    @Test
+    void vazaAcimaDoTeto() {
+        RedeVapor r = new RedeVapor(10, 170);
+        r.definirTeto(15);
+        assertEquals(RedeVapor.Teto.VAZOU, r.tickTeto(0.05, 100));
+        assertEquals(169, r.vapor(), E);
+    }
+
+    @Test
+    void estouraNoCentesimoTickSeguido() {
+        RedeVapor r = new RedeVapor(10, 1_000);
+        r.definirTeto(15);
+        for (int i = 1; i < 100; i++) {
+            assertEquals(RedeVapor.Teto.VAZOU, r.tickTeto(0, 100), "tick " + i);
+        }
+        assertEquals(RedeVapor.Teto.ESTOUROU, r.tickTeto(0, 100));
+        assertEquals(RedeVapor.Teto.VAZOU, r.tickTeto(0, 100), "depois do estouro o prazo recomeça");
+    }
+
+    @Test
+    void contadorZeraAbaixoDoTeto() {
+        RedeVapor r = new RedeVapor(10, 1_000);
+        r.definirTeto(15);
+        for (int i = 0; i < 99; i++) {
+            r.tickTeto(0, 100);
+        }
+        r.retirar(1_000 - 100); // pressão 10
+        assertEquals(RedeVapor.Teto.NADA, r.tickTeto(0, 100));
+        r.adicionar(900);
+        assertEquals(RedeVapor.Teto.VAZOU, r.tickTeto(0, 100));
+    }
+
+    @Test
+    void noTetoExatoNadaAcontece() {
+        RedeVapor r = new RedeVapor(10, 150);
+        r.definirTeto(15);
+        assertEquals(RedeVapor.Teto.NADA, r.tickTeto(0.05, 1));
+        assertEquals(150, r.vapor(), E);
+    }
+
+    @Test
+    void redeSemTetoNuncaVaza() {
+        RedeVapor r = new RedeVapor(1, 1e9);
+        assertEquals(RedeVapor.Teto.NADA, r.tickTeto(1, 1));
+    }
+
+    @Test
+    void fundirFicaComOMenorTeto() {
+        RedeVapor forte = new RedeVapor(9, 0), fraca = new RedeVapor(1, 0);
+        forte.definirTeto(33);
+        fraca.definirTeto(15);
+        assertEquals(15, RedeVapor.fundir(List.of(forte, fraca)).teto(), E);
+        assertEquals(15, RedeVapor.fundir(List.of(fraca, forte)).teto(), E);
+    }
 }

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GerenciadorRedesTest {
     private static final HolderLookup.Provider SEM_REGISTROS = null; // save/carregar não consultam registros
@@ -26,8 +27,16 @@ class GerenciadorRedesTest {
 
     /** Carrega dados de máquina como o /reload faria (nova versão). Tubo com o volume dado; triturador com 2. */
     private static void dados(double volumeTubo) {
+        dados(volumeTubo, 15);
+    }
+
+    /** Também com o teto do tubo comum; o reforçado fica com teto 33 (PLAN-0022). */
+    private static void dados(double volumeTubo, double tetoTubo) {
         Map<ResourceLocation, JsonElement> arquivos = new HashMap<>();
-        arquivos.put(ResourceLocation.fromNamespaceAndPath("vaporescama", "tubo"), JsonParser.parseString("{\"volume\": " + volumeTubo + "}"));
+        arquivos.put(ResourceLocation.fromNamespaceAndPath("vaporescama", "tubo"), JsonParser.parseString(
+                "{\"volume\": " + volumeTubo + ", \"teto\": " + tetoTubo + ", \"vazamento\": 0.05, \"ticks_estouro\": 100}"));
+        arquivos.put(ResourceLocation.fromNamespaceAndPath("vaporescama", "tubo_reforcado"), JsonParser.parseString(
+                "{\"volume\": 1, \"teto\": 33, \"vazamento\": 0.05, \"ticks_estouro\": 100}"));
         arquivos.put(ResourceLocation.fromNamespaceAndPath("vaporescama", "triturador"), JsonParser.parseString(
                 "{\"volume\": 2, \"faixa\": {\"minima\": 2, \"maxima\": 9, \"estouro\": 12}, \"consumo\": 1, \"duracao\": 100, \"fator_vazamento\": 2}"));
         new DadosMaquinas().apply(arquivos, null, null);
@@ -140,5 +149,67 @@ class GerenciadorRedesTest {
         assertNotSame(g.rede(A), g.rede(fim));
         assertEquals(1, g.rede(A).vapor(), 1e-9);
         assertEquals(1, g.rede(fim).vapor(), 1e-9);
+    }
+
+    /** PLAN-0022: 9 reforçados e 1 comum, teto 15; tirar o comum devolve 33, e o pedaço só com o comum fica em 15. */
+    @Test
+    void tuboFracoMandaNoTeto() {
+        GerenciadorRedes g = new GerenciadorRedes();
+        for (int i = 0; i < 9; i++) {
+            g.colocar(A.east(i), "tubo_reforcado");
+        }
+        assertEquals(33, g.rede(A).teto(), 1e-9);
+        BlockPos comum = A.east(9);
+        g.colocar(comum, "tubo");
+        assertEquals(15, g.rede(A).teto(), 1e-9);
+        g.remover(comum);
+        assertEquals(33, g.rede(A).teto(), 1e-9);
+        g.colocar(comum, "tubo");
+        g.remover(A.east(8)); // o comum fica sozinho
+        assertEquals(33, g.rede(A).teto(), 1e-9);
+        assertEquals(15, g.rede(comum).teto(), 1e-9);
+    }
+
+    @Test
+    void redeSemTuboNaoTemTeto() {
+        GerenciadorRedes g = new GerenciadorRedes();
+        g.colocar(A, "triturador");
+        g.colocar(A.east(), "triturador");
+        g.rede(A).adicionar(1_000);
+        assertEquals(Double.POSITIVE_INFINITY, g.rede(A).teto());
+        assertTrue(g.tickTetos().isEmpty());
+    }
+
+    /** O /reload troca o teto da rede que já existe, como troca o volume. */
+    @Test
+    void reloadTrocaOTeto() {
+        GerenciadorRedes g = new GerenciadorRedes();
+        g.colocar(A, "tubo");
+        g.colocar(A.east(), "tubo");
+        g.rede(A).adicionar(36); // pressão 18
+        assertEquals(1, g.tickTetos().size());
+        dados(1, 20);
+        assertEquals(20, g.rede(A).teto(), 1e-9);
+        assertTrue(g.tickTetos().isEmpty());
+    }
+
+    /** Tick do teto: a rede acima devolve os tubos de menor teto, e no centésimo tick seguido, o estouro. */
+    @Test
+    void tickDoTetoApontaOsTubosFracos() {
+        GerenciadorRedes g = new GerenciadorRedes();
+        g.colocar(A, "tubo_reforcado");
+        g.colocar(A.east(), "tubo");
+        g.colocar(A.east(2), "tubo_reforcado");
+        g.rede(A).adicionar(3 * 40);
+        var excesso = g.tickTetos();
+        assertEquals(1, excesso.size());
+        assertEquals(RedeVapor.Teto.VAZOU, excesso.get(0).resultado());
+        assertEquals(List.of(A.east()), excesso.get(0).tubosFracos());
+        for (int i = 2; i < 100; i++) {
+            g.rede(A).adicionar(100);
+            assertEquals(RedeVapor.Teto.VAZOU, g.tickTetos().get(0).resultado(), "tick " + i);
+        }
+        g.rede(A).adicionar(100);
+        assertEquals(RedeVapor.Teto.ESTOUROU, g.tickTetos().get(0).resultado());
     }
 }

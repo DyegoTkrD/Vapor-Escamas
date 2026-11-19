@@ -49,7 +49,10 @@ public final class Maquinas {
         return b;
     }
 
-    public static final DeferredBlock<TuboBlock> TUBO = bloco("tubo", TuboBlock::new, metal(MapColor.COLOR_ORANGE).strength(1.5f, 6f).noOcclusion());
+    public static final DeferredBlock<TuboBlock> TUBO = bloco("tubo", p -> new TuboBlock("tubo", p), metal(MapColor.COLOR_ORANGE).strength(1.5f, 6f).noOcclusion());
+    /** Média pressão (PLAN-0022): o mesmo tubo, com o teto do {@code tubo_reforcado.json}. */
+    public static final DeferredBlock<TuboBlock> TUBO_REFORCADO = bloco("tubo_reforcado", p -> new TuboBlock("tubo_reforcado", p),
+            metal(MapColor.COLOR_RED).strength(2.5f, 6f).noOcclusion());
     public static final DeferredBlock<ManometroBlock> MANOMETRO = bloco("manometro", ManometroBlock::new, metal(MapColor.GOLD));
     public static final DeferredBlock<ValvulaBlock> VALVULA = bloco("valvula", ValvulaBlock::new, metal(MapColor.GOLD));
     public static final DeferredBlock<CaldeiraBlock> CALDEIRA = bloco("caldeira", CaldeiraBlock::new,

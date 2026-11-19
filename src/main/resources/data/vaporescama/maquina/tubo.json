@@ -1,1 +1,6 @@
-{ "volume": 1 }
+{
+  "volume": 1,
+  "teto": 15,
+  "vazamento": 0.05,
+  "ticks_estouro": 100
+}

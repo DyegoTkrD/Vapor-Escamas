@@ -86,7 +86,19 @@ public final class GerenciadorRedes extends SavedData {
         }
     }
 
-    /** Depois de um /reload, cada rede ganha o volume do dado atual e mantém o vapor. */
+    /** Teto do tubo na posição; o que não é tubo (ou não tem dado) não limita (PLAN-0022). */
+    private double teto(long pos) {
+        String maquina = maquinaDe.get(pos);
+        return maquina == null ? Double.POSITIVE_INFINITY
+                : DadosMaquinas.de(maquina, DadosMaquinas.Tubo.class).map(DadosMaquinas.Tubo::teto).orElse(Double.POSITIVE_INFINITY);
+    }
+
+    /** O menor teto dos tubos: a rede tem uma pressão só, e o tubo mais fraco decide por todos. */
+    private double teto(Set<Long> posicoes) {
+        return posicoes.stream().mapToDouble(this::teto).min().orElse(Double.POSITIVE_INFINITY);
+    }
+
+    /** Depois de um /reload, cada rede ganha o volume e o teto do dado atual e mantém o vapor. */
     private void atualizarVolumes() {
         int versao = DadosMaquinas.versao();
         if (versao == versaoVista) {
@@ -94,9 +106,44 @@ public final class GerenciadorRedes extends SavedData {
         }
         versaoVista = versao;
         for (var e : redes.entrySet()) {
-            double volume = membros.get(e.getKey()).stream().mapToDouble(this::volume).sum();
-            e.setValue(new RedeVapor(volume, e.getValue().vapor()));
+            Set<Long> m = membros.get(e.getKey());
+            RedeVapor nova = new RedeVapor(m.stream().mapToDouble(this::volume).sum(), e.getValue().vapor());
+            nova.definirTeto(teto(m));
+            e.setValue(nova);
         }
+    }
+
+    /** Uma rede que passou do teto neste tick e os tubos de menor teto dela (onde vaza e o que estoura). */
+    public record Excesso(RedeVapor.Teto resultado, List<BlockPos> tubosFracos) {}
+
+    /**
+     * Tick do teto de todas as redes (PLAN-0022): uma comparação por rede; só a que está acima percorre os membros
+     * para achar os tubos fracos. Não mexe no mundo: quem chama solta o vapor e estoura o tubo, depois de o laço
+     * acabar (estourar um tubo refaz as redes).
+     */
+    public List<Excesso> tickTetos() {
+        atualizarVolumes();
+        List<Excesso> saida = new ArrayList<>();
+        for (var e : redes.entrySet()) {
+            RedeVapor rede = e.getValue();
+            if (rede.pressao() <= rede.teto()) {
+                rede.tickTeto(0, 1); // zera a conta
+                continue;
+            }
+            List<BlockPos> fracos = new ArrayList<>();
+            DadosMaquinas.Tubo dado = null;
+            for (long p : membros.get(e.getKey())) {
+                if (teto(p) == rede.teto()) {
+                    fracos.add(BlockPos.of(p));
+                    dado = DadosMaquinas.de(maquinaDe.get(p), DadosMaquinas.Tubo.class).orElseThrow();
+                }
+            }
+            if (dado != null) {
+                saida.add(new Excesso(rede.tickTeto(dado.vazamento(), dado.ticksEstouro()), fracos));
+                setDirty();
+            }
+        }
+        return saida;
     }
 
     public void colocar(BlockPos pos, String maquina) {
@@ -150,6 +197,7 @@ public final class GerenciadorRedes extends SavedData {
     }
 
     private void criar(RedeVapor rede, Set<Long> posicoes) {
+        rede.definirTeto(teto(posicoes));
         int id = proximoId++;
         redes.put(id, rede);
         membros.put(id, posicoes);

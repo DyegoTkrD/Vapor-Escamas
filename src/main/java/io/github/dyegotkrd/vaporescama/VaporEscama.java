@@ -98,6 +98,7 @@ public class VaporEscama {
         }
         NeoForge.EVENT_BUS.addListener(Comandos::registrar);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.covil.Covis::aoTick);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.maquina.TuboBlock::aoTickNivel);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             DadosMaquinas.limpar();
             io.github.dyegotkrd.vaporescama.combate.DadosMonstro.limpar();

@@ -18,7 +18,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
+/**
+ * Tubo de vapor. O nome do dado vem do construtor (PLAN-0022): o comum e o reforçado são o mesmo bloco com teto
+ * diferente no JSON. Liga em bloco de vapor e no redutor (só no eixo dele).
+ */
 public class TuboBlock extends Block implements BlocoVapor {
+    /** De quantos em quantos ticks a rede acima do teto solta vapor e chia (efeito, não balanceamento). */
+    private static final int CHIADO = 10;
+    /** Quantos tubos fracos chiam de cada vez, para uma rede longa não encher o mundo de partícula. */
+    private static final int MAX_CHIANDO = 4;
+    private final String maquina;
     private static final VoxelShape CENTRO = Block.box(5, 5, 5, 11, 11, 11);
     private static final Map<Direction, VoxelShape> BRACOS = Map.of(
             Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5), Direction.SOUTH, Block.box(5, 5, 11, 11, 11, 16),
@@ -27,8 +36,9 @@ public class TuboBlock extends Block implements BlocoVapor {
     // Cliente e servidor integrado consultam ao mesmo tempo no jogo local.
     private final Map<BlockState, VoxelShape> formas = new ConcurrentHashMap<>();
 
-    public TuboBlock(Properties propriedades) {
+    public TuboBlock(String maquina, Properties propriedades) {
         super(propriedades);
+        this.maquina = maquina;
         BlockState padrao = stateDefinition.any();
         for (BooleanProperty p : PipeBlock.PROPERTY_BY_DIRECTION.values()) {
             padrao = padrao.setValue(p, false);
@@ -38,7 +48,7 @@ public class TuboBlock extends Block implements BlocoVapor {
 
     @Override
     public String maquina() {
-        return "tubo";
+        return maquina;
     }
 
     @Override
@@ -77,6 +87,31 @@ public class TuboBlock extends Block implements BlocoVapor {
     @Override
     protected void onPlace(BlockState estado, Level nivel, BlockPos pos, BlockState antigo, boolean movido) {
         BlocoVapor.aoColocar(estado, nivel, pos, antigo);
+    }
+
+    /**
+     * Tick do teto das redes do nível (PLAN-0022): acima do teto, os tubos fracos carregados chiam e soltam vapor; no
+     * estouro, um deles quebra e cai como item. Sem tubo fraco carregado, espera o próximo prazo.
+     */
+    public static void aoTickNivel(net.neoforged.neoforge.event.tick.LevelTickEvent.Post evento) {
+        if (!(evento.getLevel() instanceof net.minecraft.server.level.ServerLevel nivel)) {
+            return;
+        }
+        for (var excesso : io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.de(nivel).tickTetos()) {
+            var carregados = excesso.tubosFracos().stream().filter(nivel::isLoaded).toList();
+            if (excesso.resultado() == io.github.dyegotkrd.vaporescama.vapor.RedeVapor.Teto.ESTOUROU) {
+                if (!carregados.isEmpty()) {
+                    nivel.destroyBlock(carregados.get(0), true);
+                }
+            } else if (nivel.getGameTime() % CHIADO == 0) {
+                for (BlockPos p : carregados.subList(0, Math.min(MAX_CHIANDO, carregados.size()))) {
+                    nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                            3, 0.2, 0.2, 0.2, 0.02);
+                    nivel.playSound(null, p, io.github.dyegotkrd.vaporescama.som.Sons.VALVULA.get(),
+                            net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.4f);
+                }
+            }
+        }
     }
 
     @Override

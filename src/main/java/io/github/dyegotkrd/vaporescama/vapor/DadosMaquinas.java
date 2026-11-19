@@ -34,7 +34,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
         FaixaTrabalho faixa();
     }
 
-    public record Tubo(double volume) implements Maquina {}
+    /**
+     * {@code teto}: pressão acima da qual a rede vaza {@code vazamento} do excesso por tick e, depois de
+     * {@code ticksEstouro} ticks seguidos, um tubo de menor teto estoura (PLAN-0022). O perk do Engenheiro não vale aqui.
+     */
+    public record Tubo(double volume, double teto, double vazamento, int ticksEstouro) implements Maquina {}
 
     /** Só volume: amortece a pressão da rede (PLAN-0006). */
     public record Tanque(double volume) implements Maquina {}
@@ -91,7 +95,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
-            Map.entry("tubo", j -> new Tubo(j.numero("volume"))),
+            Map.entry("tubo", DadosMaquinas::tubo),
+            Map.entry("tubo_reforcado", DadosMaquinas::tubo),
             Map.entry("tanque_vapor", j -> new Tanque(j.numero("volume"))),
             Map.entry("manometro", j -> {
                 double baixa = j.numero("faixa_baixa"), alta = j.numero("faixa_alta");
@@ -172,6 +177,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     static Maquina ler(String maquina, JsonElement json) {
         return LEITORES.get(maquina).apply(LeitorJson.de(json));
+    }
+
+    private static Tubo tubo(LeitorJson j) {
+        return new Tubo(j.numero("volume"), j.numero("teto"), j.fracao("vazamento"), j.inteiro("ticks_estouro", 1));
     }
 
     private static FaixaTrabalho faixa(LeitorJson j) {

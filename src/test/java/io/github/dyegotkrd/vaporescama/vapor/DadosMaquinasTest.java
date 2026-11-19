@@ -89,7 +89,7 @@ class DadosMaquinasTest {
     void numeroNegativoOuTextoERecusado() {
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": -1}"));
         assertThrows(IllegalArgumentException.class, () -> ler("tubo", "{\"volume\": \"um\"}"));
-        assertEquals(1, ler("tubo", "{\"volume\": 1}").volume());
+        assertEquals(1, ler("tubo", "{\"volume\": 1, \"teto\": 15, \"vazamento\": 0.05, \"ticks_estouro\": 100}").volume());
         var erro = assertThrows(IllegalArgumentException.class, () -> ler("tanque_vapor", "{\"volume\": -16}"));
         assertTrue(erro.getMessage().startsWith("campo 'volume' fora da faixa"), erro.getMessage());
     }
@@ -106,5 +106,27 @@ class DadosMaquinasTest {
         assertSame(bom, DadosMaquinas.de("triturador").orElseThrow());
         DadosMaquinas.limpar();
         assertTrue(DadosMaquinas.de("triturador").isEmpty());
+    }
+
+    /** PLAN-0022: teto negativo e ticks_estouro zero dizem o campo; o dado anterior fica. */
+    @Test
+    void tuboComTetoQuebradoMantemOAnterior() throws Exception {
+        JsonObject t = doMod("tubo");
+        t.addProperty("teto", -1);
+        recusa("tubo", t, "campo 'teto' fora da faixa");
+        JsonObject z = doMod("tubo_reforcado");
+        z.addProperty("ticks_estouro", 0);
+        recusa("tubo_reforcado", z, "campo 'ticks_estouro' fora da faixa");
+        JsonObject v = doMod("tubo");
+        v.addProperty("vazamento", 1.5);
+        recusa("tubo", v, "campo 'vazamento' fora da faixa");
+        var id = ResourceLocation.fromNamespaceAndPath("vaporescama", "tubo");
+        DadosMaquinas dados = new DadosMaquinas();
+        dados.apply(Map.of(id, doMod("tubo")), null, null);
+        var bom = DadosMaquinas.de("tubo", DadosMaquinas.Tubo.class).orElseThrow();
+        assertEquals(15, bom.teto());
+        dados.apply(Map.of(id, t), null, null);
+        assertSame(bom, DadosMaquinas.de("tubo").orElseThrow());
+        DadosMaquinas.limpar();
     }
 }
