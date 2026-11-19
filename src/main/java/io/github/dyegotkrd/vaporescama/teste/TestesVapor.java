@@ -1051,7 +1051,10 @@ public final class TestesVapor {
         a.assertTrue(rede(a, 0, 1, 1) != rede(a, 2, 1, 1), "o redutor juntou as redes");
         double saida = DadosMaquinas.de("redutor", DadosMaquinas.Redutor.class).orElseThrow().saida();
         segurarPressao(a, forte, 20);
-        a.onEachTick(() -> a.assertTrue(rede(a, 2, 1, 1).pressao() <= saida + 1e-9, "o lado fraco passou da saída: " + rede(a, 2, 1, 1).pressao()));
+        a.onEachTick(() -> {
+            RedeVapor fraca = rede(a, 2, 1, 1); // nula se o triturador estourou
+            a.assertTrue(fraca != null && fraca.pressao() <= saida + 1e-9, "o lado fraco passou da saída: " + (fraca == null ? "estourou" : fraca.pressao()));
+        });
         // Primeiro sem consumo: o lado fraco chega à saída e fica nela; depois o triturador trabalha com ela.
         a.startSequence()
                 .thenWaitUntil(() -> a.assertValueEqual(rede(a, 2, 1, 1).pressao(), saida, "pressão do lado fraco"))
