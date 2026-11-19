@@ -269,11 +269,19 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
      * tick, e busca de caminho por tick, com vários mobs, pesa no servidor (revisão, rodada 1).
      */
     protected void perseguir(Player alvo, DadosMonstro.Criatura d) {
-        if (tickCount >= proximoCaminho) {
-            proximoCaminho = tickCount + 10 + acaso.nextInt(11);
-            caminhos++;
+        if (vezDeCaminho()) {
             getNavigation().moveTo(alvo, 1.0);
         }
+    }
+
+    /** Se já pode pedir caminho novo (um a cada 10 a 20 ticks); se pode, conta o pedido. Para quem anda diferente (o atirador recua). */
+    protected boolean vezDeCaminho() {
+        if (tickCount < proximoCaminho) {
+            return false;
+        }
+        proximoCaminho = tickCount + 10 + acaso.nextInt(11);
+        caminhos++;
+        return true;
     }
 
     /** Quantos caminhos novos {@link #perseguir} pediu (testes). */
@@ -464,6 +472,19 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     /** Mob só acerta quem vê (revisão do PLAN-0010, rodada 1). O Caldrax não: o jato erguido e o golpe em área da arena são dele. */
     protected boolean golpeExigeVisao() {
         return true;
+    }
+
+    /**
+     * Partículas em linha reta de {@code comprimento} blocos na direção do golpe, a {@code altura} do chão: o cabo, a
+     * mira e o tiro (PLAN-0028). Só aparência; o acerto é da forma.
+     */
+    protected void rastro(net.minecraft.core.particles.ParticleOptions particula, double comprimento, double altura) {
+        if (level() instanceof ServerLevel s) {
+            float r = yawGolpe * Mth.DEG_TO_RAD;
+            for (double t = 0.5; t <= comprimento; t += 0.5) {
+                s.sendParticles(particula, getX() - Mth.sin(r) * t, getY() + altura, getZ() + Mth.cos(r) * t, 1, 0, 0, 0, 0);
+            }
+        }
     }
 
     /** O tipo de dano de cada ataque: ataque de mob, salvo o que a criatura diz ser vapor. */
@@ -663,13 +684,17 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
-        var controlador = new AnimationController<>(this, CONTROLADOR, 4,
-                estado -> estado.setAndContinue(estado.isMoving() ? WALK : IDLE));
+        var controlador = new AnimationController<>(this, CONTROLADOR, 4, estado -> estado.setAndContinue(base(estado.isMoving())));
         for (String nome : disparaveis()) {
             // DEFAULT: vale o "loop" do .animation.json (death segura); fonte única do tipo de loop.
             controlador.triggerableAnim(nome, RawAnimation.begin().then(nome, Animation.LoopType.DEFAULT));
         }
         controladores.add(controlador);
+    }
+
+    /** A animação de fundo, andando ou parado (o verme enterrado tem as dele). */
+    protected RawAnimation base(boolean andando) {
+        return andando ? WALK : IDLE;
     }
 
     @Override

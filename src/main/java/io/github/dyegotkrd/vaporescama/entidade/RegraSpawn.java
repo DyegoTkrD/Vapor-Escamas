@@ -23,6 +23,14 @@ public final class RegraSpawn {
     }
 
     /**
+     * Tecelão de cabos (PLAN-0028): caverna, abaixo de {@code yMax} e sem céu, no escuro de monstro ({@code escuro}: luz,
+     * pacífico e chão, a conta do soldado). O escuro sorteia: só por último.
+     */
+    public static boolean tecelao(int y, int yMax, boolean veCeu, BooleanSupplier escuro) {
+        return y <= yMax && !veCeu && escuro.getAsBoolean();
+    }
+
+    /**
      * Faixa {@code [de, até]} da varredura num eixo: {@code raio} em volta de {@code centro}; na geração de mundo, cortada
      * ao chunk do centro (a região da geração não deve ler os vizinhos).
      */

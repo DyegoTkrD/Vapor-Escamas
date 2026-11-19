@@ -462,6 +462,66 @@ def covil_nascer(rng):
     return normalizar(x * envelope(d, 0.004, 0.4))
 
 
+# --- tier 2 (PLAN-0028). Tecelão de cabos: latão leve, carretel e patas finas
+
+def tecelao_aviso_cabo(rng):
+    """Carretel enrolando: catraca de latão que acelera sobre um zumbido grave que sobe. 0,72 s (o aviso tem 0,80)."""
+    d = 0.72
+    t = tempo(d)
+    catraca = impacto(d, acelerando(0.09, 0.86, 0.68), 0.004, 500, 2200, rng)
+    carretel = banda(tom(d, 70 * 2 ** (t / d), harmonicos=(1.0, 0.5, 0.3)), 40, 600)
+    x = misturar(0.7 * normalizar(catraca), normalizar(carretel)) * crescendo(d, 1.4)
+    return normalizar(x * envelope(d, 0.003, 0.04))
+
+
+def tecelao_golpe_cabo(rng):
+    """O cabo que sai: chicotada de ar e o arame vibrando, grave. 0,32 s."""
+    d = 0.32
+    ar = banda(ruido(d, rng), 200, 1300) * decaimento(d, 0.05)
+    arame = metal(d, 0.0, 240, 0.12, parciais=(1.0, 2.0, 3.1))
+    return normalizar(misturar(normalizar(ar), 0.7 * normalizar(arame)) * envelope(d, 0.002, 0.08))
+
+
+def tecelao_aviso_mordida(rng):
+    """Presas de latão se abrindo: dois cliques secos e um chiado curto de mola. 0,42 s (o aviso tem 0,50)."""
+    d = 0.42
+    cliques = impacto(d, [0.0, 0.22], 0.004, 600, 2400, rng)
+    corpo = impacto(d, [0.0, 0.22], 0.015, 120, 600, rng)
+    x = misturar(0.6 * normalizar(cliques), normalizar(corpo)) * crescendo(d, 1.0)
+    return normalizar(x * envelope(d, 0.002, 0.04))
+
+
+def tecelao_golpe_mordida(rng):
+    """Presas que fecham: um estalo metálico curto. 0,20 s."""
+    d = 0.20
+    x = misturar(normalizar(impacto(d, [0.0], 0.006, 500, 2000, rng)), 0.6 * normalizar(metal(d, 0.0, 620, 0.03)))
+    return normalizar(x * envelope(d, 0.002, 0.05))
+
+
+def tecelao_ambiente(rng):
+    """Parado: patas finas tamborilando e o carretel rangendo baixo. 0,7 s."""
+    d = 0.7
+    patas = impacto(d, [0.0, 0.08, 0.16, 0.41, 0.49], 0.004, 400, 1600, rng)
+    range_ = banda(tom(d, 55, harmonicos=(1.0, 0.6, 0.4)), 40, 400) * decaimento(d, 0.3)
+    return normalizar(misturar(0.6 * normalizar(patas), normalizar(range_)) * envelope(d, 0.002, 0.1))
+
+
+def tecelao_dano(rng):
+    """Latão fino batido: clangor curto e agudo para um bicho pequeno. 0,28 s."""
+    d = 0.28
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 410, 0.06)), normalizar(impacto(d, [0.0], 0.02, 100, 700, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.07))
+
+
+def tecelao_morte(rng):
+    """O carretel desenrolando solto e as patas caindo uma a uma. 0,9 s."""
+    d = 0.9
+    t = tempo(d)
+    solto = banda(tom(d, 110 * 2 ** (-t / d * 2), harmonicos=(1.0, 0.5, 0.3)), 40, 700) * decaimento(d, 0.35)
+    patas = impacto(d, [0.3, 0.42, 0.5, 0.62, 0.7], 0.01, 150, 800, rng)
+    return normalizar(misturar(normalizar(solto), 0.8 * normalizar(patas)) * envelope(d, 0.003, 0.12))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -509,6 +569,13 @@ SONS = {
     "ave_de_fole/morte": ave_morte,
     "caldrax/dano": caldrax_dano,
     "caldrax/morte": caldrax_morte,
+    "tecelao_de_cabos/aviso/cabo": tecelao_aviso_cabo,
+    "tecelao_de_cabos/golpe/cabo": tecelao_golpe_cabo,
+    "tecelao_de_cabos/aviso/mordida": tecelao_aviso_mordida,
+    "tecelao_de_cabos/golpe/mordida": tecelao_golpe_mordida,
+    "tecelao_de_cabos/ambiente": tecelao_ambiente,
+    "tecelao_de_cabos/dano": tecelao_dano,
+    "tecelao_de_cabos/morte": tecelao_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }

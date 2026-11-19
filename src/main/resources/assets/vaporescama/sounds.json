@@ -171,6 +171,34 @@
     "subtitle": "subtitles.vaporescama.ave_de_fole.golpe.rajada",
     "sounds": [{"name": "vaporescama:ave_de_fole/golpe/rajada"}]
   },
+  "tecelao_de_cabos.ambiente": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.ambiente",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/ambiente"}]
+  },
+  "tecelao_de_cabos.dano": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.dano",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/dano"}]
+  },
+  "tecelao_de_cabos.morte": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.morte",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/morte"}]
+  },
+  "tecelao_de_cabos.aviso.cabo": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.aviso.cabo",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/aviso/cabo"}]
+  },
+  "tecelao_de_cabos.aviso.mordida": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.aviso.mordida",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/aviso/mordida"}]
+  },
+  "tecelao_de_cabos.golpe.cabo": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.golpe.cabo",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/golpe/cabo"}]
+  },
+  "tecelao_de_cabos.golpe.mordida": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.golpe.mordida",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/golpe/mordida"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

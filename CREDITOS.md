@@ -51,5 +51,12 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `covil/isca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `covil/nascer.ogg` | gerado por `tools/som/sons.py`, derivado de `caldrax/aviso/investida.ogg` ("CC0 Deep Monster Roar", CC0, trazzz123) 0,75× mais lento, com vapor e ronco do script | Vapor & Escama; rugido de trazzz123 | a do mod; o rugido, CC0 | 2026-11-16 |
 | `musica/caldrax_a.ogg` | gerado por IA: ACE-Step 1.5 XL Turbo (MIT) v0.1.8 no endpoint Modal próprio, `tools/music_gen.py --cloud modal`, 120 s em `wav`, legenda A "Epic orchestral steampunk boss battle, heavy brass stabs, pounding industrial percussion, anvil and metal hits, driving low string ostinato, dark, relentless, cinematic, instrumental", semente 202, 132 BPM, ré menor, 4/4; laço de 32 compassos a partir do 12º por `tools/som/musica.py` | Vapor & Escama | a do mod | 2026-11-16 |
+| `tecelao_de_cabos/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/aviso/cabo.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/aviso/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/golpe/cabo.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `tecelao_de_cabos/golpe/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 
 Os originais CC0 não estão no repositório; a URL acima leva a eles. As músicas (PLAN-0019) são geradas por IA e declaradas como tal; os `wav` originais ficam fora do repositório, refazem-se com a legenda e a semente acima. Nenhum arquivo do jogo base está no repositório.

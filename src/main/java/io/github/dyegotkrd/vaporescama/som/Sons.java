@@ -104,6 +104,14 @@ public final class Sons {
         som("ave_de_fole.morte", "Ave de fole morre", "Bellows Bird dies");
         som("ave_de_fole.aviso.rajada", "Ave de fole puxa ar", "Bellows Bird draws air");
         som("ave_de_fole.golpe.rajada", "Ave de fole sopra", "Bellows Bird blasts");
+
+        som("tecelao_de_cabos.ambiente", "Tecelão de cabos tamborila", "Cable Weaver taps");
+        som("tecelao_de_cabos.dano", "Tecelão de cabos ferido", "Cable Weaver hurts");
+        som("tecelao_de_cabos.morte", "Tecelão de cabos para", "Cable Weaver dies");
+        som("tecelao_de_cabos.aviso.cabo", "Carretel do tecelão enrola", "Weaver winds its reel");
+        som("tecelao_de_cabos.aviso.mordida", "Tecelão abre as presas", "Weaver bares its fangs");
+        som("tecelao_de_cabos.golpe.cabo", "Tecelão cospe o cabo", "Weaver shoots its cable");
+        som("tecelao_de_cabos.golpe.mordida", "Tecelão morde", "Weaver bites");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

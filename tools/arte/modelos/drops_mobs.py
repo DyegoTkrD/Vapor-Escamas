@@ -1,4 +1,4 @@
-"""Ícones 16x16 dos drops dos mobs do Overworld tier 1 (PLAN-0010), pelo kit de materiais.
+"""Ícones 16x16 dos drops dos mobs do Overworld, tier 1 (PLAN-0010) e tier 2 (PLAN-0028), pelo kit de materiais.
 
     uv run modelos/drops_mobs.py ../../src/main/resources/assets/vaporescama/textures/item
 """
@@ -139,9 +139,26 @@ def membrana_de_fole():
     return img
 
 
+# --- tier 2 (PLAN-0028)
+
+def cabo_trancado():
+    """Rolo de cabo de aço trançado (o trançado em diagonal, claro e escuro), com a ponta presa por uma luva de latão."""
+    img = _novo()
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if 3.2 <= r <= 6.4:
+                borda = r > 5.7 or r < 3.8
+                img.putpixel((x, y), FUL if borda else (ACO_L if (x + y) % 3 == 0 else (ACO if (x + y) % 3 == 1 else FER)))
+    for x, y in ((12, 11), (13, 12), (14, 13)):
+        img.putpixel((x, y), LAT)
+        img.putpixel((x, y - 1), LAT_L)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
-          "membrana_de_fole": membrana_de_fole}
+          "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

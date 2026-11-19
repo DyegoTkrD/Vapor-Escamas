@@ -34,8 +34,8 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
     record Declaracao(List<String> numeros, List<String> fracoes, List<String> ataques, List<String> partes) {}
 
     /** Criaturas que o código registra: sem o arquivo, é erro no log e a criatura não age. */
-    static final Map<String, Declaracao> CRIATURAS = Map.of(
-            "caldrax", new Declaracao(
+    static final Map<String, Declaracao> CRIATURAS = Map.ofEntries(
+            Map.entry("caldrax", new Declaracao(
                     List.of("fator_por_jogador", "vida_recontagem", "velocidade_investida", "distancia_pausa",
                             "tombo_dano_cabeca", "tombo_duracao", "tombo_curto", "tombo_imunidade", "superaquecimento_vida", "escudo_desativado", "fracao_ricochete",
                             "jato_sem_chifre", "cauda_sem_cauda", "cauda_desvio_aviso", "cauda_travar_aviso", "alto_altura", "entocado_dureza_max", "longe_distancia", "longe_ticks", "longe_cura",
@@ -45,20 +45,23 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                             "barra_distancia", "barra_histerese"),
                     List.of("superaquecimento_vida", "fracao_ricochete", "jato_sem_chifre", "cauda_sem_cauda", "longe_cura", "fora_cura"),
                     List.of("investida", "jato", "cauda", "superaquecimento"),
-                    List.of("chifre", "cauda")),
-            "soldado_automato", new Declaracao(
+                    List.of("chifre", "cauda"))),
+            Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),
                     List.of("estocada", "pistao"),
-                    List.of("caldeira")),
-            "besouro_couracado", new Declaracao(
+                    List.of("caldeira"))),
+            Map.entry("besouro_couracado", new Declaracao(
                     List.of("xp", "fracao_ricochete", "altura_max_spawn", "carapacas_quebra"),
                     List.of("fracao_ricochete"),
                     List.of("investida", "mordida"),
-                    List.of("carapaca")),
-            "lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava", "luz_max_spawn"), List.of(), List.of("mordida"), List.of()),
-            "cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of()),
-            "ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of()));
+                    List.of("carapaca"))),
+            Map.entry("lagarto_de_fuligem", new Declaracao(List.of("xp", "raio_lava", "luz_max_spawn"), List.of(), List.of("mordida"), List.of())),
+            Map.entry("cao_mecanico", new Declaracao(List.of("xp"), List.of(), List.of("mordida", "bote"), List.of())),
+            Map.entry("ave_de_fole", new Declaracao(List.of("xp", "altura_voo"), List.of(), List.of("rajada"), List.of())),
+            // Tier 2 (PLAN-0028)
+            Map.entry("tecelao_de_cabos", new Declaracao(List.of("xp", "cabo_lentidao_ticks", "cabo_lentidao_nivel", "altura_max_spawn"),
+                    List.of(), List.of("cabo", "mordida"), List.of())));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);

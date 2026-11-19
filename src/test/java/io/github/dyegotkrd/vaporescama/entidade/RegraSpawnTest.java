@@ -29,6 +29,17 @@ class RegraSpawnTest {
                 "a varredura de lava é a última conta");
     }
 
+    /** PLAN-0028: o tecelão só na caverna (abaixo do limite e sem céu); o escuro, que sorteia, por último. */
+    @Test
+    void tecelaoNaCavernaNoEscuro() {
+        assertTrue(RegraSpawn.tecelao(40, 40, false, () -> true), "no limite, sem céu, no escuro");
+        assertFalse(RegraSpawn.tecelao(41, 40, false, () -> true), "acima do limite");
+        assertFalse(RegraSpawn.tecelao(10, 40, true, () -> true), "vendo o céu");
+        assertFalse(RegraSpawn.tecelao(10, 40, false, () -> false), "na luz");
+        assertFalse(RegraSpawn.tecelao(41, 40, false, () -> { throw new AssertionError("sorteou o escuro acima do limite"); }),
+                "o escuro é a última conta");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

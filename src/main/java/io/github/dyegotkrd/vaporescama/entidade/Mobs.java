@@ -58,6 +58,13 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_AVE_DE_FOLE = VaporEscama.ITENS.register(AveDeFole.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(AVE_DE_FOLE, 0x6B4630, 0xB8893A, new Item.Properties()));
 
+    // Tier 2 (PLAN-0028): sem trava de tier (decisão do Dyego, 2026-11-19); o que segura é o lugar e o peso de spawn.
+    public static final DeferredHolder<EntityType<?>, EntityType<TecelaoDeCabos>> TECELAO_DE_CABOS = VaporEscama.ENTIDADES.register(
+            TecelaoDeCabos.ID, () -> EntityType.Builder.of(TecelaoDeCabos::new, MobCategory.MONSTER).sized(1.0f, 0.6f)
+                    .clientTrackingRange(8).build(TecelaoDeCabos.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_TECELAO_DE_CABOS = VaporEscama.ITENS.register(TecelaoDeCabos.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(TECELAO_DE_CABOS, 0x7A5524, 0xE0B860, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -71,9 +78,12 @@ public final class Mobs {
     /** Ave: reforço de armadura (fôlego) e triturador (couro). */
     public static final DeferredItem<Item> MEMBRANA_DE_FOLE = VaporEscama.ITENS.registerSimpleItem("membrana_de_fole");
 
+    /** Tecelão: empunhadura de arma (parte) e triturador (linha). */
+    public static final DeferredItem<Item> CABO_TRANCADO = VaporEscama.ITENS.registerSimpleItem("cabo_trancado");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -90,6 +100,7 @@ public final class Mobs {
         event.put(LAGARTO_DE_FULIGEM.get(), Mob.createMobAttributes().build());
         event.put(CAO_MECANICO.get(), Mob.createMobAttributes().build());
         event.put(AVE_DE_FOLE.get(), AveDeFole.atributos().build());
+        event.put(TECELAO_DE_CABOS.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -101,6 +112,7 @@ public final class Mobs {
         event.register(BESOURO_COURACADO.get(), chao, altura, Mobs::besouro, substitui);
         event.register(LAGARTO_DE_FULIGEM.get(), chao, altura, Mobs::lagarto, substitui);
         event.register(AVE_DE_FOLE.get(), chao, altura, Mobs::ave, substitui);
+        event.register(TECELAO_DE_CABOS.get(), chao, altura, Mobs::tecelao, substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -110,6 +122,7 @@ public final class Mobs {
             event.accept(OVO_LAGARTO_DE_FULIGEM);
             event.accept(OVO_CAO_MECANICO);
             event.accept(OVO_AVE_DE_FOLE);
+            event.accept(OVO_TECELAO_DE_CABOS);
         }
     }
 
@@ -164,6 +177,13 @@ public final class Mobs {
             }
         }
         return false;
+    }
+
+    /** Tecelão: no escuro, sem céu e abaixo de {@code altura_max_spawn} (caverna). A conta em {@link RegraSpawn#tecelao}. Sem os dados, não nasce. */
+    public static boolean tecelao(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        var dados = DadosMonstro.de(TecelaoDeCabos.ID);
+        return dados.isPresent() && RegraSpawn.tecelao(pos.getY(), (int) dados.get().numero("altura_max_spawn"), nivel.canSeeSky(pos),
+                () -> noEscuro(tipo, nivel, motivo, pos, acaso));
     }
 
     /** Ave: ao ar livre e no escuro (de noite). A conta em {@link RegraSpawn#ave}. */

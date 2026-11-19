@@ -34,7 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
-                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS)) {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
@@ -93,6 +93,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Mola");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
+            add(Mobs.TECELAO_DE_CABOS.get(), "Tecelão de cabos");
+            add(Mobs.OVO_TECELAO_DE_CABOS.get(), "Ovo gerador de tecelão de cabos");
+            add(Mobs.CABO_TRANCADO.get(), "Cabo trançado");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
@@ -240,6 +243,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Spring");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
+            add(Mobs.TECELAO_DE_CABOS.get(), "Cable Weaver");
+            add(Mobs.OVO_TECELAO_DE_CABOS.get(), "Cable Weaver Spawn Egg");
+            add(Mobs.CABO_TRANCADO.get(), "Braided Cable");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
