@@ -65,5 +65,12 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `operario_de_forja/aviso/empurrao.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `operario_de_forja/golpe/martelada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `operario_de_forja/golpe/empurrao.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/aviso/tiro.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/aviso/coronhada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/golpe/tiro.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `atirador_de_rebites/golpe/coronhada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 
 Os originais CC0 não estão no repositório; a URL acima leva a eles. As músicas (PLAN-0019) são geradas por IA e declaradas como tal; os `wav` originais ficam fora do repositório, refazem-se com a legenda e a semente acima. Nenhum arquivo do jogo base está no repositório.

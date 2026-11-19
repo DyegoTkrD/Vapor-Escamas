@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites;
 import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja;
@@ -180,10 +181,17 @@ public final class TestesMobsT2 {
 
     private static final String LOTE_OPERARIO = "vaporescama_t2_operario";
 
-    /** Porta com dureza 2 (o corte da lâmina de chifre): o mesmo que o corte 3 do PLAN-0031 faz na porta de dureza 3. */
+    /**
+     * Porta com dureza 2 (o corte da lâmina de chifre): o mesmo que o corte 3 do PLAN-0031 faz na porta de dureza 3. E
+     * {@code chance_atirador} 1, para o operário nascido no mundo trazer a escolta sempre.
+     */
     @BeforeBatch(batch = LOTE_OPERARIO)
     public static void antesOperario(ServerLevel n) {
-        TestesMonstros.recarregar(n, j -> j.get(OperarioDeForja.ID).getAsJsonObject("partes").getAsJsonObject("porta").addProperty("dureza", 2));
+        TestesMonstros.recarregar(n, j -> {
+            JsonObject o = j.get(OperarioDeForja.ID);
+            o.getAsJsonObject("partes").getAsJsonObject("porta").addProperty("dureza", 2);
+            o.addProperty("chance_atirador", 1);
+        });
     }
 
     @AfterBatch(batch = LOTE_OPERARIO)
@@ -241,13 +249,174 @@ public final class TestesMobsT2 {
         });
     }
 
+    /** Com {@code chance_atirador} 1, o operário nascido no mundo vem com um atirador perto; o do ovo, sozinho. */
+    @GameTest(template = "piso_9x9", batch = LOTE_OPERARIO)
+    public static void operarioNasceComAtirador(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8)); // y 2 e 3 livres: o atirador só nasce onde cabe
+        var nivel = a.getLevel();
+        OperarioDeForja natural = operarioNascido(a, new Vec3(2.5, 2, 2.5), net.minecraft.world.entity.MobSpawnType.NATURAL);
+        a.assertValueEqual(nivel.getEntitiesOfClass(AtiradorDeRebites.class, natural.getBoundingBox().inflate(3)).size(), 1, "atiradores do operário natural");
+        OperarioDeForja ovo = operarioNascido(a, new Vec3(7.5, 2, 7.5), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
+        a.assertValueEqual(nivel.getEntitiesOfClass(AtiradorDeRebites.class, ovo.getBoundingBox().inflate(1.5)).size(), 0, "atiradores do operário do ovo");
+        // Nascidos com IA: tirar do mundo, senão andam e atacam os jogadores simulados dos outros testes.
+        nivel.getEntitiesOfClass(Monstro.class, new AABB(a.absolutePos(BlockPos.ZERO)).inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
+        a.succeed();
+    }
+
+    static OperarioDeForja operarioNascido(GameTestHelper a, Vec3 onde, net.minecraft.world.entity.MobSpawnType motivo) {
+        var nivel = a.getLevel();
+        OperarioDeForja o = Mobs.OPERARIO_DE_FORJA.get().create(nivel);
+        Vec3 pos = a.absoluteVec(onde);
+        o.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        o.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(o.blockPosition()), motivo, null);
+        nivel.addFreshEntityWithPassengers(o);
+        return o;
+    }
+
+    // ------------------------------------------------------------ atirador de rebites
+
+    /** O tiro pega quem está na linha a 8 blocos e não quem está 2 blocos ao lado. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void tiroNaLinhaLonga(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        TestesMonstros.naForma(a, mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5)), "tiro", new Vec3(4.5, 1, 8.5), new Vec3(6.5, 1, 8.5));
+    }
+
+    /** Atrás de um bloco o tiro não passa ({@code golpeExigeVisao}), mesmo com o jogador dentro da forma. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void tiroNaoAtravessaParede(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
+        for (int y = 1; y <= 3; y++) {
+            a.setBlock(new BlockPos(4, y, 4), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        ServerPlayer p = jogador(a, 4.5, 1, 7.5);
+        a.runAfterDelay(70, () -> {
+            a.assertTrue(t.ataqueEfetivo("tiro").forma().contem(new io.github.dyegotkrd.vaporescama.combate.Vetor(t.getX(), t.getY(), t.getZ()), 0,
+                    new io.github.dyegotkrd.vaporescama.combate.Vetor(p.getX(), p.getY() + 0.1, p.getZ())), "o jogador está fora da linha: o teste não prova a parede");
+            t.aplicarGolpe(t.ataqueEfetivo("tiro"), dados(AtiradorDeRebites.ID));
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "o tiro atravessou a parede");
+            limpar(a, new BlockPos(4, 1, 4), new BlockPos(4, 1, 4));
+            a.succeed();
+        });
+    }
+
+    /** O tiro não é pesado: o escudo erguido segura o dano e não é desativado. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void escudoSeguraOTiro(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
+        a.assertFalse(dados(AtiradorDeRebites.ID).ataques().get("tiro").pesado(), "o tiro é pesado: o escudo seria desativado");
+        ServerPlayer p = jogador(a, 4.5, 1, 6.5);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        p.setYRot(180); // de frente para o atirador: o escudo só segura o que vem da frente
+        a.runAfterDelay(70, () -> {
+            p.startUsingItem(InteractionHand.OFF_HAND);
+            for (int i = 0; i < 6; i++) {
+                p.doTick(); // o jogador simulado não é avançado pelo servidor; o escudo só bloqueia depois de 5 ticks
+            }
+            p.moveTo(a.absoluteVec(new Vec3(4.5, 1, 6.5)), 180, 0); // o doTick aplica gravidade e o tira da linha
+            a.assertTrue(p.isBlocking(), "o jogador simulado não está bloqueando: o teste não prova nada");
+            t.aplicarGolpe(t.ataqueEfetivo("tiro"), dados(AtiradorDeRebites.ID));
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "o escudo não segurou o tiro");
+            a.assertFalse(p.getCooldowns().isOnCooldown(Items.SHIELD), "o tiro desativou o escudo");
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void atiradorSoltaRebite(GameTestHelper a) {
+        TestesMonstros.trituradorMoi(a, Mobs.REBITE.get(), Items.IRON_NUGGET);
+        TestesMonstros.soltaNaMorte(a, Mobs.ATIRADOR_DE_REBITES.get(), Mobs.REBITE.get());
+    }
+
+    private static final String LOTE_IA = "vaporescama_t2_ia";
+
+    @BeforeBatch(batch = LOTE_IA)
+    public static void antesIa(ServerLevel n) {
+        Jogadores.nenhum(n); // só o jogador de cada teste: o mob escolhe o mais perto
+    }
+
+    /** Tira os mobs do tier 2 que os testes deixaram com IA (e os jogadores): andariam e atacariam nos lotes seguintes. */
+    @AfterBatch(batch = LOTE_IA)
+    public static void depoisIa(ServerLevel n) {
+        var tipos = casos().stream().map(Caso::tipo).toList();
+        List.copyOf(n.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Monstro.class), m -> tipos.contains(m.getType())))
+                .forEach(Monstro::discard);
+        Jogadores.nenhum(n);
+    }
+
+    /**
+     * Atirador com IA mirando o jogador a 7 blocos; {@code mexer} ticks depois do começo do aviso o jogador dá 2 passos
+     * para o lado. Devolve o jogador, para o teste conferir o dano depois do golpe.
+     */
+    static ServerPlayer tiroComPasso(GameTestHelper a, int mexer) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 7.5);
+        var tiro = dados(AtiradorDeRebites.ID).ataques().get("tiro");
+        a.runAfterDelay(70, () -> { // a invulnerabilidade de quem entra no mundo
+            t.setTarget(p);
+            t.setNoAi(false);
+            t.iniciar(tiro);
+        });
+        a.runAfterDelay(70 + mexer, () -> p.moveTo(a.absoluteVec(new Vec3(6.5, 1, 7.5))));
+        return p;
+    }
+
+    /** Depois da trava ({@code tiro_travar_aviso} ticks antes do golpe), o passo para o lado tira o jogador da linha. */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void miraTravadaDeixaEscapar(GameTestHelper a) {
+        var d = dados(AtiradorDeRebites.ID);
+        var tiro = d.ataques().get("tiro");
+        int trava = (int) d.numero("tiro_travar_aviso");
+        a.assertTrue(trava > 1 && trava < tiro.aviso(), "tiro_travar_aviso fora do aviso: o teste não prova nada");
+        ServerPlayer p = tiroComPasso(a, tiro.aviso() - trava + 2);
+        a.runAfterDelay(70 + tiro.aviso() + tiro.golpe() + 2, () -> {
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "quem saiu da linha depois da trava levou o tiro");
+            a.succeed();
+        });
+    }
+
+    /** Antes da trava a mira segue: o mesmo passo, dado no começo do aviso, não salva (o teste de cima não passa por acaso). */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void miraSegueAntesDaTrava(GameTestHelper a) {
+        var tiro = dados(AtiradorDeRebites.ID).ataques().get("tiro");
+        ServerPlayer p = tiroComPasso(a, 3);
+        a.runAfterDelay(70 + tiro.aviso() + tiro.golpe() + 2, () -> {
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "quem saiu da linha antes da trava escapou: a mira não seguiu");
+            a.succeed();
+        });
+    }
+
+    /** Com o jogador a 3 blocos (abaixo de {@code distancia_recuo}), o atirador se afasta em vez de atirar: mais de 1 bloco em 40 ticks. */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void atiradorRecua(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        // O jogador na borda do molde e o atirador com o molde todo atrás: a fuga reta (até distancia_preferida) cabe no piso.
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 3.5));
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 0.5);
+        a.assertTrue(dados(AtiradorDeRebites.ID).numero("distancia_recuo") > 3.5, "distancia_recuo até 3,5: a 3 blocos ele não recua e o teste não prova nada");
+        double[] antes = new double[1];
+        a.runAfterDelay(70, () -> {
+            antes[0] = t.distanceTo(p);
+            t.setTarget(p);
+            t.setNoAi(false);
+        });
+        a.runAfterDelay(110, () -> {
+            a.assertTrue(t.distanceTo(p) > antes[0] + 1, "distância " + antes[0] + " → " + t.distanceTo(p) + " em 40 ticks: não recuou");
+            a.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ comum aos seis
 
     record Caso(EntityType<? extends Monstro> tipo, List<Item> itens) {}
 
     static List<Caso> casos() {
         return List.of(new Caso(Mobs.TECELAO_DE_CABOS.get(), List.of(Mobs.CABO_TRANCADO.get())),
-                new Caso(Mobs.OPERARIO_DE_FORJA.get(), List.of(Mobs.PLACA_DE_FORNALHA.get())));
+                new Caso(Mobs.OPERARIO_DE_FORJA.get(), List.of(Mobs.PLACA_DE_FORNALHA.get())),
+                new Caso(Mobs.ATIRADOR_DE_REBITES.get(), List.of(Mobs.REBITE.get())));
     }
 
     /** Decisão fixa: drop de equipamento só com jogador matando; morto por dano genérico, nenhum dos seis solta nada. */

@@ -227,6 +227,34 @@
     "subtitle": "subtitles.vaporescama.operario_de_forja.golpe.empurrao",
     "sounds": [{"name": "vaporescama:operario_de_forja/golpe/empurrao"}]
   },
+  "atirador_de_rebites.ambiente": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.ambiente",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/ambiente"}]
+  },
+  "atirador_de_rebites.dano": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.dano",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/dano"}]
+  },
+  "atirador_de_rebites.morte": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.morte",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/morte"}]
+  },
+  "atirador_de_rebites.aviso.tiro": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.aviso.tiro",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/aviso/tiro"}]
+  },
+  "atirador_de_rebites.aviso.coronhada": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.aviso.coronhada",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/aviso/coronhada"}]
+  },
+  "atirador_de_rebites.golpe.tiro": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.golpe.tiro",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/golpe/tiro"}]
+  },
+  "atirador_de_rebites.golpe.coronhada": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.golpe.coronhada",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/golpe/coronhada"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

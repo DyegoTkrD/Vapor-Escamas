@@ -584,6 +584,64 @@ def operario_morte(rng):
     return normalizar(x * envelope(d, 0.005, 0.15))
 
 
+# --- Atirador de rebites: rebitadeira pneumática, chapa fina
+
+def atirador_aviso_tiro(rng):
+    """A rebitadeira carregando: pressão grave que sobe com a catraca da mira, e a trava estala no fim. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    t = tempo(d)
+    pressao = banda_movel(ruido(d, rng), 120 * 2 ** (t / d * 1.4), largura_oitavas=0.8)
+    catraca = impacto(d, acelerando(0.12, 0.9, 0.7), 0.004, 400, 1500, rng)
+    trava = impacto(d, [0.72], 0.02, 100, 600, rng) + 0.5 * metal(d, 0.72, 330, 0.06)
+    x = misturar(normalizar(pressao), 0.4 * normalizar(catraca), 0.8 * normalizar(trava)) * crescendo(d, 1.3)
+    return normalizar(x * envelope(d, 0.004, 0.04))
+
+
+def atirador_golpe_tiro(rng):
+    """O tiro: estampido pneumático seco e grave, com o rebite assobiando curto. 0,35 s."""
+    d = 0.35
+    x = misturar(normalizar(impacto(d, [0.0], 0.03, 60, 700, rng)), 0.4 * normalizar(banda(ruido(d, rng), 500, 1400) * decaimento(d, 0.04)))
+    return normalizar(x * envelope(d, 0.001, 0.08))
+
+
+def atirador_aviso_coronhada(rng):
+    """A rebitadeira virando de lado: engrenagem engatando, dois cliques de ferro. 0,42 s (o aviso tem 0,50)."""
+    d = 0.42
+    x = misturar(normalizar(impacto(d, [0.0, 0.2], 0.012, 120, 700, rng)), 0.5 * normalizar(metal(d, 0.2, 360, 0.05))) * crescendo(d, 1.0)
+    return normalizar(x * envelope(d, 0.002, 0.04))
+
+
+def atirador_golpe_coronhada(rng):
+    """A coronhada: baque seco de ferro. 0,25 s."""
+    d = 0.25
+    x = misturar(normalizar(impacto(d, [0.0], 0.03, 60, 500, rng)), 0.4 * normalizar(metal(d, 0.0, 300, 0.04)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def atirador_ambiente(rng):
+    """Parado: um suspiro pneumático e o tique do mecanismo. 0,8 s."""
+    d = 0.8
+    suspiro = banda(ruido(d, rng), 150, 800) * decaimento(d, 0.2)
+    tique = impacto(d, [0.4, 0.6], 0.004, 300, 1300, rng)
+    return normalizar(misturar(normalizar(suspiro), 0.5 * normalizar(tique)) * envelope(d, 0.005, 0.1))
+
+
+def atirador_dano(rng):
+    """Chapa fina batida: clangor curto, mais alto que o do operário. 0,30 s."""
+    d = 0.30
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 280, 0.06)), normalizar(impacto(d, [0.0], 0.02, 80, 600, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.07))
+
+
+def atirador_morte(rng):
+    """O ar escapando da rebitadeira e o corpo magro tombando. 1,0 s."""
+    d = 1.0
+    t = tempo(d)
+    ar = banda_movel(ruido(d, rng), 600 * 2 ** (-t / d * 2), largura_oitavas=1.0) * decaimento(d, 0.35)
+    queda = impacto(d, [0.55], 0.06, 40, 320, rng)
+    return normalizar(misturar(normalizar(ar), normalizar(queda)) * envelope(d, 0.004, 0.12))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -645,6 +703,13 @@ SONS = {
     "operario_de_forja/ambiente": operario_ambiente,
     "operario_de_forja/dano": operario_dano,
     "operario_de_forja/morte": operario_morte,
+    "atirador_de_rebites/aviso/tiro": atirador_aviso_tiro,
+    "atirador_de_rebites/golpe/tiro": atirador_golpe_tiro,
+    "atirador_de_rebites/aviso/coronhada": atirador_aviso_coronhada,
+    "atirador_de_rebites/golpe/coronhada": atirador_golpe_coronhada,
+    "atirador_de_rebites/ambiente": atirador_ambiente,
+    "atirador_de_rebites/dano": atirador_dano,
+    "atirador_de_rebites/morte": atirador_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }

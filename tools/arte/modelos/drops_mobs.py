@@ -171,10 +171,26 @@ def placa_de_fornalha():
     return img
 
 
+def rebite():
+    """Três rebites de ferro com a cabeça abaulada de latão, espalhados."""
+    img = _novo()
+    for cx, cy in ((5, 5), (11, 7), (6, 11)):
+        for y in range(cy - 2, cy + 1):
+            for x in range(cx - 2, cx + 2):
+                topo = y == cy - 2 and x in (cx - 1, cx)
+                if y == cy - 2 and not topo:
+                    continue
+                img.putpixel((x, y), LAT_L if topo else (LAT if y == cy - 1 else LAT_S))
+        for y in range(cy + 1, cy + 4):
+            img.putpixel((cx - 1, y), FER_L)
+            img.putpixel((cx, y), FER_S)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
           "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
-          "placa_de_fornalha": placa_de_fornalha}
+          "placa_de_fornalha": placa_de_fornalha, "rebite": rebite}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

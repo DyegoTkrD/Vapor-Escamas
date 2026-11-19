@@ -33,7 +33,8 @@ class AnimacoesTest {
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AveDeFole.ID, io.github.dyegotkrd.vaporescama.entidade.AveDeFole.DISPARAVEIS),
                 // Tier 2 (PLAN-0028)
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.ID, io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.DISPARAVEIS),
-                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.ID, io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.DISPARAVEIS));
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.ID, io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.ID, io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.DISPARAVEIS));
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

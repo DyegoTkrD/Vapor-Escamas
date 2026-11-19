@@ -71,6 +71,12 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_OPERARIO_DE_FORJA = VaporEscama.ITENS.register(OperarioDeForja.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(OPERARIO_DE_FORJA, 0x3A3D42, 0xFF7A1A, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<AtiradorDeRebites>> ATIRADOR_DE_REBITES = VaporEscama.ENTIDADES.register(
+            AtiradorDeRebites.ID, () -> EntityType.Builder.of(AtiradorDeRebites::new, MobCategory.MONSTER).sized(0.7f, 1.9f)
+                    .clientTrackingRange(8).build(AtiradorDeRebites.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_ATIRADOR_DE_REBITES = VaporEscama.ITENS.register(AtiradorDeRebites.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(ATIRADOR_DE_REBITES, 0x5C6068, 0xB5613C, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -90,9 +96,12 @@ public final class Mobs {
     /** Operário: reforço de armadura (proteção térmica) e triturador (pepitas de ferro). */
     public static final DeferredItem<Item> PLACA_DE_FORNALHA = VaporEscama.ITENS.registerSimpleItem("placa_de_fornalha");
 
+    /** Atirador: munição (PLAN-0032 faz a bala) e triturador (pepita de ferro). */
+    public static final DeferredItem<Item> REBITE = VaporEscama.ITENS.registerSimpleItem("rebite");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -111,6 +120,7 @@ public final class Mobs {
         event.put(AVE_DE_FOLE.get(), AveDeFole.atributos().build());
         event.put(TECELAO_DE_CABOS.get(), Mob.createMobAttributes().build());
         event.put(OPERARIO_DE_FORJA.get(), Mob.createMobAttributes().build());
+        event.put(ATIRADOR_DE_REBITES.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -124,6 +134,7 @@ public final class Mobs {
         event.register(AVE_DE_FOLE.get(), chao, altura, Mobs::ave, substitui);
         event.register(TECELAO_DE_CABOS.get(), chao, altura, Mobs::tecelao, substitui);
         event.register(OPERARIO_DE_FORJA.get(), chao, altura, Mobs::ave, substitui); // a regra da ave: na superfície, de noite
+        event.register(ATIRADOR_DE_REBITES.get(), chao, altura, Mobs::noEscuro, substitui); // sem spawn próprio: vem com o operário
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -135,6 +146,7 @@ public final class Mobs {
             event.accept(OVO_AVE_DE_FOLE);
             event.accept(OVO_TECELAO_DE_CABOS);
             event.accept(OVO_OPERARIO_DE_FORJA);
+            event.accept(OVO_ATIRADOR_DE_REBITES);
         }
     }
 

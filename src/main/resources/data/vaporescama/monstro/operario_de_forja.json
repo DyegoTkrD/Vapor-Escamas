@@ -18,5 +18,6 @@
   },
   "fracao_ricochete": 0.1,
   "escudo_desativado": 100,
-  "placas_quebra_porta": 1
+  "placas_quebra_porta": 1,
+  "chance_atirador": 0.5
 }

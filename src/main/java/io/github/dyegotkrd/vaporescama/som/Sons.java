@@ -120,6 +120,14 @@ public final class Sons {
         som("operario_de_forja.aviso.empurrao", "Porta do operário range", "Worker's door creaks");
         som("operario_de_forja.golpe.martelada", "Martelo do operário bate", "Worker's hammer slams");
         som("operario_de_forja.golpe.empurrao", "Operário empurra com a porta", "Worker shoves with its door");
+
+        som("atirador_de_rebites.ambiente", "Atirador de rebites suspira", "Rivet Gunner hisses");
+        som("atirador_de_rebites.dano", "Atirador de rebites ferido", "Rivet Gunner hurts");
+        som("atirador_de_rebites.morte", "Atirador de rebites tomba", "Rivet Gunner dies");
+        som("atirador_de_rebites.aviso.tiro", "Rebitadeira carrega e trava", "Rivet gun primes and locks");
+        som("atirador_de_rebites.aviso.coronhada", "Atirador vira a rebitadeira", "Gunner turns its rivet gun");
+        som("atirador_de_rebites.golpe.tiro", "Rebitadeira dispara", "Rivet gun fires");
+        som("atirador_de_rebites.golpe.coronhada", "Atirador dá a coronhada", "Gunner strikes with the stock");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

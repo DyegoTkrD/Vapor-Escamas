@@ -6,7 +6,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -71,6 +76,29 @@ public class OperarioDeForja extends Monstro implements Enemy {
     @Override
     public List<Regras.Opcao> escolha(DadosMonstro.Criatura d) {
         return quebrada("porta") ? sem(d.escolha(), "empurrao") : d.escolha();
+    }
+
+    /**
+     * Nascido no mundo (spawn natural ou geração), vem com a escolta: com chance {@code chance_atirador}, um atirador de
+     * rebites a até 1,5 bloco, em lugar livre (até 3 tentativas). Ovo e comando vêm sozinhos. Como os cães do soldado.
+     */
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor nivel, DifficultyInstance dificuldade, MobSpawnType motivo,
+                                        @Nullable SpawnGroupData grupo) {
+        SpawnGroupData r = super.finalizeSpawn(nivel, dificuldade, motivo, grupo);
+        if ((motivo == MobSpawnType.NATURAL || motivo == MobSpawnType.CHUNK_GENERATION)
+                && DadosMonstro.de(ID).map(d -> getRandom().nextDouble() < d.numero("chance_atirador")).orElse(false)) {
+            AtiradorDeRebites atirador = Mobs.ATIRADOR_DE_REBITES.get().create(nivel.getLevel());
+            for (int tentativa = 0; atirador != null && tentativa < 3; tentativa++) {
+                atirador.moveTo(getX() + (getRandom().nextDouble() - 0.5) * 3, getY(), getZ() + (getRandom().nextDouble() - 0.5) * 3, getYRot(), 0);
+                if (nivel.noCollision(atirador)) {
+                    atirador.finalizeSpawn(nivel, dificuldade, MobSpawnType.REINFORCEMENT, null);
+                    nivel.addFreshEntityWithPassengers(atirador);
+                    break;
+                }
+            }
+        }
+        return r;
     }
 
     @Override

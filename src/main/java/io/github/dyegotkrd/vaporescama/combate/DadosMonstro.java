@@ -62,8 +62,10 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
             // Tier 2 (PLAN-0028)
             Map.entry("tecelao_de_cabos", new Declaracao(List.of("xp", "cabo_lentidao_ticks", "cabo_lentidao_nivel", "altura_max_spawn"),
                     List.of(), List.of("cabo", "mordida"), List.of())),
-            Map.entry("operario_de_forja", new Declaracao(List.of("xp", "fracao_ricochete", "escudo_desativado", "placas_quebra_porta"),
-                    List.of("fracao_ricochete"), List.of("martelada", "empurrao"), List.of("porta"))));
+            Map.entry("operario_de_forja", new Declaracao(List.of("xp", "fracao_ricochete", "escudo_desativado", "placas_quebra_porta", "chance_atirador"),
+                    List.of("fracao_ricochete", "chance_atirador"), List.of("martelada", "empurrao"), List.of("porta"))),
+            Map.entry("atirador_de_rebites", new Declaracao(List.of("xp", "tiro_travar_aviso", "distancia_preferida", "distancia_recuo"),
+                    List.of(), List.of("tiro", "coronhada"), List.of())));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);

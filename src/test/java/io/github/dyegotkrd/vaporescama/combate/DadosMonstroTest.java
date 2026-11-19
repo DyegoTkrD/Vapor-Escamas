@@ -44,6 +44,14 @@ class DadosMonstroTest {
         }
     }
 
+    /** PLAN-0028: a mira do atirador trava dentro do aviso do tiro (trava 0 ou do tamanho do aviso não deixa ninguém escapar). */
+    @Test
+    void travaDoTiroCabeNoAviso() throws Exception {
+        var c = DadosMonstro.ler("atirador_de_rebites", json("/data/vaporescama/monstro/atirador_de_rebites.json"));
+        double trava = c.numero("tiro_travar_aviso");
+        assertTrue(trava > 0 && trava < c.ataques().get("tiro").aviso(), "tiro_travar_aviso " + trava + " fora de (0, " + c.ataques().get("tiro").aviso() + ")");
+    }
+
     /** PLAN-0010: número exclusivo da criatura faltando é erro com o campo na carga, e a carga mantém o anterior. */
     @Test
     void numeroExclusivoFaltandoEErroNaCarga() throws Exception {
