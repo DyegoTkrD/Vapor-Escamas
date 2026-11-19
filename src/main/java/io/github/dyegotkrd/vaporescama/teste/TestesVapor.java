@@ -1158,6 +1158,7 @@ public final class TestesVapor {
         int[] ticks = {0};
         a.onEachTick(() -> { // repõe a 20 e soma o que o triturador tirou desde o último tick
             RedeVapor rr = rede(a, 1, 1, 1);
+            a.assertTrue(rr != null, "o triturador médio estourou a 20");
             double falta = 20 * rr.volume() - rr.vapor();
             if (falta > 1e-9) {
                 gasto[0] += falta;
@@ -1170,6 +1171,7 @@ public final class TestesVapor {
             a.assertFalse(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "ainda triturando");
             // O que o triturador tirou depois da última reposição (se o tick dele veio depois do onEachTick) também conta.
             RedeVapor rr = rede(a, 1, 1, 1);
+            a.assertTrue(rr != null, "o triturador médio estourou a 20");
             double falta = 20 * rr.volume() - rr.vapor();
             int total = ticks[0] + (falta > 1e-9 ? 1 : 0);
             a.assertValueEqual(total, d.duracao(), "ticks de trabalho do triturador médio");
