@@ -177,6 +177,9 @@ public final class Dados {
             add(Maquinas.CONVERSOR.get(), "Conversor de vapor");
             add(Maquinas.FORNALHA.get(), "Fornalha a vapor");
             add(Maquinas.TANQUE.get(), "Tanque de vapor");
+            add(Maquinas.TUBO_REFORCADO.get(), "Tubo reforçado");
+            add(Maquinas.VALVULA_REFORCADA.get(), "Válvula de alívio reforçada");
+            add(Maquinas.MANOMETRO_REFORCADO.get(), "Manômetro reforçado");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -324,6 +327,9 @@ public final class Dados {
             add(Maquinas.CONVERSOR.get(), "Steam Converter");
             add(Maquinas.FORNALHA.get(), "Steam Furnace");
             add(Maquinas.TANQUE.get(), "Steam Tank");
+            add(Maquinas.TUBO_REFORCADO.get(), "Reinforced Steam Pipe");
+            add(Maquinas.VALVULA_REFORCADA.get(), "Reinforced Relief Valve");
+            add(Maquinas.MANOMETRO_REFORCADO.get(), "Reinforced Pressure Gauge");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));

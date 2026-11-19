@@ -1,6 +1,8 @@
-"""Texturas 16x16 dos blocos de vapor do tier 1, pelo kit de materiais. Provisórias até a Fase 5 do PLAN-0002.
+"""Texturas 16x16 dos blocos de vapor, pelo kit de materiais. Provisórias até a Fase 5 do PLAN-0002.
+O aparato de média pressão (PLAN-0022) é o do tier 1 com cinta de cinábrio: o reforçado se distingue de longe.
 
     uv run modelos/blocos_vapor.py ../../src/main/resources/assets/vaporescama/textures
+    uv run modelos/blocos_vapor.py --previa <png>   # folha do tier 1 ao lado do médio, 8x, para aprovar
 """
 import math
 import sys
@@ -14,6 +16,8 @@ import materiais as m  # noqa: E402
 FUL = m.FULIGEM
 MORNO, QUENTE, INCAND = m.BRASA
 VERDE = m.hexa("#4FA38A")
+# Cinábrio, o metal do aparato médio (GDD, seção 2; o minério é do PLAN-0023): a cinta vermelha do reforçado.
+CIN_L, CIN, CIN_S = m.hexa("#D9574A"), m.hexa("#A8322A"), m.hexa("#6E1F1A")
 
 
 def base(material, chave):
@@ -260,6 +264,83 @@ def glandula():
     return img
 
 
+def cinta_h(img, y):
+    """Cinta de cinábrio de lado a lado, com rebites claros e sombra embaixo."""
+    ret(img, 0, y, 16, y + 1, CIN)
+    ret(img, 0, y + 1, 16, y + 2, CIN_S)
+    for x in (1, 7, 14):
+        img.putpixel((x, y), CIN_L)
+    return img
+
+
+def moldura(img):
+    """Borda de cinábrio de 1 px, para peça pequena (válvula, manômetro) em que a cinta cobriria o mostrador."""
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            img.putpixel((x, y), CIN_S if y == 15 or x == 15 else CIN)
+    return img
+
+
+def tubo_reforcado():
+    """Tubo de cobre com cintas de cinábrio nas bordas da área que o modelo mostra (5 a 10): de qualquer lado, o
+    tubo aparece cercado de vermelho."""
+    img = base("cobre", "tubo_reforcado")
+    for i in (5, 10):
+        ret(img, 0, i, 16, i + 1, CIN)
+        ret(img, i, 0, i + 1, 16, CIN)
+    return img
+
+
+def caldeira_media(estado):
+    return cinta_h(cinta_h(caldeira(estado), 0), 14)
+
+
+def triturador_medio(estado):
+    return cinta_h(cinta_h(triturador(estado), 1), 13)
+
+
+def fornalha_media(estado):
+    img = fornalha_vapor(estado)
+    for x in (0, 14):  # cintas verticais: em cima fica a boca da tubulação
+        ret(img, x, 0, x + 1, 16, CIN)
+        ret(img, x + 1, 0, x + 2, 16, CIN_S)
+    return img
+
+
+def redutor(face):
+    """Redutor de pressão (PLAN-0022): costas de cinábrio (entra a média), frente de latão com bocal estreito (sai a
+    baixa) e lados de latão com meia cinta do lado das costas, para ler o sentido de longe."""
+    img = base("latao", f"redutor_{face}")
+    if face == "costas":
+        moldura(img)
+        ret(img, 5, 5, 11, 11, CIN_S)  # boca larga
+        ret(img, 6, 6, 10, 10, FUL)
+    elif face == "frente":
+        ret(img, 6, 6, 10, 10, m.hexa("#7A5524"))  # bocal estreito
+        ret(img, 7, 7, 9, 9, FUL)
+    else:
+        ret(img, 12, 0, 16, 16, CIN)  # costas à direita no modelo
+        ret(img, 12, 0, 13, 16, CIN_S)
+        ret(img, 3, 7, 10, 9, m.hexa("#7A5524"))  # corpo do redutor, afinando para a frente
+        ret(img, 1, 7, 3, 9, m.hexa("#7A3B25"))
+    return img
+
+
+def coracao_de_pressao():
+    """Coração de pressão, núcleo da caldeira média (fonte: Aranha-caldeira, PLAN-0025): maior que a glândula, casca
+    de cinábrio em gomos e brasa no centro."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 7:
+                img.putpixel((x, y), (CIN_S if d > 6 else CIN if d > 4.5 else QUENTE if d > 2.5 else INCAND))
+                if 4.5 < d <= 6 and (x - y) % 4 == 0:
+                    img.putpixel((x, y), CIN_L)  # gomos
+    ret(img, 6, 0, 10, 2, m.hexa("#B8893A"))  # bocal de latão
+    return img
+
+
 def main(raiz: Path):
     b, i = raiz / "block", raiz / "item"
     b.mkdir(parents=True, exist_ok=True); i.mkdir(parents=True, exist_ok=True)
@@ -281,8 +362,44 @@ def main(raiz: Path):
     respiradouro().save(b / "respiradouro.png")
     nucleo_covil().save(b / "nucleo_covil.png")
     glandula().save(i / "glandula_de_pressao.png")
+    for nome, img in medias():
+        img.save((i if nome == "coracao_de_pressao" else b) / f"{nome}.png")
     print(f"blocos_vapor: texturas em {raiz}")
 
 
+def medias():
+    """As texturas do aparato médio (PLAN-0022), nome e imagem."""
+    saida = [("tubo_reforcado", tubo_reforcado()), ("valvula_reforcada", moldura(valvula(False))),
+             ("valvula_reforcada_aberta", moldura(valvula(True)))]
+    saida += [(f"manometro_reforcado_{p}", moldura(manometro(p))) for p in range(8)]
+    for e in ("parada", "funcionando", "perigo"):
+        saida += [(f"caldeira_media_{e}", caldeira_media(e)), (f"triturador_medio_{e}", triturador_medio(e)),
+                  (f"fornalha_media_{e}", fornalha_media(e))]
+    saida += [(f"redutor_{f}", redutor(f)) for f in ("frente", "costas", "lado")]
+    saida.append(("coracao_de_pressao", coracao_de_pressao()))
+    return saida
+
+
+def previa(destino: Path, escala=8):
+    """Folha para o Dyego aprovar: cada peça média ao lado da do tier 1, e o redutor e o coração sozinhos."""
+    pares = [(base("cobre", "tubo"), tubo_reforcado()), (valvula(False), moldura(valvula(False))),
+             (valvula(True), moldura(valvula(True))), (manometro(3), moldura(manometro(3)))]
+    for e in ("parada", "funcionando", "perigo"):
+        pares += [(caldeira(e), caldeira_media(e)), (triturador(e), triturador_medio(e)), (fornalha_vapor(e), fornalha_media(e))]
+    pares += [(redutor("costas"), redutor("frente")), (redutor("lado"), coracao_de_pressao())]
+    t = 16 * escala
+    folha = Image.new("RGBA", (4 * t + 3 * escala, ((len(pares) + 1) // 2) * (t + escala)), (40, 40, 44, 255))
+    for n, (a, b) in enumerate(pares):
+        x0, y0 = (n % 2) * (2 * t + 3 * escala), (n // 2) * (t + escala)
+        for img, x in ((a, x0), (b, x0 + t)):
+            g = img.resize((t, t), Image.NEAREST)
+            folha.paste(g, (x, y0), g)  # a própria imagem como máscara: o item transparente fica sobre o fundo
+    folha.save(destino)
+    print(f"blocos_vapor: prévia em {destino}")
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--previa":
+        previa(Path(sys.argv[2]))
+    else:
+        main(Path(sys.argv[1]))

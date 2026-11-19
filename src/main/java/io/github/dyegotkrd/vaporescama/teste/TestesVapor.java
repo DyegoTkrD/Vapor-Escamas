@@ -989,4 +989,45 @@ public final class TestesVapor {
                 .thenExecute(() -> a.assertTrue(rede(a, 1, 1, 1).vapor() < vapor[0], "a 21 com teto 20 não vazou"))
                 .thenSucceed();
     }
+
+    // ---- PLAN-0022, Fase 2: válvula e manômetro reforçados ----
+
+    /** A válvula reforçada (limite 23) fica fechada a 20 e abre a 24, voltando ao limite. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void valvulaReforcadaAbreSoAcimaDoLimite(GameTestHelper a) {
+        BlockPos valvula = new BlockPos(1, 1, 1);
+        a.setBlock(valvula, Maquinas.VALVULA_REFORCADA.get());
+        a.setBlock(0, 1, 1, Maquinas.TUBO_REFORCADO.get());
+        RedeVapor r = rede(a, 1, 1, 1);
+        r.adicionar(20 * r.volume());
+        double limite = DadosMaquinas.de("valvula_reforcada", DadosMaquinas.Valvula.class).orElseThrow().limite();
+        a.startSequence()
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    a.assertBlockProperty(valvula, io.github.dyegotkrd.vaporescama.maquina.ValvulaBlock.ABERTA, false);
+                    a.assertValueEqual(rede(a, 1, 1, 1).pressao(), 20.0, "pressão a 20 com a válvula reforçada");
+                    rede(a, 1, 1, 1).adicionar(4 * rede(a, 1, 1, 1).volume());
+                })
+                .thenWaitUntil(() -> a.assertTrue(rede(a, 1, 1, 1).pressao() <= limite + 1e-9, "a válvula reforçada não aliviou a 24"))
+                .thenExecute(() -> a.assertBlockProperty(valvula, io.github.dyegotkrd.vaporescama.maquina.ValvulaBlock.ABERTA, true))
+                .thenSucceed();
+    }
+
+    /** A 20, quem não vê o número lê "na faixa" no manômetro reforçado (16 a 24) e "acima" no do tier 1 (2 a 9). */
+    @GameTest(template = "piso_9x9")
+    public static void manometroReforcadoLeAFaixaMedia(GameTestHelper a) {
+        var comum = Jogadores.sobrevivencia(a, 4.5, 8.5);
+        a.setBlock(1, 1, 1, Maquinas.MANOMETRO_REFORCADO.get());
+        a.setBlock(7, 1, 7, Maquinas.MANOMETRO.get());
+        for (int[] c : new int[][] {{1, 1}, {7, 7}}) {
+            ((io.github.dyegotkrd.vaporescama.maquina.ComDono) a.getBlockEntity(new BlockPos(c[0], 1, c[1]))).definirDono(comum);
+            RedeVapor r = rede(a, c[0], 1, c[1]);
+            r.adicionar(20 * r.volume());
+        }
+        java.util.function.Function<BlockPos, String> chave = p -> ((net.minecraft.network.chat.contents.TranslatableContents)
+                io.github.dyegotkrd.vaporescama.maquina.ManometroBlock.leitura(a.getLevel(), a.absolutePos(p), comum).getContents()).getKey();
+        a.assertValueEqual(chave.apply(new BlockPos(1, 1, 1)), "vaporescama.manometro.faixa.ok", "manômetro reforçado a 20");
+        a.assertValueEqual(chave.apply(new BlockPos(7, 1, 7)), "vaporescama.manometro.faixa.alta", "manômetro do tier 1 a 20");
+        a.succeed();
+    }
 }

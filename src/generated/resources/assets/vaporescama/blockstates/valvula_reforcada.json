@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "vaporescama:block/valvula_reforcada"
+    },
+    "open=true": {
+      "model": "vaporescama:block/valvula_reforcada_aberta"
+    }
+  }
+}

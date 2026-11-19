@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "vaporescama:manometro"
+    },
+    {
+      "tag": "c:ingots/star_iron"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:manometro_reforcado"
+  }
+}

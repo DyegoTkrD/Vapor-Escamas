@@ -70,7 +70,12 @@ public final class EventosRpg {
      * {@code pressao_extra} (PLAN-0017).
      */
     private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
-            "triturador", "economia_vapor", "manometro", "manometro_exato");
+            "triturador", "economia_vapor", "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato");
+
+    /** O perk do Engenheiro que vale na máquina {@code id} (bloco-entidade {@code be}), ou nulo. */
+    public static String perkDaMaquina(String id, net.minecraft.world.level.block.entity.BlockEntity be) {
+        return PERK_DA_MAQUINA.getOrDefault(id, be instanceof io.github.dyegotkrd.vaporescama.maquina.MaquinaBE<?> ? "pressao_extra" : null);
+    }
 
     /**
      * Máquina colocada por jogador: a descoberta, o dono gravado no bloco-entidade e, se ele tem perk que vale nela, o
@@ -86,8 +91,7 @@ public final class EventosRpg {
         if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
             d.definirDono(p);
         }
-        String perk = PERK_DA_MAQUINA.getOrDefault(id,
-                e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.MaquinaBE<?> ? "pressao_extra" : null);
+        String perk = perkDaMaquina(id, e.getLevel().getBlockEntity(e.getPos()));
         double valor = perk == null ? 0 : ProgressoJogador.perk(p, perk);
         if (xp == 0 && valor > 0) {
             var pr = ProgressoJogador.de(p);

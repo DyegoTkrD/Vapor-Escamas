@@ -10,6 +10,9 @@
     "vaporescama:tanque_vapor",
     "vaporescama:bancada_de_dissecacao",
     "vaporescama:montadora",
-    "vaporescama:bancada_ajuste"
+    "vaporescama:bancada_ajuste",
+    "vaporescama:tubo_reforcado",
+    "vaporescama:valvula_reforcada",
+    "vaporescama:manometro_reforcado"
   ]
 }

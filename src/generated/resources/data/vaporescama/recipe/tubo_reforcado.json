@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "E": {
+      "tag": "c:ingots/star_iron"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "TET",
+    "TTT"
+  ],
+  "result": {
+    "count": 8,
+    "id": "vaporescama:tubo_reforcado"
+  }
+}

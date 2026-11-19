@@ -77,32 +77,12 @@ final class DadosVapor {
             simpleBlockWithItem(Maquinas.TANQUE.get(), cubeAll(Maquinas.TANQUE.get()));
             Minerios.BLOCOS.getEntries().forEach(b -> simpleBlockWithItem(b.get(), cubeAll(b.get())));
 
-            getVariantBuilder(Maquinas.MANOMETRO.get()).forAllStates(e -> {
-                int p = e.getValue(ManometroBlock.PONTEIRO);
-                return ConfiguredModel.builder().modelFile(models().cubeAll("manometro_" + p, modLoc("block/manometro_" + p))).build();
-            });
-            simpleBlockItem(Maquinas.MANOMETRO.get(), models().getExistingFile(modLoc("block/manometro_0")));
-
-            ModelFile fechada = models().cubeAll("valvula", modLoc("block/valvula"));
-            ModelFile aberta = models().cubeAll("valvula_aberta", modLoc("block/valvula_aberta"));
-            getVariantBuilder(Maquinas.VALVULA.get()).forAllStates(e ->
-                    ConfiguredModel.builder().modelFile(e.getValue(ValvulaBlock.ABERTA) ? aberta : fechada).build());
-            simpleBlockItem(Maquinas.VALVULA.get(), fechada);
-
-            ModelFile centro = models().withExistingParent("tubo_centro", mcLoc("block/block")).texture("t", modLoc("block/tubo"))
-                    .texture("particle", modLoc("block/tubo"))
-                    .element().from(5, 5, 5).to(11, 11, 11).allFaces((d, f) -> f.texture("#t")).end();
-            ModelFile lado = models().withExistingParent("tubo_lado", mcLoc("block/block")).texture("t", modLoc("block/tubo"))
-                    .texture("particle", modLoc("block/tubo"))
-                    .element().from(5, 5, 0).to(11, 11, 5).allFaces((d, f) -> f.texture("#t")).end();
-            var multi = getMultipartBuilder(Maquinas.TUBO.get()).part().modelFile(centro).addModel().end();
-            for (Direction d : Direction.values()) {
-                int rx = d == Direction.UP ? 270 : d == Direction.DOWN ? 90 : 0;
-                int ry = switch (d) { case EAST -> 90; case SOUTH -> 180; case WEST -> 270; default -> 0; };
-                multi.part().modelFile(lado).rotationX(rx).rotationY(ry).uvLock(true).addModel()
-                        .condition(PipeBlock.PROPERTY_BY_DIRECTION.get(d), true).end();
-            }
-            simpleBlockItem(Maquinas.TUBO.get(), centro);
+            manometro(Maquinas.MANOMETRO.get(), "manometro");
+            manometro(Maquinas.MANOMETRO_REFORCADO.get(), "manometro_reforcado");
+            valvula(Maquinas.VALVULA.get(), "valvula");
+            valvula(Maquinas.VALVULA_REFORCADA.get(), "valvula_reforcada");
+            tubo(Maquinas.TUBO.get(), "tubo");
+            tubo(Maquinas.TUBO_REFORCADO.get(), "tubo_reforcado");
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             for (var m : Minerios.TODOS) {
@@ -111,6 +91,39 @@ final class DadosVapor {
                 itemModels().basicItem(m.lingote().get());
             }
             Minerios.POS_DO_JOGO_BASE.forEach(p -> itemModels().basicItem(p.po().get()));
+        }
+
+        private void manometro(Block bloco, String nome) {
+            getVariantBuilder(bloco).forAllStates(e -> {
+                int p = e.getValue(ManometroBlock.PONTEIRO);
+                return ConfiguredModel.builder().modelFile(models().cubeAll(nome + "_" + p, modLoc("block/" + nome + "_" + p))).build();
+            });
+            simpleBlockItem(bloco, models().getExistingFile(modLoc("block/" + nome + "_0")));
+        }
+
+        private void valvula(Block bloco, String nome) {
+            ModelFile fechada = models().cubeAll(nome, modLoc("block/" + nome));
+            ModelFile aberta = models().cubeAll(nome + "_aberta", modLoc("block/" + nome + "_aberta"));
+            getVariantBuilder(bloco).forAllStates(e ->
+                    ConfiguredModel.builder().modelFile(e.getValue(ValvulaBlock.ABERTA) ? aberta : fechada).build());
+            simpleBlockItem(bloco, fechada);
+        }
+
+        private void tubo(Block bloco, String nome) {
+            ModelFile centro = models().withExistingParent(nome + "_centro", mcLoc("block/block")).texture("t", modLoc("block/" + nome))
+                    .texture("particle", modLoc("block/" + nome))
+                    .element().from(5, 5, 5).to(11, 11, 11).allFaces((d, f) -> f.texture("#t")).end();
+            ModelFile lado = models().withExistingParent(nome + "_lado", mcLoc("block/block")).texture("t", modLoc("block/" + nome))
+                    .texture("particle", modLoc("block/" + nome))
+                    .element().from(5, 5, 0).to(11, 11, 5).allFaces((d, f) -> f.texture("#t")).end();
+            var multi = getMultipartBuilder(bloco).part().modelFile(centro).addModel().end();
+            for (Direction d : Direction.values()) {
+                int rx = d == Direction.UP ? 270 : d == Direction.DOWN ? 90 : 0;
+                int ry = switch (d) { case EAST -> 90; case SOUTH -> 180; case WEST -> 270; default -> 0; };
+                multi.part().modelFile(lado).rotationX(rx).rotationY(ry).uvLock(true).addModel()
+                        .condition(PipeBlock.PROPERTY_BY_DIRECTION.get(d), true).end();
+            }
+            simpleBlockItem(bloco, centro);
         }
 
         private void porEstado(Block bloco, String nome) {
@@ -324,6 +337,25 @@ final class DadosVapor {
                     .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
+            medias(saida, estelar);
+        }
+
+        /**
+         * Aparato de média pressão (PLAN-0022), provisório: a peça do tier 1 com ferro estelar. Quem entrar por último,
+         * este plano ou o PLAN-0023, troca o ferro estelar pelo cinábrio. Quem trava a progressão é o coração de pressão.
+         */
+        private static void medias(RecipeOutput saida, TagKey<Item> estelar) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_REFORCADO.get(), 8).pattern("TTT").pattern("TET").pattern("TTT")
+                    .define('T', Maquinas.TUBO.get()).define('E', estelar).unlockedBy("tem_estelar", has(estelar)).save(saida);
+            reforcar(saida, Maquinas.VALVULA_REFORCADA.get(), Maquinas.VALVULA.get(), estelar);
+            reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
+        }
+
+        /** Peça do tier 1 + um lingote de ferro estelar = a reforçada. */
+        private static void reforcar(RecipeOutput saida, net.minecraft.world.level.ItemLike reforcada, net.minecraft.world.level.ItemLike comum,
+                                     TagKey<Item> estelar) {
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, reforcada).requires(comum).requires(estelar)
+                    .unlockedBy("tem_estelar", has(estelar)).save(saida);
         }
     }
 }

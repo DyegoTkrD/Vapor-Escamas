@@ -98,14 +98,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("tubo", DadosMaquinas::tubo),
             Map.entry("tubo_reforcado", DadosMaquinas::tubo),
             Map.entry("tanque_vapor", j -> new Tanque(j.numero("volume"))),
-            Map.entry("manometro", j -> {
-                double baixa = j.numero("faixa_baixa"), alta = j.numero("faixa_alta");
-                if (baixa >= alta) {
-                    throw j.erro("faixa_alta", "precisa ser maior que faixa_baixa (" + baixa + ")");
-                }
-                return new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1), baixa, alta);
-            }),
-            Map.entry("valvula", j -> new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1))),
+            Map.entry("manometro", DadosMaquinas::manometro),
+            Map.entry("manometro_reforcado", DadosMaquinas::manometro),
+            Map.entry("valvula", DadosMaquinas::valvula),
+            Map.entry("valvula_reforcada", DadosMaquinas::valvula),
             Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                     j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"),
                     j.inteiro("glandulas_estouro", 0))),
@@ -177,6 +173,18 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     static Maquina ler(String maquina, JsonElement json) {
         return LEITORES.get(maquina).apply(LeitorJson.de(json));
+    }
+
+    private static Manometro manometro(LeitorJson j) {
+        double baixa = j.numero("faixa_baixa"), alta = j.numero("faixa_alta");
+        if (baixa >= alta) {
+            throw j.erro("faixa_alta", "precisa ser maior que faixa_baixa (" + baixa + ")");
+        }
+        return new Manometro(j.numero("volume"), j.positivo("escala"), j.inteiro("intervalo", 1), baixa, alta);
+    }
+
+    private static Valvula valvula(LeitorJson j) {
+        return new Valvula(j.numero("volume"), j.numero("limite"), j.inteiro("intervalo", 1));
     }
 
     private static Tubo tubo(LeitorJson j) {

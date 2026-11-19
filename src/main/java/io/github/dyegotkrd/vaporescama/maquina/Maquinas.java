@@ -53,8 +53,13 @@ public final class Maquinas {
     /** Média pressão (PLAN-0022): o mesmo tubo, com o teto do {@code tubo_reforcado.json}. */
     public static final DeferredBlock<TuboBlock> TUBO_REFORCADO = bloco("tubo_reforcado", p -> new TuboBlock("tubo_reforcado", p),
             metal(MapColor.COLOR_RED).strength(2.5f, 6f).noOcclusion());
-    public static final DeferredBlock<ManometroBlock> MANOMETRO = bloco("manometro", ManometroBlock::new, metal(MapColor.GOLD));
-    public static final DeferredBlock<ValvulaBlock> VALVULA = bloco("valvula", ValvulaBlock::new, metal(MapColor.GOLD));
+    public static final DeferredBlock<ManometroBlock> MANOMETRO = bloco("manometro", p -> new ManometroBlock("manometro", p), metal(MapColor.GOLD));
+    public static final DeferredBlock<ValvulaBlock> VALVULA = bloco("valvula", p -> new ValvulaBlock("valvula", p), metal(MapColor.GOLD));
+    /** Aparato de média pressão (PLAN-0022): mesmos blocos, outro JSON. */
+    public static final DeferredBlock<ManometroBlock> MANOMETRO_REFORCADO = bloco("manometro_reforcado",
+            p -> new ManometroBlock("manometro_reforcado", p), metal(MapColor.COLOR_RED));
+    public static final DeferredBlock<ValvulaBlock> VALVULA_REFORCADA = bloco("valvula_reforcada",
+            p -> new ValvulaBlock("valvula_reforcada", p), metal(MapColor.COLOR_RED));
     public static final DeferredBlock<CaldeiraBlock> CALDEIRA = bloco("caldeira", CaldeiraBlock::new,
             metal(MapColor.COLOR_ORANGE).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
     public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
@@ -84,7 +89,7 @@ public final class Maquinas {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE>> AJUSTE_BE =
             BES.register("bancada_ajuste", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE::new, AJUSTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ManometroBE>> MANOMETRO_BE = BES.register("manometro",
-            () -> BlockEntityType.Builder.of(ManometroBE::new, MANOMETRO.get()).build(null));
+            () -> BlockEntityType.Builder.of(ManometroBE::new, MANOMETRO.get(), MANOMETRO_REFORCADO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 
@@ -103,7 +108,8 @@ public final class Maquinas {
     /** As máquinas que contam como descoberta ao colocar (PLAN-0011); gerada de {@link #TODOS}: máquina nova entra sozinha. */
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
-    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE);
+    public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))

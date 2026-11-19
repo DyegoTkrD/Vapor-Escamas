@@ -17,18 +17,23 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import java.util.Optional;
 
-/** Válvula de alívio: joga fora o vapor acima do limite, e apita. Desperdiça de propósito (GDD). */
+/**
+ * Válvula de alívio: joga fora o vapor acima do limite, e apita. Desperdiça de propósito (GDD). O nome do dado vem do
+ * construtor (PLAN-0022): a reforçada é a mesma válvula com outro limite no JSON.
+ */
 public class ValvulaBlock extends Block implements BlocoVapor {
     public static final BooleanProperty ABERTA = BlockStateProperties.OPEN;
+    private final String maquina;
 
-    public ValvulaBlock(Properties propriedades) {
+    public ValvulaBlock(String maquina, Properties propriedades) {
         super(propriedades);
+        this.maquina = maquina;
         registerDefaultState(stateDefinition.any().setValue(ABERTA, false));
     }
 
     @Override
     public String maquina() {
-        return "valvula";
+        return maquina;
     }
 
     @Override

@@ -46,20 +46,24 @@ public class ManometroBlock extends Block implements BlocoVapor, net.minecraft.w
         if (exato) {
             return Component.translatable("vaporescama.manometro.leitura", String.format("%.2f", pressao), String.format("%.0f", rede == null ? 0 : rede.vapor()));
         }
-        var d = DadosMaquinas.de("manometro", DadosMaquinas.Manometro.class);
+        String maquina = nivel.getBlockState(pos).getBlock() instanceof BlocoVapor b ? b.maquina() : "manometro";
+        var d = DadosMaquinas.de(maquina, DadosMaquinas.Manometro.class);
         Faixa f = d.map(m -> faixa(pressao, m.faixaBaixa(), m.faixaAlta())).orElse(Faixa.OK);
         return Component.translatable("vaporescama.manometro.faixa." + f.name().toLowerCase());
     }
     public static final IntegerProperty PONTEIRO = IntegerProperty.create("ponteiro", 0, 7);
+    /** Nome do dado (PLAN-0022): o reforçado é o mesmo manômetro com outra escala e outra faixa no JSON. */
+    private final String maquina;
 
-    public ManometroBlock(Properties propriedades) {
+    public ManometroBlock(String maquina, Properties propriedades) {
         super(propriedades);
+        this.maquina = maquina;
         registerDefaultState(stateDefinition.any().setValue(PONTEIRO, 0));
     }
 
     @Override
     public String maquina() {
-        return "manometro";
+        return maquina;
     }
 
     @Override

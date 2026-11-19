@@ -935,4 +935,24 @@ public final class TestesRpg {
         a.assertValueEqual(ProgressoJogador.nome("drop:engrenagem"), io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get().getDescription(), "nome");
         a.succeed();
     }
+
+    /**
+     * PLAN-0022: o manômetro reforçado posto por um Engenheiro guarda o dono; o dono com {@code manometro_exato} lê o
+     * número e outro jogador, a faixa. O retorno ao colocar aponta o mesmo perk do manômetro do tier 1.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void manometroReforcadoNumeroSoParaODonoComPerk(GameTestHelper a) {
+        ServerPlayer eng = comClasse(a, 0.5, 8.5, "engenheiro"), comum = Jogadores.sobrevivencia(a, 8.5, 8.5);
+        a.setBlock(4, 1, 4, Blocks.STONE);
+        colocar(a, eng, new ItemStack(Maquinas.MANOMETRO_REFORCADO.get()), new BlockPos(4, 1, 4));
+        a.assertBlockPresent(Maquinas.MANOMETRO_REFORCADO.get(), new BlockPos(4, 2, 4));
+        rede(a, 4, 2, 4).adicionar(30); // volume 1: pressão 30, acima da faixa alta (24)
+        java.util.function.Function<ServerPlayer, String> chave = p -> ((net.minecraft.network.chat.contents.TranslatableContents)
+                io.github.dyegotkrd.vaporescama.maquina.ManometroBlock.leitura(a.getLevel(), a.absolutePos(new BlockPos(4, 2, 4)), p).getContents()).getKey();
+        a.assertValueEqual(chave.apply(eng), "vaporescama.manometro.leitura", "o dono Engenheiro");
+        a.assertValueEqual(chave.apply(comum), "vaporescama.manometro.faixa.alta", "outro jogador");
+        a.assertValueEqual(io.github.dyegotkrd.vaporescama.rpg.EventosRpg.perkDaMaquina("manometro_reforcado", be(a, 4, 2, 4)),
+                "manometro_exato", "perk do retorno ao colocar");
+        a.succeed();
+    }
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:manometro_reforcado"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_estelar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/star_iron"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_estelar"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:manometro_reforcado"
+    ]
+  }
+}
