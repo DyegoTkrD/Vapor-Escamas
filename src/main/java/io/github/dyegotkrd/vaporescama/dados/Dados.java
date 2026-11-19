@@ -34,7 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
-                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES)) {
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO)) {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
@@ -93,6 +93,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Mola");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
+            add(Mobs.ZANGAO_DE_LATAO.get(), "Zangão de latão");
+            add(Mobs.OVO_ZANGAO_DE_LATAO.get(), "Ovo gerador de zangão de latão");
+            add(Mobs.FAVO_DE_OLEO.get(), "Favo de óleo");
             add(Mobs.ATIRADOR_DE_REBITES.get(), "Atirador de rebites");
             add(Mobs.OVO_ATIRADOR_DE_REBITES.get(), "Ovo gerador de atirador de rebites");
             add(Mobs.REBITE.get(), "Rebite");
@@ -250,6 +253,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Spring");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
+            add(Mobs.ZANGAO_DE_LATAO.get(), "Brass Drone");
+            add(Mobs.OVO_ZANGAO_DE_LATAO.get(), "Brass Drone Spawn Egg");
+            add(Mobs.FAVO_DE_OLEO.get(), "Oil Comb");
             add(Mobs.ATIRADOR_DE_REBITES.get(), "Rivet Gunner");
             add(Mobs.OVO_ATIRADOR_DE_REBITES.get(), "Rivet Gunner Spawn Egg");
             add(Mobs.REBITE.get(), "Rivet");

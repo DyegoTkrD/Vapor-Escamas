@@ -187,10 +187,27 @@ def rebite():
     return img
 
 
+def favo_de_oleo():
+    """Favo de latão com células hexagonais cheias de óleo escuro; duas com o brilho quente do óleo."""
+    img = _novo()
+    oleo = m.hexa("#3A2A1E")
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if abs(x - 7.5) + abs(y - 7.5) * 0.6 > 7:
+                continue
+            parede = (y % 4 == 1) or ((x + (2 if (y // 4) % 2 else 0)) % 4 == 1)
+            img.putpixel((x, y), (LAT_S if y > 9 else LAT) if parede else oleo)
+    for x, y in ((6, 6), (10, 10)):
+        img.putpixel((x, y), QUENTE)
+    img.putpixel((7, 7), INCAND)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
           "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
-          "placa_de_fornalha": placa_de_fornalha, "rebite": rebite}
+          "placa_de_fornalha": placa_de_fornalha, "rebite": rebite,
+          "favo_de_oleo": favo_de_oleo}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

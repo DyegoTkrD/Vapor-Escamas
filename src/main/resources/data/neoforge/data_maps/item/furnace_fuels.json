@@ -1,5 +1,6 @@
 {
   "values": {
-    "vaporescama:glandula_de_oleo": { "burn_time": 1200 }
+    "vaporescama:glandula_de_oleo": { "burn_time": 1200 },
+    "vaporescama:favo_de_oleo": { "burn_time": 2400 }
   }
 }

@@ -22,6 +22,11 @@ public final class RegraSpawn {
         return !pacifico && chaoDeMob && luzDeBloco <= luzMax && lavaPerto.getAsBoolean();
     }
 
+    /** Zangão de latão (PLAN-0028): a ave com a luz invertida; fora do pacífico, vendo o céu, no claro (de dia), em chão de mob. */
+    public static boolean zangao(boolean pacifico, boolean veCeu, boolean escuro, boolean chaoDeMob) {
+        return !pacifico && veCeu && !escuro && chaoDeMob;
+    }
+
     /**
      * Tecelão de cabos (PLAN-0028): caverna, abaixo de {@code yMax} e sem céu, no escuro de monstro ({@code escuro}: luz,
      * pacífico e chão, a conta do soldado). O escuro sorteia: só por último.

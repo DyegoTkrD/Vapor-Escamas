@@ -6,6 +6,7 @@ import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja;
 import io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos;
+import io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao;
 import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
 import net.minecraft.core.BlockPos;
 import com.google.gson.JsonObject;
@@ -409,6 +410,87 @@ public final class TestesMobsT2 {
         });
     }
 
+    // ------------------------------------------------------------ zangão de latão
+
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void ferroadaNaLinhaCurta(GameTestHelper a) {
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get());
+        z.setNoGravity(true);
+        TestesMonstros.naForma(a, z, "ferroada", new Vec3(4.5, 1, 6.5), new Vec3(4.5, 1, 8.5));
+    }
+
+    /** O zumbido sopra para baixo: pega quem está embaixo do zangão e não quem está 2 blocos ao lado. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void zumbidoPegaQuemEstaEmbaixo(GameTestHelper a) {
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 5, 4.5));
+        z.setNoGravity(true);
+        TestesMonstros.naForma(a, z, "zumbido", new Vec3(4.5, 1, 4.5), new Vec3(6.5, 1, 4.5));
+    }
+
+    /** Perseguindo, o zangão sobe a {@code altura_voo} acima do alvo (menos 1 de folga): fora do alcance da lâmina. */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void zangaoPairaForaDoAlcance(GameTestHelper a) {
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 2, 0.5));
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 7.5);
+        double voo = dados(ZangaoDeLatao.ID).numero("altura_voo");
+        a.assertTrue(voo >= 4, "altura_voo abaixo de 4: a lâmina alcança e o teste não prova nada");
+        double[] maior = {Double.NEGATIVE_INFINITY};
+        z.setTarget(p);
+        z.setNoAi(false);
+        a.onEachTick(() -> maior[0] = Math.max(maior[0], z.getY() - p.getY()));
+        a.runAfterDelay(100, () -> {
+            a.assertTrue(maior[0] >= voo - 1, "o zangão subiu no máximo " + maior[0] + " acima do alvo (altura_voo " + voo + ")");
+            a.succeed();
+        });
+    }
+
+    /** A ferroada mergulha: na recuperação o zangão está na altura do alvo (é a janela de quem só tem lâmina). */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
+    public static void ferroadaDesceAteOAlvo(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 6, 2.5));
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 4.5);
+        var ferroada = dados(ZangaoDeLatao.ID).ataques().get("ferroada");
+        StringBuilder dbg = new StringBuilder(); // o trajeto vai na mensagem: foi o que achou o zangão caindo no aviso
+        a.onEachTick(() -> dbg.append(String.format(java.util.Locale.ROOT, " %s:%.2f", z.maquina().estado().name().charAt(0), z.getY() - p.getY())));
+        a.runAfterDelay(5, () -> {
+            a.assertTrue(z.getY() - p.getY() > 3, "o zangão começou baixo: o teste não prova o mergulho");
+            z.setTarget(p);
+            z.setNoAi(false);
+            z.iniciar(ferroada);
+        });
+        a.runAfterDelay(5 + ferroada.aviso() + ferroada.golpe() + 4, () -> {
+            a.assertValueEqual(z.maquina().estado(), io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe.Estado.RECUPERACAO, "estado do zangão");
+            a.assertTrue(Math.abs(z.getY() - p.getY()) < 1, "na recuperação da ferroada o zangão está " + (z.getY() - p.getY()) + " acima do alvo; trajeto (estado:altura acima do alvo):" + dbg);
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9")
+    public static void zangaoSoltaFavoQueQueimaODobro(GameTestHelper a) {
+        var queima = net.minecraft.world.item.crafting.RecipeType.SMELTING;
+        int favo = new ItemStack(Mobs.FAVO_DE_OLEO.get()).getBurnTime(queima), glandula = new ItemStack(Mobs.GLANDULA_DE_OLEO.get()).getBurnTime(queima);
+        a.assertTrue(favo > glandula && glandula > 0, "favo queima " + favo + " ticks, a glândula " + glandula + ": o favo devia queimar mais");
+        TestesMonstros.soltaNaMorte(a, Mobs.ZANGAO_DE_LATAO.get(), Mobs.FAVO_DE_OLEO.get());
+    }
+
+    @GameTest(template = "piso_3x3")
+    public static void spawnDoZangaoRegistrado(GameTestHelper a) {
+        TestesMonstros.spawnRegistrado(a, ZangaoDeLatao.ID, Mobs.ZANGAO_DE_LATAO.get());
+        a.succeed();
+    }
+
+    /** O zangão só nasce vendo o céu (de dia): sob teto, não (o positivo é o JUnit; o GameTest não vê o céu). */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void zangaoNaoNasceSobTeto(GameTestHelper a) {
+        BlockPos teto = TestesMonstros.caixaFechada(a, new BlockPos(0, 1, 0), true);
+        a.runAfterDelay(20, () -> {
+            a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::zangao, Mobs.ZANGAO_DE_LATAO.get(), a.getLevel(), teto, 64), "o zangão nasceu sob teto");
+            TestesMonstros.desmontar(a, new BlockPos(0, 1, 0));
+            a.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ comum aos seis
 
     record Caso(EntityType<? extends Monstro> tipo, List<Item> itens) {}
@@ -416,7 +498,8 @@ public final class TestesMobsT2 {
     static List<Caso> casos() {
         return List.of(new Caso(Mobs.TECELAO_DE_CABOS.get(), List.of(Mobs.CABO_TRANCADO.get())),
                 new Caso(Mobs.OPERARIO_DE_FORJA.get(), List.of(Mobs.PLACA_DE_FORNALHA.get())),
-                new Caso(Mobs.ATIRADOR_DE_REBITES.get(), List.of(Mobs.REBITE.get())));
+                new Caso(Mobs.ATIRADOR_DE_REBITES.get(), List.of(Mobs.REBITE.get())),
+                new Caso(Mobs.ZANGAO_DE_LATAO.get(), List.of(Mobs.FAVO_DE_OLEO.get())));
     }
 
     /** Decisão fixa: drop de equipamento só com jogador matando; morto por dano genérico, nenhum dos seis solta nada. */

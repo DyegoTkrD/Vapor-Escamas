@@ -128,6 +128,14 @@ public final class Sons {
         som("atirador_de_rebites.aviso.coronhada", "Atirador vira a rebitadeira", "Gunner turns its rivet gun");
         som("atirador_de_rebites.golpe.tiro", "Rebitadeira dispara", "Rivet gun fires");
         som("atirador_de_rebites.golpe.coronhada", "Atirador dá a coronhada", "Gunner strikes with the stock");
+
+        som("zangao_de_latao.ambiente", "Zangão de latão zumbe", "Brass Drone buzzes");
+        som("zangao_de_latao.dano", "Zangão de latão ferido", "Brass Drone hurts");
+        som("zangao_de_latao.morte", "Zangão de latão cai", "Brass Drone dies");
+        som("zangao_de_latao.aviso.ferroada", "Asas do zangão aceleram", "Drone's wings speed up");
+        som("zangao_de_latao.aviso.zumbido", "Zangão zumbe grave", "Drone drones low");
+        som("zangao_de_latao.golpe.ferroada", "Zangão mergulha e ferroa", "Drone dives and stings");
+        som("zangao_de_latao.golpe.zumbido", "Zangão sopra para baixo", "Drone blasts downward");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

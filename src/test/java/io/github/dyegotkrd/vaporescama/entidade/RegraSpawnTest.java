@@ -40,6 +40,16 @@ class RegraSpawnTest {
                 "o escuro é a última conta");
     }
 
+    /** PLAN-0028: o zangão é a ave com a luz invertida: ao ar livre e de dia. */
+    @Test
+    void zangaoNasceAoArLivreDeDia() {
+        assertTrue(RegraSpawn.zangao(false, true, false, true), "ao ar livre, no claro, em chão de mob");
+        assertFalse(RegraSpawn.zangao(false, true, true, true), "de noite (escuro)");
+        assertFalse(RegraSpawn.zangao(false, false, false, true), "sob teto");
+        assertFalse(RegraSpawn.zangao(true, true, false, true), "no pacífico");
+        assertFalse(RegraSpawn.zangao(false, true, false, false), "fora do chão de mob");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

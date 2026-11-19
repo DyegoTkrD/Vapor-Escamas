@@ -255,6 +255,34 @@
     "subtitle": "subtitles.vaporescama.atirador_de_rebites.golpe.coronhada",
     "sounds": [{"name": "vaporescama:atirador_de_rebites/golpe/coronhada"}]
   },
+  "zangao_de_latao.ambiente": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.ambiente",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/ambiente"}]
+  },
+  "zangao_de_latao.dano": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.dano",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/dano"}]
+  },
+  "zangao_de_latao.morte": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.morte",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/morte"}]
+  },
+  "zangao_de_latao.aviso.ferroada": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.aviso.ferroada",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/aviso/ferroada"}]
+  },
+  "zangao_de_latao.aviso.zumbido": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.aviso.zumbido",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/aviso/zumbido"}]
+  },
+  "zangao_de_latao.golpe.ferroada": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.golpe.ferroada",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/golpe/ferroada"}]
+  },
+  "zangao_de_latao.golpe.zumbido": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.golpe.zumbido",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/golpe/zumbido"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

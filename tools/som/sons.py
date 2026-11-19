@@ -642,6 +642,65 @@ def atirador_morte(rng):
     return normalizar(misturar(normalizar(ar), normalizar(queda)) * envelope(d, 0.004, 0.12))
 
 
+# --- Zangão de latão: zumbido de engrenagem, grave para um inseto (o Dyego recusa chiado)
+
+def _zumbido(d, freq, rng, vibrato=7.0):
+    """Asas de latão: tom de dente de serra suave (harmônicos que caem), cortado abaixo de 1,2 kHz."""
+    return banda(tom(d, freq, vibrato_hz=vibrato, vibrato_semitons=0.4, harmonicos=(1.0, 0.6, 0.45, 0.3, 0.2)), 80, 1200) \
+        + 0.15 * banda(ruido(d, rng), 100, 700)
+
+
+def zangao_aviso_ferroada(rng):
+    """Asas acelerando para o mergulho: o zumbido sobe uma quinta e cresce. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    t = tempo(d)
+    return normalizar(_zumbido(d, 140 * 2 ** (t / d * 0.6), rng) * crescendo(d, 1.4) * envelope(d, 0.003, 0.03))
+
+
+def zangao_golpe_ferroada(rng):
+    """O mergulho: zumbido que despenca e o ferrão de latão batendo. 0,30 s."""
+    d = 0.30
+    t = tempo(d)
+    queda = _zumbido(d, 200 * 2 ** (-t / d * 1.2), rng) * decaimento(d, 0.12)
+    ferrao = metal(d, 0.04, 520, 0.03) + impacto(d, [0.04], 0.01, 200, 900, rng)
+    return normalizar(misturar(normalizar(queda), 0.7 * normalizar(ferrao)) * envelope(d, 0.002, 0.07))
+
+
+def zangao_aviso_zumbido(rng):
+    """Zumbido grave que incha, as asas abrindo para soprar para baixo. 0,62 s (o aviso tem 0,70)."""
+    d = 0.62
+    return normalizar(_zumbido(d, 95, rng, vibrato=11.0) * crescendo(d, 1.8) * envelope(d, 0.004, 0.03))
+
+
+def zangao_golpe_zumbido(rng):
+    """A rajada das asas: zumbido áspero e curto, com sopro grave. 0,35 s."""
+    d = 0.35
+    x = misturar(normalizar(_zumbido(d, 110, rng, vibrato=16.0)), 0.6 * normalizar(banda(ruido(d, rng), 80, 500)))
+    return normalizar(x * decaimento(d, 0.15) * envelope(d, 0.002, 0.08))
+
+
+def zangao_ambiente(rng):
+    """Parado no ar: zumbido baixo e regular das engrenagens. 0,8 s."""
+    d = 0.8
+    return normalizar(_zumbido(d, 120, rng) * (0.6 + 0.4 * np.sin(np.pi * tempo(d) / d)) * envelope(d, 0.02, 0.15))
+
+
+def zangao_dano(rng):
+    """Latão fino batido e as asas engasgando. 0,25 s."""
+    d = 0.25
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 470, 0.05)), normalizar(_zumbido(d, 150, rng) * decaimento(d, 0.06)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def zangao_morte(rng):
+    """O zumbido morrendo até parar e o corpo caindo. 0,9 s."""
+    d = 0.9
+    t = tempo(d)
+    para = _zumbido(d, 150 * 2 ** (-t / d * 2.2), rng) * decaimento(d, 0.3)
+    queda = impacto(d, [0.65], 0.02, 150, 900, rng)
+    return normalizar(misturar(normalizar(para), 0.6 * normalizar(queda)) * envelope(d, 0.003, 0.1))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -710,6 +769,13 @@ SONS = {
     "atirador_de_rebites/ambiente": atirador_ambiente,
     "atirador_de_rebites/dano": atirador_dano,
     "atirador_de_rebites/morte": atirador_morte,
+    "zangao_de_latao/aviso/ferroada": zangao_aviso_ferroada,
+    "zangao_de_latao/golpe/ferroada": zangao_golpe_ferroada,
+    "zangao_de_latao/aviso/zumbido": zangao_aviso_zumbido,
+    "zangao_de_latao/golpe/zumbido": zangao_golpe_zumbido,
+    "zangao_de_latao/ambiente": zangao_ambiente,
+    "zangao_de_latao/dano": zangao_dano,
+    "zangao_de_latao/morte": zangao_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }
