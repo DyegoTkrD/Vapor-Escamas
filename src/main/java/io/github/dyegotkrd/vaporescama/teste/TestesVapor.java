@@ -958,7 +958,7 @@ public final class TestesVapor {
         DadosMaquinas.carregar(arquivosDoMod(nivel));
     }
 
-    /** /reload com o teto do tubo em 20: a rede a 18, que vazava, para de vazar sem trocar bloco. */
+    /** /reload com o teto do tubo em 20: a rede a 18, que vazava, para de vazar sem trocar bloco; a 21, vaza. */
     @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_DADOS_TUBO)
     public static void reloadMudaOTetoDoTubo(GameTestHelper a) {
         a.setBlock(0, 1, 1, Maquinas.TANQUE.get());
@@ -979,7 +979,14 @@ public final class TestesVapor {
                     vapor[0] = rede(a, 1, 1, 1).vapor();
                 })
                 .thenIdle(5)
-                .thenExecute(() -> a.assertValueEqual(rede(a, 1, 1, 1).vapor(), vapor[0], "vapor com teto 20"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(rede(a, 1, 1, 1).vapor(), vapor[0], "vapor com teto 20");
+                    RedeVapor rr = rede(a, 1, 1, 1);
+                    rr.adicionar(21 * rr.volume() - rr.vapor()); // acima do teto novo volta a vazar: o teto é 20, não "nenhum"
+                    vapor[0] = rr.vapor();
+                })
+                .thenIdle(2)
+                .thenExecute(() -> a.assertTrue(rede(a, 1, 1, 1).vapor() < vapor[0], "a 21 com teto 20 não vazou"))
                 .thenSucceed();
     }
 }
