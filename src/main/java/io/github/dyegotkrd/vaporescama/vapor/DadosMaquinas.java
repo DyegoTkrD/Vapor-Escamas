@@ -104,6 +104,25 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
+    /** Tanque de fluido (PLAN-0026): fora da rede de vapor; {@code capacidade} em mB. */
+    public record TanqueFluido(int capacidade) implements Maquina {
+        @Override
+        public double volume() {
+            return 0;
+        }
+    }
+
+    /**
+     * Bomba a vapor (PLAN-0026): a cada {@code intervalo} ticks move até {@code vazao × intervalo} mB da origem para os
+     * destinos a até {@code alcance} tubos de fluido; gasta {@code consumo × intervalo} de vapor quando move.
+     */
+    public record Bomba(double volume, FaixaTrabalho faixa, double consumo, int vazao, int intervalo, int alcance, double fatorVazamento)
+            implements ComFaixa {}
+
+    /** Lavadora de minério (PLAN-0026): processo com tanque interno de {@code tanque} mB. */
+    public record Lavadora(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tanque)
+            implements Processo {}
+
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
             Map.entry("tubo", DadosMaquinas::tubo),
@@ -126,6 +145,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("montadora", j -> new Montadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))),
+            Map.entry("tanque_fluido", j -> new TanqueFluido(j.inteiro("capacidade", 1))),
+            Map.entry("bomba", j -> new Bomba(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("vazao", 1), j.inteiro("intervalo", 1),
+                    j.inteiro("alcance", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
+            Map.entry("lavadora", j -> new Lavadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tanque", 1))),
             Map.entry("bancada_ajuste", j -> new Ajuste(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))));
 

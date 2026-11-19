@@ -21,6 +21,16 @@ class MenuMaquinaTest {
         assertNotEquals(40_000, (int) (short) 40_000, "num espaço só, 40.000 chegaria negativo");
     }
 
+    /** PLAN-0026: os três números do fluido têm espaço próprio, depois dos de antes, e passam pelo fio (16.000 mB > 16 bits). */
+    @Test
+    void numerosDoFluidoPassamPeloFio() {
+        assertEquals(MenuMaquina.TOTAL, MenuMaquina.FLUIDO_ID + 1);
+        assertTrue(MenuMaquina.FLUIDO > MenuMaquina.NUMERO && MenuMaquina.FLUIDO_MAX == MenuMaquina.FLUIDO + 1 && MenuMaquina.FLUIDO_ID == MenuMaquina.FLUIDO + 1 + 1);
+        for (int v : new int[]{16_000, 40_000, 4_000, 250}) {
+            assertEquals(v, MenuMaquina.juntar(peloFio(v, 0), peloFio(v, 1)), "mB " + v);
+        }
+    }
+
     /**
      * PLAN-0009: compartimentos de toda tela dentro da área da máquina (acima do inventário, em y 84) e sem se
      * sobrepor; a bancada de ajuste tem equipamento, material e uma saída, por último.

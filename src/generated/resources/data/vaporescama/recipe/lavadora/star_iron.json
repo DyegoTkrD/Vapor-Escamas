@@ -1,0 +1,14 @@
+{
+  "type": "vaporescama:lavadora",
+  "entrada": {
+    "tag": "c:raw_materials/star_iron"
+  },
+  "fluido": {
+    "amount": 250,
+    "id": "minecraft:water"
+  },
+  "resultado": {
+    "count": 3,
+    "id": "vaporescama:star_iron_dust"
+  }
+}

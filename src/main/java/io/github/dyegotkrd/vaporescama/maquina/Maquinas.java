@@ -84,6 +84,15 @@ public final class Maquinas {
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock> AJUSTE = bloco("bancada_ajuste",
             io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock::new, metal(MapColor.METAL));
 
+    /** Fluido (PLAN-0026): tanque, tubo e bomba de fluido, e a lavadora de minério de média pressão. */
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.fluido.TanqueFluidoBlock> TANQUE_FLUIDO = bloco("tanque_fluido",
+            io.github.dyegotkrd.vaporescama.fluido.TanqueFluidoBlock::new, metal(MapColor.COLOR_LIGHT_BLUE).noOcclusion());
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.fluido.TuboFluidoBlock> TUBO_FLUIDO = bloco("tubo_fluido",
+            io.github.dyegotkrd.vaporescama.fluido.TuboFluidoBlock::new, metal(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 6f).noOcclusion());
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.fluido.BombaBlock> BOMBA = bloco("bomba",
+            io.github.dyegotkrd.vaporescama.fluido.BombaBlock::new, metal(MapColor.COLOR_RED));
+    public static final DeferredBlock<LavadoraBlock> LAVADORA = bloco("lavadora", LavadoraBlock::new, metal(MapColor.COLOR_RED));
+
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
     /** Núcleo da caldeira de média pressão (PLAN-0022). A fonte é a Aranha-caldeira (PLAN-0025); até lá, só pelo criativo. */
@@ -105,11 +114,21 @@ public final class Maquinas {
             () -> BlockEntityType.Builder.of(ManometroBE::new, MANOMETRO.get(), MANOMETRO_REFORCADO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.fluido.TanqueFluidoBE>> TANQUE_FLUIDO_BE =
+            BES.register("tanque_fluido", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.fluido.TanqueFluidoBE::new, TANQUE_FLUIDO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.fluido.BombaBE>> BOMBA_BE =
+            BES.register("bomba", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.fluido.BombaBE::new, BOMBA.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LavadoraBE>> LAVADORA_BE = BES.register("lavadora",
+            () -> BlockEntityType.Builder.of(LavadoraBE::new, LAVADORA.get()).build(null));
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaTriturador>> TIPO_TRITURADOR = TIPOS.register("triturador",
             () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador")));
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaTriturador.Serializador> SERIALIZADOR_TRITURADOR =
             SERIALIZADORES.register("triturador", ReceitaTriturador.Serializador::new);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaLavadora>> TIPO_LAVADORA = TIPOS.register("lavadora",
+            () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "lavadora")));
+    public static final DeferredHolder<RecipeSerializer<?>, ReceitaLavadora.Serializador> SERIALIZADOR_LAVADORA =
+            SERIALIZADORES.register("lavadora", ReceitaLavadora.Serializador::new);
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaDissecacao>> TIPO_DISSECACAO = TIPOS.register("dissecacao",
             () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao")));
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaDissecacao.Serializador> SERIALIZADOR_DISSECACAO =
@@ -122,7 +141,8 @@ public final class Maquinas {
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA,
+            TANQUE_FLUIDO, TUBO_FLUIDO, BOMBA, LAVADORA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -176,5 +196,8 @@ public final class Maquinas {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MONTADORA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, AJUSTE_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LAVADORA_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, LAVADORA_BE.get(), (be, lado) -> be.fluido());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, TANQUE_FLUIDO_BE.get(), (be, lado) -> be.fluido());
     }
 }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/lavadora_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/lavadora_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/lavadora_perigo"
+    }
+  }
+}

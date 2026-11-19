@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "F": {
+      "item": "vaporescama:tubo_fluido"
+    },
+    "K": {
+      "item": "vaporescama:triturador"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    }
+  },
+  "pattern": [
+    "CFC",
+    "BKB",
+    "CTC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:lavadora"
+  }
+}

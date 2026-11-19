@@ -74,6 +74,7 @@ final class DadosVapor {
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
+            porEstado(Maquinas.LAVADORA.get(), "lavadora");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -92,6 +93,14 @@ final class DadosVapor {
                     modLoc("block/redutor_lado")).texture("particle", modLoc("block/redutor_lado"));
             directionalBlock(Maquinas.REDUTOR.get(), redutor);
             simpleBlockItem(Maquinas.REDUTOR.get(), redutor);
+            // Fluido (PLAN-0026): a bomba olha para o norte com a frente, como o redutor.
+            ModelFile bomba = models().cube("bomba", modLoc("block/bomba_lado"), modLoc("block/bomba_lado"),
+                    modLoc("block/bomba_frente"), modLoc("block/bomba_costas"), modLoc("block/bomba_lado"),
+                    modLoc("block/bomba_lado")).texture("particle", modLoc("block/bomba_lado"));
+            directionalBlock(Maquinas.BOMBA.get(), bomba);
+            simpleBlockItem(Maquinas.BOMBA.get(), bomba);
+            simpleBlockWithItem(Maquinas.TANQUE_FLUIDO.get(), cubeAll(Maquinas.TANQUE_FLUIDO.get()));
+            tubo(Maquinas.TUBO_FLUIDO.get(), "tubo_fluido");
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
@@ -348,6 +357,42 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
+            fluido(saida);
+        }
+
+        /**
+         * Fluido e lavadora (PLAN-0026). Fabricação provisória com o lingote de cinábrio (PLAN-0023) e o tubo reforçado
+         * (PLAN-0022); o Dyego ajusta o custo na avaliação. Lavadora: uma receita por metal, bruto por tag + 250 mB de
+         * água → 3 pós.
+         */
+        private static void fluido(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_FLUIDO.get(), 8).pattern("CCC").pattern("VVV").pattern("CCC")
+                    .define('C', Tags.Items.INGOTS_COPPER).define('V', Tags.Items.GLASS_PANES)
+                    .unlockedBy("tem_cobre", has(Tags.Items.INGOTS_COPPER)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TANQUE_FLUIDO.get()).pattern("CVC").pattern("VBV").pattern("CVC")
+                    .define('C', cinabrio).define('V', Tags.Items.GLASS_PANES).define('B', Items.BUCKET)
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.BOMBA.get()).pattern("CTC").pattern("FPF").pattern("CTC")
+                    .define('C', cinabrio).define('T', Maquinas.TUBO_REFORCADO.get()).define('F', Maquinas.TUBO_FLUIDO.get())
+                    .define('P', Items.PISTON).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.LAVADORA.get()).pattern("CFC").pattern("BKB").pattern("CTC")
+                    .define('C', cinabrio).define('F', Maquinas.TUBO_FLUIDO.get()).define('B', Items.BUCKET)
+                    .define('K', Maquinas.TRITURADOR.get()).define('T', Maquinas.TUBO_REFORCADO.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            var agua = new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
+            for (var m : Minerios.TODOS) {
+                lavar(saida, m.id(), m.tagItem("raw_materials"), m.po().get(), agua);
+            }
+            for (var p : Minerios.POS_DO_JOGO_BASE) {
+                lavar(saida, p.id(), p.tagItem("raw_materials"), p.po().get(), agua);
+            }
+        }
+
+        private static void lavar(RecipeOutput saida, String metal, TagKey<Item> bruto, Item po, net.neoforged.neoforge.fluids.FluidStack agua) {
+            saida.accept(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "lavadora/" + metal),
+                    new io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora(net.minecraft.world.item.crafting.Ingredient.of(bruto), agua.copy(),
+                            new net.minecraft.world.item.ItemStack(po, 3), 0), null);
         }
 
         /**

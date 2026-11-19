@@ -81,6 +81,12 @@ class AlcanceNivelTest {
                 c.add("processado:triturador/" + item);
             }
         }
+        for (Path r : jsons(GERADO.resolve("recipe/lavadora"))) { // PLAN-0026: geradas pelo runData
+            String item = doMod(json(r).get("resultado"));
+            if (item != null) {
+                c.add("processado:lavadora/" + item);
+            }
+        }
         for (Path r : jsons(MAIN.resolve("recipe/dissecacao"))) {
             for (JsonElement res : json(r).getAsJsonArray("resultados")) {
                 String item = doMod(res);
