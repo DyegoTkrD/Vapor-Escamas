@@ -241,6 +241,7 @@ public final class TestesAranha {
         golpes(c, "perna_de", deJogador(a, comArma(a, TestesMontagem.laminaMontada())), 100, 40);
         a.assertTrue(c.quebrada("perna_de"), "a perna não quebrou");
         double depois = ((Forma.Cone) c.ataqueEfetivo("estocada").forma()).alcance();
+        a.assertTrue(depois < antes, "a estocada sem dianteira não encurtou: " + antes + " → " + depois);
         double esperado = antes * d.numero("estocada_sem_perna");
         a.assertTrue(Math.abs(depois - esperado) < 1e-9, "estocada sem dianteira: " + antes + " → " + depois + ", esperado " + esperado);
         double velDepois = c.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
@@ -257,6 +258,7 @@ public final class TestesAranha {
         int recAntes = c.ataqueEfetivo("bote").recuperacao();
         golpes(c, "perna_te", deJogador(a, comArma(a, TestesMontagem.laminaMontada())), 100, 40);
         a.assertTrue(c.quebrada("perna_te"), "a perna não quebrou");
+        a.assertTrue(c.alcanceBote(d) < antes, "o bote sem traseira não encurtou: " + antes + " → " + c.alcanceBote(d));
         double esperado = antes * d.numero("bote_sem_perna");
         a.assertTrue(Math.abs(c.alcanceBote(d) - esperado) < 1e-9, "bote " + antes + " → " + c.alcanceBote(d) + ", esperado " + esperado);
         a.assertValueEqual(c.ataqueEfetivo("bote").recuperacao(), recAntes + (int) d.numero("bote_recuperacao_sem_perna"), "recuperação do bote");
