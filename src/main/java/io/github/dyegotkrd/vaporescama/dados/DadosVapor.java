@@ -67,8 +67,10 @@ final class DadosVapor {
             porEstado(Maquinas.CALDEIRA.get(), "caldeira");
             porEstado(Maquinas.CALDEIRA_MEDIA.get(), "caldeira_media");
             porEstado(Maquinas.TRITURADOR.get(), "triturador");
+            porEstado(Maquinas.TRITURADOR_MEDIO.get(), "triturador_medio");
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
+            porEstado(Maquinas.FORNALHA_MEDIA.get(), "fornalha_media");
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
@@ -357,6 +359,8 @@ final class DadosVapor {
                     .define('T', Maquinas.TUBO.get()).define('E', estelar).unlockedBy("tem_estelar", has(estelar)).save(saida);
             reforcar(saida, Maquinas.VALVULA_REFORCADA.get(), Maquinas.VALVULA.get(), estelar);
             reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
+            reforcar(saida, Maquinas.TRITURADOR_MEDIO.get(), Maquinas.TRITURADOR.get(), estelar);
+            reforcar(saida, Maquinas.FORNALHA_MEDIA.get(), Maquinas.FORNALHA.get(), estelar);
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.CALDEIRA_MEDIA.get()).pattern("ETE").pattern("ECE").pattern("EKE")
                     .define('E', estelar).define('T', Maquinas.TUBO_REFORCADO.get()).define('C', Maquinas.CORACAO_DE_PRESSAO.get())
                     .define('K', Maquinas.CALDEIRA.get()).unlockedBy("tem_coracao", has(Maquinas.CORACAO_DE_PRESSAO.get())).save(saida);

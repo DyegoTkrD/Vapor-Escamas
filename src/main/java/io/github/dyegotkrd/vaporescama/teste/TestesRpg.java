@@ -955,4 +955,23 @@ public final class TestesRpg {
                 "manometro_exato", "perk do retorno ao colocar");
         a.succeed();
     }
+
+    /**
+     * PLAN-0022: o triturador médio dá a mesma chave de processado do comum (o tipo do bloco-entidade), para o mesmo pó
+     * não valer XP duas vezes; e o retorno ao colocar aponta a economia de vapor, como no comum.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void trituradorMedioDaAChaveDoComum(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR_MEDIO.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 0.5, 0.5);
+        ((net.neoforged.neoforge.items.IItemHandlerModifiable) be.itensDaTela()).setStackInSlot(MaquinaProcessoBE.SAIDA,
+                new ItemStack(Minerios.ORICALCO.po().get(), 2));
+        menu(a, p, pos).clicked(MaquinaProcessoBE.SAIDA, 0, ClickType.PICKUP, p);
+        a.assertValueEqual(pr(p).chaves(), List.of("processado:triturador/" + Minerios.ORICALCO.po().getId().getPath()), "chaves");
+        a.assertValueEqual(io.github.dyegotkrd.vaporescama.rpg.EventosRpg.perkDaMaquina("triturador_medio", be), "economia_vapor",
+                "perk do retorno ao colocar");
+        a.succeed();
+    }
 }

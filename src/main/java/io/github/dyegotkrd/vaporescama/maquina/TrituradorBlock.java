@@ -11,20 +11,24 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Clique com item que tem receita põe na entrada; os outros cliques abrem a tela; funil nos dois sentidos. */
 public class TrituradorBlock extends BlocoProcesso<TrituradorBE> {
-    public static final MapCodec<TrituradorBlock> CODEC = simpleCodec(TrituradorBlock::new);
+    /** Nome do dado (PLAN-0022): a de média pressão é o mesmo bloco com outro JSON. */
+    private final String maquina;
+    private final MapCodec<TrituradorBlock> codec;
 
-    public TrituradorBlock(Properties propriedades) {
+    public TrituradorBlock(String maquina, Properties propriedades) {
         super(propriedades, Maquinas.TRITURADOR_BE);
+        this.maquina = maquina;
+        this.codec = simpleCodec(p -> new TrituradorBlock(maquina, p));
     }
 
     @Override
     public String maquina() {
-        return "triturador";
+        return maquina;
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override

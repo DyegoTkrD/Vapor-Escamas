@@ -155,11 +155,13 @@ public class PluginJei implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registro) {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR.get()), TRITURADOR);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR_MEDIO.get()), TRITURADOR);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.AJUSTE.get()), AJUSTE);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
         registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA_MEDIA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
     }
 
     private record Categoria(IDrawable icone) implements IRecipeCategory<ReceitaTriturador> {

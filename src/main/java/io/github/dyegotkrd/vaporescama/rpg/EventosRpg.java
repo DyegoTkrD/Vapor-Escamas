@@ -70,7 +70,8 @@ public final class EventosRpg {
      * {@code pressao_extra} (PLAN-0017).
      */
     private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
-            "triturador", "economia_vapor", "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato");
+            "triturador", "economia_vapor", "triturador_medio", "economia_vapor",
+            "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato");
 
     /** O perk do Engenheiro que vale na máquina {@code id} (bloco-entidade {@code be}), ou nulo. */
     public static String perkDaMaquina(String id, net.minecraft.world.level.block.entity.BlockEntity be) {
@@ -129,7 +130,8 @@ public final class EventosRpg {
 
     /**
      * O jogador tirou {@code item} da saída de uma máquina, à mão (clique ou shift-clique): {@code processado:<máquina>/<item>}
-     * só para item do mod (a fornalha a vapor funde tudo o que a comum funde); na bancada de ajuste,
+     * só para item do mod (a fornalha a vapor funde tudo o que a comum funde). A máquina é o tipo do bloco-entidade, não o
+     * bloco: o triturador médio dá a mesma chave do comum (PLAN-0022), senão o mesmo pó valeria XP duas vezes. Na bancada de ajuste,
      * {@code reforco:<material>/<lado>} do último reforço da pilha.
      */
     public static void retirou(Player jogador, MenuMaquina.ComTela be, ItemStack item) {
@@ -146,7 +148,7 @@ public final class EventosRpg {
         }
         var id = BuiltInRegistries.ITEM.getKey(item.getItem());
         if (id.getNamespace().equals(VaporEscama.MODID)) {
-            ProgressoJogador.ganhar(p, "processado:" + BuiltInRegistries.BLOCK.getKey(b.getBlockState().getBlock()).getPath() + "/" + id.getPath());
+            ProgressoJogador.ganhar(p, "processado:" + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(b.getType()).getPath() + "/" + id.getPath());
         }
     }
 }

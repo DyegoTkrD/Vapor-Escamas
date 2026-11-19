@@ -68,10 +68,15 @@ public final class Maquinas {
     public static final DeferredBlock<CaldeiraBlock> CALDEIRA_MEDIA = bloco("caldeira_media",
             p -> new CaldeiraBlock("caldeira_media", Maquinas.CORACAO_DE_PRESSAO, p),
             metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
-    public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
+    public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", p -> new TrituradorBlock("triturador", p), metal(MapColor.METAL));
+    /** Máquinas de média pressão (PLAN-0022): faixa 16 a 24, mais rápidas e mais baratas em vapor por item. */
+    public static final DeferredBlock<TrituradorBlock> TRITURADOR_MEDIO = bloco("triturador_medio", p -> new TrituradorBlock("triturador_medio", p),
+            metal(MapColor.COLOR_RED));
     public static final DeferredBlock<ConversorBlock> CONVERSOR = bloco("conversor", ConversorBlock::new, metal(MapColor.GOLD));
-    public static final DeferredBlock<FornalhaBlock> FORNALHA = bloco("fornalha_vapor", FornalhaBlock::new,
+    public static final DeferredBlock<FornalhaBlock> FORNALHA = bloco("fornalha_vapor", p -> new FornalhaBlock("fornalha_vapor", p),
             metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
+    public static final DeferredBlock<FornalhaBlock> FORNALHA_MEDIA = bloco("fornalha_media", p -> new FornalhaBlock("fornalha_media", p),
+            metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", BancadaBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock> MONTADORA = bloco("montadora",
@@ -87,9 +92,9 @@ public final class Maquinas {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",
             () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get(), CALDEIRA_MEDIA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrituradorBE>> TRITURADOR_BE = BES.register("triturador",
-            () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get(), TRITURADOR_MEDIO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FornalhaBE>> FORNALHA_BE = BES.register("fornalha_vapor",
-            () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get()).build(null));
+            () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get(), FORNALHA_MEDIA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BancadaBE>> BANCADA_BE = BES.register("bancada_de_dissecacao",
             () -> BlockEntityType.Builder.of(BancadaBE::new, BANCADA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.montagem.MontadoraBE>> MONTADORA_BE =
@@ -117,7 +122,7 @@ public final class Maquinas {
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))

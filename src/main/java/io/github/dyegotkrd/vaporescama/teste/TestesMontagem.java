@@ -427,4 +427,50 @@ public final class TestesMontagem {
         a.assertValueEqual(Equipamento.corte(new ItemStack(Equipamentos.MACHADO_DE_ORICALCO.get())), 2, "corte do machado de oricalco");
         a.succeed();
     }
+
+    /** PLAN-0022: montadora "de nível 2" só por dado (duração 100, faixa média 16/24/30), para o teste de nível × pressão. */
+    private static final String LOTE_NIVEL = "vaporescama_dados_montadora_media";
+
+    @net.minecraft.gametest.framework.BeforeBatch(batch = LOTE_NIVEL)
+    public static void montadoraMedia(net.minecraft.server.level.ServerLevel nivel) {
+        var arquivos = TestesVapor.arquivosDoMod(nivel);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "montadora");
+        var m = arquivos.get(id).getAsJsonObject().deepCopy();
+        m.addProperty("duracao", 100);
+        var faixa = new com.google.gson.JsonObject();
+        faixa.addProperty("minima", 16);
+        faixa.addProperty("maxima", 24);
+        faixa.addProperty("estouro", 30);
+        m.add("faixa", faixa);
+        arquivos.put(id, m);
+        DadosMaquinas.carregar(arquivos);
+    }
+
+    @net.minecraft.gametest.framework.AfterBatch(batch = LOTE_NIVEL)
+    public static void montadoraDeVolta(net.minecraft.server.level.ServerLevel nivel) {
+        DadosMaquinas.carregar(TestesVapor.arquivosDoMod(nivel));
+    }
+
+    /**
+     * Nível e pressão multiplicam (PLAN-0022, "Fator de nível"): a duração do dado (100, a "do nível") dividida pelo
+     * fator da pressão na máxima da faixa média (24: {@code fator_maximo}) dá 50 ticks.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200, batch = LOTE_NIVEL)
+    public static void nivelEPressaoMultiplicam(GameTestHelper a) {
+        var d = dados();
+        a.assertValueEqual(d.duracao(), 100, "duração do lote");
+        a.assertValueEqual(d.faixa().maxima(), 24.0, "máxima do lote");
+        MontadoraBE be = montadora(a, MONTADORA, VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI.get(), Items.STICK);
+        pressao(a, MONTADORA, 24);
+        long inicio = a.getTick();
+        long[] fim = {-1};
+        a.onEachTick(() -> {
+            if (fim[0] < 0 && !be.itens().getStackInSlot(MontadoraBE.SAIDA).isEmpty()) fim[0] = a.getTick() - inicio;
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(fim[0] >= 0, "ainda montando");
+            long esperado = (long) Math.ceil(d.duracao() / d.fatorMaximo());
+            a.assertTrue(Math.abs(fim[0] - esperado) <= 2, "na máxima média levou " + fim[0] + ", esperado " + esperado);
+        });
+    }
 }

@@ -116,10 +116,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("redutor", j -> new Redutor(j.numero("saida"), j.numero("vazao"), j.inteiro("intervalo", 1))),
             Map.entry("caldeira", DadosMaquinas::caldeira),
             Map.entry("caldeira_media", DadosMaquinas::caldeira),
-            Map.entry("triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
-            Map.entry("fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
+            Map.entry("triturador", DadosMaquinas::triturador),
+            Map.entry("triturador_medio", DadosMaquinas::triturador),
+            Map.entry("fornalha_vapor", DadosMaquinas::fornalha),
+            Map.entry("fornalha_media", DadosMaquinas::fornalha),
             Map.entry("bancada", j -> new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1))),
             Map.entry("conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
@@ -190,6 +190,16 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     private static Caldeira caldeira(LeitorJson j) {
         return new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                 j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"), j.inteiro("glandulas_estouro", 0));
+    }
+
+    private static Triturador triturador(LeitorJson j) {
+        return new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                j.numero("fator_vazamento", 1, Double.MAX_VALUE));
+    }
+
+    private static Fornalha fornalha(LeitorJson j) {
+        return new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
+                j.numero("fator_vazamento", 1, Double.MAX_VALUE));
     }
 
     private static Manometro manometro(LeitorJson j) {

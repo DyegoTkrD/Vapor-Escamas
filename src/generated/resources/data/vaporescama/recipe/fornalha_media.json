@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "vaporescama:fornalha_vapor"
+    },
+    {
+      "tag": "c:ingots/star_iron"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:fornalha_media"
+  }
+}

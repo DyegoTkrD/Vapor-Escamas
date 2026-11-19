@@ -440,7 +440,7 @@ public final class TestesVapor {
         DadosMaquinas.carregar(arquivosDoMod(nivel));
     }
 
-    private static java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> arquivosDoMod(ServerLevel nivel) {
+    static java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> arquivosDoMod(ServerLevel nivel) {
         java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> arquivos = new java.util.HashMap<>();
         net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener.scanDirectory(
                 nivel.getServer().getResourceManager(), "maquina", new com.google.gson.Gson(), arquivos);
@@ -1119,5 +1119,106 @@ public final class TestesVapor {
             a.assertValueEqual(itensNoChao(a, pos, Maquinas.GLANDULA_DE_PRESSAO.get()), 0, "glândulas no chão");
             a.assertValueEqual(itensNoChao(a, pos, Items.COAL) + itensNoChao(a, pos, Maquinas.CALDEIRA_MEDIA.get().asItem()), 0, "carvão ou caldeira no chão");
         });
+    }
+
+    // ---- PLAN-0022, Fase 5: triturador médio e fornalha média ----
+
+    /** Triturador médio a 9 (a máxima do tier 1): abaixo da mínima 16, fica parado e não gasta vapor. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void trituradorMedioParaNaBaixaPressao(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR_MEDIO.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.RAW_IRON), false);
+        RedeVapor r = rede(a, 1, 1, 1);
+        r.adicionar(9 * r.volume());
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso a 9");
+            a.assertValueEqual(rede(a, 1, 1, 1).pressao(), 9.0, "pressão a 9");
+            a.assertBlockProperty(pos, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /**
+     * Triturador médio a 20 com ferro bruto: pronto em {@code duracao} (50) ticks de trabalho, gastando
+     * {@code consumo × duracao} (75) de vapor, contra 100 ticks e 100 de vapor do comum.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorMedioNaFaixaTrituraNoDobro(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.TRITURADOR_MEDIO.get());
+        TrituradorBE be = a.getBlockEntity(pos);
+        var d = DadosMaquinas.de("triturador_medio", DadosMaquinas.Triturador.class).orElseThrow();
+        var comum = DadosMaquinas.de("triturador", DadosMaquinas.Triturador.class).orElseThrow();
+        a.assertTrue(d.duracao() * 2 == comum.duracao(), "o médio não é o dobro do comum no JSON: o teste não prova a regra");
+        RedeVapor r = rede(a, 1, 1, 1);
+        r.adicionar(20 * r.volume());
+        double[] gasto = {0};
+        int[] ticks = {0};
+        a.onEachTick(() -> { // repõe a 20 e soma o que o triturador tirou desde o último tick
+            RedeVapor rr = rede(a, 1, 1, 1);
+            double falta = 20 * rr.volume() - rr.vapor();
+            if (falta > 1e-9) {
+                gasto[0] += falta;
+                ticks[0]++;
+            }
+            rr.adicionar(falta);
+        });
+        be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.RAW_IRON), false);
+        a.succeedWhen(() -> {
+            a.assertFalse(be.itens().getStackInSlot(TrituradorBE.SAIDA).isEmpty(), "ainda triturando");
+            // O que o triturador tirou depois da última reposição (se o tick dele veio depois do onEachTick) também conta.
+            RedeVapor rr = rede(a, 1, 1, 1);
+            double falta = 20 * rr.volume() - rr.vapor();
+            int total = ticks[0] + (falta > 1e-9 ? 1 : 0);
+            a.assertValueEqual(total, d.duracao(), "ticks de trabalho do triturador médio");
+            a.assertTrue(Math.abs(gasto[0] + Math.max(0, falta) - d.consumo() * d.duracao()) < 1e-6, "vapor gasto: " + (gasto[0] + Math.max(0, falta)));
+        });
+    }
+
+    /** Fornalha média a 20: funde e é mais rápida que a comum (fator de velocidade do JSON). */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void fornalhaMediaFundeNaFaixa(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.FORNALHA_MEDIA.get());
+        io.github.dyegotkrd.vaporescama.maquina.FornalhaBE be = a.getBlockEntity(pos);
+        var d = DadosMaquinas.de("fornalha_media", DadosMaquinas.Fornalha.class).orElseThrow();
+        segurarPressao(a, pos, 20);
+        int[] ticks = {0};
+        a.onEachTick(() -> {
+            if (be.progresso() > 0) {
+                ticks[0]++;
+            }
+        });
+        be.itens().insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.RAW_IRON), false);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Items.IRON_INGOT), "sem lingote");
+            int esperado = (int) Math.round(200 / d.fatorVelocidade()); // fundição do ferro bruto: 200 ticks no jogo
+            a.assertTrue(ticks[0] <= esperado, "a fornalha média levou " + ticks[0] + " ticks; esperado até " + esperado);
+        });
+    }
+
+    /**
+     * O {@code pressao_extra} do Engenheiro vale na máquina média (PLAN-0017): a 31, o triturador médio dele fica
+     * (estouro 30 + 3) e o sem dono estoura (30).
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 60, batch = LOTE_DESLIGADA)
+    public static void trituradorMedioDoEngenheiroAguenta31(GameTestHelper a) {
+        var eng = TestesRpg.comClasse(a, 0.5, 8.5, "engenheiro");
+        a.assertTrue(io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(eng, "pressao_extra") >= 1.5, "o Engenheiro sem pressao_extra");
+        BlockPos doEng = new BlockPos(2, 1, 4), semDono = new BlockPos(6, 1, 4);
+        a.setBlock(doEng, Maquinas.TRITURADOR_MEDIO.get());
+        a.setBlock(semDono, Maquinas.TRITURADOR_MEDIO.get());
+        ((io.github.dyegotkrd.vaporescama.maquina.ComDono) a.getBlockEntity(doEng)).definirDono(eng);
+        for (BlockPos p : List.of(doEng, semDono)) {
+            RedeVapor r = rede(a, p.getX(), p.getY(), p.getZ());
+            r.adicionar(31 * r.volume());
+        }
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertBlockNotPresent(Maquinas.TRITURADOR_MEDIO.get(), semDono))
+                .thenIdle(10)
+                .thenExecute(() -> a.assertBlockPresent(Maquinas.TRITURADOR_MEDIO.get(), doEng))
+                .thenSucceed();
     }
 }

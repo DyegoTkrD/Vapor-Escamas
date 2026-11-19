@@ -1,0 +1,12 @@
+{
+  "tier": 2,
+  "volume": 2,
+  "faixa": {
+    "minima": 16,
+    "maxima": 24,
+    "estouro": 30
+  },
+  "consumo": 1.5,
+  "duracao": 50,
+  "fator_vazamento": 2
+}

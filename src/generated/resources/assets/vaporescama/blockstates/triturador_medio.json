@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/triturador_medio_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/triturador_medio_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/triturador_medio_perigo"
+    }
+  }
+}
