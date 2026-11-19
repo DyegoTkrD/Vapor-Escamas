@@ -156,9 +156,25 @@ def cabo_trancado():
     return img
 
 
+def placa_de_fornalha():
+    """Pedaço da porta da fornalha: chapa de ferro grossa com a grade da janela ainda em brasa."""
+    img = _novo()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            borda = x in (3, 12) or y in (2, 13)
+            img.putpixel((x, y), FUL if borda else (FER_L if y == 3 or x == 4 else FER))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), FUL if (x in (6, 9) or y in (6, 9)) else (INCAND if (x + y) % 2 else QUENTE))
+    for y in (4, 11):
+        img.putpixel((11, y), LAT_L)  # rebites da dobradiça
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
-          "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado}
+          "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
+          "placa_de_fornalha": placa_de_fornalha}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

@@ -112,6 +112,14 @@ public final class Sons {
         som("tecelao_de_cabos.aviso.mordida", "Tecelão abre as presas", "Weaver bares its fangs");
         som("tecelao_de_cabos.golpe.cabo", "Tecelão cospe o cabo", "Weaver shoots its cable");
         som("tecelao_de_cabos.golpe.mordida", "Tecelão morde", "Weaver bites");
+
+        som("operario_de_forja.ambiente", "Fornalha do operário crepita", "Forge Worker crackles");
+        som("operario_de_forja.dano", "Operário de forja ferido", "Forge Worker hurts");
+        som("operario_de_forja.morte", "Operário de forja apaga", "Forge Worker dies");
+        som("operario_de_forja.aviso.martelada", "Operário ergue o martelo", "Worker raises its hammer");
+        som("operario_de_forja.aviso.empurrao", "Porta do operário range", "Worker's door creaks");
+        som("operario_de_forja.golpe.martelada", "Martelo do operário bate", "Worker's hammer slams");
+        som("operario_de_forja.golpe.empurrao", "Operário empurra com a porta", "Worker shoves with its door");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

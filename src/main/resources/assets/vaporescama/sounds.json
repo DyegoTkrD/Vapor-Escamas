@@ -199,6 +199,34 @@
     "subtitle": "subtitles.vaporescama.tecelao_de_cabos.golpe.mordida",
     "sounds": [{"name": "vaporescama:tecelao_de_cabos/golpe/mordida"}]
   },
+  "operario_de_forja.ambiente": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.ambiente",
+    "sounds": [{"name": "vaporescama:operario_de_forja/ambiente"}]
+  },
+  "operario_de_forja.dano": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.dano",
+    "sounds": [{"name": "vaporescama:operario_de_forja/dano"}]
+  },
+  "operario_de_forja.morte": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.morte",
+    "sounds": [{"name": "vaporescama:operario_de_forja/morte"}]
+  },
+  "operario_de_forja.aviso.martelada": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.aviso.martelada",
+    "sounds": [{"name": "vaporescama:operario_de_forja/aviso/martelada"}]
+  },
+  "operario_de_forja.aviso.empurrao": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.aviso.empurrao",
+    "sounds": [{"name": "vaporescama:operario_de_forja/aviso/empurrao"}]
+  },
+  "operario_de_forja.golpe.martelada": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.golpe.martelada",
+    "sounds": [{"name": "vaporescama:operario_de_forja/golpe/martelada"}]
+  },
+  "operario_de_forja.golpe.empurrao": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.golpe.empurrao",
+    "sounds": [{"name": "vaporescama:operario_de_forja/golpe/empurrao"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

@@ -1,0 +1,16 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#2": "brasa",
+    "chamine": "latao",
+    "cabeca#1": "olho",
+    "porta": "latao",
+    "porta#1": "brasa",
+    "porta_toco": "latao",
+    "martelo#0": "couro",
+    "canela_esq#1": "fuligem",
+    "canela_dir#1": "fuligem"
+  },
+  "partes": {"porta": ["porta"]},
+  "estagios": 2
+}

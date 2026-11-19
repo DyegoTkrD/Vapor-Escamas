@@ -522,6 +522,68 @@ def tecelao_morte(rng):
     return normalizar(misturar(normalizar(solto), 0.8 * normalizar(patas)) * envelope(d, 0.003, 0.12))
 
 
+# --- Operário de forja: ferro grosso, fornalha e martelo
+
+def operario_aviso_martelada(rng):
+    """Fornalha das costas puxando ar (ronco grave que sobe) e o martelo raspando ao subir. 0,92 s (o aviso tem 1,00)."""
+    d = 0.92
+    t = tempo(d)
+    ronco = banda_movel(ruido(d, rng), 90 * 2 ** (t / d * 1.5), largura_oitavas=1.0)
+    raspa = banda(ruido(d, rng), 150, 900) * (0.4 + 0.6 * (t / d))
+    x = misturar(normalizar(ronco), 0.35 * normalizar(raspa)) * crescendo(d, 1.6)
+    return normalizar(x * envelope(d, 0.004, 0.03))
+
+
+def operario_golpe_martelada(rng):
+    """O martelo no chão: bigorna grave e baque pesado. 0,45 s."""
+    d = 0.45
+    x = misturar(0.7 * normalizar(metal(d, 0.0, 140, 0.15)), normalizar(impacto(d, [0.0], 0.07, 35, 260, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.12))
+
+
+def operario_aviso_empurrao(rng):
+    """Dobradiça da porta rangendo e pistões do ombro carregando. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    t = tempo(d)
+    rangido = banda(tom(d, 75 * 2 ** (t / d * 0.6), harmonicos=(1.0, 0.7, 0.5, 0.3)), 50, 800)
+    pistao = impacto(d, [0.0, 0.3], 0.02, 80, 400, rng)
+    x = misturar(normalizar(rangido), 0.6 * normalizar(pistao)) * crescendo(d, 1.2)
+    return normalizar(x * envelope(d, 0.003, 0.04))
+
+
+def operario_golpe_empurrao(rng):
+    """A porta de ferro batendo de chapa. 0,32 s."""
+    d = 0.32
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 180, 0.08)), normalizar(impacto(d, [0.0], 0.04, 50, 400, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def operario_ambiente(rng):
+    """Parado: a fornalha das costas crepitando baixo e um sopro de fole. 1,0 s."""
+    d = 1.0
+    t = tempo(d)
+    fole = banda(ruido(d, rng), 70, 400) * (0.2 + np.sin(np.pi * t / d) ** 2)
+    estalos_ = impacto(d, [0.1, 0.33, 0.5, 0.8], 0.004, 300, 1400, rng)
+    return normalizar(misturar(normalizar(fole), 0.4 * normalizar(estalos_)) * envelope(d, 0.01, 0.1))
+
+
+def operario_dano(rng):
+    """Chapa grossa batida: clangor grave e curto. 0,40 s."""
+    d = 0.40
+    x = misturar(0.6 * normalizar(metal(d, 0.0, 160, 0.1)), normalizar(impacto(d, [0.0], 0.04, 50, 450, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def operario_morte(rng):
+    """A fornalha se apagando (sopro que desce) e o corpo de ferro caindo de joelhos e de frente. 1,3 s."""
+    d = 1.3
+    t = tempo(d)
+    sopro = banda_movel(ruido(d, rng), 500 * 2 ** (-t / d * 2.5), largura_oitavas=1.2) * decaimento(d, 0.5)
+    queda = impacto(d, [0.3, 0.8], 0.08, 35, 280, rng)
+    x = misturar(normalizar(sopro), normalizar(queda), 0.4 * normalizar(metal(d, 0.8, 120, 0.2)))
+    return normalizar(x * envelope(d, 0.005, 0.15))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -576,6 +638,13 @@ SONS = {
     "tecelao_de_cabos/ambiente": tecelao_ambiente,
     "tecelao_de_cabos/dano": tecelao_dano,
     "tecelao_de_cabos/morte": tecelao_morte,
+    "operario_de_forja/aviso/martelada": operario_aviso_martelada,
+    "operario_de_forja/golpe/martelada": operario_golpe_martelada,
+    "operario_de_forja/aviso/empurrao": operario_aviso_empurrao,
+    "operario_de_forja/golpe/empurrao": operario_golpe_empurrao,
+    "operario_de_forja/ambiente": operario_ambiente,
+    "operario_de_forja/dano": operario_dano,
+    "operario_de_forja/morte": operario_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }
