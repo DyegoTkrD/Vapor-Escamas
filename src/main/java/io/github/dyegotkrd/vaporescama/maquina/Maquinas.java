@@ -62,8 +62,12 @@ public final class Maquinas {
             p -> new ManometroBlock("manometro_reforcado", p), metal(MapColor.COLOR_RED));
     public static final DeferredBlock<ValvulaBlock> VALVULA_REFORCADA = bloco("valvula_reforcada",
             p -> new ValvulaBlock("valvula_reforcada", p), metal(MapColor.COLOR_RED));
-    public static final DeferredBlock<CaldeiraBlock> CALDEIRA = bloco("caldeira", CaldeiraBlock::new,
+    public static final DeferredBlock<CaldeiraBlock> CALDEIRA = bloco("caldeira", p -> new CaldeiraBlock("caldeira", Maquinas.GLANDULA_DE_PRESSAO, p),
             metal(MapColor.COLOR_ORANGE).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
+    /** Caldeira de média pressão (PLAN-0022): o núcleo é o coração de pressão. */
+    public static final DeferredBlock<CaldeiraBlock> CALDEIRA_MEDIA = bloco("caldeira_media",
+            p -> new CaldeiraBlock("caldeira_media", Maquinas.CORACAO_DE_PRESSAO, p),
+            metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 10));
     public static final DeferredBlock<TrituradorBlock> TRITURADOR = bloco("triturador", TrituradorBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<ConversorBlock> CONVERSOR = bloco("conversor", ConversorBlock::new, metal(MapColor.GOLD));
     public static final DeferredBlock<FornalhaBlock> FORNALHA = bloco("fornalha_vapor", FornalhaBlock::new,
@@ -77,9 +81,11 @@ public final class Maquinas {
 
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
+    /** Núcleo da caldeira de média pressão (PLAN-0022). A fonte é a Aranha-caldeira (PLAN-0025); até lá, só pelo criativo. */
+    public static final DeferredItem<Item> CORACAO_DE_PRESSAO = ITENS.registerSimpleItem("coracao_de_pressao");
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",
-            () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get()).build(null));
+            () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get(), CALDEIRA_MEDIA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrituradorBE>> TRITURADOR_BE = BES.register("triturador",
             () -> BlockEntityType.Builder.of(TrituradorBE::new, TRITURADOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FornalhaBE>> FORNALHA_BE = BES.register("fornalha_vapor",
@@ -111,7 +117,7 @@ public final class Maquinas {
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -119,6 +125,7 @@ public final class Maquinas {
             .displayItems((p, saida) -> {
                 TODOS.forEach(b -> saida.accept(b.get()));
                 saida.accept(GLANDULA_DE_PRESSAO.get());
+                saida.accept(CORACAO_DE_PRESSAO.get());
                 saida.accept(VaporEscama.ESCAMA_TERMICA.get());
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());

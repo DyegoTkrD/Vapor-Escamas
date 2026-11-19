@@ -1086,4 +1086,38 @@ public final class TestesVapor {
             a.succeed();
         });
     }
+
+    // ---- PLAN-0022, Fase 4: caldeira média e coração de pressão ----
+
+    /** Caldeira média acesa, em rede reforçada com a válvula reforçada: passa de 16, que a caldeira do tier 1 não alcança. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 400)
+    public static void caldeiraMediaPassaDe16(GameTestHelper a) {
+        a.setBlock(0, 1, 1, Maquinas.CALDEIRA_MEDIA.get());
+        a.setBlock(1, 1, 1, Maquinas.TUBO_REFORCADO.get());
+        a.setBlock(2, 1, 1, Maquinas.VALVULA_REFORCADA.get());
+        CaldeiraBE be = a.getBlockEntity(new BlockPos(0, 1, 1));
+        be.itens().insertItem(0, new ItemStack(Items.COAL, 8), false);
+        a.succeedWhen(() -> {
+            a.assertTrue(pressaoOuNaN(a, new BlockPos(1, 1, 1)) > 16, "pressão não passou de 16: " + pressaoOuNaN(a, new BlockPos(1, 1, 1)));
+            a.assertBlockProperty(new BlockPos(0, 1, 1), EstadoMaquina.PROPRIEDADE, EstadoMaquina.FUNCIONANDO);
+        });
+    }
+
+    /** Caldeira média acima do estouro (30): some e devolve só o coração de pressão, nenhuma glândula. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40, batch = LOTE_DESLIGADA)
+    public static void estouroDaCaldeiraMediaDevolveOCoracao(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        a.setBlock(pos, Maquinas.CALDEIRA_MEDIA.get());
+        CaldeiraBE be = a.getBlockEntity(pos);
+        be.itens().insertItem(0, new ItemStack(Items.COAL, 8), false);
+        RedeVapor r = rede(a, 1, 1, 1);
+        r.adicionar(31 * r.volume());
+        int esperados = DadosMaquinas.de("caldeira_media", DadosMaquinas.Caldeira.class).orElseThrow().glandulasEstouro();
+        a.succeedWhen(() -> {
+            a.assertBlockNotPresent(Maquinas.CALDEIRA_MEDIA.get(), pos);
+            a.assertValueEqual(itensNoChao(a, pos, Maquinas.CORACAO_DE_PRESSAO.get()), esperados, "corações no chão");
+            a.assertValueEqual(itensNoChao(a, pos, Maquinas.GLANDULA_DE_PRESSAO.get()), 0, "glândulas no chão");
+            a.assertValueEqual(itensNoChao(a, pos, Items.COAL) + itensNoChao(a, pos, Maquinas.CALDEIRA_MEDIA.get().asItem()), 0, "carvão ou caldeira no chão");
+        });
+    }
 }

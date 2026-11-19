@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "vaporescama:coracao_de_pressao"
+    },
+    "E": {
+      "tag": "c:ingots/star_iron"
+    },
+    "K": {
+      "item": "vaporescama:caldeira"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    }
+  },
+  "pattern": [
+    "ETE",
+    "ECE",
+    "EKE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:caldeira_media"
+  }
+}

@@ -114,9 +114,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("valvula", DadosMaquinas::valvula),
             Map.entry("valvula_reforcada", DadosMaquinas::valvula),
             Map.entry("redutor", j -> new Redutor(j.numero("saida"), j.numero("vazao"), j.inteiro("intervalo", 1))),
-            Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
-                    j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"),
-                    j.inteiro("glandulas_estouro", 0))),
+            Map.entry("caldeira", DadosMaquinas::caldeira),
+            Map.entry("caldeira_media", DadosMaquinas::caldeira),
             Map.entry("triturador", j -> new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("fornalha_vapor", j -> new Fornalha(j.numero("volume"), faixa(j), j.numero("consumo"), j.positivo("fator_velocidade"),
@@ -185,6 +184,12 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     static Maquina ler(String maquina, JsonElement json) {
         return LEITORES.get(maquina).apply(LeitorJson.de(json));
+    }
+
+    /** {@code glandulas_estouro}: quantos núcleos o estouro devolve; o item é do bloco (glândula ou coração, PLAN-0022). */
+    private static Caldeira caldeira(LeitorJson j) {
+        return new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
+                j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"), j.inteiro("glandulas_estouro", 0));
     }
 
     private static Manometro manometro(LeitorJson j) {

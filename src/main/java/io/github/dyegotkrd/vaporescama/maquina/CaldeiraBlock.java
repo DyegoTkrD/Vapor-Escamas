@@ -17,21 +17,35 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * Caldeira. Nome do dado e item do núcleo vêm do construtor (PLAN-0022): a de média pressão é a mesma caldeira com
+ * outro JSON, e devolve no estouro o coração de pressão em vez da glândula.
+ */
 public class CaldeiraBlock extends BlocoMaquina {
-    public static final MapCodec<CaldeiraBlock> CODEC = simpleCodec(CaldeiraBlock::new);
+    private final String maquina;
+    private final java.util.function.Supplier<? extends net.minecraft.world.item.Item> nucleo;
+    private final MapCodec<CaldeiraBlock> codec;
 
-    public CaldeiraBlock(Properties propriedades) {
+    public CaldeiraBlock(String maquina, java.util.function.Supplier<? extends net.minecraft.world.item.Item> nucleo, Properties propriedades) {
         super(propriedades);
+        this.maquina = maquina;
+        this.nucleo = nucleo;
+        this.codec = simpleCodec(p -> new CaldeiraBlock(maquina, nucleo, p));
     }
 
     @Override
     public String maquina() {
-        return "caldeira";
+        return maquina;
+    }
+
+    /** O item que o estouro devolve ({@code glandulas_estouro} do JSON diz quantos). */
+    public net.minecraft.world.item.Item nucleo() {
+        return nucleo.get();
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override

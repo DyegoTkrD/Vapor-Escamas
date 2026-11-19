@@ -110,18 +110,20 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
 
     /**
      * A caldeira explode em vez de só quebrar: é a fonte de pressão (GDD, "Caldeira sobreaquecida pode explodir").
-     * A config do servidor decide se a explosão quebra blocos. Devolve só a glândula ({@code glandulas_estouro}):
+     * A config do servidor decide se a explosão quebra blocos. Devolve só o núcleo ({@code glandulas_estouro} dele):
      * sem ela não há outra caldeira, e a glândula garantida é uma por jogador. O combustível se perde.
      */
     @Override
     protected void estourar(Level nivel, BlockPos pos, DadosMaquinas.Caldeira d) {
+        // O núcleo é do bloco (PLAN-0022): glândula na caldeira, coração na de média pressão. Lido antes de removê-lo.
+        net.minecraft.world.item.Item nucleo = getBlockState().getBlock() instanceof CaldeiraBlock c ? c.nucleo() : Maquinas.GLANDULA_DE_PRESSAO.get();
         nivel.removeBlock(pos, false);
         nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.potenciaExplosao(),
                 ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
         // Depois da explosão: antes, ela mesma destruiria o item.
         if (d.glandulasEstouro() > 0) {
             net.minecraft.world.Containers.dropItemStack(nivel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get(), d.glandulasEstouro()));
+                    new ItemStack(nucleo, d.glandulasEstouro()));
         }
     }
 

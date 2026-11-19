@@ -65,6 +65,7 @@ final class DadosVapor {
         @Override
         protected void registerStatesAndModels() {
             porEstado(Maquinas.CALDEIRA.get(), "caldeira");
+            porEstado(Maquinas.CALDEIRA_MEDIA.get(), "caldeira_media");
             porEstado(Maquinas.TRITURADOR.get(), "triturador");
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
@@ -91,6 +92,7 @@ final class DadosVapor {
             simpleBlockItem(Maquinas.REDUTOR.get(), redutor);
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
+            itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
             for (var m : Minerios.TODOS) {
                 itemModels().basicItem(m.bruto().get());
                 itemModels().basicItem(m.po().get());
@@ -355,6 +357,9 @@ final class DadosVapor {
                     .define('T', Maquinas.TUBO.get()).define('E', estelar).unlockedBy("tem_estelar", has(estelar)).save(saida);
             reforcar(saida, Maquinas.VALVULA_REFORCADA.get(), Maquinas.VALVULA.get(), estelar);
             reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.CALDEIRA_MEDIA.get()).pattern("ETE").pattern("ECE").pattern("EKE")
+                    .define('E', estelar).define('T', Maquinas.TUBO_REFORCADO.get()).define('C', Maquinas.CORACAO_DE_PRESSAO.get())
+                    .define('K', Maquinas.CALDEIRA.get()).unlockedBy("tem_coracao", has(Maquinas.CORACAO_DE_PRESSAO.get())).save(saida);
             net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, Maquinas.REDUTOR.get())
                     .requires(Maquinas.VALVULA.get()).requires(Maquinas.TUBO_REFORCADO.get()).requires(estelar)
                     .unlockedBy("tem_estelar", has(estelar)).save(saida);
