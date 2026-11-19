@@ -738,4 +738,24 @@ public final class TestesCovil {
         a.assertFalse(tag.contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.DEEP_DARK)), "a tag do covil tem o deep dark");
         a.succeed();
     }
+
+    /**
+     * PLAN-0024: covil cujo chefão não está em {@code Chefes} (datapack, chefão removido) não derruba o tick: nada nasce,
+     * o covil volta a morto e o próximo covil segue.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void covilDeChefeDesconhecidoNaoDerruba(GameTestHelper a) {
+        var c = registro(a).registrar(centro(a), "chefe_que_nao_existe");
+        registro(a).chamar(centro(a), a.getLevel().getGameTime());
+        try {
+            var nasceu = io.github.dyegotkrd.vaporescama.covil.Covis.nascer(a.getLevel(), registro(a), c);
+            a.assertTrue(nasceu == null, "nasceu " + nasceu + " para um chefão sem cadastro");
+            a.assertTrue(c.estado() == RegraCovil.Estado.MORTO, "estado " + c.estado() + ": o covil ficou esperando um chefão que não vem");
+            a.assertTrue(a.getLevel().getEntitiesOfClass(io.github.dyegotkrd.vaporescama.entidade.Chefe.class, new AABB(centro(a)).inflate(4)).isEmpty(),
+                    "algum chefão nasceu no covil");
+        } finally {
+            limpar(a);
+        }
+        a.succeed();
+    }
 }

@@ -1,7 +1,8 @@
 package io.github.dyegotkrd.vaporescama.mundo;
 
-import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.entidade.Chefe;
+import io.github.dyegotkrd.vaporescama.entidade.Chefes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
@@ -22,6 +23,11 @@ public final class ArenaTeste {
 
     /** Constrói em volta de {@code centro} (o bloco do piso) e devolve o Caldrax gerado. */
     public static Caldrax construir(ServerLevel nivel, BlockPos centro, int raio) {
+        return (Caldrax) construir(nivel, centro, raio, Caldrax.ID);
+    }
+
+    /** Constrói em volta de {@code centro} com o chefão {@code chefe} (id de {@link Chefes}) no centro (PLAN-0024). */
+    public static Chefe construir(ServerLevel nivel, BlockPos centro, int raio, String chefe) {
         var piso = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         var muro = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
         var ar = Blocks.AIR.defaultBlockState();
@@ -34,13 +40,13 @@ public final class ArenaTeste {
                 }
             }
         }
-        Caldrax c = VaporEscama.CALDRAX.get().spawn(nivel, centro.above(), MobSpawnType.COMMAND);
+        Chefe c = Chefes.nascer(nivel, chefe, centro.above(), MobSpawnType.COMMAND);
         if (c == null) {
-            throw new IllegalStateException("o Caldrax não nasceu na arena");
+            throw new IllegalStateException("o chefão '" + chefe + "' não nasceu na arena");
         }
-        // A arena é um covil (PLAN-0007): o Caldrax volta a ela, a isca funciona e o retorno sozinho também.
+        // A arena é um covil (PLAN-0007): o chefão volta a ela, a isca funciona e o retorno sozinho também.
         var registro = io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(nivel);
-        registro.registrar(centro.above(), Caldrax.ID);
+        registro.registrar(centro.above(), chefe);
         registro.nasceu(centro.above(), c.getUUID());
         c.definirCovil(centro.above());
         return c;

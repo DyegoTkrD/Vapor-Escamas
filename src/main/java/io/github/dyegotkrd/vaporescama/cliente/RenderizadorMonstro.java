@@ -21,17 +21,24 @@ import java.util.List;
 /**
  * Mob do mod (PLAN-0010): modelo, textura e animações por id, brilho ({@code <id>_glowmask.png}) e, para cada parte
  * quebrável, as rachaduras por estágio ({@code <id>_<parte>_rachado<N>.png}) e o osso {@code <parte>} trocado por
- * {@code <parte>_toco} quando quebra. O Caldrax tem o seu ({@link RenderizadorCaldrax}): a cauda dele usa outros ossos.
+ * {@code <parte>_toco} quando quebra. Vale para os chefões também (PLAN-0024): o osso inteiro pode ter outro nome
+ * ({@code ossos}: a cauda do Caldrax é {@code cauda_meio}).
  */
 public class RenderizadorMonstro<T extends Monstro> extends GeoEntityRenderer<T> {
     public RenderizadorMonstro(EntityRendererProvider.Context ctx, ResourceLocation id, List<String> partes, float sombra) {
+        this(ctx, id, partes, java.util.Map.of(), sombra);
+    }
+
+    /** {@code ossos}: parte → osso inteiro, quando não é o nome da parte. */
+    public RenderizadorMonstro(EntityRendererProvider.Context ctx, ResourceLocation id, List<String> partes,
+                               java.util.Map<String, String> ossos, float sombra) {
         super(ctx, new DefaultedEntityGeoModel<T>(id) {
             @Override
             public void setCustomAnimations(T m, long instancia, AnimationState<T> estado) {
                 super.setCustomAnimations(m, instancia, estado);
                 for (String parte : partes) {
                     boolean quebrada = m.estagio(parte) == Monstro.QUEBRADA;
-                    getBone(parte).ifPresent(o -> o.setHidden(quebrada));
+                    getBone(ossos.getOrDefault(parte, parte)).ifPresent(o -> o.setHidden(quebrada));
                     getBone(parte + "_toco").ifPresent(o -> o.setHidden(!quebrada));
                 }
             }

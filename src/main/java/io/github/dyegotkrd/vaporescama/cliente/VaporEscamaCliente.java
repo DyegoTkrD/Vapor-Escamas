@@ -54,7 +54,8 @@ public class VaporEscamaCliente {
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(VaporEscama.BONECO_TESTE.get(), ctx -> new GeoEntityRenderer<BonecoTeste>(ctx,
                 new DefaultedEntityGeoModel<>(VaporEscama.BONECO_TESTE.getId())));
-        event.registerEntityRenderer(VaporEscama.CALDRAX.get(), RenderizadorCaldrax::new);
+        event.registerEntityRenderer(VaporEscama.CALDRAX.get(), ctx -> new RenderizadorMonstro<>(ctx, VaporEscama.CALDRAX.getId(),
+                java.util.List.of("chifre", "cauda"), java.util.Map.of("cauda", "cauda_meio"), 1.5f));
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.SOLDADO_AUTOMATO, java.util.List.of("caldeira"), 0.5f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.BESOURO_COURACADO, java.util.List.of("carapaca"), 0.6f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.LAGARTO_DE_FULIGEM, java.util.List.of(), 0.3f);

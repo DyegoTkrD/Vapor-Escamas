@@ -31,3 +31,7 @@ Caçada de monstros cujas partes viram máquinas a vapor.
     versionRange="[${geckolib_version},5)"
     ordering="AFTER"
     side="BOTH"
+
+# Teto da vida máxima acima de 1024 (PLAN-0024): ver META-INF/accesstransformer.cfg
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"

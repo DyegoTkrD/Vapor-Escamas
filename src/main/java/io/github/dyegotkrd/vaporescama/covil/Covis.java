@@ -1,8 +1,8 @@
 package io.github.dyegotkrd.vaporescama.covil;
 
-import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
-import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.entidade.Chefe;
+import io.github.dyegotkrd.vaporescama.entidade.Chefes;
 import io.github.dyegotkrd.vaporescama.som.Sons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,6 +17,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 public final class Covis {
     private Covis() {}
+
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** A cada quantos ticks o retorno sozinho é conferido (custo de servidor, não balanceamento). */
     private static final int INTERVALO = 20;
@@ -70,16 +72,22 @@ public final class Covis {
         }
     }
 
-    /** O chefão nasce no centro do covil e passa a ser o vivo dele. Só há o Caldrax por enquanto. */
-    public static Caldrax nascer(ServerLevel nivel, RegistroCovis registro, RegistroCovis.Covil c) {
-        Caldrax caldrax = VaporEscama.CALDRAX.get().spawn(nivel, c.centro, MobSpawnType.EVENT);
-        if (caldrax == null) {
+    /**
+     * O chefão do covil ({@code c.chefe}, pelo cadastro de {@link Chefes}) nasce no centro e passa a ser o vivo dele.
+     * Id sem cadastro (datapack, chefão removido): erro no log e o covil volta a morto, sem derrubar o tick.
+     */
+    public static Chefe nascer(ServerLevel nivel, RegistroCovis registro, RegistroCovis.Covil c) {
+        if (Chefes.tipo(c.chefe) == null) {
+            LOGGER.error("Vapor & Escama: covil em {} pede o chefão '{}', que não está cadastrado; não nasce", c.centro.toShortString(), c.chefe);
+        }
+        Chefe chefe = Chefes.nascer(nivel, c.chefe, c.centro, MobSpawnType.EVENT);
+        if (chefe == null) {
             registro.naoNasceu(c.centro); // o covil nunca fica "vivo" sem chefão
             return null;
         }
-        caldrax.definirCovil(c.centro);
-        registro.nasceu(c.centro, caldrax.getUUID());
+        chefe.definirCovil(c.centro);
+        registro.nasceu(c.centro, chefe.getUUID());
         nivel.playSound(null, c.centro, Sons.NASCER.get(), SoundSource.HOSTILE, 1f, 1f);
-        return caldrax;
+        return chefe;
     }
 }

@@ -2,6 +2,8 @@ package io.github.dyegotkrd.vaporescama;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.entidade.Chefe;
+import io.github.dyegotkrd.vaporescama.entidade.Chefes;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -30,29 +32,49 @@ final class Comandos {
                                 io.github.dyegotkrd.vaporescama.rpg.Progressao.MAXIMO)).executes(ctx ->
                                 definirNivel(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jogador"),
                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "nivel")))))))
-                .then(Commands.literal("arena").executes(ctx -> {
-                    var fonte = ctx.getSource();
-                    var centro = net.minecraft.core.BlockPos.containing(fonte.getPosition()).below();
-                    io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.construir(fonte.getLevel(), centro,
-                            io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.RAIO);
-                    fonte.sendSuccess(() -> Component.literal("Arena de teste em " + centro.toShortString() + ", com o Caldrax no centro"), true);
-                    return 1;
-                }))
+                // Sem argumento, o Caldrax; com o id, qualquer chefão cadastrado (PLAN-0024).
+                .then(Commands.literal("arena").executes(ctx -> arena(ctx.getSource(), Caldrax.ID))
+                        .then(Commands.argument("chefe", StringArgumentType.word())
+                                .suggests((ctx, sugestoes) -> SharedSuggestionProvider.suggest(Chefes.ids(), sugestoes))
+                                .executes(ctx -> arena(ctx.getSource(), StringArgumentType.getString(ctx, "chefe")))))
+                .then(Commands.literal("animar").then(Commands.argument("chefe", StringArgumentType.word())
+                        .suggests((ctx, sugestoes) -> SharedSuggestionProvider.suggest(Chefes.ids(), sugestoes))
+                        .then(Commands.argument("animacao", StringArgumentType.string())
+                                .suggests((ctx, sugestoes) -> SharedSuggestionProvider.suggest(perto(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "chefe")).stream().findFirst().map(Chefe::disparaveis).orElse(java.util.List.of()), sugestoes))
+                                .executes(ctx -> animar(ctx.getSource(), StringArgumentType.getString(ctx, "chefe"), StringArgumentType.getString(ctx, "animacao"))))))
+                // Atalho antigo de /vaporescama animar caldrax <animação>
                 .then(Commands.literal(Caldrax.ID).then(Commands.argument("animacao", StringArgumentType.string())
                         .suggests((ctx, sugestoes) -> SharedSuggestionProvider.suggest(Caldrax.DISPARAVEIS, sugestoes))
-                        .executes(ctx -> {
-                            String nome = StringArgumentType.getString(ctx, "animacao");
-                            if (!Caldrax.DISPARAVEIS.contains(nome)) {
-                                ctx.getSource().sendFailure(Component.literal("Animação desconhecida: " + nome));
-                                return 0;
-                            }
-                            var fonte = ctx.getSource();
-                            var alvos = fonte.getLevel().getEntitiesOfClass(Caldrax.class,
-                                    net.minecraft.world.phys.AABB.ofSize(fonte.getPosition(), 64, 64, 64));
-                            alvos.forEach(caldrax -> caldrax.triggerAnim(Caldrax.CONTROLADOR, nome));
-                            fonte.sendSuccess(() -> Component.literal(nome + " em " + alvos.size() + " Caldrax"), false);
-                            return alvos.size();
-                        }))));
+                        .executes(ctx -> animar(ctx.getSource(), Caldrax.ID, StringArgumentType.getString(ctx, "animacao"))))));
+    }
+
+    private static int arena(net.minecraft.commands.CommandSourceStack fonte, String chefe) {
+        if (Chefes.tipo(chefe) == null) {
+            fonte.sendFailure(Component.literal("Chefão desconhecido: " + chefe + " (cadastrados: " + Chefes.ids() + ")"));
+            return 0;
+        }
+        var centro = net.minecraft.core.BlockPos.containing(fonte.getPosition()).below();
+        io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.construir(fonte.getLevel(), centro, io.github.dyegotkrd.vaporescama.mundo.ArenaTeste.RAIO, chefe);
+        fonte.sendSuccess(() -> Component.literal("Arena de teste em " + centro.toShortString() + ", com " + chefe + " no centro"), true);
+        return 1;
+    }
+
+    /** Chefões {@code chefe} a até 32 blocos de quem deu o comando. */
+    private static java.util.List<Chefe> perto(net.minecraft.commands.CommandSourceStack fonte, String chefe) {
+        return fonte.getLevel().getEntitiesOfClass(Chefe.class, net.minecraft.world.phys.AABB.ofSize(fonte.getPosition(), 64, 64, 64),
+                c -> c.id().equals(chefe));
+    }
+
+    private static int animar(net.minecraft.commands.CommandSourceStack fonte, String chefe, String nome) {
+        var alvos = perto(fonte, chefe).stream().filter(c -> c.disparaveis().contains(nome)).toList();
+        if (alvos.isEmpty()) {
+            fonte.sendFailure(Component.literal("Nenhum " + chefe + " por perto com a animação " + nome));
+            return 0;
+        }
+        alvos.forEach(c -> c.triggerAnim(Chefe.CONTROLADOR, nome));
+        fonte.sendSuccess(() -> Component.literal(nome + " em " + alvos.size() + " " + chefe), false);
+        return alvos.size();
     }
 
     private static int definirXp(net.minecraft.commands.CommandSourceStack fonte, net.minecraft.server.level.ServerPlayer p, int xp) {
