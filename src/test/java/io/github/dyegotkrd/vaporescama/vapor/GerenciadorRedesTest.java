@@ -212,4 +212,25 @@ class GerenciadorRedesTest {
         g.rede(A).adicionar(100);
         assertEquals(RedeVapor.Teto.ESTOUROU, g.tickTetos().get(0).resultado());
     }
+
+    /** Revisão do PLAN-0022: tirar um bloco da ponta ou dar /reload no meio do prazo não recomeça a conta do teto. */
+    @Test
+    void tirarBlocoOuReloadNaoRecomecaOPrazoDoTeto() {
+        GerenciadorRedes g = new GerenciadorRedes();
+        for (int i = 0; i < 4; i++) {
+            g.colocar(A.east(i), "tubo");
+        }
+        for (int i = 1; i < 50; i++) {
+            g.rede(A).adicionar(100);
+            g.tickTetos();
+        }
+        g.remover(A.east(3)); // a ponta: o resto segue acima do teto
+        dados(1); // /reload
+        for (int i = 50; i < 100; i++) {
+            g.rede(A).adicionar(100);
+            assertEquals(RedeVapor.Teto.VAZOU, g.tickTetos().get(0).resultado(), "tick " + i);
+        }
+        g.rede(A).adicionar(100);
+        assertEquals(RedeVapor.Teto.ESTOUROU, g.tickTetos().get(0).resultado());
+    }
 }

@@ -128,6 +128,24 @@ class VaporTest {
         assertEquals(RedeVapor.Teto.VAZOU, r.tickTeto(0, 100), "depois do estouro o prazo recomeça");
     }
 
+    /**
+     * Revisão do PLAN-0022: sem fonte, o vazamento devolve a rede ao teto antes do prazo (16 com teto 15, volume 10:
+     * 0,5 por tick, 20 ticks) e nada estoura. Só a fração do excesso nunca chegava, e a rede estourava no centésimo.
+     */
+    @Test
+    void semFonteOVazamentoVoltaAoTetoENaoEstoura() {
+        RedeVapor r = new RedeVapor(10, 160);
+        r.definirTeto(15);
+        int ticks = 0;
+        RedeVapor.Teto t;
+        while ((t = r.tickTeto(0.05, 100)) == RedeVapor.Teto.VAZOU) {
+            ticks++;
+        }
+        assertEquals(RedeVapor.Teto.NADA, t, "depois de " + ticks + " ticks");
+        assertEquals(20, ticks);
+        assertEquals(150, r.vapor(), E);
+    }
+
     @Test
     void contadorZeraAbaixoDoTeto() {
         RedeVapor r = new RedeVapor(10, 1_000);
