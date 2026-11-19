@@ -2,14 +2,12 @@ package io.github.dyegotkrd.vaporescama.logistica;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Rota dos tubos de item (PLAN-0027), numa grade de mentira: E = extrator, O = origem, tubos, filtros e baús. */
@@ -17,6 +15,7 @@ class RotaTest {
     /** Grade 2D: o que há em cada célula; vizinhos são as 4 células ao lado. */
     private static final class Grade {
         final Map<Long, Rota.Tipo> celulas = new HashMap<>();
+        int consultas;
 
         static long p(int x, int y) {
             return (x + 500L) * 1000 + (y + 500);
@@ -35,6 +34,9 @@ class RotaTest {
         }
 
         List<Rota.Vizinho> vizinhos(long pos) {
+            if (++consultas > 10_000) {
+                throw new AssertionError("a busca não terminou: tubo visitado de novo");
+            }
             List<Rota.Vizinho> r = new ArrayList<>();
             for (long d : new long[]{1000, -1000, 1, -1}) {
                 Rota.Tipo t = celulas.get(pos + d);
@@ -86,7 +88,7 @@ class RotaTest {
     void cicloTerminaECadaDestinoUmaVezPorFace() {
         var g = new Grade().tubos(0, 1, 3).tubos(2, 1, 3).com(Rota.Tipo.TUBO, 1, 1).com(Rota.Tipo.TUBO, 3, 1)
                 .com(Rota.Tipo.INVENTARIO, 2, 1).com(Rota.Tipo.INVENTARIO, 4, 2);
-        var r = assertTimeoutPreemptively(Duration.ofSeconds(2), () -> g.rota(64));
+        var r = g.rota(64);
         var centro = r.stream().filter(d -> d.pos() == Grade.p(2, 1)).toList();
         assertEquals(4, centro.size(), "uma vez por face: " + r);
         assertEquals(4, centro.stream().map(Rota.Destino::via).distinct().count());
