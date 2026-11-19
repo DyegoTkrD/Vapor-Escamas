@@ -167,6 +167,16 @@ public final class TestesMundo {
 
     /** Pó do jogo base (PLAN-0014): o bruto vira 2 pós, não o próprio bruto. */
     @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDeCinabrio(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Minerios.CINABRIO.bruto().get()), Minerios.CINABRIO.po().get().asItem());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void trituradorDaDoisPosDePrataLunar(GameTestHelper a) {
+        trituraDoisPos(a, new ItemStack(Minerios.PRATA_LUNAR.bruto().get()), Minerios.PRATA_LUNAR.po().get().asItem());
+    }
+
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
     public static void trituradorDaDoisPosDeFerro(GameTestHelper a) {
         trituraDoisPos(a, new ItemStack(Items.RAW_IRON), Minerios.POS_DO_JOGO_BASE.get(0).po().get());
     }
@@ -247,6 +257,28 @@ public final class TestesMundo {
         seda.enchant(nivel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         drops = Block.getDrops(estado, nivel, pos, null, null, seda);
         a.assertTrue(drops.size() == 1 && drops.get(0).is(minerio.asItem()), minerio + " com toque de seda: " + drops);
+    }
+
+    /**
+     * Tier 2 (PLAN-0023): a picareta de ferro e a de oricalco (nível de ferro) colhem cinábrio; nenhuma das duas colhe
+     * prata lunar, que pede a de diamante. Nomeia as picaretas, em vez de ler o nível do minério como
+     * {@link #soltaBrutoOuBloco}: trocar o nível da prata lunar tem de derrubar este teste.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void picaretaQueColhe(GameTestHelper a) {
+        var ferro = new ItemStack(Items.IRON_PICKAXE);
+        var oricalco = new ItemStack(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PICARETA_DE_ORICALCO.get());
+        var diamante = new ItemStack(Items.DIAMOND_PICKAXE);
+        for (Block b : java.util.List.of(Minerios.CINABRIO.pedra().get(), Minerios.CINABRIO.ardosia().get())) {
+            a.assertTrue(ferro.isCorrectToolForDrops(b.defaultBlockState()), "picareta de ferro não colhe " + b);
+            a.assertTrue(oricalco.isCorrectToolForDrops(b.defaultBlockState()), "picareta de oricalco não colhe " + b);
+        }
+        for (Block b : java.util.List.of(Minerios.PRATA_LUNAR.pedra().get(), Minerios.PRATA_LUNAR.ardosia().get())) {
+            a.assertFalse(ferro.isCorrectToolForDrops(b.defaultBlockState()), "picareta de ferro colhe " + b);
+            a.assertFalse(oricalco.isCorrectToolForDrops(b.defaultBlockState()), "picareta de oricalco colhe " + b);
+            a.assertTrue(diamante.isCorrectToolForDrops(b.defaultBlockState()), "picareta de diamante não colhe " + b);
+        }
+        a.succeed();
     }
 
     /** Fortuna III: em 200 quebras, nunca menos de um bruto e alguma vez mais de um (sem fortuna, sempre um). */

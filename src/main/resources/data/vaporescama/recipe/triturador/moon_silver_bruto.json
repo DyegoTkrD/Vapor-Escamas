@@ -1,0 +1,10 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": {
+    "tag": "c:raw_materials/moon_silver"
+  },
+  "resultado": {
+    "id": "vaporescama:moon_silver_dust",
+    "count": 2
+  }
+}

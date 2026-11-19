@@ -194,7 +194,8 @@ public final class Dados {
         String nome = m.nomePt(), Nome = Character.toUpperCase(nome.charAt(0)) + nome.substring(1);
         p.add(m.pedra().get(), "Minério de " + nome);
         p.add(m.ardosia().get(), "Minério de " + nome + " de ardósia");
-        p.add(m.bruto().get(), Nome + " bruto");
+        // shortcut: gênero pela primeira palavra ("prata" → bruta); minério com nome que fuja disso pede campo no record
+        p.add(m.bruto().get(), Nome + (nome.split(" ")[0].endsWith("a") ? " bruta" : " bruto"));
         p.add(m.po().get(), "Pó de " + nome);
         p.add(m.lingote().get(), "Lingote de " + nome);
     }

@@ -1,6 +1,8 @@
 {
   "values": [
     "vaporescama:adamantine_ore",
-    "vaporescama:deepslate_adamantine_ore"
+    "vaporescama:deepslate_adamantine_ore",
+    "vaporescama:cinnabar_ore",
+    "vaporescama:deepslate_cinnabar_ore"
   ]
 }

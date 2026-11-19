@@ -1,0 +1,10 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": {
+    "tag": "c:raw_materials/cinnabar"
+  },
+  "resultado": {
+    "id": "vaporescama:cinnabar_dust",
+    "count": 2
+  }
+}

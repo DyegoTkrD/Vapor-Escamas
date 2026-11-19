@@ -2,6 +2,8 @@
   "values": [
     "#c:raw_materials/orichalcum",
     "#c:raw_materials/adamantine",
-    "#c:raw_materials/star_iron"
+    "#c:raw_materials/star_iron",
+    "#c:raw_materials/cinnabar",
+    "#c:raw_materials/moon_silver"
   ]
 }
