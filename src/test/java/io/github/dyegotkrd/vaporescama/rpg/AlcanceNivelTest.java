@@ -20,8 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * A conta do nível 10 (PLAN-0011): monta, a partir dos arquivos do repositório, toda descoberta possível na Fase 1 e
  * exige que quem tem uma armadura só chegue ao 10, sozinho ou como o pior jogador de um grupo de até quatro sem repetir
- * o chefão, e que os 75% de maior XP não cheguem (PLAN-0018). Conteúdo novo mexe na conta: este teste
- * falha e a curva é reajustada em {@code progressao.json}.
+ * o chefão, e que os 75% de maior XP não cheguem (PLAN-0018). A conta do 10 usa só as chaves do tier 1, congeladas
+ * em {@code rpg/chaves_tier1.txt} (PLAN-0038, Fase 1): chave da Fase 2 não mexe nela. Chave do tier 1 nova só entra
+ * no arquivo por decisão; a que sumir do jogo derruba {@link #chavesDoTier1Existem}.
  */
 class AlcanceNivelTest {
     static final Path MAIN = recurso("/data/vaporescama/monstro").getParent(), GERADO = recurso("/data/vaporescama/tags/block/maquinas.json").getParent().getParent().getParent();
@@ -114,6 +115,22 @@ class AlcanceNivelTest {
         return c;
     }
 
+    /** As chaves do tier 1, congeladas no recurso de teste. */
+    static TreeSet<String> chavesTier1() throws IOException {
+        Path arquivo = recurso("/rpg/chaves_tier1.txt");
+        TreeSet<String> c = new TreeSet<>();
+        Files.readAllLines(arquivo).stream().map(String::strip).filter(l -> !l.isEmpty()).forEach(c::add);
+        return c;
+    }
+
+    @Test
+    void chavesDoTier1Existem() throws IOException {
+        var possiveis = chavesPossiveis();
+        for (String k : chavesTier1()) {
+            assertTrue(possiveis.contains(k), "chave do tier 1 '" + k + "' sumiu: nenhuma descoberta do jogo a dá");
+        }
+    }
+
     /**
      * O pior jogador de um grupo de {@code n} na primeira quebra de uma parte (PLAN-0017): quem quebrou tirou quase tudo
      * e os outros, só o mínimo de contribuição. Os números da repartição vêm do {@code progressao.json}.
@@ -132,7 +149,7 @@ class AlcanceNivelTest {
     @Test
     void umaArmaduraChegaAo10EOs75PorCentoNao() throws IOException {
         var regras = RpgTest.regrasDoMod();
-        var chaves = chavesPossiveis();
+        var chaves = chavesTier1();
         Map<String, int[]> porTipo = new TreeMap<>();
         List<Integer> xps = new ArrayList<>();
         for (String k : chaves) {
