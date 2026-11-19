@@ -6,7 +6,6 @@ import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
-import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -47,7 +46,6 @@ public class Caldrax extends Chefe {
 
     private boolean superaquecimentoUsado;
     private boolean investidaQuebra; // investida contra alvo entocado: abre caminho (Fase 7)
-    private double acumuloCabeca;
 
     public Caldrax(EntityType<? extends Caldrax> tipo, Level nivel) {
         super(tipo, nivel);
@@ -258,19 +256,10 @@ public class Caldrax extends Chefe {
                 && maquina.ataque().nome().equals("superaquecimento");
         if (jogador && superaquecendo) {
             // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
-            acumuloCabeca = 0;
+            zerarTombo();
             disparar(tombar((int) d.numero("tombo_duracao"), d));
-        } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO && level().getGameTime() >= imuneTomboAte) {
-            // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
-            double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
-                    ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
-            // tombo_extra do Caçador (PLAN-0011) multiplica junto do atordoar; a imunidade de tombo continua valendo
-            double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
-            acumuloCabeca += limitado * fator * (1 + perk);
-            if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
-                acumuloCabeca = 0;
-                disparar(tombar((int) d.numero("tombo_duracao"), d));
-            }
+        } else if (jogador && acumulaTombo() && acumularTombo(fonte, limitado, d.numero("tombo_dano_cabeca"))) {
+            disparar(tombar((int) d.numero("tombo_duracao"), d));
         }
     }
 

@@ -70,6 +70,15 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("investida", "jato", "cauda", "superaquecimento"),
                     List.of("chifre", "cauda"),
                     List.of("tombo_curto", "cauda_travar_aviso", "escudo_desativado")).comChefe()),
+            Map.entry("aranha_caldeira", new Declaracao(
+                    List.of("tombo_dano_pernas", "tombo_quebra_perna", "tombo_curto", "sobrepressao_vida", "escudo_desativado", "fracao_ricochete",
+                            "perna_lentidao", "estocada_sem_perna", "bote_sem_perna", "bote_recuperacao_sem_perna", "bote_travar_aviso",
+                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso", "teia_puxao", "bote_alcance"),
+                    List.of("sobrepressao_vida", "fracao_ricochete", "perna_lentidao", "estocada_sem_perna", "bote_sem_perna"),
+                    List.of("estocada", "varrida", "teia", "bote", "sobrepressao"),
+                    List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),
+                    List.of("tombo_quebra_perna", "tombo_curto", "escudo_desativado", "bote_recuperacao_sem_perna", "bote_travar_aviso",
+                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso")).comChefe()),
             Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),

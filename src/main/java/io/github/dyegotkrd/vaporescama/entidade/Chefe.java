@@ -62,6 +62,7 @@ public abstract class Chefe extends Monstro {
     private int ticksFora;
     /** Até quando o tombo não acumula (revisão do PLAN-0009: o martelo encadeava tombos). Tempo de jogo. */
     protected long imuneTomboAte;
+    private double acumuloTombo;
     private BlockPos centro; // para onde volta quando o alvo foge; padrão: onde nasceu
     private BlockPos covil; // centro do covil (PLAN-0007); nulo: nascido por ovo ou comando, não volta
     /**
@@ -276,6 +277,33 @@ public abstract class Chefe extends Monstro {
     protected String tombar(int duracao, DadosMonstro.Criatura d) {
         imuneTomboAte = level().getGameTime() + duracao + (long) d.numero("tombo_imunidade");
         return maquina.tombar(duracao);
+    }
+
+    /** Pode acumular tombo agora: nem caído nem na imunidade depois do último tombo. */
+    protected boolean acumulaTombo() {
+        return maquina.estado() != io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe.Estado.TOMBO
+                && level().getGameTime() >= imuneTomboAte;
+    }
+
+    /**
+     * Soma o golpe ao acúmulo de tombo e diz se passou de {@code limite} (zerando). Não derruba: quem chama dispara o
+     * tombo (PLAN-0024, costura: a bala do PLAN-0032 acumula sem disparar). {@code atordoar} da arma (PLAN-0009) só no
+     * golpe direto, e o perk {@code tombo_extra} do Caçador (PLAN-0011) multiplica junto.
+     */
+    protected boolean acumularTombo(DamageSource fonte, double dano, double limite) {
+        double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
+                ? io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
+        double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
+        acumuloTombo += dano * fator * (1 + perk);
+        if (acumuloTombo >= limite) {
+            acumuloTombo = 0;
+            return true;
+        }
+        return false;
+    }
+
+    protected void zerarTombo() {
+        acumuloTombo = 0;
     }
 
     @Override

@@ -419,10 +419,13 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         return efetivo(d.ataques().get(nome), d);
     }
 
-    /** Dano a quem está na forma e à vista, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. */
+    /**
+     * Dano a quem está na forma e à vista, uma vez por golpe. Golpe pesado desativa o escudo, como o Warden. A busca vai
+     * até o alcance da forma (no mínimo 12, o raio de antes: PLAN-0024, costura com os chefões de golpe longo).
+     */
     public void aplicarGolpe(RegistroAtaque a, DadosMonstro.Criatura d) {
         Vetor origem = new Vetor(getX(), getY(), getZ());
-        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(12), Player::isAlive)) {
+        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(Math.max(12, a.forma().alcance())), Player::isAlive)) {
             if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
@@ -436,8 +439,12 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                 p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
             }
             p.hurt(fonteDano(a), (float) a.dano());
+            aoAtingir(p, a, d);
         }
     }
+
+    /** Depois do dano em quem o golpe pegou: o efeito do ataque além do dano (a teia da aranha prende). */
+    protected void aoAtingir(Player p, RegistroAtaque a, DadosMonstro.Criatura d) {}
 
     /** Mob só acerta quem vê (revisão do PLAN-0010, rodada 1). O Caldrax não: o jato erguido e o golpe em área da arena são dele. */
     protected boolean golpeExigeVisao() {
@@ -470,8 +477,13 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     }
 
     protected void colocar(ParteMonstro p, double fx, double fz, double frente, double cima) {
+        colocar(p, fx, fz, frente, 0, cima);
+    }
+
+    /** Com deslocamento lateral ({@code direita} positivo: à direita de quem olha para a frente; PLAN-0024, pernas). */
+    protected void colocar(ParteMonstro p, double fx, double fz, double frente, double direita, double cima) {
         p.setOldPosAndRot();
-        p.setPos(getX() + fx * frente, getY() + cima, getZ() + fz * frente);
+        p.setPos(getX() + fx * frente - fz * direita, getY() + cima, getZ() + fz * frente + fx * direita);
     }
 
     @Override
@@ -485,7 +497,10 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         return dano;
     }
 
-    /** Golpe numa caixa sem vida própria (a cabeça do Caldrax, que acumula tombo). */
+    /**
+     * Golpe numa caixa, antes de a parte (se tiver vida própria) receber: a cabeça do Caldrax e as pernas da aranha
+     * acumulam tombo aqui. Fora da invulnerabilidade do corpo.
+     */
     protected void golpeEmCaixa(ParteMonstro parte, DamageSource fonte, float limitado, DadosMonstro.Criatura d) {}
 
     /** Golpe numa parte: decide parte e ricochete; o corpo leva o dano que sobra. Só golpe de jogador danifica a parte. */
@@ -504,8 +519,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         }
         float limitado = limitarParte(dano);
         Parte p = partes.get(parte.nome);
+        golpeEmCaixa(parte, fonte, limitado, d);
         if (p == null) {
-            golpeEmCaixa(parte, fonte, limitado, d);
             return hurt(fonte, dano);
         }
         if (fonte.getEntity() instanceof Player quem) {

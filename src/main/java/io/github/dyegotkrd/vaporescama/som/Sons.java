@@ -104,6 +104,21 @@ public final class Sons {
         som("ave_de_fole.morte", "Ave de fole morre", "Bellows Bird dies");
         som("ave_de_fole.aviso.rajada", "Ave de fole puxa ar", "Bellows Bird draws air");
         som("ave_de_fole.golpe.rajada", "Ave de fole sopra", "Bellows Bird blasts");
+
+        // Aranha-caldeira (PLAN-0024): avisos de alcance fixo, como os do Caldrax; golpe, dano, morte e o cabo que prende.
+        fixo("aranha_caldeira.aviso.estocada", "Aranha ergue as patas", "Boiler Spider rears its legs");
+        fixo("aranha_caldeira.aviso.varrida", "Aranha raspa o chão", "Boiler Spider scrapes the ground");
+        fixo("aranha_caldeira.aviso.teia", "Carretéis da aranha rangem", "Boiler Spider's reels creak");
+        fixo("aranha_caldeira.aviso.bote", "Aranha se encolhe para o bote", "Boiler Spider crouches to pounce");
+        fixo("aranha_caldeira.aviso.sobrepressao", "Válvula da aranha apita", "Boiler Spider's valve shrieks");
+        som("aranha_caldeira.golpe.estocada", "Aranha crava as patas", "Boiler Spider stabs");
+        som("aranha_caldeira.golpe.varrida", "Aranha varre com as patas", "Boiler Spider sweeps");
+        som("aranha_caldeira.golpe.teia", "Aranha dispara o cabo", "Boiler Spider fires a cable");
+        som("aranha_caldeira.golpe.bote", "Aranha cai do bote", "Boiler Spider lands");
+        som("aranha_caldeira.golpe.sobrepressao", "Caldeira da aranha descarrega", "Boiler Spider vents");
+        som("aranha_caldeira.dano", "Aranha-caldeira ferida", "Boiler Spider hurts");
+        som("aranha_caldeira.morte", "Aranha-caldeira morre", "Boiler Spider dies");
+        som("aranha_caldeira.cabo", "Cabo prende", "Cable snares");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

@@ -33,6 +33,7 @@ public final class Dados {
         protected void registerModels() {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
+            ovo(VaporEscama.OVO_ARANHA_CALDEIRA.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
                 ovo(o.getId().getPath());
@@ -76,6 +77,9 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Ovo gerador de boneco de teste");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
+            add(VaporEscama.ARANHA_CALDEIRA.get(), "Aranha-caldeira");
+            add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Ovo gerador de Aranha-caldeira");
+            add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Preso");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
             add(Mobs.ENGRENAGEM.get(), "Engrenagem");
@@ -223,6 +227,9 @@ public final class Dados {
             add(VaporEscama.OVO_BONECO_TESTE.get(), "Test Dummy Spawn Egg");
             add(VaporEscama.CALDRAX.get(), "Caldrax");
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
+            add(VaporEscama.ARANHA_CALDEIRA.get(), "Boiler Spider");
+            add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Boiler Spider Spawn Egg");
+            add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Snared");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");
             add(Mobs.ENGRENAGEM.get(), "Gear");

@@ -28,6 +28,9 @@ class SonsTest {
         }
     }
 
+    /** Chefões: sem som de ambiente, e os avisos são de alcance fixo (PLAN-0024: a aranha entrou). */
+    private static final Set<String> CHEFOES = Set.of("caldrax", "aranha_caldeira");
+
     private static JsonObject sons() throws Exception {
         return ler("/assets/vaporescama/sounds.json");
     }
@@ -47,7 +50,7 @@ class SonsTest {
         try (var arquivos = Files.list(pasta)) {
             for (Path arquivo : arquivos.toList()) {
                 String id = arquivo.getFileName().toString().replace(".json", "");
-                boolean mob = !id.equals("caldrax");
+                boolean mob = !CHEFOES.contains(id);
                 exigidos.add(id + ".dano");
                 exigidos.add(id + ".morte");
                 if (mob) {
@@ -55,7 +58,7 @@ class SonsTest {
                 }
                 for (String ataque : ler("/data/vaporescama/monstro/" + arquivo.getFileName()).getAsJsonObject("ataques").keySet()) {
                     exigidos.add(id + ".aviso." + ataque);
-                    if (mob) {
+                    if (!id.equals("caldrax")) { // o Caldrax não tem som de golpe
                         exigidos.add(id + ".golpe." + ataque);
                     }
                 }
@@ -98,7 +101,7 @@ class SonsTest {
     @Test
     void avisoTemOAlcanceDoServidor() throws Exception {
         for (var e : sons().entrySet()) {
-            boolean fixo = e.getKey().startsWith("caldrax.aviso.") || e.getKey().startsWith("covil.");
+            boolean fixo = CHEFOES.stream().anyMatch(c -> e.getKey().startsWith(c + ".aviso.")) || e.getKey().startsWith("covil.");
             for (JsonElement s : e.getValue().getAsJsonObject().getAsJsonArray("sounds")) {
                 JsonObject o = s.getAsJsonObject();
                 if (evento(o)) {

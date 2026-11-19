@@ -22,10 +22,14 @@ class AnimacoesTest {
         }
     }
 
-    /** PLAN-0010: todo mob tem cada animação que dispara, e cada ataque do JSON dele está na lista de disparáveis. */
+    /**
+     * PLAN-0010: todo mob tem cada animação que dispara, e cada ataque do JSON dele está na lista de disparáveis. A
+     * Aranha-caldeira entra aqui (PLAN-0024): o Caldrax segue só num sentido (TASK-0014).
+     */
     @Test
     void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
         java.util.Map<String, java.util.List<String>> mobs = java.util.Map.of(
+                io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS,

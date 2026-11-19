@@ -462,6 +462,111 @@ def covil_nascer(rng):
     return normalizar(x * envelope(d, 0.004, 0.4))
 
 
+# --- Aranha-caldeira (PLAN-0024): quitina, pistões de latão, cabos de aço e a caldeira do abdômen. Cada aviso tem
+# textura própria (estalo de patas, raspagem, rangido de carretel, mola comprimindo, apito de pressão); grave por padrão.
+
+def aranha_aviso_estocada(rng):
+    """As dianteiras erguendo: dois estalos de quitina e pistões silvando grave que crescem. 0,82 s (o aviso tem 0,90)."""
+    d = 0.82
+    pistao = banda(ruido(d, rng), 120, 700) * crescendo(d, 1.6)
+    estalos_ = impacto(d, [0.0, 0.18], 0.02, 300, 1400, rng)
+    return normalizar(misturar(normalizar(pistao), 0.7 * normalizar(estalos_)) * envelope(d, 0.003, 0.05))
+
+
+def aranha_aviso_varrida(rng):
+    """O corpo baixando e as pernas abrindo: raspagem de patas no chão, que cresce. 0,92 s (o aviso tem 1,00)."""
+    d = 0.92
+    t = tempo(d)
+    raspa = banda_movel(ruido(d, rng), 160 * 2 ** (t / d * 1.2), largura_oitavas=1.0) * (1 + 0.5 * np.sin(2 * np.pi * 11 * t))
+    return normalizar(raspa * crescendo(d, 1.3) * envelope(d, 0.004, 0.04))
+
+
+def aranha_aviso_teia(rng):
+    """Carretéis rangendo: catraca metálica que acelera sobre um ronco grave. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    catraca = sum(metal(d, i, 420, 0.02) for i in acelerando(0.09, 0.9, d - 0.05))
+    ronco = banda(ruido(d, rng), 40, 180)
+    return normalizar(misturar(normalizar(catraca), 0.4 * normalizar(ronco)) * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def aranha_aviso_bote(rng):
+    """As traseiras comprimindo: mola de aço que range descendo e um silvo grave de pistão. 1,20 s (o aviso tem 1,30)."""
+    d = 1.20
+    t = tempo(d)
+    mola = banda(tom(d, 180 * 2 ** (-t / d * 1.0), harmonicos=(1.0, 0.5, 0.3)), 60, 900)
+    silvo = banda(ruido(d, rng), 150, 800)
+    return normalizar(misturar(normalizar(mola), 0.5 * normalizar(silvo)) * crescendo(d, 1.8) * envelope(d, 0.004, 0.04))
+
+
+def aranha_aviso_sobrepressao(rng):
+    """A válvula apitando: apito grave que sobe e treme, com a caldeira roncando por baixo. 1,90 s (o aviso tem 2,00)."""
+    d = 1.90
+    t = tempo(d)
+    apito = tom(d, 520 * 2 ** (t / d * 0.6), vibrato_hz=7, vibrato_semitons=0.3, harmonicos=(1.0, 0.3, 0.1))
+    ronco = banda(ruido(d, rng), 35, 160) * (1 + 0.5 * np.sin(2 * np.pi * 6 * t))
+    return normalizar(misturar(0.6 * apito, normalizar(ronco)) * crescendo(d, 1.4) * envelope(d, 0.004, 0.05))
+
+
+def aranha_golpe_estocada(rng):
+    """As patas cravando: dois baques secos e graves. 0,30 s."""
+    d = 0.30
+    return normalizar(impacto(d, [0.0, 0.05], 0.03, 40, 400, rng) * envelope(d, 0.002, 0.08))
+
+
+def aranha_golpe_varrida(rng):
+    """As pernas varrendo: sopro grave de ar e o arrasto no chão. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(banda(ruido(d, rng), 100, 900) * decaimento(d, 0.12)), 0.6 * normalizar(impacto(d, [0.15], 0.05, 40, 300, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def aranha_golpe_teia(rng):
+    """O cabo disparado: chicote de aço e o carretel soltando. 0,45 s."""
+    d = 0.45
+    chicote = metal(d, 0.0, 300, 0.08, parciais=(1.0, 2.7, 4.1))
+    carretel = banda(ruido(d, rng), 200, 1200) * decaimento(d, 0.15)
+    return normalizar(misturar(normalizar(chicote), 0.6 * normalizar(carretel)) * envelope(d, 0.002, 0.1))
+
+
+def aranha_golpe_bote(rng):
+    """A queda do bote: deslocamento de ar e o baque pesado das oito patas. 0,60 s."""
+    d = 0.60
+    x = misturar(0.5 * normalizar(banda(ruido(d, rng), 80, 600) * decaimento(d, 0.2)), normalizar(impacto(d, [0.0, 0.04, 0.09], 0.06, 30, 250, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.12))
+
+
+def aranha_golpe_sobrepressao(rng):
+    """A descarga: estouro grave de vapor saindo da válvula. 0,80 s."""
+    d = 0.80
+    estouro = banda(ruido(d, rng), 60, 1200) * decaimento(d, 0.25)
+    baque = impacto(d, [0.0], 0.08, 25, 160, rng)
+    return normalizar(misturar(normalizar(estouro), 0.8 * normalizar(baque)) * envelope(d, 0.002, 0.15))
+
+
+def aranha_dano(rng):
+    """Golpe na aranha: chapa da caldeira batida e estalo de quitina. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(metal(d, 0.0, 170, 0.1)), 0.7 * normalizar(impacto(d, [0.0], 0.03, 200, 1200, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def aranha_morte(rng):
+    """A caldeira apagando: ronco que desce, vapor escapando e as patas cedendo uma a uma. 2,0 s."""
+    d = 2.0
+    t = tempo(d)
+    ronco = banda(tom(d, 70 * 2 ** (-t / 1.0), harmonicos=(1.0, 0.6, 0.3)) + 0.4 * ruido(d, rng), 25, 300) * decaimento(d, 0.7)
+    vapor = banda_movel(ruido(d, rng), 800 * 2 ** (-t / d * 1.4), largura_oitavas=1.0) * decaimento(d, 0.6)
+    patas = impacto(d, [0.9, 1.05, 1.2, 1.4], 0.04, 50, 500, rng)
+    return normalizar(misturar(normalizar(ronco), 0.5 * normalizar(vapor), 0.8 * normalizar(patas)) * envelope(d, 0.004, 0.3))
+
+
+def aranha_cabo(rng):
+    """O cabo prendendo: estalo de aço esticado. 0,35 s."""
+    d = 0.35
+    return normalizar(misturar(normalizar(metal(d, 0.0, 520, 0.06, parciais=(1.0, 1.8, 3.3))),
+                               0.4 * normalizar(impacto(d, [0.0], 0.02, 300, 1400, rng))) * envelope(d, 0.002, 0.08))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -511,6 +616,19 @@ SONS = {
     "caldrax/morte": caldrax_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
+    "aranha_caldeira/aviso/estocada": aranha_aviso_estocada,
+    "aranha_caldeira/aviso/varrida": aranha_aviso_varrida,
+    "aranha_caldeira/aviso/teia": aranha_aviso_teia,
+    "aranha_caldeira/aviso/bote": aranha_aviso_bote,
+    "aranha_caldeira/aviso/sobrepressao": aranha_aviso_sobrepressao,
+    "aranha_caldeira/golpe/estocada": aranha_golpe_estocada,
+    "aranha_caldeira/golpe/varrida": aranha_golpe_varrida,
+    "aranha_caldeira/golpe/teia": aranha_golpe_teia,
+    "aranha_caldeira/golpe/bote": aranha_golpe_bote,
+    "aranha_caldeira/golpe/sobrepressao": aranha_golpe_sobrepressao,
+    "aranha_caldeira/dano": aranha_dano,
+    "aranha_caldeira/morte": aranha_morte,
+    "aranha_caldeira/cabo": aranha_cabo,
 }
 
 
