@@ -251,10 +251,11 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             return;
         }
         double dist = distanciaDeEscolha(alvo);
-        String escolhido = Regras.escolher(d.escolha(), dist, List.copyOf(ultimos), acaso);
+        List<Regras.Opcao> opcoes = escolha(d);
+        String escolhido = Regras.escolher(opcoes, dist, List.copyOf(ultimos), acaso);
         if (escolhido == null) {
             // Nulo também quando o único ataque da distância foi proibido por repetição: aí ele repete (revisão, rodada 1).
-            escolhido = Regras.escolher(d.escolha(), dist, List.of(), acaso);
+            escolhido = Regras.escolher(opcoes, dist, List.of(), acaso);
         }
         if (escolhido == null) {
             perseguir(alvo, d);
@@ -278,6 +279,19 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     /** Quantos caminhos novos {@link #perseguir} pediu (testes). */
     public int caminhos() {
         return caminhos;
+    }
+
+    /**
+     * A tabela de escolha como está agora; a criatura tira dela o ataque que a parte quebrada ou o estado proíbe
+     * (PLAN-0028: o operário sem a porta, o sapo sem o alambique, o verme enterrado). Público para os testes.
+     */
+    public List<Regras.Opcao> escolha(DadosMonstro.Criatura d) {
+        return d.escolha();
+    }
+
+    /** {@link #escolha} sem o ataque {@code fora}. */
+    protected static List<Regras.Opcao> sem(List<Regras.Opcao> opcoes, String fora) {
+        return opcoes.stream().filter(o -> !o.ataque().equals(fora)).toList();
     }
 
     /** A distância que a tabela de escolha lê (a ave, que ataca de cima, usa a horizontal). */
@@ -435,9 +449,17 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                 p.disableShield();
                 p.getCooldowns().addCooldown(net.minecraft.world.item.Items.SHIELD, (int) d.numero("escudo_desativado"));
             }
-            p.hurt(fonteDano(a), (float) a.dano());
+            if (p.hurt(fonteDano(a), (float) a.dano())) {
+                aoAcertar(p, a, d);
+            }
         }
     }
+
+    /**
+     * Efeito da criatura no jogador que o golpe acertou de verdade (PLAN-0028: lentidão do cabo, veneno do cuspe): quem
+     * esquivou, ficou fora da forma, atrás de parede ou bloqueou não passa por aqui.
+     */
+    protected void aoAcertar(Player p, RegistroAtaque a, DadosMonstro.Criatura d) {}
 
     /** Mob só acerta quem vê (revisão do PLAN-0010, rodada 1). O Caldrax não: o jato erguido e o golpe em área da arena são dele. */
     protected boolean golpeExigeVisao() {
