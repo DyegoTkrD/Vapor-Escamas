@@ -592,6 +592,7 @@ public final class TestesAranha {
         }
         a.assertTrue(c.getHealth() == antes, "curou antes da hora");
         c.respostaLonge(d, 30);
+        a.assertTrue(c.getHealth() > antes, "longe por longe_ticks e não curou");
         float esperado = antes + (float) (c.getMaxHealth() * d.numero("longe_cura"));
         a.assertTrue(Math.abs(c.getHealth() - esperado) < 1e-3, "vida " + c.getHealth() + ", esperada " + esperado);
         a.assertTrue(c.blockPosition().equals(centro), "não voltou ao centro: " + c.blockPosition() + " ≠ " + centro);
