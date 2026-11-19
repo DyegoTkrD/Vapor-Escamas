@@ -80,7 +80,10 @@ public final class RedeVapor {
             ticksAcima = 0;
             return Teto.NADA;
         }
-        retirar(vazamento * (vapor - teto * volume));
+        // Piso de vazamento × uma unidade de pressão: só a fração do excesso tende a zero sem chegar, e a rede que passou
+        // do teto estouraria tubo após tubo mesmo sem fonte (revisão do PLAN-0022).
+        double excesso = vapor - teto * volume;
+        retirar(Math.min(excesso, vazamento * Math.max(excesso, volume)));
         if (++ticksAcima >= ticksEstouro) {
             ticksAcima = 0;
             return Teto.ESTOUROU;
@@ -106,12 +109,21 @@ public final class RedeVapor {
         return nova;
     }
 
+    /** A mesma rede com outro volume (/reload): o vapor e a conta do teto ficam. */
+    RedeVapor comVolume(double volume) {
+        RedeVapor nova = new RedeVapor(volume, vapor);
+        nova.ticksAcima = ticksAcima;
+        return nova;
+    }
+
     /** Reparte esta rede em pedaços com os volumes dados; o vapor vai na proporção do volume. */
     public List<RedeVapor> dividir(List<Double> volumes) {
         double total = volumes.stream().mapToDouble(Double::doubleValue).sum();
         List<RedeVapor> partes = new ArrayList<>();
         for (double v : volumes) {
-            partes.add(new RedeVapor(v, total > 0 ? vapor * v / total : 0));
+            RedeVapor parte = new RedeVapor(v, total > 0 ? vapor * v / total : 0);
+            parte.ticksAcima = ticksAcima; // tirar um bloco não recomeça o prazo do teto (revisão do PLAN-0022)
+            partes.add(parte);
         }
         return partes;
     }

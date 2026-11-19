@@ -107,7 +107,7 @@ public final class GerenciadorRedes extends SavedData {
         versaoVista = versao;
         for (var e : redes.entrySet()) {
             Set<Long> m = membros.get(e.getKey());
-            RedeVapor nova = new RedeVapor(m.stream().mapToDouble(this::volume).sum(), e.getValue().vapor());
+            RedeVapor nova = e.getValue().comVolume(m.stream().mapToDouble(this::volume).sum());
             nova.definirTeto(teto(m));
             e.setValue(nova);
         }
