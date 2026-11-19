@@ -254,11 +254,13 @@ public final class TestesFluido {
         a.setBlock(t1, Maquinas.TANQUE_FLUIDO.get());
         a.setBlock(t2, Maquinas.TANQUE_FLUIDO.get());
         segurarPressao(a, bomba, 20);
-        a.succeedWhen(() -> {
-            a.assertTrue(mb(a, t1) + mb(a, t2) > 0, "nada chegou");
-            a.assertValueEqual(mb(a, t1) + mb(a, t2), passagem(), "soma da primeira passagem");
-            a.assertValueEqual(mb(a, t1), mb(a, t2), "partes dos dois tanques");
-        });
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(mb(a, t1) + mb(a, t2) > 0, "nada chegou"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(mb(a, t1) + mb(a, t2), passagem(), "soma da primeira passagem");
+                    a.assertValueEqual(mb(a, t1), mb(a, t2), "partes dos dois tanques");
+                })
+                .thenSucceed();
     }
 
     private static final String LOTE_DADOS_BOMBA = "vaporescama_dados_bomba";
@@ -320,11 +322,14 @@ public final class TestesFluido {
         a.setBlock(destino, Maquinas.TANQUE_FLUIDO.get());
         fluido(a, origem).fill(agua(1000), FAZ);
         segurarPressao(a, bomba, 20);
-        a.succeedWhen(() -> {
-            a.assertTrue(mb(a, destino) > 0, "nada chegou");
-            a.assertValueEqual(mb(a, destino), passagem(), "mB no destino depois da primeira passagem");
-            a.assertValueEqual(mb(a, origem), 1000 - passagem(), "mB na origem depois da primeira passagem");
-        });
+        // Confere no primeiro tick com água no destino: depois, a origem como destino somaria o mesmo em duas passagens.
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(mb(a, destino) > 0, "nada chegou"))
+                .thenExecute(() -> {
+                    a.assertValueEqual(mb(a, destino), passagem(), "mB no destino depois da primeira passagem");
+                    a.assertValueEqual(mb(a, origem), 1000 - passagem(), "mB na origem depois da primeira passagem");
+                })
+                .thenSucceed();
     }
 
     /**
