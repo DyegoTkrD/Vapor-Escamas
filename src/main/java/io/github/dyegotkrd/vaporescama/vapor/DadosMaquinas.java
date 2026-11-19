@@ -40,6 +40,17 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
      */
     public record Tubo(double volume, double teto, double vazamento, int ticksEstouro) implements Maquina {}
 
+    /**
+     * Redutor de pressão (PLAN-0022): fora da rede, sem volume. {@code saida}: pressão até onde enche a rede da frente;
+     * {@code vazao}: vapor por tick; {@code intervalo}: ticks entre passagens.
+     */
+    public record Redutor(double saida, double vazao, int intervalo) implements Maquina {
+        @Override
+        public double volume() {
+            return 0;
+        }
+    }
+
     /** Só volume: amortece a pressão da rede (PLAN-0006). */
     public record Tanque(double volume) implements Maquina {}
 
@@ -102,6 +113,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("manometro_reforcado", DadosMaquinas::manometro),
             Map.entry("valvula", DadosMaquinas::valvula),
             Map.entry("valvula_reforcada", DadosMaquinas::valvula),
+            Map.entry("redutor", j -> new Redutor(j.numero("saida"), j.numero("vazao"), j.inteiro("intervalo", 1))),
             Map.entry("caldeira", j -> new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                     j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"),
                     j.inteiro("glandulas_estouro", 0))),

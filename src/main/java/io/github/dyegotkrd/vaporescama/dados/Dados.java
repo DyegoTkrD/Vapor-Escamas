@@ -180,6 +180,7 @@ public final class Dados {
             add(Maquinas.TUBO_REFORCADO.get(), "Tubo reforçado");
             add(Maquinas.VALVULA_REFORCADA.get(), "Válvula de alívio reforçada");
             add(Maquinas.MANOMETRO_REFORCADO.get(), "Manômetro reforçado");
+            add(Maquinas.REDUTOR.get(), "Redutor de pressão");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -330,6 +331,7 @@ public final class Dados {
             add(Maquinas.TUBO_REFORCADO.get(), "Reinforced Steam Pipe");
             add(Maquinas.VALVULA_REFORCADA.get(), "Reinforced Relief Valve");
             add(Maquinas.MANOMETRO_REFORCADO.get(), "Reinforced Pressure Gauge");
+            add(Maquinas.REDUTOR.get(), "Pressure Reducer");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));

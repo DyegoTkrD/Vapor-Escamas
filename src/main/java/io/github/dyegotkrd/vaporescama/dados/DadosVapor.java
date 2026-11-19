@@ -83,6 +83,12 @@ final class DadosVapor {
             valvula(Maquinas.VALVULA_REFORCADA.get(), "valvula_reforcada");
             tubo(Maquinas.TUBO.get(), "tubo");
             tubo(Maquinas.TUBO_REFORCADO.get(), "tubo_reforcado");
+            // Redutor (PLAN-0022): o modelo olha para o norte com a frente; o estado gira pela FRENTE.
+            ModelFile redutor = models().cube("redutor", modLoc("block/redutor_lado"), modLoc("block/redutor_lado"),
+                    modLoc("block/redutor_frente"), modLoc("block/redutor_costas"), modLoc("block/redutor_lado"),
+                    modLoc("block/redutor_lado")).texture("particle", modLoc("block/redutor_lado"));
+            directionalBlock(Maquinas.REDUTOR.get(), redutor);
+            simpleBlockItem(Maquinas.REDUTOR.get(), redutor);
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             for (var m : Minerios.TODOS) {
@@ -349,6 +355,9 @@ final class DadosVapor {
                     .define('T', Maquinas.TUBO.get()).define('E', estelar).unlockedBy("tem_estelar", has(estelar)).save(saida);
             reforcar(saida, Maquinas.VALVULA_REFORCADA.get(), Maquinas.VALVULA.get(), estelar);
             reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, Maquinas.REDUTOR.get())
+                    .requires(Maquinas.VALVULA.get()).requires(Maquinas.TUBO_REFORCADO.get()).requires(estelar)
+                    .unlockedBy("tem_estelar", has(estelar)).save(saida);
         }
 
         /** Peça do tier 1 + um lingote de ferro estelar = a reforçada. */

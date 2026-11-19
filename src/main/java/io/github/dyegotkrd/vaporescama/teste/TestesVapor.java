@@ -1030,4 +1030,51 @@ public final class TestesVapor {
         a.assertValueEqual(chave.apply(new BlockPos(7, 1, 7)), "vaporescama.manometro.faixa.alta", "manômetro do tier 1 a 20");
         a.succeed();
     }
+
+    // ---- PLAN-0022, Fase 3: redutor ----
+
+    private static void redutor(GameTestHelper a, BlockPos pos, Direction frente) {
+        a.setBlock(pos, Maquinas.REDUTOR.get().defaultBlockState().setValue(io.github.dyegotkrd.vaporescama.maquina.RedutorBlock.FRENTE, frente));
+    }
+
+    /**
+     * Rede reforçada a 20 → redutor → triturador comum (faixa 2 a 9, estouro 12): o lado fraco chega a 8 e nunca passa,
+     * o triturador trabalha e o redutor separa as redes.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200)
+    public static void redutorEntregaASaidaAoTrituradorComum(GameTestHelper a) {
+        BlockPos forte = new BlockPos(0, 1, 1), triturador = new BlockPos(2, 1, 1);
+        a.setBlock(forte, Maquinas.TUBO_REFORCADO.get());
+        redutor(a, new BlockPos(1, 1, 1), Direction.EAST);
+        a.setBlock(triturador, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(triturador);
+        a.assertTrue(rede(a, 0, 1, 1) != rede(a, 2, 1, 1), "o redutor juntou as redes");
+        double saida = DadosMaquinas.de("redutor", DadosMaquinas.Redutor.class).orElseThrow().saida();
+        segurarPressao(a, forte, 20);
+        a.onEachTick(() -> a.assertTrue(rede(a, 2, 1, 1).pressao() <= saida + 1e-9, "o lado fraco passou da saída: " + rede(a, 2, 1, 1).pressao()));
+        // Primeiro sem consumo: o lado fraco chega à saída e fica nela; depois o triturador trabalha com ela.
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertValueEqual(rede(a, 2, 1, 1).pressao(), saida, "pressão do lado fraco"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    a.assertValueEqual(rede(a, 2, 1, 1).pressao(), saida, "pressão do lado fraco depois de 20 ticks");
+                    be.itens().insertItem(TrituradorBE.ENTRADA, new ItemStack(Items.COBBLESTONE, 64), false);
+                })
+                .thenWaitUntil(() -> a.assertBlockProperty(triturador, EstadoMaquina.PROPRIEDADE, EstadoMaquina.FUNCIONANDO))
+                .thenSucceed();
+    }
+
+    /** Ao contrário (frente para a rede forte): nada passa, o triturador fica parado. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void redutorNaoPassaAoContrario(GameTestHelper a) {
+        BlockPos forte = new BlockPos(0, 1, 1);
+        a.setBlock(forte, Maquinas.TUBO_REFORCADO.get());
+        redutor(a, new BlockPos(1, 1, 1), Direction.WEST);
+        a.setBlock(2, 1, 1, Maquinas.TRITURADOR.get());
+        segurarPressao(a, forte, 20);
+        a.runAfterDelay(30, () -> {
+            a.assertValueEqual(rede(a, 2, 1, 1).vapor(), 0.0, "vapor do lado das costas");
+            a.succeed();
+        });
+    }
 }

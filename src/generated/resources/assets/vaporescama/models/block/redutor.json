@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "vaporescama:block/redutor_lado",
+    "east": "vaporescama:block/redutor_lado",
+    "north": "vaporescama:block/redutor_frente",
+    "particle": "vaporescama:block/redutor_lado",
+    "south": "vaporescama:block/redutor_costas",
+    "up": "vaporescama:block/redutor_lado",
+    "west": "vaporescama:block/redutor_lado"
+  }
+}

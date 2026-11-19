@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "vaporescama:block/redutor",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "vaporescama:block/redutor",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "vaporescama:block/redutor",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "vaporescama:block/redutor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "vaporescama:block/redutor"
+    },
+    "facing=west": {
+      "model": "vaporescama:block/redutor",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

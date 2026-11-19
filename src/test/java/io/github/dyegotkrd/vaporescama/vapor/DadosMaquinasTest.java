@@ -33,7 +33,7 @@ class DadosMaquinasTest {
     void todoArquivoDoModCarrega() throws Exception {
         for (String maquina : DadosMaquinas.LEITORES.keySet()) {
             DadosMaquinas.Maquina m = DadosMaquinas.ler(maquina, doMod(maquina));
-            assertTrue(m.volume() > 0, maquina);
+            assertTrue(m.volume() > 0 || m instanceof DadosMaquinas.Redutor, maquina); // o redutor fica fora da rede (PLAN-0022)
         }
     }
 
@@ -127,6 +127,21 @@ class DadosMaquinasTest {
         assertEquals(15, bom.teto());
         dados.apply(Map.of(id, t), null, null);
         assertSame(bom, DadosMaquinas.de("tubo").orElseThrow());
+        DadosMaquinas.limpar();
+    }
+
+    /** PLAN-0022: saída negativa no redutor diz o campo; o dado anterior fica. */
+    @Test
+    void redutorComSaidaNegativaMantemOAnterior() throws Exception {
+        JsonObject r = doMod("redutor");
+        r.addProperty("saida", -1);
+        recusa("redutor", r, "campo 'saida' fora da faixa");
+        var id = ResourceLocation.fromNamespaceAndPath("vaporescama", "redutor");
+        DadosMaquinas dados = new DadosMaquinas();
+        dados.apply(Map.of(id, doMod("redutor")), null, null);
+        var bom = DadosMaquinas.de("redutor", DadosMaquinas.Redutor.class).orElseThrow();
+        dados.apply(Map.of(id, r), null, null);
+        assertSame(bom, DadosMaquinas.de("redutor").orElseThrow());
         DadosMaquinas.limpar();
     }
 }

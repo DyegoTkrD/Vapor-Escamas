@@ -61,14 +61,20 @@ public class TuboBlock extends Block implements BlocoVapor {
         BlockState estado = defaultBlockState();
         for (Direction d : Direction.values()) {
             BlockState viz = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(d));
-            estado = estado.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), viz.getBlock() instanceof BlocoVapor);
+            estado = estado.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), liga(viz, d));
         }
         return estado;
     }
 
     @Override
     protected BlockState updateShape(BlockState estado, Direction direcao, BlockState vizinho, LevelAccessor nivel, BlockPos pos, BlockPos posVizinho) {
-        return estado.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direcao), vizinho.getBlock() instanceof BlocoVapor);
+        return estado.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direcao), liga(vizinho, direcao));
+    }
+
+    /** O braço vai até bloco de vapor e até o redutor, este só no eixo dele (frente e costas). */
+    private static boolean liga(BlockState vizinho, Direction d) {
+        return vizinho.getBlock() instanceof BlocoVapor
+                || vizinho.getBlock() instanceof RedutorBlock && vizinho.getValue(RedutorBlock.FRENTE).getAxis() == d.getAxis();
     }
 
     @Override

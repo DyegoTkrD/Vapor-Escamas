@@ -163,4 +163,39 @@ class VaporTest {
         assertEquals(15, RedeVapor.fundir(List.of(forte, fraca)).teto(), E);
         assertEquals(15, RedeVapor.fundir(List.of(fraca, forte)).teto(), E);
     }
+
+    /** PLAN-0022, redutor: forte a 20, fraca vazia; a fraca chega à saída 8 e não passa, por mais passagens que haja. */
+    @Test
+    void redutorEncheAteASaidaENaoPassa() {
+        RedeVapor forte = new RedeVapor(10, 200), fraca = new RedeVapor(2, 0);
+        assertEquals(4, Redutor.passar(forte, fraca, 8, 4), E);
+        for (int i = 0; i < 10; i++) {
+            Redutor.passar(forte, fraca, 8, 4);
+        }
+        assertEquals(8, fraca.pressao(), E);
+        assertEquals(200 - 16, forte.vapor(), E, "o vapor só muda de rede");
+    }
+
+    @Test
+    void redutorNaoVolta() {
+        RedeVapor forte = new RedeVapor(2, 10), fraca = new RedeVapor(2, 16); // forte a 5, fraca a 8
+        assertEquals(0, Redutor.passar(forte, fraca, 8, 100), E);
+        assertEquals(10, forte.vapor(), E);
+        assertEquals(16, fraca.vapor(), E);
+    }
+
+    @Test
+    void redutorNaoSecaAForte() {
+        RedeVapor forte = new RedeVapor(4, 36), fraca = new RedeVapor(4, 0); // forte a 9, volumes iguais
+        Redutor.passar(forte, fraca, 8, 100);
+        assertEquals(8, forte.pressao(), E);
+        assertEquals(4, fraca.vapor(), E);
+    }
+
+    @Test
+    void redutorNaMesmaRedeNaoMove() {
+        RedeVapor r = new RedeVapor(4, 80);
+        assertEquals(0, Redutor.passar(r, r, 8, 100), E);
+        assertEquals(80, r.vapor(), E);
+    }
 }

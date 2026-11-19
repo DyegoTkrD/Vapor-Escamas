@@ -13,6 +13,7 @@
     "vaporescama:bancada_ajuste",
     "vaporescama:tubo_reforcado",
     "vaporescama:valvula_reforcada",
-    "vaporescama:manometro_reforcado"
+    "vaporescama:manometro_reforcado",
+    "vaporescama:redutor"
   ]
 }

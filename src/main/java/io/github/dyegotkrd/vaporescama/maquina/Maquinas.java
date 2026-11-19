@@ -55,6 +55,8 @@ public final class Maquinas {
             metal(MapColor.COLOR_RED).strength(2.5f, 6f).noOcclusion());
     public static final DeferredBlock<ManometroBlock> MANOMETRO = bloco("manometro", p -> new ManometroBlock("manometro", p), metal(MapColor.GOLD));
     public static final DeferredBlock<ValvulaBlock> VALVULA = bloco("valvula", p -> new ValvulaBlock("valvula", p), metal(MapColor.GOLD));
+    /** Liga a rede de média pressão à de baixa (PLAN-0022); fora das redes. */
+    public static final DeferredBlock<RedutorBlock> REDUTOR = bloco("redutor", RedutorBlock::new, metal(MapColor.COLOR_RED));
     /** Aparato de média pressão (PLAN-0022): mesmos blocos, outro JSON. */
     public static final DeferredBlock<ManometroBlock> MANOMETRO_REFORCADO = bloco("manometro_reforcado",
             p -> new ManometroBlock("manometro_reforcado", p), metal(MapColor.COLOR_RED));
@@ -109,7 +111,7 @@ public final class Maquinas {
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
