@@ -1,0 +1,18 @@
+{
+  "padrao": "cobre",
+  "ossos": {
+    "corpo#1": "latao",
+    "corpo#2": "latao",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "cabeca#3": "ventre",
+    "cabeca#4": "fuligem",
+    "alambique": "latao",
+    "alambique#0": "brasa",
+    "alambique#1": "dente",
+    "alambique_toco": "fuligem",
+    "corpo.down": "ventre"
+  },
+  "partes": {"alambique": ["alambique"]},
+  "estagios": 2
+}

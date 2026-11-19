@@ -766,6 +766,70 @@ def verme_morte(rng):
     return normalizar(misturar(normalizar(para), normalizar(aneis)) * envelope(d, 0.004, 0.12))
 
 
+# --- Sapo-alambique: coaxo grave, cobre e o alambique borbulhando
+
+def _coaxo(d, freq, rng):
+    """Coaxo: tom grave pulsado (a garganta batendo), com harmônicos, abaixo de 1 kHz."""
+    t = tempo(d)
+    pulso = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 28 * t))
+    return banda(tom(d, freq, harmonicos=(1.0, 0.7, 0.4, 0.25)) * pulso, 50, 1000) + 0.1 * banda(ruido(d, rng), 60, 400)
+
+
+def _bolhas(d, inicios, rng):
+    """Bolhas no alambique: estalos curtos e ocos, médios."""
+    return impacto(d, inicios, 0.012, 250, 1100, rng)
+
+
+def sapo_aviso_cuspe(rng):
+    """O alambique fervendo: bolhas cada vez mais juntas e a garganta inchando grave. 0,82 s (o aviso tem 0,90)."""
+    d = 0.82
+    x = misturar(0.6 * normalizar(_bolhas(d, acelerando(0.12, 0.85, 0.78), rng)), normalizar(_coaxo(d, 70, rng))) * crescendo(d, 1.5)
+    return normalizar(x * envelope(d, 0.004, 0.04))
+
+
+def sapo_golpe_cuspe(rng):
+    """O cuspe: jato úmido e grave, curto. 0,30 s."""
+    d = 0.30
+    x = misturar(normalizar(banda(ruido(d, rng), 120, 900) * decaimento(d, 0.06)), 0.5 * normalizar(impacto(d, [0.0], 0.02, 60, 300, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.07))
+
+
+def sapo_aviso_cabecada(rng):
+    """Um coaxo curto de aviso, baixando a cabeça. 0,42 s (o aviso tem 0,50)."""
+    d = 0.42
+    return normalizar(_coaxo(d, 85, rng) * crescendo(d, 1.0) * envelope(d, 0.004, 0.05))
+
+
+def sapo_golpe_cabecada(rng):
+    """A cabeçada: baque de cobre grave. 0,25 s."""
+    d = 0.25
+    x = misturar(normalizar(impacto(d, [0.0], 0.04, 50, 400, rng)), 0.4 * normalizar(metal(d, 0.0, 190, 0.05)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def sapo_ambiente(rng):
+    """Parado: dois coaxos graves e o alambique borbulhando baixo. 0,9 s."""
+    d = 0.9
+    t = tempo(d)
+    coaxos = _coaxo(d, 75, rng) * (((t > 0.0) & (t < 0.25)) | ((t > 0.45) & (t < 0.7)))
+    return normalizar(misturar(normalizar(coaxos), 0.4 * normalizar(_bolhas(d, [0.3, 0.38, 0.8], rng))) * envelope(d, 0.005, 0.1))
+
+
+def sapo_dano(rng):
+    """O vidro tilintando e um coaxo de susto. 0,35 s."""
+    d = 0.35
+    x = misturar(0.4 * normalizar(metal(d, 0.0, 560, 0.04)), normalizar(_coaxo(d, 95, rng) * decaimento(d, 0.1)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def sapo_morte(rng):
+    """O coaxo murchando para o grave e as últimas bolhas. 1,0 s."""
+    d = 1.0
+    t = tempo(d)
+    x = misturar(normalizar(_coaxo(d, 90 * 2 ** (-t / d * 1.5), rng) * decaimento(d, 0.4)), 0.5 * normalizar(_bolhas(d, [0.5, 0.7, 0.85], rng)))
+    return normalizar(x * envelope(d, 0.004, 0.12))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -848,6 +912,13 @@ SONS = {
     "verme_broca/ambiente": verme_ambiente,
     "verme_broca/dano": verme_dano,
     "verme_broca/morte": verme_morte,
+    "sapo_alambique/aviso/cuspe": sapo_aviso_cuspe,
+    "sapo_alambique/golpe/cuspe": sapo_golpe_cuspe,
+    "sapo_alambique/aviso/cabecada": sapo_aviso_cabecada,
+    "sapo_alambique/golpe/cabecada": sapo_golpe_cabecada,
+    "sapo_alambique/ambiente": sapo_ambiente,
+    "sapo_alambique/dano": sapo_dano,
+    "sapo_alambique/morte": sapo_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
 }

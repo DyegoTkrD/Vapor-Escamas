@@ -219,11 +219,33 @@ def ponta_de_broca():
     return img
 
 
+def carcaca_de_sapo_alambique():
+    """O sapo de cobre inteiro, de lado e encolhido, com o alambique intacto nas costas (o bulbo claro com o brilho dentro)."""
+    img = _novo()
+    for y in range(7, 14):
+        for x in range(2, 14):
+            if math.hypot((x - 7.5) / 6, (y - 10.5) / 3.6) <= 1:
+                borda = math.hypot((x - 7.5) / 6, (y - 10.5) / 3.6) > 0.82
+                img.putpixel((x, y), FUL if borda else (COB_L if y < 10 else (COB if y < 12 else COB_S)))
+    for x, y in ((3, 9), (4, 8)):
+        img.putpixel((x, y), LAT_L)  # olho
+    vidro, vidro_s = m.hexa("#E8E4DA"), m.hexa("#BDB8AC")
+    for y in range(3, 7):
+        for x in range(6, 10):
+            img.putpixel((x, y), FUL if x in (6, 9) or y == 3 else (vidro if x == 7 else vidro_s))
+    img.putpixel((8, 5), QUENTE)
+    img.putpixel((7, 2), LAT)
+    img.putpixel((7, 1), LAT)
+    img.putpixel((8, 1), LAT_S)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
           "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
           "placa_de_fornalha": placa_de_fornalha, "rebite": rebite,
-          "favo_de_oleo": favo_de_oleo, "ponta_de_broca": ponta_de_broca}
+          "favo_de_oleo": favo_de_oleo, "ponta_de_broca": ponta_de_broca,
+          "carcaca_de_sapo_alambique": carcaca_de_sapo_alambique}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

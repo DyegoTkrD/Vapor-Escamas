@@ -311,6 +311,34 @@
     "subtitle": "subtitles.vaporescama.verme_broca.golpe.chicote",
     "sounds": [{"name": "vaporescama:verme_broca/golpe/chicote"}]
   },
+  "sapo_alambique.ambiente": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.ambiente",
+    "sounds": [{"name": "vaporescama:sapo_alambique/ambiente"}]
+  },
+  "sapo_alambique.dano": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.dano",
+    "sounds": [{"name": "vaporescama:sapo_alambique/dano"}]
+  },
+  "sapo_alambique.morte": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.morte",
+    "sounds": [{"name": "vaporescama:sapo_alambique/morte"}]
+  },
+  "sapo_alambique.aviso.cuspe": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.aviso.cuspe",
+    "sounds": [{"name": "vaporescama:sapo_alambique/aviso/cuspe"}]
+  },
+  "sapo_alambique.aviso.cabecada": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.aviso.cabecada",
+    "sounds": [{"name": "vaporescama:sapo_alambique/aviso/cabecada"}]
+  },
+  "sapo_alambique.golpe.cuspe": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.golpe.cuspe",
+    "sounds": [{"name": "vaporescama:sapo_alambique/golpe/cuspe"}]
+  },
+  "sapo_alambique.golpe.cabecada": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.golpe.cabecada",
+    "sounds": [{"name": "vaporescama:sapo_alambique/golpe/cabecada"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

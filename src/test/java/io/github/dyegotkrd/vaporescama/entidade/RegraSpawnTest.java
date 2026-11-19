@@ -60,6 +60,15 @@ class RegraSpawnTest {
         assertFalse(RegraSpawn.verme(-30, 0, false, () -> { throw new AssertionError("sorteou o escuro sobre tábua"); }), "o escuro é a última conta");
     }
 
+    /** PLAN-0028: o sapo nasce em qualquer luz com água perto; a varredura da água, cara, por último. */
+    @Test
+    void sapoPertoDaAgua() {
+        assertTrue(RegraSpawn.sapo(false, true, () -> true), "com água perto, em chão de mob");
+        assertFalse(RegraSpawn.sapo(false, true, () -> false), "sem água perto");
+        assertFalse(RegraSpawn.sapo(true, true, () -> true), "no pacífico");
+        assertFalse(RegraSpawn.sapo(false, false, () -> { throw new AssertionError("varreu a água fora do chão de mob"); }), "a água é a última conta");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

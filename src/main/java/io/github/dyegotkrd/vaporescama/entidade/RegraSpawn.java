@@ -32,6 +32,11 @@ public final class RegraSpawn {
         return y <= yMax && chaoCavavel && escuro.getAsBoolean();
     }
 
+    /** Sapo-alambique (PLAN-0028): de dia ou de noite, fora do pacífico, em chão de mob e com água perto (a conta cara, por último). */
+    public static boolean sapo(boolean pacifico, boolean chaoDeMob, BooleanSupplier aguaPerto) {
+        return !pacifico && chaoDeMob && aguaPerto.getAsBoolean();
+    }
+
     /**
      * Tecelão de cabos (PLAN-0028): caverna, abaixo de {@code yMax} e sem céu, no escuro de monstro ({@code escuro}: luz,
      * pacífico e chão, a conta do soldado). O escuro sorteia: só por último.

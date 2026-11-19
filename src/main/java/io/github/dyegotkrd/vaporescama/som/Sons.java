@@ -144,6 +144,14 @@ public final class Sons {
         som("verme_broca.aviso.chicote", "Anéis do verme rangem", "Worm's rings creak");
         som("verme_broca.golpe.emergir", "Verme-broca irrompe do chão", "Drill Worm bursts out");
         som("verme_broca.golpe.chicote", "Verme chicoteia", "Worm lashes");
+
+        som("sapo_alambique.ambiente", "Sapo-alambique coaxa", "Alembic Toad croaks");
+        som("sapo_alambique.dano", "Sapo-alambique ferido", "Alembic Toad hurts");
+        som("sapo_alambique.morte", "Sapo-alambique morre", "Alembic Toad dies");
+        som("sapo_alambique.aviso.cuspe", "Alambique do sapo ferve", "Toad's alembic boils");
+        som("sapo_alambique.aviso.cabecada", "Sapo coaxa curto", "Toad croaks short");
+        som("sapo_alambique.golpe.cuspe", "Sapo cospe veneno", "Toad spits venom");
+        som("sapo_alambique.golpe.cabecada", "Sapo dá a cabeçada", "Toad headbutts");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

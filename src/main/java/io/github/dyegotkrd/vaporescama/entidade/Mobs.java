@@ -89,6 +89,12 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_VERME_BROCA = VaporEscama.ITENS.register(VermeBroca.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(VERME_BROCA, 0x4A403A, 0xBDB8AC, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SapoAlambique>> SAPO_ALAMBIQUE = VaporEscama.ENTIDADES.register(
+            SapoAlambique.ID, () -> EntityType.Builder.of(SapoAlambique::new, MobCategory.MONSTER).sized(1.0f, 0.9f)
+                    .clientTrackingRange(8).build(SapoAlambique.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_SAPO_ALAMBIQUE = VaporEscama.ITENS.register(SapoAlambique.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(SAPO_ALAMBIQUE, 0xB5613C, 0x9AAAC2, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -117,9 +123,12 @@ public final class Mobs {
     /** Verme: reforço de arma (brocada) e triturador (pederneira). */
     public static final DeferredItem<Item> PONTA_DE_BROCA = VaporEscama.ITENS.registerSimpleItem("ponta_de_broca");
 
+    /** Sapo: a carcaça limpa vai à dissecação de tier 2 (receita e reagente no PLAN-0030). */
+    public static final DeferredItem<Item> CARCACA_DE_SAPO_ALAMBIQUE = VaporEscama.ITENS.registerSimpleItem("carcaca_de_sapo_alambique");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -141,6 +150,7 @@ public final class Mobs {
         event.put(ATIRADOR_DE_REBITES.get(), Mob.createMobAttributes().build());
         event.put(ZANGAO_DE_LATAO.get(), AveDeFole.atributos().build()); // o voo exige o atributo, como a ave
         event.put(VERME_BROCA.get(), Mob.createMobAttributes().build());
+        event.put(SAPO_ALAMBIQUE.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -157,6 +167,7 @@ public final class Mobs {
         event.register(ATIRADOR_DE_REBITES.get(), chao, altura, Mobs::noEscuro, substitui); // sem spawn próprio: vem com o operário
         event.register(ZANGAO_DE_LATAO.get(), chao, altura, Mobs::zangao, substitui);
         event.register(VERME_BROCA.get(), chao, altura, Mobs::verme, substitui);
+        event.register(SAPO_ALAMBIQUE.get(), chao, altura, Mobs::sapo, substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -171,6 +182,7 @@ public final class Mobs {
             event.accept(OVO_ATIRADOR_DE_REBITES);
             event.accept(OVO_ZANGAO_DE_LATAO);
             event.accept(OVO_VERME_BROCA);
+            event.accept(OVO_SAPO_ALAMBIQUE);
         }
     }
 
@@ -208,17 +220,30 @@ public final class Mobs {
                 () -> lavaPerto(nivel, pos, (int) d.numero("raio_lava"), motivo == MobSpawnType.CHUNK_GENERATION));
     }
 
-    /**
-     * Lava a até {@code raio} blocos na horizontal, de 2 em 2 (poça de lava tem mais de um bloco), e 2 na vertical. Na
-     * geração de mundo, só dentro do chunk do ponto ({@link RegraSpawn#faixa}).
-     */
+    /** Sapo: qualquer luz, fora do pacífico, em chão de mob, com água a até {@code raio_agua} blocos. A conta em {@link RegraSpawn#sapo}. */
+    public static boolean sapo(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        var dados = DadosMonstro.de(SapoAlambique.ID);
+        return dados.isPresent() && RegraSpawn.sapo(nivel.getDifficulty() == Difficulty.PEACEFUL, Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso),
+                () -> fluidoPerto(nivel, pos, (int) dados.get().numero("raio_agua"), motivo == MobSpawnType.CHUNK_GENERATION, net.minecraft.tags.FluidTags.WATER));
+    }
+
+    /** Lava perto, para o lagarto: {@link #fluidoPerto} com a lava. */
     public static boolean lavaPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio, boolean soNoChunk) {
+        return fluidoPerto(nivel, pos, raio, soNoChunk, net.minecraft.tags.FluidTags.LAVA);
+    }
+
+    /**
+     * O fluido a até {@code raio} blocos na horizontal, de 2 em 2 (poça tem mais de um bloco), e 2 na vertical. Na
+     * geração de mundo, só dentro do chunk do ponto ({@link RegraSpawn#faixa}). O lagarto procura lava; o sapo, água.
+     */
+    public static boolean fluidoPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio, boolean soNoChunk,
+                                      net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> fluido) {
         int[] fx = RegraSpawn.faixa(pos.getX(), raio, soNoChunk), fz = RegraSpawn.faixa(pos.getZ(), raio, soNoChunk);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = fx[0]; x <= fx[1]; x += 2) {
             for (int z = fz[0]; z <= fz[1]; z += 2) {
                 for (int y = pos.getY() - 2; y <= pos.getY() + 2; y++) {
-                    if (nivel.getFluidState(p.set(x, y, z)).is(net.minecraft.tags.FluidTags.LAVA)) {
+                    if (nivel.getFluidState(p.set(x, y, z)).is(fluido)) {
                         return true;
                     }
                 }

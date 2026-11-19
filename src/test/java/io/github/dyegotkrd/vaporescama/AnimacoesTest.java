@@ -40,7 +40,8 @@ class AnimacoesTest {
                     addAll(io.github.dyegotkrd.vaporescama.entidade.VermeBroca.DISPARAVEIS);
                     add("idle_enterrado"); // as animações de fundo do verme enterrado (VermeBroca.base)
                     add("walk_enterrado");
-                }})));
+                }})),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.ID, io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.DISPARAVEIS));
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

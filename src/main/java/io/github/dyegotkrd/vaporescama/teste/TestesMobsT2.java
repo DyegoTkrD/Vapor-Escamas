@@ -5,6 +5,7 @@ import io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites;
 import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja;
+import io.github.dyegotkrd.vaporescama.entidade.SapoAlambique;
 import io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos;
 import io.github.dyegotkrd.vaporescama.entidade.VermeBroca;
 import io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao;
@@ -46,13 +47,19 @@ public final class TestesMobsT2 {
     private TestesMobsT2() {}
 
     /**
-     * Ar de {@code de} a {@code ate} (posições no molde, y 1 a 3): golpe longo atravessa o molde, e o bloco que um teste
-     * anterior deixou no mesmo lugar tapava a linha de visão (o cabo falhou assim na primeira rodada).
+     * Ar de {@code de} a {@code ate} (posições no molde, y 2 a 4, acima do piso, que ocupa o y 1): bloco que um teste
+     * anterior deixou no mesmo lugar tapa a linha de visão de golpe longo e o caminho de quem anda.
      */
     static void limpar(GameTestHelper a, BlockPos de, BlockPos ate) {
-        for (BlockPos p : BlockPos.betweenClosed(de.atY(1), ate.atY(3))) {
+        for (BlockPos p : BlockPos.betweenClosed(de.atY(2), ate.atY(4))) {
             a.setBlock(p, net.minecraft.world.level.block.Blocks.AIR);
         }
+    }
+
+    /** O jogador de verdade ({@link Jogadores#sobrevivencia}, que nasce no y 1) posto em cima do piso, no y 2. */
+    static ServerPlayer emCima(GameTestHelper a, ServerPlayer p) {
+        p.moveTo(p.getX(), p.getY() + 1, p.getZ(), 0, 0);
+        return p;
     }
 
     // ------------------------------------------------------------ tecelão de cabos
@@ -63,10 +70,11 @@ public final class TestesMobsT2 {
      */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void caboPrendeQuemEstaNaLinha(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        TecelaoDeCabos t = mob(a, Mobs.TECELAO_DE_CABOS.get(), new Vec3(4.5, 1, 0.5));
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        // Em cima do piso (y 2): no y 1 o mob fica no buraco que o ajudante abre no piso, e o piso tapa a visão longe.
+        TecelaoDeCabos t = mob(a, Mobs.TECELAO_DE_CABOS.get(), new Vec3(4.5, 2, 0.5));
         var d = dados(TecelaoDeCabos.ID);
-        ServerPlayer linha = jogador(a, 4.5, 1, 7.5), fora = jogador(a, 7.5, 1, 4.5);
+        ServerPlayer linha = jogador(a, 4.5, 2, 7.5), fora = jogador(a, 7.5, 2, 4.5);
         a.runAfterDelay(70, () -> {
             t.aplicarGolpe(t.ataqueEfetivo("cabo"), d);
             a.assertValueEqual(linha.getMaxHealth() - linha.getHealth(), (float) d.ataques().get("cabo").dano(), "dano do cabo");
@@ -94,9 +102,9 @@ public final class TestesMobsT2 {
     /** Quem esquiva na janela não leva o cabo: nem dano nem lentidão ({@code aoAcertar} só roda em quem foi ferido). */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void esquivaEscapaDoCabo(GameTestHelper a) {
-        limpar(a, new BlockPos(4, 1, 0), new BlockPos(4, 1, 7));
-        TecelaoDeCabos t = mob(a, Mobs.TECELAO_DE_CABOS.get(), new Vec3(4.5, 1, 0.5));
-        ServerPlayer p = jogador(a, 4.5, 1, 6.5);
+        limpar(a, new BlockPos(4, 2, 0), new BlockPos(4, 2, 7));
+        TecelaoDeCabos t = mob(a, Mobs.TECELAO_DE_CABOS.get(), new Vec3(4.5, 2, 0.5));
+        ServerPlayer p = jogador(a, 4.5, 2, 6.5);
         Vec3 pos = p.position();
         a.runAfterDelay(70, () -> {
             a.assertTrue(Esquiva.tentar(p, 0, 0), "esquiva recusada");
@@ -254,7 +262,7 @@ public final class TestesMobsT2 {
     /** Com {@code chance_atirador} 1, o operário nascido no mundo vem com um atirador perto; o do ovo, sozinho. */
     @GameTest(template = "piso_9x9", batch = LOTE_OPERARIO)
     public static void operarioNasceComAtirador(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8)); // y 2 e 3 livres: o atirador só nasce onde cabe
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8)); // acima do piso livre: o atirador só nasce onde cabe
         var nivel = a.getLevel();
         OperarioDeForja natural = operarioNascido(a, new Vec3(2.5, 2, 2.5), net.minecraft.world.entity.MobSpawnType.NATURAL);
         a.assertValueEqual(nivel.getEntitiesOfClass(AtiradorDeRebites.class, natural.getBoundingBox().inflate(3)).size(), 1, "atiradores do operário natural");
@@ -280,25 +288,25 @@ public final class TestesMobsT2 {
     /** O tiro pega quem está na linha a 8 blocos e não quem está 2 blocos ao lado. */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void tiroNaLinhaLonga(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        TestesMonstros.naForma(a, mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5)), "tiro", new Vec3(4.5, 1, 8.5), new Vec3(6.5, 1, 8.5));
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        TestesMonstros.naForma(a, mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 2, 0.5)), "tiro", new Vec3(4.5, 2, 8.5), new Vec3(6.5, 2, 8.5));
     }
 
     /** Atrás de um bloco o tiro não passa ({@code golpeExigeVisao}), mesmo com o jogador dentro da forma. */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void tiroNaoAtravessaParede(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
-        for (int y = 1; y <= 3; y++) {
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 2, 0.5));
+        for (int y = 2; y <= 4; y++) {
             a.setBlock(new BlockPos(4, y, 4), net.minecraft.world.level.block.Blocks.STONE);
         }
-        ServerPlayer p = jogador(a, 4.5, 1, 7.5);
+        ServerPlayer p = jogador(a, 4.5, 2, 7.5);
         a.runAfterDelay(70, () -> {
             a.assertTrue(t.ataqueEfetivo("tiro").forma().contem(new io.github.dyegotkrd.vaporescama.combate.Vetor(t.getX(), t.getY(), t.getZ()), 0,
                     new io.github.dyegotkrd.vaporescama.combate.Vetor(p.getX(), p.getY() + 0.1, p.getZ())), "o jogador está fora da linha: o teste não prova a parede");
             t.aplicarGolpe(t.ataqueEfetivo("tiro"), dados(AtiradorDeRebites.ID));
             a.assertTrue(p.getHealth() == p.getMaxHealth(), "o tiro atravessou a parede");
-            limpar(a, new BlockPos(4, 1, 4), new BlockPos(4, 1, 4));
+            limpar(a, new BlockPos(4, 2, 4), new BlockPos(4, 2, 4));
             a.succeed();
         });
     }
@@ -306,10 +314,10 @@ public final class TestesMobsT2 {
     /** O tiro não é pesado: o escudo erguido segura o dano e não é desativado. */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void escudoSeguraOTiro(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 2, 0.5));
         a.assertFalse(dados(AtiradorDeRebites.ID).ataques().get("tiro").pesado(), "o tiro é pesado: o escudo seria desativado");
-        ServerPlayer p = jogador(a, 4.5, 1, 6.5);
+        ServerPlayer p = jogador(a, 4.5, 2, 6.5);
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
         p.setYRot(180); // de frente para o atirador: o escudo só segura o que vem da frente
         a.runAfterDelay(70, () -> {
@@ -317,7 +325,7 @@ public final class TestesMobsT2 {
             for (int i = 0; i < 6; i++) {
                 p.doTick(); // o jogador simulado não é avançado pelo servidor; o escudo só bloqueia depois de 5 ticks
             }
-            p.moveTo(a.absoluteVec(new Vec3(4.5, 1, 6.5)), 180, 0); // o doTick aplica gravidade e o tira da linha
+            p.moveTo(a.absoluteVec(new Vec3(4.5, 2, 6.5)), 180, 0); // o doTick aplica gravidade e o tira da linha
             a.assertTrue(p.isBlocking(), "o jogador simulado não está bloqueando: o teste não prova nada");
             t.aplicarGolpe(t.ataqueEfetivo("tiro"), dados(AtiradorDeRebites.ID));
             a.assertTrue(p.getHealth() == p.getMaxHealth(), "o escudo não segurou o tiro");
@@ -353,16 +361,16 @@ public final class TestesMobsT2 {
      * para o lado. Devolve o jogador, para o teste conferir o dano depois do golpe.
      */
     static ServerPlayer tiroComPasso(GameTestHelper a, int mexer) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 0.5));
-        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 7.5);
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 2, 0.5));
+        ServerPlayer p = emCima(a, Jogadores.sobrevivencia(a, 4.5, 7.5));
         var tiro = dados(AtiradorDeRebites.ID).ataques().get("tiro");
         a.runAfterDelay(70, () -> { // a invulnerabilidade de quem entra no mundo
             t.setTarget(p);
             t.setNoAi(false);
             t.iniciar(tiro);
         });
-        a.runAfterDelay(70 + mexer, () -> p.moveTo(a.absoluteVec(new Vec3(6.5, 1, 7.5))));
+        a.runAfterDelay(70 + mexer, () -> p.moveTo(a.absoluteVec(new Vec3(6.5, 2, 7.5))));
         return p;
     }
 
@@ -394,10 +402,10 @@ public final class TestesMobsT2 {
     /** Com o jogador a 3 blocos (abaixo de {@code distancia_recuo}), o atirador se afasta em vez de atirar: mais de 1 bloco em 40 ticks. */
     @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
     public static void atiradorRecua(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
         // O jogador na borda do molde e o atirador com o molde todo atrás: a fuga reta (até distancia_preferida) cabe no piso.
-        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 1, 3.5));
-        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 0.5);
+        AtiradorDeRebites t = mob(a, Mobs.ATIRADOR_DE_REBITES.get(), new Vec3(4.5, 2, 3.5));
+        ServerPlayer p = emCima(a, Jogadores.sobrevivencia(a, 4.5, 0.5));
         a.assertTrue(dados(AtiradorDeRebites.ID).numero("distancia_recuo") > 3.5, "distancia_recuo até 3,5: a 3 blocos ele não recua e o teste não prova nada");
         double[] antes = new double[1];
         a.runAfterDelay(70, () -> {
@@ -428,29 +436,36 @@ public final class TestesMobsT2 {
         TestesMonstros.naForma(a, z, "zumbido", new Vec3(4.5, 1, 4.5), new Vec3(6.5, 1, 4.5));
     }
 
-    /** Perseguindo, o zangão sobe a {@code altura_voo} acima do alvo (menos 1 de folga): fora do alcance da lâmina. */
+    /**
+     * Perseguindo, o zangão voa a {@code altura_voo} acima do alvo, fora do alcance da lâmina: solto 5 blocos acima e 7
+     * longe, chega ao alcance da ferroada ainda lá em cima (altura no começo do primeiro aviso ≥ {@code altura_voo} − 1).
+     */
     @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
     public static void zangaoPairaForaDoAlcance(GameTestHelper a) {
-        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 2, 0.5));
-        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 7.5);
+        ServerPlayer p = emCima(a, Jogadores.sobrevivencia(a, 4.5, 7.5));
         double voo = dados(ZangaoDeLatao.ID).numero("altura_voo");
         a.assertTrue(voo >= 4, "altura_voo abaixo de 4: a lâmina alcança e o teste não prova nada");
-        double[] maior = {Double.NEGATIVE_INFINITY};
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 2 + voo, 0.5));
         z.setTarget(p);
         z.setNoAi(false);
-        a.onEachTick(() -> maior[0] = Math.max(maior[0], z.getY() - p.getY()));
-        a.runAfterDelay(100, () -> {
-            a.assertTrue(maior[0] >= voo - 1, "o zangão subiu no máximo " + maior[0] + " acima do alvo (altura_voo " + voo + ")");
-            a.succeed();
+        double[] noAviso = {Double.NaN};
+        a.onEachTick(() -> {
+            if (Double.isNaN(noAviso[0]) && z.maquina().estado() == io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe.Estado.AVISO) {
+                noAviso[0] = z.getY() - p.getY();
+            }
+        });
+        a.succeedWhen(() -> {
+            a.assertFalse(Double.isNaN(noAviso[0]), "o zangão não atacou");
+            a.assertTrue(noAviso[0] >= voo - 1, "no primeiro aviso o zangão estava " + noAviso[0] + " acima do alvo (altura_voo " + voo + ")");
         });
     }
 
     /** A ferroada mergulha: na recuperação o zangão está na altura do alvo (é a janela de quem só tem lâmina). */
     @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 200)
     public static void ferroadaDesceAteOAlvo(GameTestHelper a) {
-        limpar(a, new BlockPos(0, 1, 0), new BlockPos(8, 1, 8));
-        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 6, 2.5));
-        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 4.5);
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        ZangaoDeLatao z = mob(a, Mobs.ZANGAO_DE_LATAO.get(), new Vec3(4.5, 7, 2.5));
+        ServerPlayer p = emCima(a, Jogadores.sobrevivencia(a, 4.5, 4.5));
         var ferroada = dados(ZangaoDeLatao.ID).ataques().get("ferroada");
         StringBuilder dbg = new StringBuilder(); // o trajeto vai na mensagem: foi o que achou o zangão caindo no aviso
         a.onEachTick(() -> dbg.append(String.format(java.util.Locale.ROOT, " %s:%.2f", z.maquina().estado().name().charAt(0), z.getY() - p.getY())));
@@ -581,6 +596,105 @@ public final class TestesMobsT2 {
         });
     }
 
+    // ------------------------------------------------------------ sapo-alambique
+
+    /** Caça limpa: morto por jogador com o alambique inteiro, cai a carcaça. */
+    @GameTest(template = "piso_9x9")
+    public static void sapoInteiroDaCarcaca(GameTestHelper a) {
+        TestesMonstros.soltaNaMorte(a, Mobs.SAPO_ALAMBIQUE.get(), Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get());
+    }
+
+    /**
+     * Quebrar o alambique (pouca vida, sem dureza) desarma o sapo e estraga a carcaça: o cuspe sai da escolha e, morto
+     * por jogador, nenhuma carcaça cai.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void alambiqueQuebradoEstragaACarcaca(GameTestHelper a) {
+        SapoAlambique s = mob(a, Mobs.SAPO_ALAMBIQUE.get());
+        var d = dados(SapoAlambique.ID);
+        ServerPlayer p = jogador(a, 4.5, 1, 7);
+        a.assertTrue(s.escolha(d).stream().anyMatch(o -> o.ataque().equals("cuspe")), "o cuspe não estava na escolha antes da quebra");
+        s.hurtParte(s.parteEntidade("alambique"), deJogador(a, p), (float) d.partes().get("alambique").vida());
+        a.assertTrue(s.quebrada("alambique"), "um golpe com a vida do alambique não o quebrou");
+        a.assertFalse(s.escolha(d).stream().anyMatch(o -> o.ataque().equals("cuspe")), "sem o alambique, o cuspe continua na escolha");
+        Vec3 onde = s.position();
+        s.invulnerableTime = 0;
+        s.hurt(deJogador(a, p), 1000);
+        a.assertTrue(s.isDeadOrDying(), "o golpe de 1000 não matou o sapo");
+        a.assertValueEqual(TestesMonstros.noChao(a, onde, Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get()), 0, "carcaças do sapo morto sem o alambique");
+        a.succeed();
+    }
+
+    /** O cuspe envenena quem está no cone (duração e nível do JSON); a cabeçada fere sem envenenar. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void cuspeEnvenena(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        SapoAlambique s = mob(a, Mobs.SAPO_ALAMBIQUE.get(), new Vec3(4.5, 2, 1.5));
+        var d = dados(SapoAlambique.ID);
+        // A cabeçada é de outro sapo: quem um golpe já atingiu não entra no seguinte do mesmo mob (lista atingidos).
+        SapoAlambique s2 = mob(a, Mobs.SAPO_ALAMBIQUE.get(), new Vec3(7.5, 2, 6.5));
+        ServerPlayer cone = jogador(a, 4.5, 2, 5.5), perto = jogador(a, 7.5, 2, 7.8);
+        a.runAfterDelay(70, () -> {
+            s.aplicarGolpe(s.ataqueEfetivo("cuspe"), d);
+            var veneno = cone.getEffect(MobEffects.POISON);
+            a.assertTrue(veneno != null, "o cuspe não envenenou quem estava no cone");
+            a.assertValueEqual(veneno.getDuration(), (int) d.numero("cuspe_veneno_ticks"), "duração do veneno");
+            a.assertValueEqual(veneno.getAmplifier(), (int) d.numero("cuspe_veneno_nivel"), "nível do veneno");
+            a.assertTrue(perto.getHealth() == perto.getMaxHealth(), "o cuspe pegou quem estava fora do cone: o teste da cabeçada não prova nada");
+            float vida = perto.getHealth();
+            s2.aplicarGolpe(s2.ataqueEfetivo("cabecada"), d);
+            a.assertTrue(perto.getHealth() < vida, "a cabeçada não acertou: o teste não prova nada");
+            a.assertFalse(perto.hasEffect(MobEffects.POISON), "a cabeçada envenenou como o cuspe");
+            a.succeed();
+        });
+    }
+
+    /** De cima e por trás o golpe pega o alambique; de frente, na altura da cabeça, o corpo. */
+    @GameTest(template = "piso_9x9")
+    public static void alambiqueNasCostas(GameTestHelper a) {
+        SapoAlambique s = mob(a, Mobs.SAPO_ALAMBIQUE.get());
+        AABB alambique = s.parteEntidade("alambique").getBoundingBox(), corpo = s.getBoundingBox();
+        Vec3 centro = alambique.getCenter();
+        a.assertTrue(TestesMonstros.primeiro(alambique, corpo, centro.add(0, 2, 0), centro), "de cima, o golpe pega o corpo antes do alambique");
+        a.assertTrue(TestesMonstros.primeiro(alambique, corpo, s.position().add(0, 1.0, -2.5), s.position().add(0, 1.0, 0)), "por trás, o golpe pega o corpo antes do alambique");
+        a.assertTrue(TestesMonstros.primeiro(corpo, alambique, s.position().add(0, 0.5, 2.5), s.position().add(0, 0.5, 0)), "de frente, o golpe pega o alambique antes do corpo");
+        a.succeed();
+    }
+
+    /** O sapo nasce com água a até {@code raio_agua} blocos: a 6 sim, a 7 não (água posta e conferida no mesmo tick, sem escorrer). */
+    @GameTest(template = "piso_9x9")
+    public static void sapoNasceComAguaPerto(GameTestHelper a) {
+        limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        a.assertValueEqual((int) dados(SapoAlambique.ID).numero("raio_agua"), 6, "raio_agua (o teste põe a água a 6 e a 7)");
+        var tipo = Mobs.SAPO_ALAMBIQUE.get();
+        BlockPos pos = a.absolutePos(new BlockPos(1, 2, 4)); // em cima do piso, que ocupa o y 1
+        a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::sapo, tipo, a.getLevel(), pos, 8), "nasceu sem água perto");
+        a.setBlock(new BlockPos(7, 2, 4), net.minecraft.world.level.block.Blocks.WATER);
+        a.assertTrue(TestesMonstros.aceitaAlgumaVez(Mobs::sapo, tipo, a.getLevel(), pos, 8), "não nasceu com água a 6 blocos");
+        a.setBlock(new BlockPos(7, 2, 4), net.minecraft.world.level.block.Blocks.AIR);
+        a.setBlock(new BlockPos(8, 2, 4), net.minecraft.world.level.block.Blocks.WATER);
+        a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::sapo, tipo, a.getLevel(), pos, 8), "nasceu com a água a 7 blocos");
+        a.setBlock(new BlockPos(8, 2, 4), net.minecraft.world.level.block.Blocks.AIR);
+        a.succeed();
+    }
+
+    /** O sapo é do pântano: o biome modifier vale no pântano e no mangue, não na planície nem no Nether. */
+    @GameTest(template = "piso_3x3")
+    public static void spawnDoSapoNoPantano(GameTestHelper a) {
+        var reg = a.getLevel().registryAccess();
+        var modifier = reg.registryOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS)
+                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "spawn_" + SapoAlambique.ID));
+        a.assertTrue(modifier instanceof net.neoforged.neoforge.common.world.BiomeModifiers.AddSpawnsBiomeModifier, "biome modifier do sapo: " + modifier);
+        var add = (net.neoforged.neoforge.common.world.BiomeModifiers.AddSpawnsBiomeModifier) modifier;
+        a.assertTrue(add.spawners().stream().anyMatch(sp -> sp.type == Mobs.SAPO_ALAMBIQUE.get()), "o biome modifier não põe o sapo");
+        var biomas = reg.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        a.assertTrue(add.biomes().contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.SWAMP)), "o sapo não vale no pântano");
+        a.assertTrue(add.biomes().contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP)), "o sapo não vale no mangue");
+        a.assertFalse(add.biomes().contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS)), "o sapo vale na planície");
+        a.assertFalse(add.biomes().contains(biomas.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES)), "o sapo vale no Nether");
+        a.succeed();
+    }
+
     // ------------------------------------------------------------ comum aos seis
 
     record Caso(EntityType<? extends Monstro> tipo, List<Item> itens) {}
@@ -590,7 +704,8 @@ public final class TestesMobsT2 {
                 new Caso(Mobs.OPERARIO_DE_FORJA.get(), List.of(Mobs.PLACA_DE_FORNALHA.get())),
                 new Caso(Mobs.ATIRADOR_DE_REBITES.get(), List.of(Mobs.REBITE.get())),
                 new Caso(Mobs.ZANGAO_DE_LATAO.get(), List.of(Mobs.FAVO_DE_OLEO.get())),
-                new Caso(Mobs.VERME_BROCA.get(), List.of(Mobs.PONTA_DE_BROCA.get())));
+                new Caso(Mobs.VERME_BROCA.get(), List.of(Mobs.PONTA_DE_BROCA.get())),
+                new Caso(Mobs.SAPO_ALAMBIQUE.get(), List.of(Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get())));
     }
 
     /** Decisão fixa: drop de equipamento só com jogador matando; morto por dano genérico, nenhum dos seis solta nada. */
