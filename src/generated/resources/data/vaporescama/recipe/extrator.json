@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "PHP",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:extrator"
+  }
+}

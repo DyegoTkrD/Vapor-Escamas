@@ -104,6 +104,14 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Conversor(double volume, FaixaTrabalho faixa, double consumo, double fePorVapor, int fePorTick, int bufferFe,
                             double fatorVazamento) implements ComFaixa {}
 
+    /**
+     * Extrator dos tubos de item (PLAN-0027): a cada {@code intervalo} ticks (divididos pelo fator da pressão, até
+     * {@code fatorMaximo} na máxima) tira até {@code itensPorVez} itens e gasta {@code consumo} por entrega feita; a rota
+     * passa por até {@code alcance} tubos e é refeita a cada {@code recalculo} ticks.
+     */
+    public record Extrator(double volume, FaixaTrabalho faixa, double consumo, int intervalo, int itensPorVez, double fatorMaximo,
+                           double fatorVazamento, int alcance, int recalculo) implements Processo {}
+
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
             Map.entry("tubo", DadosMaquinas::tubo),
@@ -127,7 +135,10 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("montadora", j -> new Montadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))),
             Map.entry("bancada_ajuste", j -> new Ajuste(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))));
+                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))),
+            Map.entry("extrator", j -> new Extrator(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("intervalo", 1),
+                    j.inteiro("itens_por_vez", 1), j.numero("fator_maximo", 1, Double.MAX_VALUE), j.numero("fator_vazamento", 1, Double.MAX_VALUE),
+                    j.inteiro("alcance", 1), j.inteiro("recalculo", 1))));
 
     private static volatile Map<String, Maquina> atuais = Map.of();
     /** Muda a cada carga: quem guardou algo calculado dos dados (o volume das redes) sabe que precisa refazer. */

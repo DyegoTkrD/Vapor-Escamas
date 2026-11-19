@@ -84,6 +84,14 @@ public final class Maquinas {
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock> AJUSTE = bloco("bancada_ajuste",
             io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock::new, metal(MapColor.METAL));
 
+    /** Logística do tier 2 (PLAN-0027): tubo de item, tubo de filtro e extrator a vapor. */
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.logistica.TuboItemBlock> TUBO_ITEM = bloco("tubo_item",
+            io.github.dyegotkrd.vaporescama.logistica.TuboItemBlock::new, metal(MapColor.GOLD).strength(1.5f, 6f).noOcclusion());
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBlock> TUBO_FILTRO = bloco("tubo_filtro",
+            io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBlock::new, metal(MapColor.GOLD).strength(1.5f, 6f).noOcclusion());
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.logistica.ExtratorBlock> EXTRATOR = bloco("extrator",
+            io.github.dyegotkrd.vaporescama.logistica.ExtratorBlock::new, metal(MapColor.COLOR_RED));
+
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
     /** Núcleo da caldeira de média pressão (PLAN-0022). A fonte é a Aranha-caldeira (PLAN-0025); até lá, só pelo criativo. */
@@ -106,6 +114,11 @@ public final class Maquinas {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
             () -> BlockEntityType.Builder.of(ConversorBE::new, CONVERSOR.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.logistica.ExtratorBE>> EXTRATOR_BE =
+            BES.register("extrator", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.logistica.ExtratorBE::new, EXTRATOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBE>> TUBO_FILTRO_BE =
+            BES.register("tubo_filtro", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBE::new, TUBO_FILTRO.get()).build(null));
+
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaTriturador>> TIPO_TRITURADOR = TIPOS.register("triturador",
             () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador")));
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaTriturador.Serializador> SERIALIZADOR_TRITURADOR =
@@ -117,12 +130,16 @@ public final class Maquinas {
 
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<io.github.dyegotkrd.vaporescama.logistica.MenuFiltro>> MENU_FILTRO =
+            MENUS.register("filtro", () -> new net.minecraft.world.inventory.MenuType<>(io.github.dyegotkrd.vaporescama.logistica.MenuFiltro::new,
+                    net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
 
     /** As máquinas que contam como descoberta ao colocar (PLAN-0011); gerada de {@link #TODOS}: máquina nova entra sozinha. */
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA,
+            TUBO_ITEM, TUBO_FILTRO, EXTRATOR);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -169,7 +186,7 @@ public final class Maquinas {
     }
 
     private static void capacidades(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CALDEIRA_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CALDEIRA_BE.get(), (be, lado) -> be.externo()); // só recebe (PLAN-0027)
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TRITURADOR_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FORNALHA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BANCADA_BE.get(), (be, lado) -> be.itens());

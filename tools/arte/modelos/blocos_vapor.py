@@ -3,6 +3,7 @@ O aparato de média pressão (PLAN-0022) é o do tier 1 com cinta de cinábrio: 
 
     uv run modelos/blocos_vapor.py ../../src/main/resources/assets/vaporescama/textures
     uv run modelos/blocos_vapor.py --previa <png>   # folha do tier 1 ao lado do médio, 8x, para aprovar
+    uv run modelos/blocos_vapor.py --previa-logistica <png>   # tubos de item, filtro e extrator (PLAN-0027)
 """
 import math
 import sys
@@ -341,6 +342,85 @@ def coracao_de_pressao():
     return img
 
 
+LAT_L, LAT, LAT_S = (m.hexa(c) for c in m.RAMPAS["latao"])
+VIDRO, VIDRO_S = m.hexa(m.RAMPAS["vapor"][0]), m.hexa(m.RAMPAS["vapor"][1])
+FER_S = m.hexa(m.RAMPAS["ferro"][2])
+
+
+def tubo_item():
+    """Tubo de itens (PLAN-0027): latão, mais fino que o de vapor (o modelo mostra 6 a 9), com janelas de vidro em
+    fileira: de longe, amarelo e vazado, onde o de vapor é cobre liso."""
+    img = base("latao", "tubo_item")
+    ret(img, 0, 6, 16, 10, LAT)
+    ret(img, 0, 6, 16, 7, LAT_L)
+    ret(img, 0, 9, 16, 10, LAT_S)
+    for x in range(0, 16, 4):  # janelas
+        ret(img, x + 1, 7, x + 3, 9, VIDRO_S)
+        img.putpixel((x + 1, 7), VIDRO)
+    return img
+
+
+def tubo_filtro():
+    """Tubo de filtro: o tubo de itens com uma grade de ferro escuro sobre as janelas."""
+    img = tubo_item()
+    for y in range(6, 10):
+        for x in range(16):
+            if x % 2 == 0 or y in (6, 9):
+                img.putpixel((x, y), FER_S)
+    return img
+
+
+def extrator(face, estado="parada"):
+    """Extrator a vapor (PLAN-0027), máquina média: frente (no modelo, em cima) com boca de funil e grade; costas com a
+    boca do tubo de itens; lados de ferro com moldura de cinábrio e seta da frente para as costas (para baixo na
+    textura), que acende funcionando. Perigo: boca incandescente e rachaduras."""
+    if face == "costas":
+        img = moldura(base("ferro", "extrator_costas"))
+        ret(img, 5, 5, 11, 11, LAT_S)
+        ret(img, 6, 6, 10, 10, FUL)
+        return img
+    if face == "frente":
+        img = moldura(base("latao", f"extrator_frente_{estado}"))
+        boca = {"parada": FUL, "funcionando": MORNO, "perigo": INCAND}[estado]
+        ret(img, 3, 3, 13, 13, LAT_S)
+        ret(img, 4, 4, 12, 12, boca)
+        for x in (5, 8, 11):  # grade
+            ret(img, x, 4, x + 1, 12, FER_S)
+    else:
+        img = moldura(base("ferro", f"extrator_lado_{estado}"))
+        seta = {"parada": LAT_S, "funcionando": QUENTE, "perigo": INCAND}[estado]
+        ret(img, 7, 2, 9, 10, seta)  # haste
+        for i, y in enumerate(range(10, 14)):  # ponta, para baixo
+            ret(img, 4 + i, y, 12 - i, y + 1, seta)
+    if estado == "perigo":
+        for x, y in ((2, 2), (3, 3), (12, 2), (13, 3), (2, 13)):
+            img.putpixel((x, y), INCAND)
+    return img
+
+
+def logistica():
+    """As texturas da logística (PLAN-0027), nome e imagem."""
+    saida = [("tubo_item", tubo_item()), ("tubo_filtro", tubo_filtro()), ("extrator_costas", extrator("costas"))]
+    for e in ("parada", "funcionando", "perigo"):
+        saida += [(f"extrator_frente_{e}", extrator("frente", e)), (f"extrator_lado_{e}", extrator("lado", e))]
+    return saida
+
+
+def previa_logistica(destino: Path, escala=8):
+    """Folha para o Dyego aprovar: tubo de vapor, tubo de itens e filtro; costas do extrator; frente e lado nos três
+    estados."""
+    linhas = [[base("cobre", "tubo"), tubo_item(), tubo_filtro(), extrator("costas")]]
+    for e in ("parada", "funcionando", "perigo"):
+        linhas.append([extrator("frente", e), extrator("lado", e)])
+    t = 16 * escala
+    folha = Image.new("RGBA", (4 * (t + escala), len(linhas) * (t + escala)), (40, 40, 44, 255))
+    for j, linha in enumerate(linhas):
+        for n, img in enumerate(linha):
+            folha.paste(img.resize((t, t), Image.NEAREST), (n * (t + escala), j * (t + escala)))
+    folha.save(destino)
+    print(f"blocos_vapor: prévia da logística em {destino}")
+
+
 def main(raiz: Path):
     b, i = raiz / "block", raiz / "item"
     b.mkdir(parents=True, exist_ok=True); i.mkdir(parents=True, exist_ok=True)
@@ -364,6 +444,8 @@ def main(raiz: Path):
     glandula().save(i / "glandula_de_pressao.png")
     for nome, img in medias():
         img.save((i if nome == "coracao_de_pressao" else b) / f"{nome}.png")
+    for nome, img in logistica():
+        img.save(b / f"{nome}.png")
     print(f"blocos_vapor: texturas em {raiz}")
 
 
@@ -399,7 +481,9 @@ def previa(destino: Path, escala=8):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--previa":
+    if sys.argv[1] == "--previa-logistica":
+        previa_logistica(Path(sys.argv[2]))
+    elif sys.argv[1] == "--previa":
         previa(Path(sys.argv[2]))
     else:
         main(Path(sys.argv[1]))

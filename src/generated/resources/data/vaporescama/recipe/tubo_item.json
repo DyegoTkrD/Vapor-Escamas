@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    }
+  },
+  "pattern": [
+    "CGC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "vaporescama:tubo_item"
+  }
+}

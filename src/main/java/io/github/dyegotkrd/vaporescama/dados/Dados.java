@@ -185,6 +185,12 @@ public final class Dados {
             add(Maquinas.CORACAO_DE_PRESSAO.get(), "Coração de pressão");
             add(Maquinas.TRITURADOR_MEDIO.get(), "Triturador de média pressão");
             add(Maquinas.FORNALHA_MEDIA.get(), "Fornalha de média pressão");
+            add(Maquinas.TUBO_ITEM.get(), "Tubo de itens");
+            add(Maquinas.TUBO_FILTRO.get(), "Tubo de filtro");
+            add(Maquinas.EXTRATOR.get(), "Extrator a vapor");
+            add("vaporescama.filtro.modo.item", "Item");
+            add("vaporescama.filtro.modo.tag", "Tag");
+            add("vaporescama.filtro.sem_tag", "Sem tag");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -341,6 +347,12 @@ public final class Dados {
             add(Maquinas.CORACAO_DE_PRESSAO.get(), "Pressure Heart");
             add(Maquinas.TRITURADOR_MEDIO.get(), "Medium-Pressure Crusher");
             add(Maquinas.FORNALHA_MEDIA.get(), "Medium-Pressure Furnace");
+            add(Maquinas.TUBO_ITEM.get(), "Item Pipe");
+            add(Maquinas.TUBO_FILTRO.get(), "Filter Pipe");
+            add(Maquinas.EXTRATOR.get(), "Steam Extractor");
+            add("vaporescama.filtro.modo.item", "Item");
+            add("vaporescama.filtro.modo.tag", "Tag");
+            add("vaporescama.filtro.sem_tag", "No tag");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));

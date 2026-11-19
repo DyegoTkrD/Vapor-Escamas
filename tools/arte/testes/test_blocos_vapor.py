@@ -30,3 +30,17 @@ def test_nomes_cobrem_os_estados_dos_blocos():
 
 def test_deterministico():
     assert list(bv.tubo_reforcado().getdata()) == list(bv.tubo_reforcado().getdata())
+
+
+def test_logistica_cobre_os_estados_e_o_tubo_de_itens_nao_e_o_de_vapor():
+    """PLAN-0027: o tubo de itens se distingue do de vapor na faixa que o modelo mostra; o extrator é máquina média."""
+    nomes = dict(bv.logistica())
+    assert {"tubo_item", "tubo_filtro", "extrator_costas"} <= nomes.keys()
+    for e in ("parada", "funcionando", "perigo"):
+        assert {f"extrator_frente_{e}", f"extrator_lado_{e}"} <= nomes.keys()
+        assert _cores(nomes[f"extrator_lado_{e}"]) & {bv.CIN, bv.CIN_S}, f"extrator_lado_{e} sem cinábrio"
+    faixa = lambda img: {img.getpixel((x, y)) for x in range(16) for y in range(6, 10)}
+    assert not faixa(nomes["tubo_item"]) & faixa(bv.base("cobre", "tubo"))
+    assert faixa(nomes["tubo_item"]) != faixa(nomes["tubo_filtro"])
+    assert len({tuple(nomes[f"extrator_lado_{e}"].getdata()) for e in ("parada", "funcionando", "perigo")}) == 3
+    assert list(bv.extrator("lado", "perigo").getdata()) == list(bv.extrator("lado", "perigo").getdata())

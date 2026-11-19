@@ -60,7 +60,9 @@ public class MenuMaquina extends AbstractContainerMenu {
         AJUSTE(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.EQUIPAMENTO_ACEITO),
                 new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.MATERIAL_ACEITO),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
-        CONVERSOR;
+        CONVERSOR,
+        /** Extrator (PLAN-0027): não guarda item; a tela mostra só a pressão. */
+        EXTRATOR;
 
         public final Compartimento[] slots;
 
