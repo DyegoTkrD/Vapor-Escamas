@@ -86,9 +86,9 @@ final class DadosVapor {
             valvula(Maquinas.VALVULA_REFORCADA.get(), "valvula_reforcada");
             tubo(Maquinas.TUBO.get(), "tubo");
             tubo(Maquinas.TUBO_REFORCADO.get(), "tubo_reforcado");
-            // Redutor (PLAN-0022): o modelo olha para o norte com a frente; o estado gira pela FRENTE.
-            ModelFile redutor = models().cube("redutor", modLoc("block/redutor_lado"), modLoc("block/redutor_lado"),
-                    modLoc("block/redutor_frente"), modLoc("block/redutor_costas"), modLoc("block/redutor_lado"),
+            // Redutor (PLAN-0022): directionalBlock gira a partir de "up", então a frente fica em cima e as costas embaixo.
+            ModelFile redutor = models().cube("redutor", modLoc("block/redutor_costas"), modLoc("block/redutor_frente"),
+                    modLoc("block/redutor_lado"), modLoc("block/redutor_lado"), modLoc("block/redutor_lado"),
                     modLoc("block/redutor_lado")).texture("particle", modLoc("block/redutor_lado"));
             directionalBlock(Maquinas.REDUTOR.get(), redutor);
             simpleBlockItem(Maquinas.REDUTOR.get(), redutor);
