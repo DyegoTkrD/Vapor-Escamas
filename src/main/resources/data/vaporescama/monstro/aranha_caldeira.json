@@ -1,5 +1,5 @@
 {
-  "vida": 320,
+  "vida": 800,
   "fator_por_jogador": 0.5,
   "vida_recontagem": 20,
   "velocidade": 0.22,
@@ -24,10 +24,10 @@
     { "ataque": "bote", "dist_min": 6, "dist_max": 14, "peso": 2 }
   ],
   "partes": {
-    "perna_de": { "vida": 40, "dureza": 2, "exige_lamina": true, "estagios": 2 },
-    "perna_dd": { "vida": 40, "dureza": 2, "exige_lamina": true, "estagios": 2 },
-    "perna_te": { "vida": 40, "dureza": 2, "exige_lamina": true, "estagios": 2 },
-    "perna_td": { "vida": 40, "dureza": 2, "exige_lamina": true, "estagios": 2 },
+    "perna_de": { "vida": 60, "dureza": 2, "exige_lamina": true, "estagios": 2 },
+    "perna_dd": { "vida": 60, "dureza": 2, "exige_lamina": true, "estagios": 2 },
+    "perna_te": { "vida": 60, "dureza": 2, "exige_lamina": true, "estagios": 2 },
+    "perna_td": { "vida": 60, "dureza": 2, "exige_lamina": true, "estagios": 2 },
     "valvula": { "vida": 60, "dureza": 2, "exige_lamina": false, "estagios": 2 }
   },
   "tombo_dano_pernas": 45,

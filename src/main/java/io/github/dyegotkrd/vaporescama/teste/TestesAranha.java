@@ -306,6 +306,33 @@ public final class TestesAranha {
         });
     }
 
+    /**
+     * Imune a fogo, porque é uma caldeira (Dyego, 2026-11-20): a lâmina de chifre ({@code incendiar}) não a acende, fogo
+     * aplicado não tira vida nem desenha chama, e o golpe dela não acende quem leva.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    public static void imuneAFogoENaoAcendeQuemLeva(GameTestHelper a) {
+        AranhaCaldeira c = aranha(a);
+        ServerPlayer p = comArma(a, TestesMontagem.laminaMontada());
+        p.attack(c);
+        a.assertTrue(c.getHealth() < c.getMaxHealth(), "a lâmina não acertou a aranha");
+        a.assertFalse(c.isOnFire(), "a lâmina de chifre acendeu a aranha");
+        c.igniteForSeconds(8);
+        float vida = c.getHealth();
+        a.runAfterDelay(60, () -> {
+            a.assertFalse(c.isOnFire(), "a aranha ficou em chamas");
+            a.assertFalse(c.displayFireAnimation(), "a aranha desenha chama");
+            a.assertTrue(c.getHealth() == vida, "o fogo tirou vida: " + vida + " -> " + c.getHealth());
+            c.igniteForSeconds(8); // mesmo com fogo recém-aplicado, o golpe não acende o jogador
+            c.aplicarGolpe(c.ataqueEfetivo("estocada"), dados());
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "a estocada não acertou o jogador");
+            // o jogador nasce com -20 (o colchão de imunidade do jogo); chama só existe acima de zero
+            a.assertTrue(p.getRemainingFireTicks() <= 0, "fogo no jogador depois do golpe da aranha: " + p.getRemainingFireTicks());
+            a.assertFalse(p.isOnFire(), "o golpe da aranha acendeu o jogador");
+            a.succeed();
+        });
+    }
+
     /** Varrida em volta, com a fresta atrás (no abdômen): frente e lado levam, quem está atrás não. */
     @GameTest(template = "piso_9x9", timeoutTicks = 120)
     public static void varridaPoupaQuemEstaAtras(GameTestHelper a) {
