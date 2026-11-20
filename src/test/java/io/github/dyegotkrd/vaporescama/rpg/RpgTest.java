@@ -117,7 +117,7 @@ class RpgTest {
     @Test
     void guiaPedeGravura() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(10, paginas.size());
+        assertEquals(11, paginas.size()); // PLAN-0032: armas_de_fogo
         for (var p : paginas) {
             assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
         }
@@ -194,7 +194,7 @@ class RpgTest {
     @Test
     void jsonDoModCarrega() throws IOException {
         var r = regrasDoMod();
-        assertEquals(Set.of("cacador", "engenheiro"), r.classes().keySet());
+        assertEquals(Set.of("artilheiro", "cacador", "engenheiro"), r.classes().keySet());
         assertEquals(Descobertas.TIPOS, r.xpPorTipo().keySet());
         assertTrue(r.tetoSecundaria() >= 1 && r.tetoSecundaria() < Progressao.MAXIMO);
         assertEquals(0.5, r.parteFatorPorJogador(), 1e-9);
@@ -223,6 +223,7 @@ class RpgTest {
         erro("classe/cacador", "perks.voar", j -> j.getAsJsonObject("perks").add("voar", new JsonObject()));
         erro("classe/engenheiro", "perks.economia_vapor.3", j -> j.getAsJsonObject("perks").getAsJsonObject("economia_vapor").addProperty("3", 1.5));
         erro("classe/cacador", "perks.dano_parte.11", j -> j.getAsJsonObject("perks").getAsJsonObject("dano_parte").addProperty("11", 0.5));
+        erro("classe/artilheiro", "perks.tombo_bala.4", j -> j.getAsJsonObject("perks").getAsJsonObject("tombo_bala").addProperty("4", 1.5));
     }
 
     @Test

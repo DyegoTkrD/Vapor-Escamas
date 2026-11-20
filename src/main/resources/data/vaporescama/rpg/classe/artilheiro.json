@@ -1,0 +1,9 @@
+{
+  "perks": {
+    "recarga_arma": {"2": 0.10, "5": 0.20, "9": 0.30},
+    "economia_municao": {"3": 0.10, "7": 0.25},
+    "tombo_bala": {"4": 0.25, "8": 0.50},
+    "bala_perfurante": {"6": 1},
+    "recarga_rolando": {"10": 1}
+  }
+}

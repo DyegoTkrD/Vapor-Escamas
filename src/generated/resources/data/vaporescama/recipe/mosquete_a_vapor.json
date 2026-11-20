@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "P": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "R": {
+      "item": "vaporescama:tubo_reforcado"
+    },
+    "V": {
+      "item": "vaporescama:valvula"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "PRR",
+    "FVW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:mosquete_a_vapor"
+  }
+}

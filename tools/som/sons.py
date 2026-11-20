@@ -468,6 +468,25 @@ def acima(x: np.ndarray, hz: float = 1500) -> float:
     return float(p[np.fft.rfftfreq(len(x), 1 / TAXA) > hz].sum() / p.sum())
 
 
+# ------------------------------------------------------------ armas de fogo (PLAN-0032)
+
+def arma_tiro(rng):
+    """Tiro de pólvora: estalo seco largo, baque grave do cano e um sopro de fumaça que some. 0,6 s."""
+    d = 0.6
+    estalo = banda(ruido(d, rng), 300, 7000) * decaimento(d, 0.015)
+    baque = tom(d, 90 * 2 ** (-tempo(d) / 0.25)) * decaimento(d, 0.06)
+    fumaca = banda(ruido(d, rng), 200, 1500) * envelope(d, 0.01, 0.35)
+    return normalizar(misturar(normalizar(estalo), 0.8 * normalizar(baque), 0.25 * normalizar(fumaca)))
+
+
+def arma_recarga(rng):
+    """Arma carregada: dois cliques metálicos do cão sendo armado, o segundo mais forte e mais grave. 0,4 s."""
+    d = 0.4
+    cliques = misturar(0.6 * metal(d, 0.0, 1800, 0.012), metal(d, 0.18, 1300, 0.02))
+    raspa = banda(ruido(d, rng), 1000, 5000) * batidas(d, (0.0, 0.18), 0.008)
+    return normalizar(misturar(normalizar(cliques), 0.4 * normalizar(raspa)))
+
+
 SONS = {
     "caldrax/aviso/jato": jato,
     "caldrax/aviso/superaquecimento": superaquecimento,
@@ -511,6 +530,8 @@ SONS = {
     "caldrax/morte": caldrax_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
+    "arma/tiro": arma_tiro,
+    "arma/recarga": arma_recarga,
 }
 
 

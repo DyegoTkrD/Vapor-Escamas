@@ -156,6 +156,9 @@ public final class Esquiva {
         p.getPersistentData().putLong(FOLEGO_EM, agora);
         p.getPersistentData().putDouble(FOLEGO_REGEN, n.regen());
         enviar(p, folego - n.custo(), n, n.esperaRegen());
+        if (io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "recarga_rolando") < 1) {
+            io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.interromper(p); // esquivar perde a recarga (PLAN-0032), menos com o perk
+        }
         return true;
     }
 

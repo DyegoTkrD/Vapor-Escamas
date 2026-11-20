@@ -223,6 +223,7 @@ final class DadosVapor {
             tag(ItemTags.SHARP_WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
             tag(Tags.Items.MELEE_WEAPON_TOOLS).add(Equipamentos.LAMINA.get(), Equipamentos.MARTELO.get(), Equipamentos.MACHADO_DE_ORICALCO.get());
             tag(Tags.Items.MINING_TOOL_TOOLS).add(Equipamentos.PICARETA_DE_ORICALCO.get());
+            tag(Tags.Items.RANGED_WEAPON_TOOLS).add(Equipamentos.PISTOLA_DE_PEDERNEIRA.get(), Equipamentos.MOSQUETE_A_VAPOR.get());
             tag(Tags.Items.TOOLS_MACE).add(Equipamentos.MARTELO.get());
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
@@ -348,6 +349,19 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
+            armasDeFogo(saida);
+        }
+
+        /** Armas de fogo (PLAN-0032), proposta: prata lunar no cano, pederneira, coronha de tábua; o mosquete leva tubo reforçado e válvula. */
+        private static void armasDeFogo(RecipeOutput saida) {
+            var prata = Minerios.PRATA_LUNAR.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.PISTOLA_DE_PEDERNEIRA.get()).pattern("PT").pattern("FW")
+                    .define('P', prata).define('T', Maquinas.TUBO.get()).define('F', Items.FLINT).define('W', net.minecraft.tags.ItemTags.PLANKS)
+                    .unlockedBy("tem_prata_lunar", has(prata)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Equipamentos.MOSQUETE_A_VAPOR.get()).pattern("PRR").pattern("FVW")
+                    .define('P', prata).define('R', Maquinas.TUBO_REFORCADO.get()).define('F', Items.FLINT)
+                    .define('V', Maquinas.VALVULA.get()).define('W', net.minecraft.tags.ItemTags.PLANKS)
+                    .unlockedBy("tem_prata_lunar", has(prata)).save(saida);
         }
 
         /**

@@ -50,6 +50,13 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Pressão das suas máquinas +%s");
         add.accept("vaporescama.perk.economia_vapor", "Vapor do seu triturador −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
+        add.accept("vaporescama.classe.artilheiro", "Artilheiro");
+        add.accept("vaporescama.classe.artilheiro.foco", "A arma de fogo: recarga, munição e a bala que prepara o tombo.");
+        add.accept("vaporescama.perk.recarga_arma", "Recarga da arma de fogo −%s");
+        add.accept("vaporescama.perk.economia_municao", "Recargas sem gastar munição %s");
+        add.accept("vaporescama.perk.tombo_bala", "Tombo da bala +%s");
+        add.accept("vaporescama.perk.bala_perfurante", "Corte da bala +%s");
+        add.accept("vaporescama.perk.recarga_rolando", "Esquivar não perde a recarga%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Descoberta: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Descoberta: %s +%s XP (%s de %s)");
@@ -92,6 +99,8 @@ final class LangRpg {
                 "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca, que chama o Caldrax ao covil. Sem isca, ele volta em alguns dias.");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
+        guia(add, "armas_de_fogo", "Armas de fogo",
+                "Segure o uso para carregar; esquivar ou apanhar perde a recarga. Carregada, clique para atirar.\n\nA bala alcança a parte alta e ricocheteia na dura, mas não corta. Na cabeça, só prepara o tombo; o golpe de perto derruba.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -138,6 +147,13 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Your machines' pressure +%s");
         add.accept("vaporescama.perk.economia_vapor", "Your crusher's steam −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
+        add.accept("vaporescama.classe.artilheiro", "Gunner");
+        add.accept("vaporescama.classe.artilheiro.foco", "Firearms: reload, ammo and the shot that sets up the stagger.");
+        add.accept("vaporescama.perk.recarga_arma", "Firearm reload −%s");
+        add.accept("vaporescama.perk.economia_municao", "Reloads without spending ammo %s");
+        add.accept("vaporescama.perk.tombo_bala", "Bullet stagger +%s");
+        add.accept("vaporescama.perk.bala_perfurante", "Bullet cut +%s");
+        add.accept("vaporescama.perk.recarga_rolando", "Dodging keeps the reload%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Discovery: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Discovery: %s +%s XP (%s of %s)");
@@ -180,6 +196,8 @@ final class LangRpg {
                 "The carcass goes to the dissection bench: gland, scales and oil.\n\nTwo oils in the crusher make bait; used in the lair, it calls the Caldrax. Without bait, it comes back by itself in a few days.");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
+        guia(add, "armas_de_fogo", "Firearms",
+                "Hold use to load; dodging or getting hit loses it. Loaded, click to shoot.\n\nBullets reach high parts, glance off hard ones and never cut. On the head they only set up the stagger; a close hit knocks down.");
     }
 
     private static void guia(BiConsumer<String, String> add, String id, String titulo, String texto) {

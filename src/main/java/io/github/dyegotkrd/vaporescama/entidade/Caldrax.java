@@ -507,6 +507,11 @@ public class Caldrax extends Monstro {
         return primeiroGolpe;
     }
 
+    /** Dano acumulado na cabeça para o próximo tombo (testes). */
+    public double acumuloCabeca() {
+        return acumuloCabeca;
+    }
+
     public double vidaFator() {
         return vidaFator;
     }
@@ -524,20 +529,31 @@ public class Caldrax extends Monstro {
             return;
         }
         boolean jogador = fonte.getEntity() instanceof Player;
+        // Bala (tiro e flecha) só prepara o tombo, nunca o dispara, nem no superaquecimento (PLAN-0032)
+        var tipo = golpe(fonte, limitado).tipo();
+        boolean bala = tipo == io.github.dyegotkrd.vaporescama.combate.Golpe.Tipo.BALA;
         boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
                 && maquina.ataque().nome().equals("superaquecimento");
-        if (jogador && superaquecendo) {
+        if (jogador && superaquecendo && !bala) {
             // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
             acumuloCabeca = 0;
             disparar(tombar((int) d.numero("tombo_duracao"), d));
         } else if (jogador && maquina.estado() != MaquinaEstadosChefe.Estado.TOMBO && level().getGameTime() >= imuneTomboAte) {
-            // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
-            double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
-                    ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
-            // tombo_extra do Caçador (PLAN-0011) multiplica junto do atordoar; a imunidade de tombo continua valendo
-            double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
-            acumuloCabeca += limitado * fator * (1 + perk);
-            if (acumuloCabeca >= d.numero("tombo_dano_cabeca")) {
+            Player p = (Player) fonte.getEntity();
+            double fator;
+            if (io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.ehBala(fonte)) {
+                // tiro: tombo da arma × (1 + tombo_bala do Artilheiro)
+                fator = io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.fatorTombo(p);
+            } else {
+                // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
+                double atordoar = fonte.getDirectEntity() == p
+                        ? Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
+                // tombo_extra do Caçador (PLAN-0011) multiplica junto do atordoar; a imunidade de tombo continua valendo
+                fator = atordoar * (1 + io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra"));
+            }
+            var t = Regras.tombo(acumuloCabeca, limitado, tipo, fator, d.numero("tombo_dano_cabeca"));
+            acumuloCabeca = t.acumulo();
+            if (t.derruba()) {
                 acumuloCabeca = 0;
                 disparar(tombar((int) d.numero("tombo_duracao"), d));
             }

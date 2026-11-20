@@ -104,9 +104,9 @@ public final class EventosRpg {
         }
     }
 
-    /** Fração em por cento, pressão em número, o manômetro exato sem valor (o mesmo da aba Classe). */
+    /** Fração em por cento, pressão e corte em número, o manômetro exato e a recarga rolando sem valor (o mesmo da aba Classe). */
     public static String valorPerk(String perk, double v) {
-        if (perk.equals("manometro_exato")) {
+        if (perk.equals("manometro_exato") || perk.equals("recarga_rolando")) {
             return "";
         }
         return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));

@@ -14,6 +14,8 @@
      "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"],
      "detalhe": "vaporescama:textures/gui/diario/caldrax_sem_cauda.png"},
     {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
-    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"},
+    {"id": "armas_de_fogo", "abre_com": ["processado:triturador/bala_de_prata_lunar"], "tipo": "estacao", "item": "vaporescama:pistola_de_pederneira",
+     "receita": "vaporescama:triturador/bala_de_prata_lunar", "mesa": "vaporescama:pistola_de_pederneira"}
   ]
 }

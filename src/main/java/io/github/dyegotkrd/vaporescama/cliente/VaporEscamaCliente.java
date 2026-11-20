@@ -22,6 +22,7 @@ public class VaporEscamaCliente {
         modBus.addListener(EsquivaCliente::teclas);
         DiarioCliente.iniciar(modBus);
         modBus.addListener(CamadaBroche::registrar);
+        modBus.addListener(VaporEscamaCliente::armasDeFogo);
         modBus.addListener(EsquivaCliente::camadas);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EsquivaCliente::camera);
@@ -42,6 +43,18 @@ public class VaporEscamaCliente {
     }
 
     /** Ponteiro da bússola de vapor (PLAN-0014): o mesmo "angle" da bússola do jogo, com o alvo do lodestone_tracker. */
+    /** Arma de fogo carregada fica na pose de mira da besta carregada (PLAN-0032); a recarga usa a pose do arco. */
+    private static void armasDeFogo(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity quem,
+                    net.minecraft.world.InteractionHand mao, net.minecraft.world.item.ItemStack arma) {
+                return io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.carregada(arma) ? net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+            }
+        }, io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.PISTOLA_DE_PEDERNEIRA.get(),
+                io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MOSQUETE_A_VAPOR.get());
+    }
+
     private static void propriedades(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(VaporEscama.BUSSOLA_DE_VAPOR.get(),
                 net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),

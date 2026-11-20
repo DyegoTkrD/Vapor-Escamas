@@ -16,7 +16,7 @@ import java.util.function.BiPredicate;
  * O processo (compartimentos, progresso, consumo) é o de {@link MaquinaProcessoBE}; aqui fica só a receita.
  */
 public class TrituradorBE extends MaquinaProcessoBE<DadosMaquinas.Triturador> {
-    /** A entrada só aceita item com receita do triturador (servidor e previsão do cliente, MenuMaquina). */
+    /** A entrada só aceita item com receita do triturador, de qualquer tier (servidor e previsão do cliente, MenuMaquina). */
     public static final BiPredicate<Level, ItemStack> ENTRADA_ACEITA = TrituradorBE::temReceita;
 
     public TrituradorBE(BlockPos pos, BlockState estado) {
@@ -41,7 +41,10 @@ public class TrituradorBE extends MaquinaProcessoBE<DadosMaquinas.Triturador> {
 
     @Override
     protected Optional<Receita> receita(Level nivel, ItemStack entrada, DadosMaquinas.Triturador d) {
-        return nivel.getRecipeManager().getRecipeFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(entrada), nivel)
+        // A de maior tier_minimo que o tier deste triturador alcança (PLAN-0032), como a bancada de dissecação
+        return nivel.getRecipeManager().getRecipesFor(Maquinas.TIPO_TRITURADOR.get(), new SingleRecipeInput(entrada), nivel).stream()
+                .filter(h -> h.value().tierMinimo() <= d.tier())
+                .max(java.util.Comparator.comparingInt(h -> h.value().tierMinimo()))
                 .map(h -> new Receita(h.id(), List.of(h.value().resultado()), d.duracao(), h.value().chanceExtra(), 0, h.value().quantidade()));
     }
 }

@@ -39,6 +39,14 @@
     "subtitle": "subtitles.vaporescama.maquina.valvula",
     "sounds": [{"name": "vaporescama:maquina/valvula", "volume": 0.6}]
   },
+  "arma.tiro": {
+    "subtitle": "subtitles.vaporescama.arma.tiro",
+    "sounds": [{"name": "vaporescama:arma/tiro"}]
+  },
+  "arma.recarga": {
+    "subtitle": "subtitles.vaporescama.arma.recarga",
+    "sounds": [{"name": "vaporescama:arma/recarga"}]
+  },
   "caldrax.dano": {
     "subtitle": "subtitles.vaporescama.caldrax.dano",
     "sounds": [{"name": "vaporescama:caldrax/dano"}]
