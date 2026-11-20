@@ -157,7 +157,9 @@ public final class TestesForja {
         a.assertTrue(ItemHandlerHelper.insertItem(funil, molde(Equipamentos.MOLDE_DE_CHASSI.get()), false).isEmpty(), "o funil não pôs o molde");
         a.assertTrue(funil.getStackInSlot(ForjaBE.MOLDE).is(Equipamentos.MOLDE_DE_CHASSI.get()), "molde fora do lugar: " + funil.getStackInSlot(ForjaBE.MOLDE));
         a.assertValueEqual(funil.getStackInSlot(ForjaBE.LINGOTE).getCount(), 4, "pratas no compartimento do lingote");
-        a.assertFalse(ItemHandlerHelper.insertItem(funil, molde(Equipamentos.MOLDE_DE_POMO.get()), false).isEmpty(), "um segundo molde entrou");
+        // O mesmo molde: empilharia no compartimento se o molde não fosse de um só por pilha.
+        a.assertFalse(ItemHandlerHelper.insertItem(funil, molde(Equipamentos.MOLDE_DE_CHASSI.get()), false).isEmpty(), "um segundo molde entrou");
+        a.assertFalse(ItemHandlerHelper.insertItem(funil, molde(Equipamentos.MOLDE_DE_POMO.get()), false).isEmpty(), "um molde de outra forma entrou");
         a.assertTrue(funil.insertItem(ForjaBE.SAIDA, new ItemStack(prata()), false).is(prata()), "o funil pôs na saída");
         a.assertTrue(funil.extractItem(ForjaBE.MOLDE, 1, false).isEmpty(), "o funil tirou o molde");
         a.assertTrue(funil.extractItem(ForjaBE.LINGOTE, 1, false).isEmpty(), "o funil tirou o lingote");

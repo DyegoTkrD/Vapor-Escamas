@@ -97,7 +97,7 @@ public final class Equipamentos {
             armadura("moon_silver_chestplate", net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR),
             armadura("moon_silver_leggings", net.minecraft.world.item.ArmorItem.Type.LEGGINGS, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR),
             armadura("moon_silver_boots", net.minecraft.world.item.ArmorItem.Type.BOOTS, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR));
-    /** Partes de prata lunar (as quatro de receita de mesa, que o PLAN-0041 pode levar para a forja). */
+    /** Partes de prata lunar: saem só da forja a vapor (PLAN-0041, recipe/forja/). */
     public static final java.util.List<DeferredItem<Item>> PARTES_DE_PRATA_LUNAR =
             java.util.List.of(CHASSI_DE_PRATA_LUNAR, EMPUNHADURA_DE_PRATA_LUNAR, GUARDA_DE_PRATA_LUNAR, POMO_DE_PRATA_LUNAR);
     /** Ferramentas de prata lunar, na ordem picareta, machado, pá, enxada. */
