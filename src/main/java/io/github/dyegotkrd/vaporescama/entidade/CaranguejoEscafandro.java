@@ -49,9 +49,12 @@ public class CaranguejoEscafandro extends Monstro implements Enemy {
     }
 
     /**
-     * O controle do jogo base que, dentro d'água, nada para cima quando o próximo ponto do caminho está acima (o pulo na
-     * água do jogo base, o mesmo do jogador segurando o pulo); para baixo, afunda sozinho. Sem isso o caranguejo, que não
-     * nada, ficava no fundo com a margem acima dele.
+     * Fora d'água, o controle do jogo base. Dentro d'água, anda para o ponto do caminho e, se ele está acima, nada para
+     * cima com o impulso de nado do jogo base (0,04 por tick, o do jogador segurando o pulo); para baixo, afunda sozinho.
+     * Sem isso o caranguejo, que não nada, ficava no fundo com a margem acima dele. Não usa o pulo (revisão do PLAN-0029):
+     * mob cuja navegação não boia ganha 0,3 por tick de pulo na água ({@code Mob.jumpInFluid}) e saía da água como
+     * foguete, 6 blocos acima da margem; e o estado JUMPING do controle base só termina no chão, então, pulando a meia
+     * água, o caranguejo ficava até 60 ticks sem andar, afundava e repetia (a falha intermitente do teste do anfíbio).
      */
     static final class Controle extends net.minecraft.world.entity.ai.control.MoveControl {
         Controle(net.minecraft.world.entity.Mob mob) {
@@ -60,10 +63,20 @@ public class CaranguejoEscafandro extends Monstro implements Enemy {
 
         @Override
         public void tick() {
-            boolean subindo = operation == Operation.MOVE_TO && wantedY > mob.getY() + 0.1;
-            super.tick();
-            if (subindo && mob.isInWater()) {
-                mob.getJumpControl().jump();
+            if (!mob.isInWater() || operation != Operation.MOVE_TO && operation != Operation.JUMPING) {
+                super.tick();
+                return;
+            }
+            operation = Operation.WAIT;
+            double dx = wantedX - mob.getX(), dy = wantedY - mob.getY(), dz = wantedZ - mob.getZ();
+            if (dx * dx + dy * dy + dz * dz < MIN_SPEED_SQR) {
+                mob.setZza(0);
+                return;
+            }
+            mob.setYRot(rotlerp(mob.getYRot(), (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f, MAX_TURN));
+            mob.setSpeed((float) (speedModifier * mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)));
+            if (dy > 0.1) {
+                mob.setDeltaMovement(mob.getDeltaMovement().add(0, 0.04, 0));
             }
         }
     }

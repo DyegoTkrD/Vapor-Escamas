@@ -155,7 +155,8 @@ public final class TestesMobsAgua {
 
     /**
      * Mob com IA ligada perseguindo {@code alvo}, preso a ele: os jogadores simulados dos testes vizinhos do lote ficam a
-     * menos de 16 blocos, e a meta de alvo do jogo base trocaria para o mais perto (o caranguejo foi atrás de outro uma vez).
+     * menos de 16 blocos, e a meta de alvo do jogo base poderia trocar para outro. Isolamento só: a falha intermitente do
+     * caranguejo, atribuída a isso, voltou com o alvo preso; a causa era o controle de movimento (revisão do PLAN-0029).
      */
     static <T extends Monstro> T caçando(GameTestHelper a, EntityType<T> tipo, Vec3 onde, ServerPlayer alvo) {
         T m = mob(a, tipo, onde);
@@ -485,7 +486,8 @@ public final class TestesMobsAgua {
 
     /**
      * Sair da água não salva: com o jogador parado na praia, o caranguejo que nasce no fundo do tanque anda pelo fundo,
-     * sobe e sai para a margem atrás dele (em cima da pedra, a até 2,5 blocos do jogador).
+     * sobe e sai para a margem atrás dele (em cima da pedra, a até 2,5 blocos do jogador). Sobe nadando, sem saltar da
+     * água: nunca passa de 1,5 bloco acima da margem (o pulo na água o lançava 6 blocos acima; revisão do PLAN-0029).
      */
     @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 400)
     public static void caranguejoSaiDaAguaAtrasDoJogador(GameTestHelper a) {
@@ -493,6 +495,7 @@ public final class TestesMobsAgua {
         ServerPlayer p = alvo(a, new Vec3(7.5, TOPO + 1, 4.5));
         CaranguejoEscafandro m = caçando(a, Mobs.CARANGUEJO_ESCAFANDRO.get(), new Vec3(2.5, FUNDO, 4.5), p);
         double margem = a.absoluteVec(new Vec3(0, TOPO + 1, 0)).y;
+        a.onEachTick(() -> a.assertTrue(m.getY() <= margem + 1.5, "o caranguejo saltou da água: " + a.relativeVec(m.position())));
         a.succeedWhen(() -> {
             a.assertTrue(m.getY() >= margem - 0.1 && m.getX() >= a.absoluteVec(new Vec3(4.7, 0, 0)).x,
                     "o caranguejo não saiu para a margem: " + a.relativeVec(m.position()) + " (" + m.isInWater() + " na água, estado "
