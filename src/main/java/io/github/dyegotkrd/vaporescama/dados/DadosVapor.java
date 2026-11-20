@@ -375,7 +375,7 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             // PLAN-0031: ferramentas e armadura de prata lunar; um lingote de adamantino no lugar do de ferro estelar.
-            // As quatro partes de prata lunar são JSON à mão em recipe/partes_prata_lunar_mesa/ (o PLAN-0041 pode levá-las à forja).
+            // As quatro partes de prata lunar saem só da forja a vapor (PLAN-0041, recipe/forja/).
             var prata = Minerios.PRATA_LUNAR.tagItem("ingots");
             ferramenta(saida, Equipamentos.PICARETA_DE_PRATA_LUNAR.get(), prata, "OOO", " S ", " S ");
             ferramenta(saida, Equipamentos.MACHADO_DE_PRATA_LUNAR.get(), prata, "OO", "OS", " S");

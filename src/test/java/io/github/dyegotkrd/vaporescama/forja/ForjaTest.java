@@ -62,4 +62,31 @@ class ForjaTest {
             assertTrue(partes.has(resultado), r.getFileName() + ": " + resultado + " não está em parte_arma.json");
         }
     }
+
+    /**
+     * Pergunta 2 do plano (recomendação seguida, à espera do Dyego): as partes de prata lunar saem só da forja; as do
+     * tier 1 seguem com a receita de mesa. Lê as receitas à mão e as geradas (duas raízes no classpath).
+     */
+    @Test
+    void partesDePrataLunarSoNaForja() throws Exception {
+        java.util.Set<String> daMesa = new java.util.HashSet<>();
+        // As raízes pela pasta da forja (main) e pela receita gerada do chassi (generated), como o AlcanceNivelTest.
+        var raizes = new java.util.HashSet<>(List.of(recurso("/data/vaporescama/recipe/forja").getParent(), recurso("/data/vaporescama/recipe/chassi.json").getParent()));
+        for (Path raiz : raizes) {
+            try (var l = Files.walk(raiz)) {
+                for (Path r : l.filter(p -> p.toString().endsWith(".json")).toList()) {
+                    var j = json(r);
+                    if (j.get("type").getAsString().startsWith("minecraft:crafting_") && j.has("result")) {
+                        daMesa.add(j.getAsJsonObject("result").get("id").getAsString());
+                    }
+                }
+            }
+        }
+        for (String parte : List.of("chassi", "empunhadura", "guarda", "pomo")) {
+            assertFalse(daMesa.contains("vaporescama:" + parte + "_de_prata_lunar"), parte + " de prata lunar tem receita de mesa");
+        }
+        for (String t1 : List.of("chassi", "chassi_de_oricalco", "empunhadura_de_oricalco")) {
+            assertTrue(daMesa.contains("vaporescama:" + t1), t1 + " perdeu a receita de mesa");
+        }
+    }
 }
