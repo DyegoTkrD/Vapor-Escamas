@@ -15,10 +15,14 @@ import net.minecraft.world.level.Level;
 /**
  * Isca de Caldrax (PLAN-0007, Fase 4a): usada dentro de um covil com o chefão morto, é consumida e o chefão nasce no
  * centro depois de {@code isca_aviso} ticks. Fora de covil, com o chefão vivo ou já chamado: não consome e avisa.
+ * PLAN-0025: a isca é de um chefão; no covil de outro, responde como fora de covil (a de Caldrax não chama a aranha).
  */
 public class IscaItem extends Item {
-    public IscaItem(Properties propriedades) {
+    private final String chefe;
+
+    public IscaItem(Properties propriedades, String chefe) {
         super(propriedades);
+        this.chefe = chefe;
     }
 
     @Override
@@ -28,7 +32,7 @@ public class IscaItem extends Item {
             return InteractionResultHolder.consume(item); // o cliente não conhece os covis; o servidor decide
         }
         RegistroCovis registro = RegistroCovis.de(servidor);
-        var covil = registro.covilEm(jogador.blockPosition(), Covis::raio);
+        var covil = registro.covilEm(jogador.blockPosition(), Covis::raio).filter(c -> c.chefe.equals(chefe));
         var decisao = RegraCovil.isca(covil.map(RegistroCovis.Covil::estado).orElse(null));
         jogador.displayClientMessage(Component.translatable("vaporescama.isca." + decisao.name().toLowerCase()), true);
         if (decisao != RegraCovil.Isca.CHAMA) {

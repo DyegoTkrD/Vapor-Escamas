@@ -563,7 +563,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         if (r == null) {
             return;
         }
-        String chave = "parte:" + id() + "/" + nome;
+        String chave = "parte:" + id() + "/" + chaveParte(nome);
         Regras.repartirParte(contribuicao, 1, io.github.dyegotkrd.vaporescama.ConfigServidor.CONTRIBUICAO_MINIMA.get(),
                 quem.getUUID(), r.xpPorTipo().getOrDefault("parte", 0), r.parteFatorPorJogador(), r.partePiso()).forEach((id, xp) -> {
             var j = id.equals(quem.getUUID()) ? quem : quem.server.getPlayerList().getPlayer(id);
@@ -571,6 +571,11 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                 io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.ganhar(j, chave, xp);
             }
         });
+    }
+
+    /** O nome da parte na chave de descoberta; partes iguais (as pernas da aranha) contam como uma (PLAN-0025). */
+    protected String chaveParte(String nome) {
+        return nome;
     }
 
     /** Solta um drop na altura da parte (a parte cai na hora da quebra). */

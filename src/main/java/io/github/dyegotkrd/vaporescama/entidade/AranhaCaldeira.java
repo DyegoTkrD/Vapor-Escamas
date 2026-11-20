@@ -1,11 +1,13 @@
 package io.github.dyegotkrd.vaporescama.entidade;
 
+import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.combate.Forma;
 import io.github.dyegotkrd.vaporescama.combate.MaquinaEstadosChefe;
 import io.github.dyegotkrd.vaporescama.combate.RegistroAtaque;
 import io.github.dyegotkrd.vaporescama.combate.Regras;
 import io.github.dyegotkrd.vaporescama.combate.Salto;
+import io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula;
 import io.github.dyegotkrd.vaporescama.jogador.Efeitos;
 import io.github.dyegotkrd.vaporescama.som.Sons;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -180,13 +183,45 @@ public class AranhaCaldeira extends Chefe {
         }
     }
 
-    /** Perna quebrada derruba na hora, mesmo na imunidade (a velocidade cai no próximo tick, por {@link #velocidade}). */
+    /**
+     * Perna quebrada derruba na hora, mesmo na imunidade (a velocidade cai no próximo tick, por {@link #velocidade}), e
+     * solta {@code garras_quebra_perna} garras; a válvula quebrada solta {@code valvulas_quebra_valvula} válvulas (PLAN-0025).
+     */
     @Override
     protected void aoQuebrar(ParteMonstro parte, DadosMonstro.Criatura d) {
         if (PERNAS.contains(parte.nome)) {
             disparar(tombar((int) d.numero("tombo_quebra_perna"), d));
+            soltar(parte, new ItemStack(VaporEscama.GARRA_DE_ARANHA.get(), (int) d.numero("garras_quebra_perna")));
+        } else {
+            soltar(parte, new ItemStack(VaporEscama.VALVULA_DE_SOBREPRESSAO.get(), (int) d.numero("valvulas_quebra_valvula")));
         }
     }
+
+    /** As quatro pernas são uma descoberta só, {@code parte:aranha_caldeira/perna} (PLAN-0025). */
+    @Override
+    protected String chaveParte(String nome) {
+        return PERNAS.contains(nome) ? "perna" : nome;
+    }
+
+    /**
+     * Primeira morte (PLAN-0025, como a do Caldrax): o coração de pressão vai ao vivo e cai no chão para o morto, que volta
+     * para pegar; para o ausente não cai. A isca só vai ao vivo. As marcas só se gastam com ele vivo.
+     */
+    @Override
+    protected void entregarPrimeiraMorte(Player p, boolean vivo) {
+        var d = DadosMonstro.de(ID);
+        int coracoes = d.map(x -> (int) x.numero("coracao_primeira_morte")).orElse(0);
+        int iscas = d.map(x -> (int) x.numero("isca_primeira_morte")).orElse(0);
+        var coracao = new ItemStack(io.github.dyegotkrd.vaporescama.maquina.Maquinas.CORACAO_DE_PRESSAO.get(), Math.max(0, coracoes));
+        if (vivo) {
+            MarcaGlandula.entregarUmaVez(p, MARCA_CORACAO, coracao);
+            MarcaGlandula.entregarUmaVez(p, MARCA_ISCA, new ItemStack(VaporEscama.ISCA_DE_ARANHA_CALDEIRA.get(), Math.max(0, iscas)));
+        } else if (p != null && !coracao.isEmpty() && !MarcaGlandula.recebeu(p, MARCA_CORACAO)) {
+            spawnAtLocation(coracao);
+        }
+    }
+
+    public static final String MARCA_CORACAO = ID + "/coracao", MARCA_ISCA = ID + "/isca";
 
     // ------------------------------------------------------------------ luta
 

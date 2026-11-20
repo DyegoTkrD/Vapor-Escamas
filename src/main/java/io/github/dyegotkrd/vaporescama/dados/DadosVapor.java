@@ -235,6 +235,8 @@ final class DadosVapor {
             io.github.dyegotkrd.vaporescama.entidade.Mobs.DROPS.forEach(d -> drops.add(d.get()));
             drops.add(VaporEscama.CARCACA_DE_CALDRAX.get(), VaporEscama.ESCAMA_TERMICA.get(), Maquinas.GLANDULA_DE_PRESSAO.get(),
                     VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
+            // Aranha (PLAN-0025): só os que já têm uso; cabo, garra e válvula entram quando o PLAN-0031/0032 der o uso.
+            drops.add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {
@@ -276,6 +278,11 @@ final class DadosVapor {
                     .define('R', io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get()).define('C', Tags.Items.INGOTS_COPPER)
                     .define('B', Items.COMPASS).unlockedBy("tem_respiradouro", has(io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.RESPIRADOURO.get()))
                     .save(saida);
+            // Bússola de pressão (PLAN-0025, proposta): tudo do tier 1; a glândula prova que o Caldrax caiu, e ela acha a primeira mina.
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, VaporEscama.BUSSOLA_DE_PRESSAO.get())
+                    .requires(VaporEscama.BUSSOLA_DE_VAPOR.get()).requires(Maquinas.GLANDULA_DE_PRESSAO.get())
+                    .requires(net.minecraft.world.item.crafting.Ingredient.of(Minerios.ORICALCO.tagItem("ingots")), 4)
+                    .unlockedBy("tem_bussola", has(VaporEscama.BUSSOLA_DE_VAPOR.get())).save(saida);
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO.get(), 8).pattern("CCC")
                     .define('C', Tags.Items.INGOTS_COPPER).unlockedBy("tem_cobre", has(Tags.Items.INGOTS_COPPER)).save(saida);
             // A glândula de pressão é o núcleo da caldeira: sem caçar o Caldrax, não há vapor (GDD, seção 7).

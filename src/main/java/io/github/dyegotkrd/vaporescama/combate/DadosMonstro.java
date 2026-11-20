@@ -73,7 +73,9 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
             Map.entry("aranha_caldeira", new Declaracao(
                     List.of("tombo_dano_pernas", "tombo_quebra_perna", "tombo_curto", "sobrepressao_vida", "escudo_desativado", "fracao_ricochete",
                             "perna_lentidao", "estocada_sem_perna", "bote_sem_perna", "bote_recuperacao_sem_perna", "bote_travar_aviso",
-                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso", "teia_puxao", "bote_alcance"),
+                            "varrida_travar_aviso", "teia_travar_aviso", "teia_preso", "teia_puxao", "bote_alcance",
+                            "coracao_primeira_morte", "isca_primeira_morte", "garras_quebra_perna", "valvulas_quebra_valvula",
+                            "bussola_raio", "bussola_intervalo", "bussola_recarga"),
                     List.of("sobrepressao_vida", "fracao_ricochete", "perna_lentidao", "estocada_sem_perna", "bote_sem_perna"),
                     List.of("estocada", "varrida", "teia", "bote", "sobrepressao"),
                     List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),

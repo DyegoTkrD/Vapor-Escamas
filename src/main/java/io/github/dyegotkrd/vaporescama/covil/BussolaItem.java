@@ -2,7 +2,6 @@ package io.github.dyegotkrd.vaporescama.covil;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
-import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -11,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -41,17 +41,34 @@ import java.util.WeakHashMap;
  * StructureManager sem gerar chunk. A busca fica guardada por jogador ({@link BuscaCovil#refazer}); o item a lê a cada
  * {@code bussola_intervalo} ticks no inventário, e o uso refaz na hora, com recarga. O alvo vai no componente
  * {@code lodestone_tracker} e o cliente desenha o ponteiro como a bússola do jogo.
+ *
+ * <p>PLAN-0025: a mesma classe serve a toda bússola. Cada uma recebe a tag das estruturas que procura
+ * ({@code tags/worldgen/structure/}) e o chefão de cujo JSON lê {@code bussola_raio}, {@code _intervalo} e
+ * {@code _recarga}. A bússola de vapor procura o covil do Caldrax; a de pressão, a mina da aranha.
  */
 public class BussolaItem extends Item {
-    public static final ResourceKey<Structure> COVIL = ResourceKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "covil_caldrax"));
+    public static final TagKey<Structure> TAG_VAPOR = tag("bussola_de_vapor"), TAG_PRESSAO = tag("bussola_de_pressao");
+
+    private static TagKey<Structure> tag(String nome) {
+        return TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, nome));
+    }
 
     /** Chunks de início dos covis visitados (attachment registrado em MarcaGlandula, carregada no construtor do mod). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<Long>>> VISITADOS =
             io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula.COVIS_VISITADOS;
 
-    public BussolaItem(Properties propriedades) {
+    private final TagKey<Structure> alvos;
+    private final String chefe;
+
+    public BussolaItem(Properties propriedades, TagKey<Structure> alvos, String chefe) {
         super(propriedades);
+        this.alvos = alvos;
+        this.chefe = chefe;
+    }
+
+    /** As estruturas que esta bússola procura. */
+    public TagKey<Structure> alvos() {
+        return alvos;
     }
 
     public static boolean visitou(Player jogador, BlockPos centroCovil) {
@@ -71,14 +88,15 @@ public class BussolaItem extends Item {
     /** A última busca de cada jogador (só no servidor, não salva; some com o jogador). */
     private record Busca(ResourceKey<Level> dimensao, BlockPos de, Optional<BlockPos> alvo, long feitaEm) {}
 
-    private static final Map<Player, Busca> BUSCAS = new WeakHashMap<>();
+    /** Por bússola: a de vapor e a de pressão no mesmo inventário não dividem a busca. */
+    private final Map<Player, Busca> buscas = new WeakHashMap<>();
     /** Buscas feitas desde que o servidor abriu (testes). */
     public static long buscasFeitas;
 
     @Override
     public void inventoryTick(ItemStack item, Level nivel, Entity dono, int compartimento, boolean naMao) {
         if (nivel instanceof ServerLevel servidor && dono instanceof Player jogador) {
-            DadosMonstro.de(Caldrax.ID).ifPresent(d -> {
+            DadosMonstro.de(chefe).ifPresent(d -> {
                 long intervalo = Math.max(1, (long) d.numero("bussola_intervalo"));
                 if ((servidor.getGameTime() + jogador.getId()) % intervalo == 0) {
                     atualizar(servidor, item, jogador, d.numero("bussola_raio"), false);
@@ -92,7 +110,7 @@ public class BussolaItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level nivel, Player jogador, InteractionHand mao) {
         ItemStack item = jogador.getItemInHand(mao);
         if (nivel instanceof ServerLevel servidor) {
-            DadosMonstro.de(Caldrax.ID).ifPresent(d -> {
+            DadosMonstro.de(chefe).ifPresent(d -> {
                 atualizar(servidor, item, jogador, d.numero("bussola_raio"), true);
                 jogador.getCooldowns().addCooldown(this, (int) d.numero("bussola_recarga"));
             });
@@ -102,7 +120,10 @@ public class BussolaItem extends Item {
 
     /** Põe no item o covil não visitado mais perto, a até {@code raio} blocos; sem nenhum, tira o alvo (gira à toa). */
     public static void atualizar(ServerLevel nivel, ItemStack item, Player jogador, double raio, boolean refazer) {
-        Optional<BlockPos> alvo = alvo(nivel, jogador, raio, refazer);
+        if (!(item.getItem() instanceof BussolaItem bussola)) {
+            return;
+        }
+        Optional<BlockPos> alvo = bussola.alvo(nivel, jogador, raio, refazer);
         LodestoneTracker atual = item.get(DataComponents.LODESTONE_TRACKER);
         if (alvo.isPresent()) {
             var novo = new LodestoneTracker(Optional.of(GlobalPos.of(nivel.dimension(), alvo.get())), false);
@@ -118,9 +139,9 @@ public class BussolaItem extends Item {
      * O alvo do jogador: a busca guardada enquanto vale ({@link BuscaCovil#refazer}); {@code refazer} (o uso) busca de
      * novo. No máximo uma busca por jogador por tick, com quantas bússolas ele tiver (PLAN-0014, rodada 1).
      */
-    static Optional<BlockPos> alvo(ServerLevel nivel, Player jogador, double raio, boolean refazer) {
+    Optional<BlockPos> alvo(ServerLevel nivel, Player jogador, double raio, boolean refazer) {
         long agora = nivel.getGameTime();
-        Busca b = BUSCAS.get(jogador);
+        Busca b = buscas.get(jogador);
         boolean mesmaDimensao = b != null && b.dimensao() == nivel.dimension();
         if (mesmaDimensao && b.feitaEm() == agora) {
             return b.alvo();
@@ -132,44 +153,50 @@ public class BussolaItem extends Item {
         }
         buscasFeitas++;
         Busca nova = new Busca(nivel.dimension(), jogador.blockPosition(),
-                buscar(nivel, jogador.blockPosition(), raio, new HashSet<>(jogador.getData(VISITADOS))), agora);
-        BUSCAS.put(jogador, nova);
+                buscar(nivel, alvos, jogador.blockPosition(), raio, new HashSet<>(jogador.getData(VISITADOS))), agora);
+        buscas.put(jogador, nova);
         return nova.alvo();
     }
 
-    /** Centro (meio do chunk de início) do covil não visitado mais perto; fora do Overworld ou sem covil possível, nenhum. */
-    public static Optional<BlockPos> buscar(ServerLevel nivel, BlockPos de, double raio, Set<Long> visitados) {
+    /**
+     * Centro (meio do chunk de início) do covil não visitado mais perto, entre as estruturas da tag; fora do Overworld
+     * ou sem covil possível, nenhum.
+     */
+    public static Optional<BlockPos> buscar(ServerLevel nivel, TagKey<Structure> alvos, BlockPos de, double raio, Set<Long> visitados) {
         if (nivel.dimension() != Level.OVERWORLD) {
             return Optional.empty();
         }
-        var holder = nivel.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(COVIL);
-        if (holder.isEmpty()) {
-            return Optional.empty();
-        }
         var estado = nivel.getChunkSource().getGeneratorState();
-        for (var colocacao : estado.getPlacementsForStructure(holder.get())) {
-            if (!(colocacao instanceof RandomSpreadStructurePlacement espalhada)) {
-                continue;
-            }
-            int espaco = espalhada.spacing(), cx = de.getX() >> 4, cz = de.getZ() >> 4;
-            int celulas = (int) Math.ceil(raio / (espaco * 16.0)) + 1;
-            List<BuscaCovil.Candidata> candidatas = new ArrayList<>();
-            for (int gx = -celulas; gx <= celulas; gx++) {
-                for (int gz = -celulas; gz <= celulas; gz++) {
-                    ChunkPos c = espalhada.getPotentialStructureChunk(estado.getLevelSeed(), cx + gx * espaco, cz + gz * espaco);
-                    candidatas.add(new BuscaCovil.Candidata(c.x, c.z));
+        Optional<BlockPos> melhor = Optional.empty();
+        for (var holder : nivel.registryAccess().registryOrThrow(Registries.STRUCTURE).getTagOrEmpty(alvos)) {
+            for (var colocacao : estado.getPlacementsForStructure(holder)) {
+                if (!(colocacao instanceof RandomSpreadStructurePlacement espalhada)) {
+                    continue;
                 }
-            }
-            // Distância e visitado primeiro (conta pura); depois, da mais perto à mais longe, a frequência e a zona de
-            // exclusão (isStructureChunk) e o StructureManager, só até achar uma.
-            for (var c : BuscaCovil.ordenadas(de.getX(), de.getZ(), candidatas, visitados, raio)) {
-                ChunkPos chunk = new ChunkPos(c.chunkX(), c.chunkZ());
-                if (espalhada.isStructureChunk(estado, c.chunkX(), c.chunkZ()) && gera(nivel, holder.get().value(), espalhada, chunk)) {
-                    return Optional.of(chunk.getMiddleBlockPosition(0));
+                int espaco = espalhada.spacing(), cx = de.getX() >> 4, cz = de.getZ() >> 4;
+                int celulas = (int) Math.ceil(raio / (espaco * 16.0)) + 1;
+                List<BuscaCovil.Candidata> candidatas = new ArrayList<>();
+                for (int gx = -celulas; gx <= celulas; gx++) {
+                    for (int gz = -celulas; gz <= celulas; gz++) {
+                        ChunkPos c = espalhada.getPotentialStructureChunk(estado.getLevelSeed(), cx + gx * espaco, cz + gz * espaco);
+                        candidatas.add(new BuscaCovil.Candidata(c.x, c.z));
+                    }
+                }
+                // Distância e visitado primeiro (conta pura); depois, da mais perto à mais longe, a frequência e a zona de
+                // exclusão (isStructureChunk) e o StructureManager, só até achar uma.
+                for (var c : BuscaCovil.ordenadas(de.getX(), de.getZ(), candidatas, visitados, raio)) {
+                    ChunkPos chunk = new ChunkPos(c.chunkX(), c.chunkZ());
+                    if (espalhada.isStructureChunk(estado, c.chunkX(), c.chunkZ()) && gera(nivel, holder.value(), espalhada, chunk)) {
+                        BlockPos achado = chunk.getMiddleBlockPosition(0);
+                        if (melhor.isEmpty() || achado.distToLowCornerSqr(de.getX(), 0, de.getZ()) < melhor.get().distToLowCornerSqr(de.getX(), 0, de.getZ())) {
+                            melhor = Optional.of(achado);
+                        }
+                        break;
+                    }
                 }
             }
         }
-        return Optional.empty();
+        return melhor;
     }
 
     /**
@@ -184,6 +211,6 @@ public class BussolaItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack item, TooltipContext contexto, List<Component> dica, TooltipFlag flag) {
-        dica.add(Component.translatable("item.vaporescama.bussola_de_vapor.dica").withStyle(net.minecraft.ChatFormatting.GRAY));
+        dica.add(Component.translatable(getDescriptionId() + ".dica").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

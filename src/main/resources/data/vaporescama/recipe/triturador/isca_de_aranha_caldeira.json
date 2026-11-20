@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:fiandeira" },
+  "quantidade": 2,
+  "resultado": { "id": "vaporescama:isca_de_aranha_caldeira", "count": 1 }
+}

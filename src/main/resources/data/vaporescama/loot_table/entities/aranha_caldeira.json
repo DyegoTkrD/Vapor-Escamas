@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "vaporescama:carcaca_de_aranha_caldeira" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "vaporescama:cabo_de_aranha",
+        "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] } ] }
+  ]
+}

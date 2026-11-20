@@ -155,6 +155,10 @@ public final class Maquinas {
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.ENXADA_DE_ORICALCO.get());
                 saida.accept(io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.LAMINA_DE_CHIFRE.get());
                 io.github.dyegotkrd.vaporescama.mundo.Minerios.ITENS.getEntries().forEach(i -> saida.accept(i.get()));
+                // Aranha-caldeira (PLAN-0025)
+                java.util.stream.Stream.of(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA, VaporEscama.CABO_DE_ARANHA, VaporEscama.FIANDEIRA,
+                        VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA,
+                        VaporEscama.BUSSOLA_DE_PRESSAO).forEach(i -> saida.accept(i.get()));
             }).build());
 
     public static void registrar(IEventBus modBus) {

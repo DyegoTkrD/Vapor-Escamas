@@ -117,7 +117,7 @@ class RpgTest {
     @Test
     void guiaPedeGravura() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(10, paginas.size());
+        assertEquals(13, paginas.size()); // PLAN-0025: mina, luta_aranha e pecas_aranha
         for (var p : paginas) {
             assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
         }
@@ -150,6 +150,16 @@ class RpgTest {
         assertTrue(e.getMessage().contains("paginas[5].avisos[0]") && e.getMessage().contains("investda"), e.getMessage());
         e = guiaComPagina(5, "{\"id\": \"luta\", \"abre_com\": [], \"tipo\": \"chefe\", \"imagem\": \"vaporescama:x.png\", \"chefe\": \"caldrx\", \"avisos\": []}");
         assertTrue(e.getMessage().contains("paginas[5].chefe") && e.getMessage().contains("caldrx"), e.getMessage());
+    }
+
+    /** PLAN-0025: a página da luta com a aranha mostra ataques dela; aviso do Caldrax numa página da aranha é recusado. */
+    @Test
+    void avisosDaAranhaSaoAtaquesDela() throws IOException {
+        var luta = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA))).stream().filter(p -> p.id().equals("luta_aranha")).findFirst().orElseThrow();
+        assertEquals("aranha_caldeira", luta.chefe().orElseThrow());
+        assertTrue(io.github.dyegotkrd.vaporescama.combate.DadosMonstro.ataquesDeclarados("aranha_caldeira").containsAll(luta.avisos()), luta.avisos().toString());
+        var e = guiaComPagina(5, "{\"id\": \"luta_aranha\", \"abre_com\": [], \"tipo\": \"chefe\", \"imagem\": \"vaporescama:x.png\", \"chefe\": \"aranha_caldeira\", \"avisos\": [\"investida\"]}");
+        assertTrue(e.getMessage().contains("paginas[5].avisos[0]") && e.getMessage().contains("investida"), e.getMessage());
     }
 
     /** Rodada 2: rótulos só em máquina sem receita (até 4), mesa só em estação, detalhe só em chefe. */

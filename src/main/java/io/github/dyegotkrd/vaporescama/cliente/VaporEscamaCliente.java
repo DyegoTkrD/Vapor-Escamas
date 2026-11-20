@@ -43,12 +43,13 @@ public class VaporEscamaCliente {
 
     /** Ponteiro da bússola de vapor (PLAN-0014): o mesmo "angle" da bússola do jogo, com o alvo do lodestone_tracker. */
     private static void propriedades(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
-        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(VaporEscama.BUSSOLA_DE_VAPOR.get(),
+        event.enqueueWork(() -> java.util.stream.Stream.of(VaporEscama.BUSSOLA_DE_VAPOR, VaporEscama.BUSSOLA_DE_PRESSAO) // PLAN-0025: a de pressão também
+                .forEach(b -> net.minecraft.client.renderer.item.ItemProperties.register(b.get(),
                 net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),
                 new net.minecraft.client.renderer.item.CompassItemPropertyFunction((nivel, item, dono) -> {
                     var alvo = item.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
                     return alvo == null ? null : alvo.target().orElse(null); // sem alvo: gira à toa
-                })));
+                }))));
     }
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers event) {

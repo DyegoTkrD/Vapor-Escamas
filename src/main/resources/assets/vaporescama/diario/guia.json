@@ -14,6 +14,11 @@
      "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"],
      "detalhe": "vaporescama:textures/gui/diario/caldrax_sem_cauda.png"},
     {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
-    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"},
+    {"id": "mina", "abre_com": ["chefe:caldrax"], "tipo": "maquina", "item": "vaporescama:bussola_de_pressao", "receita": "vaporescama:bussola_de_pressao"},
+    {"id": "luta_aranha", "abre_com": ["covil:covil_aranha_caldeira"], "tipo": "chefe", "item": "vaporescama:garra_de_aranha",
+     "imagem": "vaporescama:textures/gui/diario/aranha_caldeira.png", "chefe": "aranha_caldeira", "avisos": ["varrida", "teia", "bote", "sobrepressao"],
+     "detalhe": "vaporescama:textures/gui/diario/aranha_caldeira_tombada.png"},
+    {"id": "pecas_aranha", "abre_com": ["chefe:aranha_caldeira"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/aranha_caldeira"}
   ]
 }

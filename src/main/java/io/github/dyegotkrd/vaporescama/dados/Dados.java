@@ -47,6 +47,10 @@ public final class Dados {
             basicItem(VaporEscama.ISCA_DE_CALDRAX.get());
             basicItem(VaporEscama.DIARIO_DE_CAMPO.get());
             basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
+            for (var i : java.util.List.of(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA, VaporEscama.CABO_DE_ARANHA, VaporEscama.FIANDEIRA,
+                    VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA)) {
+                basicItem(i.get());
+            }
             basicItem(Equipamentos.CHASSI.get());
             handheldItem(Equipamentos.LAMINA_DE_CHIFRE.get());
             handheldItem(Equipamentos.LAMINA.get());
@@ -119,6 +123,18 @@ public final class Dados {
             add("vaporescama.isca.fora_de_covil", "Nada aqui sente o cheiro da isca. Use-a num covil.");
             add("vaporescama.isca.chefao_vivo", "O dono deste covil ainda está vivo.");
             add("vaporescama.isca.ja_chamado", "Ele já está a caminho.");
+            add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), "Carcaça de aranha-caldeira");
+            add(VaporEscama.CABO_DE_ARANHA.get(), "Cabo de aranha");
+            add(VaporEscama.FIANDEIRA.get(), "Fiandeira");
+            add(VaporEscama.GARRA_DE_ARANHA.get(), "Garra de aranha");
+            add(VaporEscama.VALVULA_DE_SOBREPRESSAO.get(), "Válvula de sobrepressão");
+            add(VaporEscama.ISCA_DE_ARANHA_CALDEIRA.get(), "Isca de aranha-caldeira");
+            add(VaporEscama.BUSSOLA_DE_PRESSAO.get(), "Bússola de pressão");
+            add("item.vaporescama.bussola_de_pressao.dica", "Aponta para a mina da aranha que você ainda não visitou");
+            add("advancements.vaporescama.mina.title", "Algo maior nas minas");
+            add("advancements.vaporescama.mina.description", "Há algo maior nas minas: procure um castelete de madeira sobre um poço");
+            add("advancements.vaporescama.aranha.title", "A mina da aranha");
+            add("advancements.vaporescama.aranha.description", "Desça o poço e atravesse a galeria: a Aranha-caldeira mora no fundo");
             add(Equipamentos.CHASSI.get(), "Chassi");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Lâmina de chifre");
             add(Equipamentos.LAMINA.get(), "Lâmina");
@@ -278,6 +294,18 @@ public final class Dados {
             add("vaporescama.isca.fora_de_covil", "Nothing here smells the bait. Use it in a lair.");
             add("vaporescama.isca.chefao_vivo", "The master of this lair is still alive.");
             add("vaporescama.isca.ja_chamado", "It is already on its way.");
+            add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), "Boiler Spider Carcass");
+            add(VaporEscama.CABO_DE_ARANHA.get(), "Spider Cable");
+            add(VaporEscama.FIANDEIRA.get(), "Spinneret");
+            add(VaporEscama.GARRA_DE_ARANHA.get(), "Spider Claw");
+            add(VaporEscama.VALVULA_DE_SOBREPRESSAO.get(), "Relief Valve");
+            add(VaporEscama.ISCA_DE_ARANHA_CALDEIRA.get(), "Boiler Spider Bait");
+            add(VaporEscama.BUSSOLA_DE_PRESSAO.get(), "Pressure Compass");
+            add("item.vaporescama.bussola_de_pressao.dica", "Points to the spider mine you have not visited yet");
+            add("advancements.vaporescama.mina.title", "Something Bigger in the Mines");
+            add("advancements.vaporescama.mina.description", "Something bigger lives in the mines: look for a wooden headframe over a shaft");
+            add("advancements.vaporescama.aranha.title", "The Spider Mine");
+            add("advancements.vaporescama.aranha.description", "Climb down the shaft and cross the gallery: the Boiler Spider lives at the bottom");
             add(Equipamentos.CHASSI.get(), "Chassis");
             add(Equipamentos.LAMINA_DE_CHIFRE.get(), "Horn Blade");
             add(Equipamentos.LAMINA.get(), "Blade");

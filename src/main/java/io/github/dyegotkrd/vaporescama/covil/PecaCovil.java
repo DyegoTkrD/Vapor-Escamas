@@ -37,9 +37,15 @@ public class PecaCovil extends StructurePiece {
 
     private final BlockPos centro;
     private final int raio, altura, respiradouros, distancia, parapeito;
+    /** O chefão que o núcleo faz nascer (PLAN-0025); peça salva antes dele: o Caldrax. */
+    private final String chefe;
+
+    public PecaCovil(BlockPos centro, int raio, int altura, int superficie, int respiradouros, int distancia, int parapeito) {
+        this(centro, raio, altura, superficie, respiradouros, distancia, parapeito, io.github.dyegotkrd.vaporescama.entidade.Caldrax.ID);
+    }
 
     /** A caixa cobre a arena e o anel de respiradouros em volta da boca do poço (que fica a raio−1 do centro, no leste). */
-    public PecaCovil(BlockPos centro, int raio, int altura, int superficie, int respiradouros, int distancia, int parapeito) {
+    public PecaCovil(BlockPos centro, int raio, int altura, int superficie, int respiradouros, int distancia, int parapeito, String chefe) {
         super(EstruturaCovil.PECA.get(), 0, new BoundingBox(centro.getX() - raio - distancia, centro.getY() - 1, centro.getZ() - raio - distancia,
                 centro.getX() + raio + distancia, Math.max(superficie, centro.getY() + altura + 1) + 32, centro.getZ() + raio + distancia));
         this.centro = centro;
@@ -48,6 +54,7 @@ public class PecaCovil extends StructurePiece {
         this.respiradouros = respiradouros;
         this.distancia = distancia;
         this.parapeito = parapeito;
+        this.chefe = chefe;
     }
 
     public PecaCovil(CompoundTag tag) {
@@ -58,6 +65,7 @@ public class PecaCovil extends StructurePiece {
         respiradouros = tag.getInt("respiradouros");
         distancia = tag.getInt("distancia");
         parapeito = tag.getInt("parapeito"); // covil salvo antes do parapeito: 0
+        chefe = tag.contains("chefe") ? tag.getString("chefe") : io.github.dyegotkrd.vaporescama.entidade.Caldrax.ID;
     }
 
     @Override
@@ -68,6 +76,17 @@ public class PecaCovil extends StructurePiece {
         tag.putInt("respiradouros", respiradouros);
         tag.putInt("distancia", distancia);
         tag.putInt("parapeito", parapeito);
+        tag.putString("chefe", chefe);
+    }
+
+    /** Põe o núcleo e grava nele o chefão do covil (PLAN-0025). */
+    static void nucleo(WorldGenLevel nivel, BoundingBox caixa, BlockPos pos, String chefe) {
+        if (caixa.isInside(pos)) {
+            nivel.setBlock(pos, EstruturaCovil.NUCLEO.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (nivel.getBlockEntity(pos) instanceof NucleoCovilBE be) {
+                be.definirChefe(chefe);
+            }
+        }
     }
 
     private static void por(WorldGenLevel nivel, BoundingBox caixa, BlockPos pos, BlockState estado) {
@@ -116,6 +135,7 @@ public class PecaCovil extends StructurePiece {
                 }
             }
         }
+        nucleo(nivel, caixa, centro, chefe);
         poco(nivel, caixa, px, cz, teto);
         for (int i = 0; i < respiradouros; i++) {
             double ang = 2 * Math.PI * i / respiradouros;
