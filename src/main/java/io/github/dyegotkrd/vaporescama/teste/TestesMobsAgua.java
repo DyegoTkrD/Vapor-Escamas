@@ -6,6 +6,7 @@ import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.MonstroAquatico;
 import io.github.dyegotkrd.vaporescama.entidade.PiranhaDeRebite;
+import io.github.dyegotkrd.vaporescama.entidade.SanguessugaDeFole;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.equipamento.Habilidades;
 import io.github.dyegotkrd.vaporescama.jogador.Esquiva;
@@ -389,6 +390,74 @@ public final class TestesMobsAgua {
         TestesMonstros.trituradorMoi(a, Mobs.BOBINA_DE_ENGUIA.get(), poDeCobre());
         var parte = new ItemStack(Mobs.BOBINA_DE_ENGUIA.get()).getItemHolder().getData(io.github.dyegotkrd.vaporescama.equipamento.ParteArma.TIPO);
         a.assertTrue(parte != null && parte.parte() == io.github.dyegotkrd.vaporescama.equipamento.ParteArma.Tipo.CHASSI, "a bobina não é chassi: " + parte);
+        a.succeed();
+    }
+
+    // ------------------------------------------------------------ sanguessuga de fole
+
+    /**
+     * A ventosa tira {@code ar_drenado} do ar de quem acerta (300 → 240, dano do JSON) e não passa de zero (30 → 0);
+     * quem esquiva não perde ar. Três sanguessugas: quem um golpe já pegou não entra no seguinte do mesmo mob.
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 120)
+    public static void ventosaTiraArSemPassarDeZero(GameTestHelper a) {
+        TestesMobsT2.limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        var d = dados(SanguessugaDeFole.ID);
+        int dreno = (int) d.numero("ar_drenado");
+        a.assertTrue(dreno > 30 && dreno < 300, "ar_drenado " + dreno + ": o teste usa 300 e 30 de ar");
+        SanguessugaDeFole cheio = mob(a, Mobs.SANGUESSUGA_DE_FOLE.get(), new Vec3(1.5, 2, 1.5)), quase = mob(a, Mobs.SANGUESSUGA_DE_FOLE.get(), new Vec3(4.5, 2, 1.5)),
+                esquiva = mob(a, Mobs.SANGUESSUGA_DE_FOLE.get(), new Vec3(7.5, 2, 1.5));
+        ServerPlayer p1 = TestesMonstros.jogador(a, 1.5, 2, 2.3), p2 = TestesMonstros.jogador(a, 4.5, 2, 2.3), p3 = TestesMonstros.jogador(a, 7.5, 2, 2.3);
+        a.runAfterDelay(70, () -> {
+            var ventosa = cheio.ataqueEfetivo("ventosa");
+            p1.setAirSupply(300);
+            cheio.aplicarGolpe(ventosa, d);
+            a.assertValueEqual(p1.getAirSupply(), 300 - dreno, "ar depois de uma ventosa");
+            a.assertValueEqual(p1.getMaxHealth() - p1.getHealth(), (float) ventosa.dano(), "dano da ventosa");
+            p2.setAirSupply(30);
+            quase.aplicarGolpe(ventosa, d);
+            a.assertValueEqual(p2.getAirSupply(), 0, "ar de quem tinha 30 depois da ventosa");
+            p3.setAirSupply(300);
+            a.assertTrue(Esquiva.tentar(p3, 1, 0), "esquiva recusada");
+            p3.moveTo(a.absoluteVec(new Vec3(7.5, 2, 2.3)));
+            esquiva.aplicarGolpe(ventosa, d);
+            a.assertValueEqual(p3.getAirSupply(), 300, "ar de quem esquivou da ventosa");
+            a.succeed();
+        });
+    }
+
+    /** A mordida fere e não tira ar: o dreno é só da ventosa. */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 120)
+    public static void mordidaDaSanguessugaNaoTiraAr(GameTestHelper a) {
+        SanguessugaDeFole m = mob(a, Mobs.SANGUESSUGA_DE_FOLE.get());
+        ServerPlayer p = TestesMonstros.jogador(a, 4.5, 1, 5.3);
+        a.runAfterDelay(70, () -> {
+            p.setAirSupply(300);
+            m.aplicarGolpe(m.ataqueEfetivo("mordida"), dados(SanguessugaDeFole.ID));
+            a.assertTrue(p.getHealth() < p.getMaxHealth(), "a mordida não acertou: o teste não prova nada");
+            a.assertValueEqual(p.getAirSupply(), 300, "ar depois da mordida");
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void sanguessugaSoltaBexiga(GameTestHelper a) {
+        TestesMonstros.soltaNaMorte(a, Mobs.SANGUESSUGA_DE_FOLE.get(), Mobs.BEXIGA_DE_AR.get());
+    }
+
+    @GameTest(template = "piso_3x3", batch = LOTE)
+    public static void spawnDaSanguessugaNoPantano(GameTestHelper a) {
+        spawnNosBiomas(a, SanguessugaDeFole.ID, Mobs.SANGUESSUGA_DE_FOLE.get(),
+                List.of(net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP),
+                net.minecraft.world.level.biome.Biomes.RIVER, net.minecraft.world.level.biome.Biomes.OCEAN, net.minecraft.world.level.biome.Biomes.PLAINS);
+        TestesMonstros.trituradorMoi(a, Mobs.BEXIGA_DE_AR.get(), net.minecraft.world.item.Items.SLIME_BALL);
+        a.succeed();
+    }
+
+    /** Reforço arejada: a bexiga dá {@code oxygen_bonus} 1 por peça (o ar dura o dobro), até o teto 2. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void bexigaDaFolegoAteOTeto(GameTestHelper a) {
+        reforcoNoAtributo(a, Mobs.BEXIGA_DE_AR.get(), Attributes.OXYGEN_BONUS, "folego_agua", "bonus", 2);
         a.succeed();
     }
 }

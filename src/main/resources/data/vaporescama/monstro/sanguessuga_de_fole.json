@@ -1,0 +1,20 @@
+{
+  "vida": 16,
+  "velocidade": 0.45,
+  "pausa_entre_ataques": 14,
+  "xp": 6,
+  "ataques": {
+    "ventosa": { "aviso": 14, "golpe": 3, "recuperacao": 16, "janela": [1, 2], "dano": 2, "pesado": false,
+                 "forma": { "tipo": "caixa", "frente": 0.7, "cima": 0, "direita": 0, "meia_frente": 0.8, "meia_altura": 1.2, "meia_lado": 0.7 } },
+    "mordida": { "aviso": 10, "golpe": 3, "recuperacao": 10, "janela": [1, 2], "dano": 3, "pesado": false,
+                 "forma": { "tipo": "caixa", "frente": 0.7, "cima": 0, "direita": 0, "meia_frente": 0.8, "meia_altura": 1.2, "meia_lado": 0.7 } }
+  },
+  "escolha": [
+    { "ataque": "ventosa", "dist_min": 0, "dist_max": 1.6, "peso": 2 },
+    { "ataque": "mordida", "dist_min": 0, "dist_max": 1.4, "peso": 1 }
+  ],
+  "partes": {},
+  "ar_drenado": 60,
+  "ticks_seco": 100,
+  "profundidade_min": 1
+}

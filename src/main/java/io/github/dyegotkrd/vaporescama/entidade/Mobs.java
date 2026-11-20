@@ -108,6 +108,12 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_ENGUIA_DE_BOBINA = VaporEscama.ITENS.register(EnguiaDeBobina.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(ENGUIA_DE_BOBINA, 0x3A3D42, 0xD98A5F, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SanguessugaDeFole>> SANGUESSUGA_DE_FOLE = VaporEscama.ENTIDADES.register(
+            SanguessugaDeFole.ID, () -> EntityType.Builder.of(SanguessugaDeFole::new, MobCategory.MONSTER).sized(0.6f, 0.4f)
+                    .clientTrackingRange(8).build(SanguessugaDeFole.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_SANGUESSUGA_DE_FOLE = VaporEscama.ITENS.register(SanguessugaDeFole.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(SANGUESSUGA_DE_FOLE, 0x452C20, 0x8C5F3F, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -145,9 +151,12 @@ public final class Mobs {
     /** Enguia: chassi de arma (parte) e triturador (pó de cobre). */
     public static final DeferredItem<Item> BOBINA_DE_ENGUIA = VaporEscama.ITENS.registerSimpleItem("bobina_de_enguia");
 
+    /** Sanguessuga: reforço de armadura (fôlego na água) e triturador (bola de slime). */
+    public static final DeferredItem<Item> BEXIGA_DE_AR = VaporEscama.ITENS.registerSimpleItem("bexiga_de_ar");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA, BEXIGA_DE_AR);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -172,6 +181,7 @@ public final class Mobs {
         event.put(SAPO_ALAMBIQUE.get(), Mob.createMobAttributes().build());
         event.put(PIRANHA_DE_REBITE.get(), Mob.createMobAttributes().build());
         event.put(ENGUIA_DE_BOBINA.get(), Mob.createMobAttributes().build());
+        event.put(SANGUESSUGA_DE_FOLE.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -191,6 +201,7 @@ public final class Mobs {
         event.register(SAPO_ALAMBIQUE.get(), chao, altura, Mobs::sapo, substitui);
         event.register(PIRANHA_DE_REBITE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(PiranhaDeRebite.ID), substitui);
         event.register(ENGUIA_DE_BOBINA.get(), SpawnPlacementTypes.IN_WATER, altura, agua(EnguiaDeBobina.ID), substitui);
+        event.register(SANGUESSUGA_DE_FOLE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(SanguessugaDeFole.ID), substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -208,6 +219,7 @@ public final class Mobs {
             event.accept(OVO_SAPO_ALAMBIQUE);
             event.accept(OVO_PIRANHA_DE_REBITE);
             event.accept(OVO_ENGUIA_DE_BOBINA);
+            event.accept(OVO_SANGUESSUGA_DE_FOLE);
         }
     }
 
