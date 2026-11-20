@@ -144,6 +144,16 @@ public final class TestesUsos {
         a.succeed();
     }
 
+    /** Revisão do PLAN-0030: a carcaça do sapo (receita de tier 2) aponta para a bancada do tier 2, nunca para a do tier 1. */
+    @GameTest(template = "piso_3x3")
+    public static void carcacaDoSapoApontaParaABancadaT2(GameTestHelper a) {
+        var usos = usos(a, Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get());
+        a.assertTrue(naEstacao(usos, Maquinas.BANCADA.get()).isEmpty(), "a dica manda a carcaça do sapo para a bancada do tier 1: " + usos);
+        a.assertTrue(naEstacao(usos, Maquinas.BANCADA_MEDIA.get()).stream().anyMatch(r -> r.resultado().is(Maquinas.REAGENTE.get())),
+                "sem o reagente na bancada do tier 2: " + usos);
+        a.succeed();
+    }
+
     /** Revisão rodada 1: o texto montado, não só o número (placa com "+", glândula com fator de custo negativo). */
     @GameTest(template = "piso_3x3")
     public static void textoDosReforcos(GameTestHelper a) {
