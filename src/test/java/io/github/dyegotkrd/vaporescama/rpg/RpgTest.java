@@ -117,7 +117,7 @@ class RpgTest {
     @Test
     void guiaPedeGravura() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(10, paginas.size());
+        assertEquals(11, paginas.size()); // PLAN-0040: + torreta_e_drone
         for (var p : paginas) {
             assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
         }

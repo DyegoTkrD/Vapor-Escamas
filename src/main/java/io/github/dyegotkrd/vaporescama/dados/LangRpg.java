@@ -97,6 +97,8 @@ final class LangRpg {
                 "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca, que chama o Caldrax ao covil. Sem isca, ele volta em alguns dias.");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
+        guia(add, "torreta_e_drone", "Torreta e drone",
+                "A torreta atira rebites nos monstros perto, com vapor de média pressão. No chefão não tira vida: prepara o tombo que o seu golpe dispara.\n\nO drone-chamariz, lançado, distrai os monstros por instantes.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -190,6 +192,8 @@ final class LangRpg {
                 "The carcass goes to the dissection bench: gland, scales and oil.\n\nTwo oils in the crusher make bait; used in the lair, it calls the Caldrax. Without bait, it comes back by itself in a few days.");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
+        guia(add, "torreta_e_drone", "Turret and drone",
+                "The turret fires rivets at nearby monsters, on medium-pressure steam. On a boss it takes no health: it builds up the stagger your hit sets off.\n\nThe thrown decoy drone distracts monsters for a moment.");
     }
 
     private static void guia(BiConsumer<String, String> add, String id, String titulo, String texto) {

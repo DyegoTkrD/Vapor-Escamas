@@ -215,6 +215,8 @@
   "vaporescama.diario.guia.rede_vapor.titulo": "The steam network",
   "vaporescama.diario.guia.respiradouros.texto": "Look for steam vents on the surface: the Caldrax lives under them.\n\nThe first time you defeat it, it leaves pressure glands. No gland, no boiler.",
   "vaporescama.diario.guia.respiradouros.titulo": "Steam vents",
+  "vaporescama.diario.guia.torreta_e_drone.texto": "The turret fires rivets at nearby monsters, on medium-pressure steam. On a boss it takes no health: it builds up the stagger your hit sets off.\n\nThe thrown decoy drone distracts monsters for a moment.",
+  "vaporescama.diario.guia.torreta_e_drone.titulo": "Turret and drone",
   "vaporescama.diario.guia.triturador.texto": "The crusher turns one raw ore into two dusts, and dust smelts into an ingot.\n\nTwo Caldrax oils become bait, which calls the Caldrax back to its lair.",
   "vaporescama.diario.guia.triturador.titulo": "The crusher",
   "vaporescama.diario.guia.tubo.texto": "Pipes carry steam from the boiler to the machines. Touching pipes form one network, with one pressure.",

@@ -14,6 +14,8 @@
      "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"],
      "detalhe": "vaporescama:textures/gui/diario/caldrax_sem_cauda.png"},
     {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
-    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"},
+    {"id": "torreta_e_drone", "abre_com": ["maquina:torreta_de_rebites"], "tipo": "maquina", "item": "vaporescama:torreta_de_rebites",
+     "receita": "vaporescama:torreta_de_rebites"}
   ]
 }
