@@ -127,6 +127,9 @@ public final class Sons {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRITURADOR = som("maquina.triturador", "Triturador mói", "Crusher grinds");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONVERSOR = som("maquina.conversor", "Conversor zumbe", "Converter hums");
     public static final DeferredHolder<SoundEvent, SoundEvent> VALVULA = som("maquina.valvula", "Válvula apita", "Valve whistles");
+    /** Engenhocas do Engenheiro (PLAN-0040): o tiro da torreta (do servidor, a cada tiro) e o zumbido do drone pairando. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORRETA = som("maquina.torreta", "Torreta dispara um rebite", "Turret fires a rivet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRONE = som("drone.zumbido", "Drone-chamariz zumbe", "Decoy drone buzzes");
     /** Tocados no centro do covil, com o jogador a até {@code raio_covil} dele: alcance fixo, como os avisos do Caldrax. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ISCA = fixo("covil.isca", "Isca chama do covil", "Lure calls from the lair");
     public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");

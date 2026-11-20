@@ -633,7 +633,7 @@ public class TelaDiario extends Screen {
                 // os degraus vão na dica: na página, o bloco do caçador encostava no botão "Escolher" (revisão, rodada 1)
                 List<String> lista = new ArrayList<>();
                 degraus.forEach((n, v) -> lista.add(Component.translatable("vaporescama.diario.degrau", n).getString()
-                        + (p.getKey().equals("manometro_exato") ? "" : ": " + valor(p.getKey(), v))));
+                        + (valor(p.getKey(), v).isEmpty() ? "" : ": " + valor(p.getKey(), v))));
                 dicaTexto = Component.literal(String.join(" · ", lista));
             }
         }

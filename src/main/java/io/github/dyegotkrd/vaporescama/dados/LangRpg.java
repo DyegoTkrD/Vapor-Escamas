@@ -50,6 +50,11 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Pressão das suas máquinas +%s");
         add.accept("vaporescama.perk.economia_vapor", "Vapor do seu triturador −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
+        add.accept("vaporescama.perk.torretas", "Torretas suas trabalhando ao mesmo tempo: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Lança o drone-chamariz%s");
+        add.accept("vaporescama.torreta.sem_perk", "A torreta só trabalha para quem tem o perk de torretas do Engenheiro");
+        add.accept("vaporescama.torreta.limite", "Torreta parada: só as suas %s mais antigas trabalham");
+        add.accept("vaporescama.drone.sem_perk", "O drone-chamariz só voa para quem tem o perk do Engenheiro");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Descoberta: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Descoberta: %s +%s XP (%s de %s)");
@@ -138,6 +143,11 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Your machines' pressure +%s");
         add.accept("vaporescama.perk.economia_vapor", "Your crusher's steam −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
+        add.accept("vaporescama.perk.torretas", "Your turrets working at once: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Throws the decoy drone%s");
+        add.accept("vaporescama.torreta.sem_perk", "The turret only works for someone with the Engineer's turret perk");
+        add.accept("vaporescama.torreta.limite", "Turret idle: only your %s oldest ones work");
+        add.accept("vaporescama.drone.sem_perk", "The decoy drone only flies for someone with the Engineer's perk");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Discovery: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Discovery: %s +%s XP (%s of %s)");

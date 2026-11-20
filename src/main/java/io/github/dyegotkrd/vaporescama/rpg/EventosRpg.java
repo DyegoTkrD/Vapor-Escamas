@@ -71,7 +71,7 @@ public final class EventosRpg {
      */
     private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
             "triturador", "economia_vapor", "triturador_medio", "economia_vapor",
-            "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato");
+            "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato", "torreta_de_rebites", "torretas");
 
     /** O perk do Engenheiro que vale na máquina {@code id} (bloco-entidade {@code be}), ou nulo. */
     public static String perkDaMaquina(String id, net.minecraft.world.level.block.entity.BlockEntity be) {
@@ -104,9 +104,9 @@ public final class EventosRpg {
         }
     }
 
-    /** Fração em por cento, pressão em número, o manômetro exato sem valor (o mesmo da aba Classe). */
+    /** Fração em por cento, pressão e torretas em número, os que só ligam sem valor (o mesmo da aba Classe). */
     public static String valorPerk(String perk, double v) {
-        if (perk.equals("manometro_exato")) {
+        if (perk.equals("manometro_exato") || perk.equals("drone_chamariz")) {
             return "";
         }
         return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));

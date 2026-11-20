@@ -567,6 +567,26 @@ def aranha_cabo(rng):
                                0.4 * normalizar(impacto(d, [0.0], 0.02, 300, 1400, rng))) * envelope(d, 0.002, 0.08))
 
 
+# ------------------------------------------------------------ engenhocas do Engenheiro (PLAN-0040)
+
+def torreta_tiro(rng):
+    """Rebite disparado pela torreta: baque seco do pistão de vapor, estalo de chapa e um sopro grave. 0,35 s."""
+    d = 0.35
+    baque = impacto(d, [0.0], 0.03, 60, 450, rng)
+    chapa = metal(d, 0.01, 340, 0.04)
+    sopro = banda(ruido(d, rng), 120, 900) * decaimento(d, 0.08)
+    return normalizar(misturar(normalizar(baque), 0.6 * normalizar(chapa), 0.4 * normalizar(sopro)) * envelope(d, 0.002, 0.1))
+
+
+def drone_zumbido(rng):
+    """Drone-chamariz pairando: hélice de mola em 95 Hz batendo a 14 Hz, grave e mecânico, com tique de engrenagem. 0,9 s."""
+    d = 0.9
+    t = tempo(d)
+    helice = tom(d, 95, harmonicos=(1.0, 0.5, 0.3, 0.15)) * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * t))
+    tique = banda(estalos(d, 6, rng, meia_vida=0.003), 300, 1400)
+    return normalizar(misturar(normalizar(helice), 0.3 * normalizar(tique)) * envelope(d, 0.01, 0.2))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -629,6 +649,8 @@ SONS = {
     "aranha_caldeira/dano": aranha_dano,
     "aranha_caldeira/morte": aranha_morte,
     "aranha_caldeira/cabo": aranha_cabo,
+    "maquina/torreta": torreta_tiro,
+    "drone/zumbido": drone_zumbido,
 }
 
 

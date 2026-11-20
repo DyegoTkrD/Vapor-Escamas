@@ -59,6 +59,8 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `aranha_caldeira/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `aranha_caldeira/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `aranha_caldeira/cabo.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `maquina/torreta.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `drone/zumbido.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caldrax/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `caldrax/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |
 | `covil/isca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-16 |

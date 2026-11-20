@@ -71,6 +71,7 @@ final class DadosVapor {
             porEstado(Maquinas.CONVERSOR.get(), "conversor");
             porEstado(Maquinas.FORNALHA.get(), "fornalha_vapor");
             porEstado(Maquinas.FORNALHA_MEDIA.get(), "fornalha_media");
+            porEstado(Maquinas.TORRETA.get(), "torreta_de_rebites");
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
@@ -358,6 +359,12 @@ final class DadosVapor {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_REFORCADO.get(), 8).pattern("TTT").pattern("TET").pattern("TTT")
                     .define('T', Maquinas.TUBO.get()).define('E', estelar).unlockedBy("tem_estelar", has(estelar)).save(saida);
             reforcar(saida, Maquinas.VALVULA_REFORCADA.get(), Maquinas.VALVULA.get(), estelar);
+            // Torreta de rebites (PLAN-0040), provisória: só itens que já existem (aparato médio e drops dos mobs).
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TORRETA.get()).pattern("PEP").pattern("TVT").pattern("PEP")
+                    .define('P', io.github.dyegotkrd.vaporescama.entidade.Mobs.PLACA_REBITADA.get())
+                    .define('E', io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())
+                    .define('T', Maquinas.TUBO_REFORCADO.get()).define('V', Maquinas.VALVULA_REFORCADA.get())
+                    .unlockedBy("tem_valvula_reforcada", has(Maquinas.VALVULA_REFORCADA.get())).save(saida);
             reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
             reforcar(saida, Maquinas.TRITURADOR_MEDIO.get(), Maquinas.TRITURADOR.get(), estelar);
             reforcar(saida, Maquinas.FORNALHA_MEDIA.get(), Maquinas.FORNALHA.get(), estelar);
