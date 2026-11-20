@@ -69,6 +69,14 @@ class RegraSpawnTest {
         assertFalse(RegraSpawn.sapo(false, false, () -> { throw new AssertionError("varreu a água fora do chão de mob"); }), "a água é a última conta");
     }
 
+    /** PLAN-0029: coluna de água rasa demais nega (a piranha pede 2); no pacífico, nunca. */
+    @Test
+    void aguaPelaProfundidade() {
+        assertFalse(RegraSpawn.agua(false, 1, 2), "um bloco de água, mínimo 2");
+        assertTrue(RegraSpawn.agua(false, 2, 2), "dois blocos, mínimo 2");
+        assertFalse(RegraSpawn.agua(true, 5, 2), "no pacífico");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

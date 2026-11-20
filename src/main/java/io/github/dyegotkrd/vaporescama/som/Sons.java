@@ -152,6 +152,38 @@ public final class Sons {
         som("sapo_alambique.aviso.cabecada", "Sapo coaxa curto", "Toad croaks short");
         som("sapo_alambique.golpe.cuspe", "Sapo cospe veneno", "Toad spits venom");
         som("sapo_alambique.golpe.cabecada", "Sapo dá a cabeçada", "Toad headbutts");
+
+        som("piranha_de_rebite.ambiente", "Piranha de rebite range os dentes", "Rivet Piranha grinds");
+        som("piranha_de_rebite.dano", "Piranha de rebite ferida", "Rivet Piranha hurts");
+        som("piranha_de_rebite.morte", "Piranha de rebite morre", "Rivet Piranha dies");
+        som("piranha_de_rebite.aviso.mordida", "Dentes da piranha rangem", "Piranha teeth grind");
+        som("piranha_de_rebite.aviso.investida", "Rebites da piranha vibram", "Piranha rivets rattle");
+        som("piranha_de_rebite.golpe.mordida", "Piranha morde", "Piranha bites");
+        som("piranha_de_rebite.golpe.investida", "Piranha dá o bote", "Piranha lunges");
+
+        som("enguia_de_bobina.ambiente", "Bobinas da enguia zumbem", "Coil Eel hums");
+        som("enguia_de_bobina.dano", "Enguia de bobina ferida", "Coil Eel hurts");
+        som("enguia_de_bobina.morte", "Enguia de bobina descarrega", "Coil Eel discharges");
+        som("enguia_de_bobina.aviso.descarga", "Bobinas da enguia carregam", "Eel coils charge");
+        som("enguia_de_bobina.aviso.mordida", "Enguia abre a boca", "Eel opens its jaws");
+        som("enguia_de_bobina.golpe.descarga", "Enguia solta a descarga", "Eel discharges");
+        som("enguia_de_bobina.golpe.mordida", "Enguia morde", "Eel bites");
+
+        som("sanguessuga_de_fole.ambiente", "Fole da sanguessuga respira", "Bellows Leech breathes");
+        som("sanguessuga_de_fole.dano", "Sanguessuga de fole ferida", "Bellows Leech hurts");
+        som("sanguessuga_de_fole.morte", "Fole da sanguessuga murcha", "Bellows Leech deflates");
+        som("sanguessuga_de_fole.aviso.ventosa", "Fole da sanguessuga se enche", "Leech bellows fill");
+        som("sanguessuga_de_fole.aviso.mordida", "Couro da sanguessuga estala", "Leech hide creaks");
+        som("sanguessuga_de_fole.golpe.ventosa", "Sanguessuga suga o ar", "Leech sucks air");
+        som("sanguessuga_de_fole.golpe.mordida", "Sanguessuga morde", "Leech bites");
+
+        som("caranguejo_escafandro.ambiente", "Caranguejo-escafandro bate as patas", "Diving Crab taps");
+        som("caranguejo_escafandro.dano", "Casco do caranguejo amassa", "Diving Crab hurts");
+        som("caranguejo_escafandro.morte", "Caranguejo-escafandro perde a pressão", "Diving Crab dies");
+        som("caranguejo_escafandro.aviso.pinca", "Pinça hidráulica abre", "Hydraulic claw opens");
+        som("caranguejo_escafandro.aviso.estocada", "Pata do caranguejo recolhe", "Crab leg draws back");
+        som("caranguejo_escafandro.golpe.pinca", "Pinça fecha", "Claw snaps shut");
+        som("caranguejo_escafandro.golpe.estocada", "Caranguejo estoca", "Crab jabs");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");
