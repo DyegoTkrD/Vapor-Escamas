@@ -99,11 +99,15 @@ public class ExtratorBE extends MaquinaBE<DadosMaquinas.Extrator> {
             if (cabe <= 0) {
                 continue;
             }
+            int antes = contar(origem, amostra);
             // Tira só o que cabe; se a origem der menos que simulou (outro mod), entrega só o que saiu.
             ItemStack tirado = origem.extractItem(slot, cabe, false);
             ItemStack sobra = ItemHandlerHelper.insertItemStacked(alvo, tirado, false);
             if (!sobra.isEmpty()) {
                 devolver(nivel, origem, sobra);
+            }
+            if (contar(origem, amostra) >= antes) {
+                continue; // o destino é a própria origem por outra posição (baú duplo, inventário de outro mod): nada andou
             }
             int foi = tirado.getCount() - sobra.getCount();
             entregue += foi;
@@ -113,6 +117,16 @@ public class ExtratorBE extends MaquinaBE<DadosMaquinas.Extrator> {
             }
         }
         return entregue;
+    }
+
+    private static int contar(IItemHandler h, ItemStack item) {
+        int n = 0;
+        for (int i = 0; i < h.getSlots(); i++) {
+            if (ItemStack.isSameItemSameComponents(h.getStackInSlot(i), item)) {
+                n += h.getStackInSlot(i).getCount();
+            }
+        }
+        return n;
     }
 
     /** O que o destino recusou depois de simular volta à origem; sem lugar, cai no mundo. Nunca some. */

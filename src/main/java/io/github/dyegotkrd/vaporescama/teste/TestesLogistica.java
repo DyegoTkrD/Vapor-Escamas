@@ -328,6 +328,26 @@ public final class TestesLogistica {
         a.succeed();
     }
 
+    /** Revisão: trocar o encaixe 0 no modo tag faz a tela mostrar "Sem tag"; o filtro tem de fechar junto, não seguir a tag antiga. */
+    @GameTest(template = "piso_3x3")
+    public static void filtroPorTagSegueOPrimeiroEncaixe(GameTestHelper a) {
+        BlockPos pos = new BlockPos(1, Y, 1);
+        a.setBlock(pos, Maquinas.TUBO_FILTRO.get());
+        TuboFiltroBE f = a.getBlockEntity(pos);
+        var jogador = a.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var menu = new MenuFiltro(0, jogador.getInventory(), f);
+        menu.setCarried(new ItemStack(Items.RAW_IRON));
+        menu.clicked(0, 0, ClickType.PICKUP, jogador);
+        menu.clickMenuButton(jogador, MenuFiltro.MODO);
+        f.definirTag(ResourceLocation.fromNamespaceAndPath("c", "raw_materials"));
+        a.assertTrue(f.passa(new ItemStack(Items.RAW_COPPER)), "cobre bruto não passou na tag do ferro bruto");
+        menu.setCarried(new ItemStack(Items.DIRT));
+        menu.clicked(0, 0, ClickType.PICKUP, jogador); // troca o encaixe 0 por terra
+        a.assertTrue(menu.tag() == null, "a tela devia mostrar Sem tag");
+        a.assertFalse(f.passa(new ItemStack(Items.RAW_IRON)), "a tela mostra Sem tag e o filtro segue deixando passar ferro bruto");
+        a.succeed();
+    }
+
     @GameTest(template = "piso_3x3")
     public static void filtroSalvaECarrega(GameTestHelper a) {
         BlockPos pos = new BlockPos(1, Y, 1);
@@ -343,6 +363,26 @@ public final class TestesLogistica {
         a.assertTrue(lido.modoTag(), "o modo não voltou");
         a.assertValueEqual(lido.tag(), f.tag(), "tag");
         a.succeed();
+    }
+
+    /**
+     * Revisão: origem num baú duplo e um tubo que encosta na outra metade, mais perto que o barril do fim. As duas metades
+     * são o mesmo inventário: entregar nela não move nada e não pode prender a linha.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    public static void bauDuploNaoEDestinoDeSiMesmo(GameTestHelper a) {
+        BlockPos ext = linha(a, 4, Blocks.CHEST, 4, Blocks.BARREL);
+        var bau = Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.WEST);
+        a.setBlock(0, Y, 4, bau.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.LEFT));
+        a.setBlock(0, Y, 3, bau.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.RIGHT));
+        a.setBlock(2, Y, 3, Maquinas.TUBO_ITEM.get());
+        a.setBlock(1, Y, 3, Maquinas.TUBO_ITEM.get()); // a 3 tubos, encosta na outra metade; o barril está a 4
+        BlockPos origem = new BlockPos(0, Y, 4), destino = new BlockPos(6, Y, 4);
+        a.assertValueEqual(itens(a, origem).getSlots(), 54, "o baú não ficou duplo");
+        por(a, origem, new ItemStack(Items.STONE, 32));
+        pressao(a, ext, 20);
+        somaFixa(a, Items.STONE, 32, origem, destino);
+        a.succeedWhen(() -> a.assertValueEqual(conta(a, Items.STONE, destino), 32, "pedras no barril"));
     }
 
     /** Linha só com o triturador: a terra fica na origem e não trava; o ferro bruto entra. */

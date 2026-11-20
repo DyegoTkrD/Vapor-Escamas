@@ -75,7 +75,12 @@ public class TuboFiltroBE extends BlockEntity {
 
     public boolean passa(ItemStack item) {
         if (modoTag) {
-            return tag != null && item.is(TagKey.create(net.minecraft.core.registries.Registries.ITEM, tag));
+            if (tag == null) {
+                return false;
+            }
+            // A tag só vale se ainda for do item do primeiro encaixe: é o que a tela mostra (trocar o encaixe 0 mostra "Sem tag").
+            TagKey<Item> chave = TagKey.create(net.minecraft.core.registries.Registries.ITEM, tag);
+            return fantasmas.getItem(0).is(chave) && item.is(chave);
         }
         for (int i = 0; i < ENCAIXES; i++) {
             ItemStack f = fantasmas.getItem(i);
