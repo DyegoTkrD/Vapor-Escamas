@@ -1,0 +1,14 @@
+{
+  "padrao": "cobre",
+  "ossos": {
+    "corpo#2": "latao",
+    "corpo#3": "latao",
+    "corpo#4": "olho",
+    "corpo#5": "olho",
+    "bexiga_esq": "couro",
+    "bexiga_dir": "couro",
+    "cauda": "ferro",
+    "helice": "latao",
+    "corpo.down": "ferro"
+  }
+}

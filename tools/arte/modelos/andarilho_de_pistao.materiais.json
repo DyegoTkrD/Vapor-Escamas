@@ -1,0 +1,16 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#1": "couro",
+    "caldeira": "cobre",
+    "caldeira#1": "brasa",
+    "chamine": "latao",
+    "pescoco": "latao",
+    "cabeca#1": "latao",
+    "cabeca#2": "olho",
+    "coxa_esq": "cobre",
+    "coxa_dir": "cobre",
+    "canela_esq#1": "latao",
+    "canela_dir#1": "latao"
+  }
+}
