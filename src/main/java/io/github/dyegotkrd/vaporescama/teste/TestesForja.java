@@ -226,6 +226,14 @@ public final class TestesForja {
         a.assertValueEqual(be.itensDaTela().getStackInSlot(ForjaBE.LINGOTE).getCount(), 5, "pratas no lingote");
         a.assertTrue(be.itensDaTela().getStackInSlot(ForjaBE.MOLDE).is(Equipamentos.MOLDE_DE_GUARDA.get()), "molde: " + be.itensDaTela().getStackInSlot(ForjaBE.MOLDE));
         a.assertTrue(be.itensDaTela().getStackInSlot(ForjaBE.SAIDA).isEmpty(), "algo foi à saída");
+        // O menu do cliente prevê o clique com os predicados do MenuMaquina.Tipo.FORJA, os mesmos do servidor.
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), a.getLevel().registryAccess());
+        buf.writeEnum(MenuMaquina.Tipo.FORJA);
+        var cliente = MenuMaquina.doCliente(0, jogador.getInventory(), buf);
+        a.assertTrue(cliente.slots.get(ForjaBE.MOLDE).mayPlace(molde(Equipamentos.MOLDE_DE_POMO.get())), "o cliente recusou o molde no molde");
+        a.assertFalse(cliente.slots.get(ForjaBE.MOLDE).mayPlace(new ItemStack(prata())), "o cliente aceitou prata no molde");
+        a.assertTrue(cliente.slots.get(ForjaBE.LINGOTE).mayPlace(new ItemStack(prata())), "o cliente recusou prata no lingote");
+        a.assertFalse(cliente.slots.get(ForjaBE.LINGOTE).mayPlace(molde(Equipamentos.MOLDE_DE_POMO.get())), "o cliente aceitou molde no lingote");
         a.succeed();
     }
 
