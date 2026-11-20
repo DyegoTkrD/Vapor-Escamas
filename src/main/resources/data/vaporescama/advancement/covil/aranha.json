@@ -1,0 +1,18 @@
+{
+  "parent": "vaporescama:covil/mina",
+  "display": {
+    "icon": { "id": "vaporescama:fiandeira" },
+    "title": { "translate": "advancements.vaporescama.aranha.title" },
+    "description": { "translate": "advancements.vaporescama.aranha.description" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "na_mina": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [ { "condition": "minecraft:entity_properties", "entity": "this",
+                      "predicate": { "location": { "structures": "vaporescama:covil_aranha_caldeira" } } } ]
+      }
+    }
+  }
+}

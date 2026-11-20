@@ -47,7 +47,7 @@ public final class TestesAranha {
     }
 
     /** Aranha sem IA, com a vida base do JSON (os jogadores simulados de outros testes inflariam a vida em grupo). */
-    private static AranhaCaldeira aranha(GameTestHelper a) {
+    static AranhaCaldeira aranha(GameTestHelper a) {
         AranhaCaldeira c = aranhaSemAjuste(a);
         var d = dados();
         c.ataqueEfetivo("estocada"); // aplica os dados, como o primeiro tick
@@ -70,7 +70,7 @@ public final class TestesAranha {
         return c;
     }
 
-    private static ServerPlayer jogador(GameTestHelper a, double x, double z) {
+    static ServerPlayer jogador(GameTestHelper a, double x, double z) {
         ServerPlayer p = a.makeMockServerPlayerInLevel();
         p.setGameMode(GameType.SURVIVAL);
         Vec3 pos = a.absoluteVec(new Vec3(x, 1, z));
@@ -78,7 +78,7 @@ public final class TestesAranha {
         return p;
     }
 
-    private static DamageSource deJogador(GameTestHelper a, Player p) {
+    static DamageSource deJogador(GameTestHelper a, Player p) {
         return a.getLevel().damageSources().playerAttack(p);
     }
 
@@ -89,7 +89,7 @@ public final class TestesAranha {
     }
 
     /** Golpes de {@code dano} na parte, em ticks diferentes, até quebrar ou {@code max}; devolve quantos deu. */
-    private static int golpes(AranhaCaldeira c, String parte, DamageSource fonte, float dano, int max) {
+    static int golpes(AranhaCaldeira c, String parte, DamageSource fonte, float dano, int max) {
         int n = 0;
         while (!c.quebrada(parte) && n < max) {
             c.invulnerableTime = 0;

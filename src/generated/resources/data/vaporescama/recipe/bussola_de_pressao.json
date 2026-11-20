@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "vaporescama:bussola_de_vapor"
+    },
+    {
+      "item": "vaporescama:glandula_de_pressao"
+    },
+    {
+      "tag": "c:ingots/orichalcum"
+    },
+    {
+      "tag": "c:ingots/orichalcum"
+    },
+    {
+      "tag": "c:ingots/orichalcum"
+    },
+    {
+      "tag": "c:ingots/orichalcum"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:bussola_de_pressao"
+  }
+}

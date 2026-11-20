@@ -1,0 +1,9 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_aranha_caldeira" },
+  "resultados": [
+    { "id": "vaporescama:coracao_de_pressao", "count": 1 },
+    { "id": "vaporescama:cabo_de_aranha", "count": 3 },
+    { "id": "vaporescama:fiandeira", "count": 3 }
+  ]
+}

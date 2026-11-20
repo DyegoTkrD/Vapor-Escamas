@@ -27,6 +27,10 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.cauda", "Lâmina corta a cauda");
         add.accept("vaporescama.diario.aviso.jato", "Sem chifre, jato curto");
         add.accept("vaporescama.diario.aviso.superaquecimento", "Golpe na cabeça interrompe");
+        add.accept("vaporescama.diario.aviso.varrida", "Fique atrás dela");
+        add.accept("vaporescama.diario.aviso.teia", "Saia da linha");
+        add.accept("vaporescama.diario.aviso.bote", "Saia de onde estava");
+        add.accept("vaporescama.diario.aviso.sobrepressao", "Golpe na válvula interrompe");
         add.accept("vaporescama.diario.nivel", "Nível %s");
         add.accept("vaporescama.diario.xp", "%s / %s XP");
         add.accept("vaporescama.diario.xp_max", "%s XP: nível máximo");
@@ -56,6 +60,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.parte", "%s do %s");
         add.accept("vaporescama.descoberta.reforco", "%s na %s");
         add.accept("vaporescama.descoberta.covil.covil_caldrax", "Covil do Caldrax");
+        add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Mina da Aranha-caldeira");
+        add.accept("vaporescama.parte.perna", "Perna");
+        add.accept("vaporescama.parte.valvula", "Válvula");
         add.accept("vaporescama.parte.chifre", "Chifre");
         add.accept("vaporescama.parte.cauda", "Cauda");
         add.accept("vaporescama.parte.caldeira", "Caldeira");
@@ -92,6 +99,12 @@ final class LangRpg {
                 "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca, que chama o Caldrax ao covil. Sem isca, ele volta em alguns dias.");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
+        guia(add, "mina", "Algo maior nas minas",
+                "Procure um castelete de madeira sobre um poço: embaixo, uma galeria leva à mina da Aranha-caldeira.\n\nA bússola de pressão aponta para a mina mais perto.");
+        guia(add, "luta_aranha", "A luta com a aranha",
+                "Pernas só cedem à lâmina. Perna cortada a derruba e solta garra. Caída, a válvula fica baixa, atrás: quebre-a.");
+        guia(add, "pecas_aranha", "As peças da aranha",
+                "A carcaça vai à bancada: coração de pressão, cabos e fiandeiras. O coração é o núcleo da caldeira de média pressão.\n\nDuas fiandeiras no triturador fazem a isca da aranha.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -115,6 +128,10 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.cauda", "Blades cut the tail");
         add.accept("vaporescama.diario.aviso.jato", "No horn, short jet");
         add.accept("vaporescama.diario.aviso.superaquecimento", "Head hits stop it");
+        add.accept("vaporescama.diario.aviso.varrida", "Stay behind it");
+        add.accept("vaporescama.diario.aviso.teia", "Step off the line");
+        add.accept("vaporescama.diario.aviso.bote", "Leave where you stood");
+        add.accept("vaporescama.diario.aviso.sobrepressao", "Valve hits stop it");
         add.accept("vaporescama.diario.nivel", "Level %s");
         add.accept("vaporescama.diario.xp", "%s / %s XP");
         add.accept("vaporescama.diario.xp_max", "%s XP: max level");
@@ -144,6 +161,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.parte", "%s of the %s");
         add.accept("vaporescama.descoberta.reforco", "%s on %s");
         add.accept("vaporescama.descoberta.covil.covil_caldrax", "Caldrax Lair");
+        add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Boiler Spider Mine");
+        add.accept("vaporescama.parte.perna", "Leg");
+        add.accept("vaporescama.parte.valvula", "Valve");
         add.accept("vaporescama.parte.chifre", "Horn");
         add.accept("vaporescama.parte.cauda", "Tail");
         add.accept("vaporescama.parte.caldeira", "Boiler");
@@ -180,6 +200,12 @@ final class LangRpg {
                 "The carcass goes to the dissection bench: gland, scales and oil.\n\nTwo oils in the crusher make bait; used in the lair, it calls the Caldrax. Without bait, it comes back by itself in a few days.");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
+        guia(add, "mina", "Something bigger in the mines",
+                "Look for a wooden headframe over a shaft: below it, a gallery leads to the Boiler Spider mine.\n\nThe pressure compass points to the nearest mine.");
+        guia(add, "luta_aranha", "Fighting the spider",
+                "Legs only yield to a blade. A cut leg knocks it down and drops a claw. Down, its valve hangs low: break it.");
+        guia(add, "pecas_aranha", "The spider's parts",
+                "The carcass goes to the bench: pressure heart, cables and spinnerets. The heart powers the medium-pressure boiler.\n\nTwo spinnerets in the crusher make bait.");
     }
 
     private static void guia(BiConsumer<String, String> add, String id, String titulo, String texto) {

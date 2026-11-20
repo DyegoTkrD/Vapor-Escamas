@@ -62,11 +62,28 @@ public class VaporEscama {
     public static final DeferredItem<Item> CARCACA_DE_CALDRAX = ITENS.registerSimpleItem("carcaca_de_caldrax");
     /** Chama o Caldrax de volta ao covil (PLAN-0007). */
     public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_CALDRAX = ITENS.register("isca_de_caldrax",
-            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties()));
+            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties(), Caldrax.ID));
 
     /** Aponta para o covil ainda não visitado mais perto (PLAN-0014). */
     public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.BussolaItem> BUSSOLA_DE_VAPOR = ITENS.register("bussola_de_vapor",
-            () -> new io.github.dyegotkrd.vaporescama.covil.BussolaItem(new Item.Properties().stacksTo(1)));
+            () -> new io.github.dyegotkrd.vaporescama.covil.BussolaItem(new Item.Properties().stacksTo(1),
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.TAG_VAPOR, Caldrax.ID));
+
+    /**
+     * Peças da Aranha-caldeira (PLAN-0025). A carcaça cai por jogador e vai à bancada; o coração de pressão (do PLAN-0022,
+     * em Maquinas) sai dela; garra e válvula só da parte quebrada; a fiandeira vira isca no triturador.
+     */
+    public static final DeferredItem<Item> CARCACA_DE_ARANHA_CALDEIRA = ITENS.registerSimpleItem("carcaca_de_aranha_caldeira");
+    public static final DeferredItem<Item> CABO_DE_ARANHA = ITENS.registerSimpleItem("cabo_de_aranha");
+    public static final DeferredItem<Item> FIANDEIRA = ITENS.registerSimpleItem("fiandeira");
+    public static final DeferredItem<Item> GARRA_DE_ARANHA = ITENS.registerSimpleItem("garra_de_aranha");
+    public static final DeferredItem<Item> VALVULA_DE_SOBREPRESSAO = ITENS.registerSimpleItem("valvula_de_sobrepressao");
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_ARANHA_CALDEIRA = ITENS.register("isca_de_aranha_caldeira",
+            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties(), io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID));
+    /** Aponta para a mina da aranha ainda não visitada mais perto (PLAN-0025). */
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.BussolaItem> BUSSOLA_DE_PRESSAO = ITENS.register("bussola_de_pressao",
+            () -> new io.github.dyegotkrd.vaporescama.covil.BussolaItem(new Item.Properties().stacksTo(1),
+                    io.github.dyegotkrd.vaporescama.covil.BussolaItem.TAG_PRESSAO, io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID));
 
     /** Guia da primeira hora e escolha de classe (PLAN-0011). */
     public static final DeferredItem<io.github.dyegotkrd.vaporescama.rpg.DiarioItem> DIARIO_DE_CAMPO = ITENS.register(

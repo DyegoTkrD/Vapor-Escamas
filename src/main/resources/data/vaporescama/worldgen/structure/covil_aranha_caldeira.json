@@ -1,0 +1,19 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_aranha_caldeira",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "chefe": "aranha_caldeira",
+  "peca": "mina",
+  "y_arena": 8,
+  "raio_arena": 16,
+  "altura_arena": 12,
+  "largura_galeria": 5,
+  "altura_galeria": 4,
+  "distancia_poco": 32,
+  "respiradouros": 3,
+  "distancia_respiradouros": 5,
+  "cobertura_minima": 12,
+  "altura_parapeito": 2
+}

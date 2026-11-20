@@ -1,0 +1,14 @@
+{
+  "parent": "vaporescama:covil/respiradouros",
+  "display": {
+    "icon": { "id": "vaporescama:bussola_de_pressao" },
+    "title": { "translate": "advancements.vaporescama.mina.title" },
+    "description": { "translate": "advancements.vaporescama.mina.description" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "matou_caldrax": { "trigger": "minecraft:player_killed_entity",
+                       "conditions": { "entity": [ { "condition": "minecraft:entity_properties", "entity": "this",
+                                                     "predicate": { "type": "vaporescama:caldrax" } } ] } }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:bussola_de_pressao"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_bussola": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:bussola_de_vapor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_bussola"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:bussola_de_pressao"
+    ]
+  }
+}

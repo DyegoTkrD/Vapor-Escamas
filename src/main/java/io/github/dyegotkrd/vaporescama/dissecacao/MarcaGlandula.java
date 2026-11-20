@@ -45,6 +45,30 @@ public final class MarcaGlandula {
         entregarUmaVez(jogador, RECEBIDA.get(), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get(), Math.max(0, quantas)));
     }
 
+    /**
+     * Primeiras mortes dos chefões seguintes (PLAN-0025): uma lista de chaves {@code <chefe>/<item>} por jogador, em vez de
+     * um attachment booleano por item como o Caldrax (que segue com os dele, para não mexer em mundo salvo).
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<String>>> PRIMEIRAS_MORTES = TIPOS.register("primeiras_mortes",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
+
+    public static boolean recebeu(Player jogador, String chave) {
+        return jogador.getData(PRIMEIRAS_MORTES).contains(chave);
+    }
+
+    /** Entrega {@code item} uma vez por jogador, marcando {@code chave} em {@link #PRIMEIRAS_MORTES}; vazio não entrega nem marca. */
+    public static void entregarUmaVez(Player jogador, String chave, ItemStack item) {
+        if (item.isEmpty() || recebeu(jogador, chave)) {
+            return;
+        }
+        if (!jogador.getInventory().add(item)) {
+            jogador.drop(item, false);
+        }
+        var nova = new java.util.ArrayList<>(jogador.getData(PRIMEIRAS_MORTES));
+        nova.add(chave);
+        jogador.setData(PRIMEIRAS_MORTES, java.util.List.copyOf(nova));
+    }
+
     /** Entrega {@code item} uma vez por jogador, marcando {@code marca}; vazio não entrega nem marca. */
     public static void entregarUmaVez(Player jogador, AttachmentType<Boolean> marca, ItemStack item) {
         if (item.isEmpty() || jogador.getData(marca)) {
