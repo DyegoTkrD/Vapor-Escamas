@@ -66,13 +66,20 @@ public abstract class MonstroAquatico extends Monstro {
         return nivel.isUnobstructed(this);
     }
 
-    /** Nado do golfinho: acelera pela velocidade do controle e a água freia 10% por tick. */
+    /**
+     * Nado do golfinho: acelera pela velocidade do controle e a água freia 10% por tick; sem alvo, desce 0,005 por tick,
+     * o que anula o 0,005 que o {@code SmoothSwimmingMoveControl} soma para cima (sem isso, todo nadador ocioso subia à
+     * superfície a quase 1 bloco por segundo; revisão do PLAN-0029).
+     */
     @Override
     public void travel(Vec3 vetor) {
         if (isEffectiveAi() && isInWater()) {
             moveRelative(getSpeed(), vetor);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(0.9));
+            if (getTarget() == null) {
+                setDeltaMovement(getDeltaMovement().add(0, -0.005, 0));
+            }
         } else {
             super.travel(vetor);
         }

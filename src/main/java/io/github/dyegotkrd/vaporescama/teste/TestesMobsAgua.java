@@ -279,6 +279,26 @@ public final class TestesMobsAgua {
         });
     }
 
+    /**
+     * Sem alvo e sem metas, a piranha não sobe (desce devagar, uns 0,1 bloco por segundo, como o golfinho): o controle
+     * de nado empurra 0,005 para cima por tick e o nado sem alvo o anula. Sem isso ela subia à superfície (a 1 bloco do fundo, chegava ao topo em
+     * 100 ticks), e todo nadador ocioso boiava (revisão do PLAN-0029).
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 150)
+    public static void nadadorSemAlvoNaoSobe(GameTestHelper a) {
+        tanque(a);
+        PiranhaDeRebite m = mob(a, Mobs.PIRANHA_DE_REBITE.get(), new Vec3(4.5, FUNDO + 1, 4.5));
+        m.removeFreeWill(); // sem passeio nem meta de alvo: só a física e o controle
+        m.setNoAi(false);
+        double y0 = m.getY();
+        a.onEachTick(() -> m.setTarget(null));
+        a.runAfterDelay(100, () -> {
+            a.assertTrue(m.isInWater(), "a piranha não está na água: " + a.relativeVec(m.position()));
+            a.assertTrue(m.getY() - y0 < 0.5, "a piranha sem alvo subiu " + (m.getY() - y0) + " blocos");
+            a.succeed();
+        });
+    }
+
     /** A mordida é uma caixa alta: pega quem está à frente um bloco acima e um abaixo, e não quem está longe. */
     @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 120)
     public static void mordidaDaPiranhaPegaAcimaEAbaixo(GameTestHelper a) {
