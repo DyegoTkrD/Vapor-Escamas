@@ -454,6 +454,9 @@ public final class TestesMobsT2 {
                 noAviso[0] = z.getY() - p.getY();
             }
         });
+        // Longe da ferroada (7 blocos na horizontal) ele só persegue: o destino do voo é altura_voo acima do alvo. Sem isto o
+        // teste passava com altura_voo ignorada (o zangão solto lá em cima não descia a tempo; mutante do log).
+        a.runAfterDelay(3, () -> a.assertValueEqual(z.getMoveControl().getWantedY() - p.getY(), voo, "altura do destino do voo acima do alvo"));
         a.succeedWhen(() -> {
             a.assertFalse(Double.isNaN(noAviso[0]), "o zangão não atacou");
             a.assertTrue(noAviso[0] >= voo - 1, "no primeiro aviso o zangão estava " + noAviso[0] + " acima do alvo (altura_voo " + voo + ")");
@@ -721,6 +724,95 @@ public final class TestesMobsT2 {
             }
         }
         a.succeed();
+    }
+
+    private static List<TestesMonstros.Ouvido> ouvidos(Monstro m, int desde) {
+        var sons = TestesMonstros.SONS;
+        return sons.subList(desde, sons.size()).stream().filter(o -> o.onde().distanceTo(m.position()) < 0.5).toList();
+    }
+
+    private static List<String> ataques(Monstro m) {
+        return m.disparaveis().stream().filter(n -> n.startsWith("telegraph.")).map(n -> n.substring("telegraph.".length())).toList();
+    }
+
+    /** Cada ataque toca o aviso dele ao começar, e aviso e golpe de cada ataque são sons próprios do mob. */
+    @GameTest(template = "piso_9x9")
+    public static void avisoEGolpeDoTier2SaoDeCadaAtaque(GameTestHelper a) {
+        for (Caso c : casos()) {
+            List<net.minecraft.sounds.SoundEvent> avisos = new java.util.ArrayList<>(), golpes = new java.util.ArrayList<>();
+            Monstro primeiro = mob(a, c.tipo());
+            List<String> nomes = ataques(primeiro);
+            primeiro.discard();
+            for (String ataque : nomes) {
+                Monstro m = mob(a, c.tipo());
+                var aviso = io.github.dyegotkrd.vaporescama.som.Sons.aviso(m.id(), ataque);
+                var golpe = io.github.dyegotkrd.vaporescama.som.Sons.golpe(m.id(), ataque);
+                a.assertTrue(aviso != null && golpe != null, m.id() + "." + ataque + ": sem aviso ou golpe em Sons");
+                int desde = TestesMonstros.SONS.size();
+                m.iniciar(m.ataqueEfetivo(ataque));
+                a.assertValueEqual(ouvidos(m, desde).stream().map(Object::toString).toList(), List.of(aviso.getLocation().getPath() + "/HOSTILE"), m.id() + "." + ataque + ": sons ao iniciar");
+                avisos.add(aviso);
+                golpes.add(golpe);
+                m.discard();
+            }
+            a.assertValueEqual(new java.util.HashSet<>(avisos).size(), avisos.size(), c.tipo() + ": avisos repetidos");
+            a.assertValueEqual(new java.util.HashSet<>(golpes).size(), golpes.size(), c.tipo() + ": golpes repetidos");
+        }
+        a.succeed();
+    }
+
+    /** O ambiente toca parado e sem alvo, e cala com alvo e no aviso. */
+    @GameTest(template = "piso_9x9")
+    public static void ambienteDoTier2SoParado(GameTestHelper a) {
+        for (Caso c : casos()) {
+            Monstro m = mob(a, c.tipo());
+            int desde = TestesMonstros.SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(new TestesMonstros.Ouvido(m.position(), io.github.dyegotkrd.vaporescama.som.Sons.de(m.id() + ".ambiente"),
+                    net.minecraft.sounds.SoundSource.HOSTILE)), m.id() + ": ambiente parado");
+            m.setTarget(jogador(a, 4.5, 1, 6.5));
+            desde = TestesMonstros.SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(), m.id() + ": ambiente com alvo");
+            m.setTarget(null);
+            m.iniciar(m.ataqueEfetivo(ataques(m).get(0)));
+            desde = TestesMonstros.SONS.size();
+            m.playAmbientSound();
+            a.assertValueEqual(ouvidos(m, desde), List.of(), m.id() + ": ambiente no aviso");
+            m.discard();
+        }
+        a.succeed();
+    }
+
+    /** O som do golpe sai da troca de estado de verdade (IA ligada depois de {@code iniciar}): um teste por mob. */
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoTecelao(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.TECELAO_DE_CABOS.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoOperario(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.OPERARIO_DE_FORJA.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoAtirador(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.ATIRADOR_DE_REBITES.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoZangao(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.ZANGAO_DE_LATAO.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoVerme(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.VERME_BROCA.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE_IA, timeoutTicks = 100)
+    public static void golpeDoSapo(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.SAPO_ALAMBIQUE.get());
     }
 
     /** Ferido e morto tocam os sons próprios, em HOSTILE. */
