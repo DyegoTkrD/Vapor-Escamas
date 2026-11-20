@@ -34,6 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             ovo(VaporEscama.OVO_ARANHA_CALDEIRA.getId().getPath());
+            ovo(VaporEscama.OVO_COLOSSO.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
                 ovo(o.getId().getPath());
@@ -49,6 +50,10 @@ public final class Dados {
             basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
             for (var i : java.util.List.of(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA, VaporEscama.CABO_DE_ARANHA, VaporEscama.FIANDEIRA,
                     VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA)) {
+                basicItem(i.get());
+            }
+            for (var i : java.util.List.of(VaporEscama.BRACO_PISTAO, VaporEscama.PORTA_DA_FORNALHA, VaporEscama.CARCACA_DE_COLOSSO,
+                    VaporEscama.NUCLEO_DA_FORNALHA, VaporEscama.ESCORIA_DE_FORNALHA, VaporEscama.ISCA_DE_COLOSSO)) { // PLAN-0033
                 basicItem(i.get());
             }
             basicItem(Equipamentos.CHASSI.get());
@@ -89,6 +94,15 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Aranha-caldeira");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Ovo gerador de Aranha-caldeira");
+            add(VaporEscama.COLOSSO.get(), "Colosso de fornalha");
+            add(VaporEscama.OVO_COLOSSO.get(), "Ovo gerador de Colosso de fornalha");
+            add(VaporEscama.BRACO_PISTAO.get(), "Braço-pistão");
+            add(VaporEscama.PORTA_DA_FORNALHA.get(), "Porta da fornalha");
+            add(VaporEscama.CARCACA_DE_COLOSSO.get(), "Carcaça de colosso");
+            add(VaporEscama.NUCLEO_DA_FORNALHA.get(), "Núcleo da fornalha");
+            add(VaporEscama.ESCORIA_DE_FORNALHA.get(), "Escória de fornalha");
+            add(VaporEscama.ISCA_DE_COLOSSO.get(), "Isca de colosso");
+            add("vaporescama.reforco.refrataria", "Refratária");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Preso");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
@@ -279,6 +293,15 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Boiler Spider");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Boiler Spider Spawn Egg");
+            add(VaporEscama.COLOSSO.get(), "Furnace Colossus");
+            add(VaporEscama.OVO_COLOSSO.get(), "Furnace Colossus Spawn Egg");
+            add(VaporEscama.BRACO_PISTAO.get(), "Piston Arm");
+            add(VaporEscama.PORTA_DA_FORNALHA.get(), "Furnace Door");
+            add(VaporEscama.CARCACA_DE_COLOSSO.get(), "Colossus Carcass");
+            add(VaporEscama.NUCLEO_DA_FORNALHA.get(), "Furnace Core");
+            add(VaporEscama.ESCORIA_DE_FORNALHA.get(), "Furnace Slag");
+            add(VaporEscama.ISCA_DE_COLOSSO.get(), "Colossus Bait");
+            add("vaporescama.reforco.refrataria", "Fireproofed");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Snared");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");

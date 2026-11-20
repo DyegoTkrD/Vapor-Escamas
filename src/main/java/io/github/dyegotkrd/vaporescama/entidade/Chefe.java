@@ -163,7 +163,7 @@ public abstract class Chefe extends Monstro {
     }
 
     /** Jogadores que contam para a vida: vivos, nem criativo nem espectador; no raio do covil, ou sem covil a 32 blocos (PLAN-0003). */
-    private int jogadoresNaLuta(DadosMonstro.Criatura d) {
+    protected int jogadoresNaLuta(DadosMonstro.Criatura d) {
         if (covil == null) {
             return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(32), Chefe::contaNaVida).size();
         }
@@ -257,8 +257,12 @@ public abstract class Chefe extends Monstro {
         if (centro != null) {
             getNavigation().stop();
             teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
+            aoVoltar();
         }
     }
+
+    /** Depois de voltar ao centro pelas respostas "longe" e "fora do covil" (o Colosso dispensa o reforço, PLAN-0033). */
+    protected void aoVoltar() {}
 
     /**
      * Arrastado para fora do covil (GDD, seção 4): além de {@code raio_covil} por {@code fora_ticks} seguidos, volta ao
@@ -276,6 +280,7 @@ public abstract class Chefe extends Monstro {
         heal((float) (getMaxHealth() * d.numero("fora_cura")));
         getNavigation().stop();
         teleportTo(covil.getX() + 0.5, covil.getY(), covil.getZ() + 0.5);
+        aoVoltar();
     }
 
     /** Tomba por {@code duracao} ticks; só volta a acumular tombo {@code tombo_imunidade} ticks depois do fim. */

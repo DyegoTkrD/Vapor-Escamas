@@ -30,6 +30,7 @@ class AnimacoesTest {
     void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
         java.util.Map<String, java.util.List<String>> mobs = java.util.Map.of(
                 io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.DISPARAVEIS,
+                io.github.dyegotkrd.vaporescama.entidade.Colosso.ID, io.github.dyegotkrd.vaporescama.entidade.Colosso.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS,
                 io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS,

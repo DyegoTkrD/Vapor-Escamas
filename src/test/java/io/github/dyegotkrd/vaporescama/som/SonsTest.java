@@ -29,7 +29,7 @@ class SonsTest {
     }
 
     /** Chefões: sem som de ambiente, e os avisos são de alcance fixo (PLAN-0024: a aranha entrou). */
-    private static final Set<String> CHEFOES = Set.of("caldrax", "aranha_caldeira");
+    private static final Set<String> CHEFOES = Set.of("caldrax", "aranha_caldeira", "colosso"); // PLAN-0033: o colosso também
 
     private static JsonObject sons() throws Exception {
         return ler("/assets/vaporescama/sounds.json");

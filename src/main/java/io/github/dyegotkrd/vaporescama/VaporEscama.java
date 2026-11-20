@@ -52,6 +52,30 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_ARANHA_CALDEIRA = ITENS.register(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(ARANHA_CALDEIRA, 0x3A2E2A, 0xB5613C, new Item.Properties()));
 
+    /**
+     * Chefão opcional do tier 2 (PLAN-0033): 4 × 7, o primeiro monstro alto. Imune a fogo (é uma fornalha, como a aranha é
+     * uma caldeira); rastreio de 8 chunks, para os 7 blocos não sumirem de longe.
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.dyegotkrd.vaporescama.entidade.Colosso>> COLOSSO =
+            ENTIDADES.register(io.github.dyegotkrd.vaporescama.entidade.Colosso.ID, () -> EntityType.Builder
+                    .of(io.github.dyegotkrd.vaporescama.entidade.Colosso::new, MobCategory.MONSTER).sized(4.0f, 7.0f).fireImmune()
+                    .clientTrackingRange(8).build(io.github.dyegotkrd.vaporescama.entidade.Colosso.ID));
+
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_COLOSSO = ITENS.register(io.github.dyegotkrd.vaporescama.entidade.Colosso.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(COLOSSO, 0x2E2A28, 0xE0662A, new Item.Properties()));
+
+    /**
+     * Peças do Colosso (PLAN-0033): braço e porta só da parte quebrada; a carcaça cai por jogador e vai à bancada, que tira
+     * o núcleo e a escória; a escória vira isca no triturador.
+     */
+    public static final DeferredItem<Item> BRACO_PISTAO = ITENS.registerSimpleItem("braco_pistao");
+    public static final DeferredItem<Item> PORTA_DA_FORNALHA = ITENS.registerSimpleItem("porta_da_fornalha");
+    public static final DeferredItem<Item> CARCACA_DE_COLOSSO = ITENS.registerSimpleItem("carcaca_de_colosso");
+    public static final DeferredItem<Item> NUCLEO_DA_FORNALHA = ITENS.registerSimpleItem("nucleo_da_fornalha");
+    public static final DeferredItem<Item> ESCORIA_DE_FORNALHA = ITENS.registerSimpleItem("escoria_de_fornalha");
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_COLOSSO = ITENS.register("isca_de_colosso",
+            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties(), io.github.dyegotkrd.vaporescama.entidade.Colosso.ID));
+
     /** Drops do Caldrax (GDD, seção 7). A glândula de pressão é registrada em Maquinas. */
     public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
     public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
@@ -96,6 +120,7 @@ public class VaporEscama {
                 (net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value());
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(Caldrax.ID, CALDRAX);
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, ARANHA_CALDEIRA);
+        io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.Colosso.ID, COLOSSO);
         io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas
         Maquinas.registrar(modBus);
         io.github.dyegotkrd.vaporescama.mundo.Minerios.registrar(modBus);
@@ -148,6 +173,7 @@ public class VaporEscama {
         event.put(BONECO_TESTE.get(), BonecoTeste.atributos().build());
         event.put(CALDRAX.get(), Caldrax.atributos().build());
         event.put(ARANHA_CALDEIRA.get(), io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.atributos().build());
+        event.put(COLOSSO.get(), io.github.dyegotkrd.vaporescama.entidade.Colosso.atributos().build());
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -155,6 +181,7 @@ public class VaporEscama {
             event.accept(OVO_BONECO_TESTE);
             event.accept(OVO_CALDRAX);
             event.accept(OVO_ARANHA_CALDEIRA);
+            event.accept(OVO_COLOSSO);
         }
     }
 }

@@ -15,6 +15,10 @@
                                           "reparo": {"tag": "c:ingots/moon_silver"}},
     "vaporescama:empunhadura_de_prata_lunar": {"parte": "empunhadura", "dano": 0.5, "velocidade_ataque": 0.1, "durabilidade": 250},
     "vaporescama:guarda_de_prata_lunar": {"parte": "guarda", "dano": 0.5, "durabilidade": 150},
-    "vaporescama:pomo_de_prata_lunar": {"parte": "pomo", "velocidade_ataque": 0.1, "durabilidade": 100}
+    "vaporescama:pomo_de_prata_lunar": {"parte": "pomo", "velocidade_ataque": 0.1, "durabilidade": 100},
+    "vaporescama:braco_pistao": {"parte": "cabeca", "golpe": "martelo", "corte": 2, "dano": 12, "velocidade_ataque": 0.35,
+                                 "durabilidade": 400, "habilidades": {"atordoar": {"fator": 1.75}}},
+    "vaporescama:nucleo_da_fornalha": {"parte": "chassi", "dano": 1.5, "velocidade_ataque": 0.35, "durabilidade": 600, "encaixes": 1,
+                                       "reparo": {"item": "vaporescama:escoria_de_fornalha"}, "habilidades": {"incendiar": {"segundos": 3}}}
   }
 }

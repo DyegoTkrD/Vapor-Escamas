@@ -234,5 +234,53 @@
   "aranha_caldeira.cabo": {
     "subtitle": "subtitles.vaporescama.aranha_caldeira.cabo",
     "sounds": [{"name": "vaporescama:aranha_caldeira/cabo"}]
+  },
+  "colosso.aviso.soco_pistao": {
+    "subtitle": "subtitles.vaporescama.colosso.aviso.soco_pistao",
+    "sounds": [{"name": "vaporescama:colosso/aviso/soco_pistao", "attenuation_distance": 32}]
+  },
+  "colosso.aviso.varredura": {
+    "subtitle": "subtitles.vaporescama.colosso.aviso.varredura",
+    "sounds": [{"name": "vaporescama:colosso/aviso/varredura", "attenuation_distance": 32}]
+  },
+  "colosso.aviso.pisao": {
+    "subtitle": "subtitles.vaporescama.colosso.aviso.pisao",
+    "sounds": [{"name": "vaporescama:colosso/aviso/pisao", "attenuation_distance": 32}]
+  },
+  "colosso.aviso.sopro": {
+    "subtitle": "subtitles.vaporescama.colosso.aviso.sopro",
+    "sounds": [{"name": "vaporescama:colosso/aviso/sopro", "attenuation_distance": 32}]
+  },
+  "colosso.aviso.linha_de_montagem": {
+    "subtitle": "subtitles.vaporescama.colosso.aviso.linha_de_montagem",
+    "sounds": [{"name": "vaporescama:colosso/aviso/linha_de_montagem", "attenuation_distance": 32}]
+  },
+  "colosso.golpe.soco_pistao": {
+    "subtitle": "subtitles.vaporescama.colosso.golpe.soco_pistao",
+    "sounds": [{"name": "vaporescama:colosso/golpe/soco_pistao"}]
+  },
+  "colosso.golpe.varredura": {
+    "subtitle": "subtitles.vaporescama.colosso.golpe.varredura",
+    "sounds": [{"name": "vaporescama:colosso/golpe/varredura"}]
+  },
+  "colosso.golpe.pisao": {
+    "subtitle": "subtitles.vaporescama.colosso.golpe.pisao",
+    "sounds": [{"name": "vaporescama:colosso/golpe/pisao"}]
+  },
+  "colosso.golpe.sopro": {
+    "subtitle": "subtitles.vaporescama.colosso.golpe.sopro",
+    "sounds": [{"name": "vaporescama:colosso/golpe/sopro"}]
+  },
+  "colosso.golpe.linha_de_montagem": {
+    "subtitle": "subtitles.vaporescama.colosso.golpe.linha_de_montagem",
+    "sounds": [{"name": "vaporescama:colosso/golpe/linha_de_montagem"}]
+  },
+  "colosso.dano": {
+    "subtitle": "subtitles.vaporescama.colosso.dano",
+    "sounds": [{"name": "vaporescama:colosso/dano"}]
+  },
+  "colosso.morte": {
+    "subtitle": "subtitles.vaporescama.colosso.morte",
+    "sounds": [{"name": "vaporescama:colosso/morte"}]
   }
 }

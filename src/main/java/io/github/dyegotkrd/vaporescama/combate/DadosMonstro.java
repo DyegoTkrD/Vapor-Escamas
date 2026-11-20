@@ -81,6 +81,16 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),
                     List.of("tombo_quebra_perna", "tombo_curto", "escudo_desativado", "bote_recuperacao_sem_perna", "bote_travar_aviso",
                             "varrida_travar_aviso", "teia_travar_aviso", "teia_preso")).comChefe()),
+            Map.entry("colosso", new Declaracao( // PLAN-0033
+                    List.of("tombo_dano_pernas", "escudo_desativado", "fracao_ricochete", "soco_travar_aviso", "sopro_travar_aviso",
+                            "soco_toco_comprimento", "soco_toco_dano", "varredura_abertura_sem_braco", "sopro_alcance_sem_porta",
+                            "nucleo_exposto_fator", "reforco_vida_1", "reforco_vida_2", "reforco_quantidade", "reforco_por_jogador",
+                            "reforco_teto", "reforco_distancia", "nucleo_primeira_morte", "bracos_quebra_braco", "portas_quebra_porta"),
+                    List.of("fracao_ricochete", "reforco_vida_1", "reforco_vida_2"),
+                    List.of("soco_pistao", "varredura", "pisao", "sopro", "linha_de_montagem"),
+                    List.of("braco_pistao", "porta_da_fornalha"),
+                    List.of("escudo_desativado", "soco_travar_aviso", "sopro_travar_aviso", "reforco_quantidade", "reforco_por_jogador",
+                            "reforco_teto", "nucleo_primeira_morte", "bracos_quebra_braco", "portas_quebra_porta")).comChefe()),
             Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),

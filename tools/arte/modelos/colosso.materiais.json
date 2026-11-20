@@ -1,0 +1,34 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#2": "latao",
+    "corpo.down": "fuligem",
+    "fornalha": "brasa",
+    "porta_da_fornalha": "latao",
+    "porta_da_fornalha#1": "brasa",
+    "porta_da_fornalha#2": "brasa",
+    "porta_da_fornalha_toco": "latao",
+    "chamines": "fuligem",
+    "chamines#1": "fuligem",
+    "cabeca#1": "olho",
+    "braco_pistao": "cobre",
+    "braco_pistao#1": "latao",
+    "haste": "ferro",
+    "pistao": "cobre",
+    "braco_pistao_toco": "cobre",
+    "braco_esq#0": "cobre",
+    "garra": "dente",
+    "garra#1": "dente",
+    "coxa_esq": "ferro",
+    "coxa_dir": "ferro",
+    "canela_esq#1": "fuligem",
+    "canela_dir#1": "fuligem",
+    "canela_esq#2": "latao",
+    "canela_dir#2": "latao"
+  },
+  "partes": {
+    "braco_pistao": ["braco_pistao", "haste", "pistao"],
+    "porta_da_fornalha": ["porta_da_fornalha"]
+  },
+  "estagios": 2
+}

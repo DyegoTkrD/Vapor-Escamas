@@ -1,0 +1,15 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_colosso",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "chefe": "colosso",
+  "peca": "fabrica",
+  "y_arena": -64,
+  "raio_arena": 14,
+  "altura_arena": 9,
+  "respiradouros": 0,
+  "distancia_respiradouros": 12,
+  "cobertura_minima": 0
+}
