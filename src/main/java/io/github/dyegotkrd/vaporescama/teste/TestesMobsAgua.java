@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.EnguiaDeBobina;
 import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
 import io.github.dyegotkrd.vaporescama.entidade.MonstroAquatico;
@@ -206,13 +207,14 @@ public final class TestesMobsAgua {
     // ------------------------------------------------------------ piranha de rebite
 
     /**
-     * Perseguindo o jogador 3 blocos acima e 4 ao lado, a piranha nada na altura dele (a diferença de Y cai abaixo de 1) e
-     * só começa o ataque com o alvo na altura da forma ({@code alcanca}): no primeiro aviso, a diferença é de até 1,2.
+     * Perseguindo o jogador 3 blocos acima e 1 ao lado, a piranha nada na altura dele (a diferença de Y cai abaixo de 1) e
+     * só começa o ataque com o alvo na altura da forma ({@code alcanca}): no primeiro aviso, a diferença é de até 1,2. A
+     * 3,2 blocos a investida (até 3) já está na escolha: sem o {@code alcanca}, ela sai de baixo, a 2,8 de altura.
      */
     @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 200)
     public static void piranhaSegueEm3D(GameTestHelper a) {
         tanque(a);
-        ServerPlayer p = alvo(a, new Vec3(6.5, FUNDO + 3, 4.5));
+        ServerPlayer p = alvo(a, new Vec3(3.5, FUNDO + 3, 4.5));
         PiranhaDeRebite m = caçando(a, Mobs.PIRANHA_DE_REBITE.get(), new Vec3(2.5, FUNDO, 4.5), p);
         double[] menor = {Double.MAX_VALUE}, noAviso = {Double.NaN};
         a.onEachTick(() -> {
@@ -343,6 +345,50 @@ public final class TestesMobsAgua {
     @GameTest(template = "piso_9x9", batch = LOTE)
     public static void nadadeiraDaNadoAteOTeto(GameTestHelper a) {
         reforcoNoAtributo(a, Mobs.NADADEIRA_DE_LATAO.get(), Attributes.WATER_MOVEMENT_EFFICIENCY, "nado", "eficiencia", 0.5);
+        a.succeed();
+    }
+
+    // ------------------------------------------------------------ enguia de bobina
+
+    /**
+     * A descarga pega quem está no raio dentro d'água (dano do JSON, 3 blocos ao lado, submerso) e não quem está no
+     * raio fora dela (de pé na borda seca, 2 blocos ao lado e 1,6 acima).
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 120)
+    public static void descargaSoPegaQuemEstaNaAgua(GameTestHelper a) {
+        tanque(a);
+        EnguiaDeBobina m = mob(a, Mobs.ENGUIA_DE_BOBINA.get(), new Vec3(6.5, TOPO - 0.5, 4.5));
+        m.setNoGravity(true);
+        var d = dados(EnguiaDeBobina.ID);
+        ServerPlayer submerso = jogador(a, new Vec3(3.5, TOPO - 1, 4.5)), borda = jogador(a, new Vec3(8.5, TOPO + 1, 4.5));
+        a.assertTrue(submerso.isInWater() && !borda.isInWater(), "um na água e o outro fora: o teste não prova nada");
+        var descarga = m.ataqueEfetivo("descarga");
+        var origem = new io.github.dyegotkrd.vaporescama.combate.Vetor(m.getX(), m.getY(), m.getZ());
+        a.assertTrue(descarga.forma().contem(origem, 0, new io.github.dyegotkrd.vaporescama.combate.Vetor(borda.getX(), borda.getY() + 0.1, borda.getZ())),
+                "quem está na borda está fora da forma: o teste não prova a água");
+        a.runAfterDelay(70, () -> {
+            m.aplicarGolpe(descarga, d);
+            a.assertValueEqual(submerso.getMaxHealth() - submerso.getHealth(), (float) descarga.dano(), "dano da descarga em quem está na água");
+            a.assertValueEqual(borda.getHealth(), borda.getMaxHealth(), "vida de quem está na borda seca, no raio da descarga");
+            a.succeed();
+        });
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void enguiaSoltaBobina(GameTestHelper a) {
+        TestesMonstros.soltaNaMorte(a, Mobs.ENGUIA_DE_BOBINA.get(), Mobs.BOBINA_DE_ENGUIA.get());
+    }
+
+    /** A enguia é da água funda: rio, pântano e mar, não a planície. A bobina mói em 2 pós de cobre e é chassi de arma. */
+    @GameTest(template = "piso_3x3", batch = LOTE)
+    public static void spawnDaEnguiaNoRioENoMar(GameTestHelper a) {
+        spawnNosBiomas(a, EnguiaDeBobina.ID, Mobs.ENGUIA_DE_BOBINA.get(),
+                List.of(net.minecraft.world.level.biome.Biomes.RIVER, net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.OCEAN,
+                        net.minecraft.world.level.biome.Biomes.DEEP_OCEAN),
+                net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.NETHER_WASTES);
+        TestesMonstros.trituradorMoi(a, Mobs.BOBINA_DE_ENGUIA.get(), poDeCobre());
+        var parte = new ItemStack(Mobs.BOBINA_DE_ENGUIA.get()).getItemHolder().getData(io.github.dyegotkrd.vaporescama.equipamento.ParteArma.TIPO);
+        a.assertTrue(parte != null && parte.parte() == io.github.dyegotkrd.vaporescama.equipamento.ParteArma.Tipo.CHASSI, "a bobina não é chassi: " + parte);
         a.succeed();
     }
 }

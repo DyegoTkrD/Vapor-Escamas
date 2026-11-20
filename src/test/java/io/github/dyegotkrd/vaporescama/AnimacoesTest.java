@@ -42,7 +42,8 @@ class AnimacoesTest {
                     add("walk_enterrado");
                 }})),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.ID, io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.DISPARAVEIS),
-                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.PiranhaDeRebite.ID, io.github.dyegotkrd.vaporescama.entidade.PiranhaDeRebite.DISPARAVEIS));
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.PiranhaDeRebite.ID, io.github.dyegotkrd.vaporescama.entidade.PiranhaDeRebite.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.EnguiaDeBobina.ID, io.github.dyegotkrd.vaporescama.entidade.EnguiaDeBobina.DISPARAVEIS));
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

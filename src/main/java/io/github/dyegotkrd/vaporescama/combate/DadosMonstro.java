@@ -72,7 +72,9 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
             Map.entry("sapo_alambique", new Declaracao(List.of("xp", "cuspe_veneno_ticks", "cuspe_veneno_nivel", "raio_agua"),
                     List.of(), List.of("cuspe", "cabecada"), List.of("alambique"))),
             Map.entry("piranha_de_rebite", new Declaracao(List.of("xp", "ticks_seco", "profundidade_min"),
-                    List.of(), List.of("mordida", "investida"), List.of())));
+                    List.of(), List.of("mordida", "investida"), List.of())),
+            Map.entry("enguia_de_bobina", new Declaracao(List.of("xp", "ticks_seco", "profundidade_min"),
+                    List.of(), List.of("descarga", "mordida"), List.of())));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);

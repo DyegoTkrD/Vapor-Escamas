@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:bobina_de_enguia" },
+  "resultado": { "id": "vaporescama:copper_dust", "count": 2 }
+}

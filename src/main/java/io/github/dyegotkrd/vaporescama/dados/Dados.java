@@ -34,7 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
-                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE, Mobs.OVO_PIRANHA_DE_REBITE)) {
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE, Mobs.OVO_PIRANHA_DE_REBITE, Mobs.OVO_ENGUIA_DE_BOBINA)) {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
@@ -93,6 +93,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Mola");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
+            add(Mobs.ENGUIA_DE_BOBINA.get(), "Enguia de bobina");
+            add(Mobs.OVO_ENGUIA_DE_BOBINA.get(), "Ovo gerador de enguia de bobina");
+            add(Mobs.BOBINA_DE_ENGUIA.get(), "Bobina de enguia");
             add(Mobs.PIRANHA_DE_REBITE.get(), "Piranha de rebite");
             add(Mobs.OVO_PIRANHA_DE_REBITE.get(), "Ovo gerador de piranha de rebite");
             add(Mobs.NADADEIRA_DE_LATAO.get(), "Nadadeira de latão");
@@ -266,6 +269,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Spring");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
+            add(Mobs.ENGUIA_DE_BOBINA.get(), "Coil Eel");
+            add(Mobs.OVO_ENGUIA_DE_BOBINA.get(), "Coil Eel Spawn Egg");
+            add(Mobs.BOBINA_DE_ENGUIA.get(), "Eel Coil");
             add(Mobs.PIRANHA_DE_REBITE.get(), "Rivet Piranha");
             add(Mobs.OVO_PIRANHA_DE_REBITE.get(), "Rivet Piranha Spawn Egg");
             add(Mobs.NADADEIRA_DE_LATAO.get(), "Brass Fin");
