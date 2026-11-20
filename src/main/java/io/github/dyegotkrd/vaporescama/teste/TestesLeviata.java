@@ -198,8 +198,8 @@ public final class TestesLeviata {
             double beira = 7.5;
             double r = Math.hypot(a.relativeVec(l.position()).x - CX, a.relativeVec(l.position()).z - CZ);
             a.assertTrue(r - beira <= max, "a cabeça subiu " + (r - beira) + " blocos além da beira (máximo " + max + ")");
-            // Empurrada 12 blocos praia adentro (mais que o bote alcança), a cabeça volta para terra_max da água.
-            Vec3 longe = a.absoluteVec(new Vec3(CX, PRAIA, 28.5));
+            // Empurrada 12 blocos além da beira (mais que o bote alcança), a cabeça volta para terra_max da água.
+            Vec3 longe = a.absoluteVec(new Vec3(CX, PRAIA, CZ + 7.5 + 12));
             l.setPos(longe.x, longe.y, longe.z);
             l.aiStep();
             double r2 = Math.hypot(a.relativeVec(l.position()).x - CX, a.relativeVec(l.position()).z - CZ);
