@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "estado=funcionando,facing=down": {
+      "model": "vaporescama:block/bomba",
+      "x": 180
+    },
+    "estado=funcionando,facing=east": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 90
+    },
+    "estado=funcionando,facing=north": {
+      "model": "vaporescama:block/bomba",
+      "x": 90
+    },
+    "estado=funcionando,facing=south": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 180
+    },
+    "estado=funcionando,facing=up": {
+      "model": "vaporescama:block/bomba"
+    },
+    "estado=funcionando,facing=west": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 270
+    },
+    "estado=parada,facing=down": {
+      "model": "vaporescama:block/bomba",
+      "x": 180
+    },
+    "estado=parada,facing=east": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 90
+    },
+    "estado=parada,facing=north": {
+      "model": "vaporescama:block/bomba",
+      "x": 90
+    },
+    "estado=parada,facing=south": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 180
+    },
+    "estado=parada,facing=up": {
+      "model": "vaporescama:block/bomba"
+    },
+    "estado=parada,facing=west": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 270
+    },
+    "estado=perigo,facing=down": {
+      "model": "vaporescama:block/bomba",
+      "x": 180
+    },
+    "estado=perigo,facing=east": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 90
+    },
+    "estado=perigo,facing=north": {
+      "model": "vaporescama:block/bomba",
+      "x": 90
+    },
+    "estado=perigo,facing=south": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 180
+    },
+    "estado=perigo,facing=up": {
+      "model": "vaporescama:block/bomba"
+    },
+    "estado=perigo,facing=west": {
+      "model": "vaporescama:block/bomba",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

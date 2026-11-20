@@ -1,0 +1,14 @@
+{
+  "type": "vaporescama:lavadora",
+  "entrada": {
+    "tag": "c:raw_materials/copper"
+  },
+  "fluido": {
+    "amount": 250,
+    "id": "minecraft:water"
+  },
+  "resultado": {
+    "count": 3,
+    "id": "vaporescama:copper_dust"
+  }
+}

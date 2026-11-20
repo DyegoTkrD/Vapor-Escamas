@@ -30,3 +30,18 @@ def test_nomes_cobrem_os_estados_dos_blocos():
 
 def test_deterministico():
     assert list(bv.tubo_reforcado().getdata()) == list(bv.tubo_reforcado().getdata())
+
+
+def test_fluido_lavadora_e_bomba_tem_cinabrio_e_tubo_de_fluido_nao_lembra_o_de_vapor():
+    """PLAN-0026: lavadora e bomba são de média pressão (cinábrio); o tubo de fluido tem azinhavre e nenhuma cor do
+    tubo de vapor, para não se confundir de longe."""
+    nomes = dict(bv.fluidos())
+    assert {f"lavadora_{e}" for e in ("parada", "funcionando", "perigo")} <= nomes.keys()
+    assert {"tubo_fluido", "tanque_fluido", "bomba_frente", "bomba_costas", "bomba_lado"} <= nomes.keys()
+    for nome, img in nomes.items():
+        assert img.size == (16, 16), nome
+        if nome.startswith(("lavadora_", "bomba_")):
+            assert _cores(img) & {bv.CIN, bv.CIN_S}, f"{nome} sem cinábrio"
+    tubo, vapor = _cores(nomes["tubo_fluido"]), _cores(bv.base("cobre", "tubo"))
+    assert bv.AZI in tubo and not tubo & vapor
+    assert _cores(nomes["lavadora_parada"]) != _cores(nomes["lavadora_funcionando"]) != _cores(nomes["lavadora_perigo"])

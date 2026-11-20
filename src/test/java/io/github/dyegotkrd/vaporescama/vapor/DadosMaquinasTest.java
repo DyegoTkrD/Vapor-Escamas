@@ -33,7 +33,8 @@ class DadosMaquinasTest {
     void todoArquivoDoModCarrega() throws Exception {
         for (String maquina : DadosMaquinas.LEITORES.keySet()) {
             DadosMaquinas.Maquina m = DadosMaquinas.ler(maquina, doMod(maquina));
-            assertTrue(m.volume() > 0 || m instanceof DadosMaquinas.Redutor, maquina); // o redutor fica fora da rede (PLAN-0022)
+            // o redutor (PLAN-0022) e o tanque de fluido (PLAN-0026) ficam fora da rede
+            assertTrue(m.volume() > 0 || m instanceof DadosMaquinas.Redutor || m instanceof DadosMaquinas.TanqueFluido, maquina);
         }
     }
 
@@ -142,6 +143,35 @@ class DadosMaquinasTest {
         var bom = DadosMaquinas.de("redutor", DadosMaquinas.Redutor.class).orElseThrow();
         dados.apply(Map.of(id, r), null, null);
         assertSame(bom, DadosMaquinas.de("redutor").orElseThrow());
+        DadosMaquinas.limpar();
+    }
+
+    /** PLAN-0026: capacidade 0 ou negativa e vazão 0 dizem o campo; o dado anterior fica. */
+    @Test
+    void fluidoComNumeroQuebradoMantemOAnterior() throws Exception {
+        for (int capacidade : new int[]{0, -16000}) {
+            JsonObject t = doMod("tanque_fluido");
+            t.addProperty("capacidade", capacidade);
+            recusa("tanque_fluido", t, "campo 'capacidade' fora da faixa");
+        }
+        JsonObject b = doMod("bomba");
+        b.addProperty("vazao", 0);
+        recusa("bomba", b, "campo 'vazao' fora da faixa");
+        JsonObject a = doMod("bomba");
+        a.addProperty("alcance", 0);
+        recusa("bomba", a, "campo 'alcance' fora da faixa");
+        JsonObject l = doMod("lavadora");
+        l.addProperty("tanque", 0);
+        recusa("lavadora", l, "campo 'tanque' fora da faixa");
+        var id = ResourceLocation.fromNamespaceAndPath("vaporescama", "tanque_fluido");
+        DadosMaquinas dados = new DadosMaquinas();
+        dados.apply(Map.of(id, doMod("tanque_fluido")), null, null);
+        var bom = DadosMaquinas.de("tanque_fluido", DadosMaquinas.TanqueFluido.class).orElseThrow();
+        assertEquals(16000, bom.capacidade());
+        JsonObject quebrado = doMod("tanque_fluido");
+        quebrado.addProperty("capacidade", -1);
+        dados.apply(Map.of(id, quebrado), null, null);
+        assertSame(bom, DadosMaquinas.de("tanque_fluido").orElseThrow());
         DadosMaquinas.limpar();
     }
 }

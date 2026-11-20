@@ -1,0 +1,14 @@
+{
+  "type": "vaporescama:lavadora",
+  "entrada": {
+    "tag": "c:raw_materials/gold"
+  },
+  "fluido": {
+    "amount": 250,
+    "id": "minecraft:water"
+  },
+  "resultado": {
+    "count": 3,
+    "id": "vaporescama:gold_dust"
+  }
+}

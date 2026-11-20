@@ -123,6 +123,23 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
     /** Ao terminar um item, depois de pôr o resultado na saída (a fornalha solta a experiência). */
     protected void aoTerminar(Level nivel, BlockPos pos, Receita receita) {}
 
+    /**
+     * Além de caber na saída e ter a entrada: o que mais a receita pede para andar este tick (a lavadora, PLAN-0026: o
+     * fluido da receita no tanque). Conferido a cada tick, então faltar no meio para a máquina.
+     */
+    protected boolean podeComecar(Receita receita) {
+        return true;
+    }
+
+    /** O que escolhe a receita mudou fora da entrada (o fluido da lavadora): busca de novo e zera o progresso, que era da outra. */
+    protected void esquecerReceita() {
+        guardada = null;
+        if (progresso > 0) {
+            progresso = 0;
+            alterou();
+        }
+    }
+
     @Override
     public IItemHandler itens() {
         return externo;
@@ -184,7 +201,7 @@ public abstract class MaquinaProcessoBE<D extends DadosMaquinas.Processo> extend
         if (receita.isPresent() && situacao != FaixaTrabalho.Estado.PARADA) {
             Receita r = receita.get();
             // Receita que pede mais de um item (a isca, PLAN-0014) espera a entrada juntar a quantidade.
-            if (cabe(r.resultados()) && interno.getStackInSlot(ENTRADA).getCount() >= r.quantidade()) {
+            if (cabe(r.resultados()) && interno.getStackInSlot(ENTRADA).getCount() >= r.quantidade() && podeComecar(r)) {
                 double consumo = d.consumo() * fatorConsumo() * (situacao == FaixaTrabalho.Estado.VAZANDO ? d.fatorVazamento() : 1);
                 if (BlocoVapor.mexer(nivel, pos).retirar(consumo) >= consumo) {
                     trabalhando = true;

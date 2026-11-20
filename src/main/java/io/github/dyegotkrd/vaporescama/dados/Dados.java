@@ -185,6 +185,11 @@ public final class Dados {
             add(Maquinas.CORACAO_DE_PRESSAO.get(), "Coração de pressão");
             add(Maquinas.TRITURADOR_MEDIO.get(), "Triturador de média pressão");
             add(Maquinas.FORNALHA_MEDIA.get(), "Fornalha de média pressão");
+            add(Maquinas.TANQUE_FLUIDO.get(), "Tanque de fluido");
+            add(Maquinas.TUBO_FLUIDO.get(), "Tubo de fluido");
+            add(Maquinas.BOMBA.get(), "Bomba a vapor");
+            add(Maquinas.LAVADORA.get(), "Lavadora de minério");
+            add("vaporescama.dica.perde_fluido", "Quebrar perde o fluido de dentro");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -341,6 +346,11 @@ public final class Dados {
             add(Maquinas.CORACAO_DE_PRESSAO.get(), "Pressure Heart");
             add(Maquinas.TRITURADOR_MEDIO.get(), "Medium-Pressure Crusher");
             add(Maquinas.FORNALHA_MEDIA.get(), "Medium-Pressure Furnace");
+            add(Maquinas.TANQUE_FLUIDO.get(), "Fluid Tank");
+            add(Maquinas.TUBO_FLUIDO.get(), "Fluid Pipe");
+            add(Maquinas.BOMBA.get(), "Steam Pump");
+            add(Maquinas.LAVADORA.get(), "Ore Washer");
+            add("vaporescama.dica.perde_fluido", "Breaking it loses the fluid inside");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));
