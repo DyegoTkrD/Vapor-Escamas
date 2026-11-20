@@ -676,4 +676,17 @@ public final class TestesMobsAgua {
     public static void golpeDoCaranguejo(GameTestHelper a) {
         TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.CARANGUEJO_ESCAFANDRO.get());
     }
+
+    // ------------------------------------------------------------ tridente
+
+    /** O tridente conta como lâmina (pergunta 4): no casco do caranguejo e na carapaça do besouro, o golpe é de lâmina. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void tridenteContaComoLamina(GameTestHelper a) {
+        ServerPlayer p = TestesMonstros.jogador(a, 4.5, 1, 6.5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.TRIDENT));
+        var golpe = Monstro.golpe(deJogador(a, p), 5);
+        a.assertValueEqual(golpe.tipo(), io.github.dyegotkrd.vaporescama.combate.Golpe.Tipo.LAMINA, "tipo do golpe de tridente");
+        a.assertTrue(golpe.corte() <= 1, "corte do tridente acima do jogo base: " + golpe.corte());
+        a.succeed();
+    }
 }

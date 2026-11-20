@@ -254,7 +254,7 @@ final class LangRpg {
                 "The bellows swell before the sucker, and each sucker that lands takes a fifth of your air. Its bite is weak: the danger is the clock. Kill it fast or go up to breathe.");
         guia(add, "caranguejo_escafandro", "The Diving Crab",
                 "It walks the bottom and follows you onto the beach: leaving the water won't save you. The claw is slow to close, but it holds. The diving helmet deflects common weapons: hit the body.");
-        add.accept("vaporescama.diario.aviso.descarga", "Get out of the water");
+        add.accept("vaporescama.diario.aviso.descarga", "Leave the water");
         add.accept("vaporescama.diario.aviso.ventosa", "Takes your air");
         add.accept("vaporescama.diario.aviso.pinca", "It holds: dodge");
         add.accept("vaporescama.diario.aviso.estocada", "Short jab ahead");

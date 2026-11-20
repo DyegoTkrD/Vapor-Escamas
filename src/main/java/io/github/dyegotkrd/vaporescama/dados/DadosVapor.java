@@ -183,7 +183,8 @@ final class DadosVapor {
             copy(Tags.Blocks.ORES, Tags.Items.ORES);
             copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
             copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
-            tag(Equipamento.LAMINAS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).add(Equipamentos.LAMINA_DE_CHIFRE.get());
+            // O tridente é lâmina (PLAN-0029, pergunta 4): a arma de água do jogo base, com o corte do jogo base (0).
+            tag(Equipamento.LAMINAS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).add(Equipamentos.LAMINA_DE_CHIFRE.get()).add(net.minecraft.world.item.Items.TRIDENT);
             tag(ItemTags.SWORDS).add(Equipamentos.LAMINA.get());
             tag(Equipamento.MARTELOS).add(Items.MACE).add(Equipamentos.MARTELO.get());
             tag(ItemTags.WEAPON_ENCHANTABLE).add(Equipamentos.MARTELO.get());
