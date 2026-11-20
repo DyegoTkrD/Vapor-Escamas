@@ -237,6 +237,8 @@ final class DadosVapor {
                     VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
             // Aranha (PLAN-0025): só os que já têm uso; cabo, garra e válvula entram quando o PLAN-0031/0032 der o uso.
             drops.add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get());
+            // Toupeira-broca (PLAN-0036): carcaça (dissecação) e sebo (isca); broca, garra e couro entram com o uso do PLAN-0031.
+            drops.add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

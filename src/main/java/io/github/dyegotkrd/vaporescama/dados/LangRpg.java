@@ -63,6 +63,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Mina da Aranha-caldeira");
         add.accept("vaporescama.parte.perna", "Perna");
         add.accept("vaporescama.parte.valvula", "Válvula");
+        add.accept("vaporescama.descoberta.covil.covil_toupeira_broca", "Galeria da Toupeira-broca"); // PLAN-0036
+        add.accept("vaporescama.parte.broca", "Broca");
+        add.accept("vaporescama.parte.garras", "Garras");
         add.accept("vaporescama.parte.chifre", "Chifre");
         add.accept("vaporescama.parte.cauda", "Cauda");
         add.accept("vaporescama.parte.caldeira", "Caldeira");
@@ -164,6 +167,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Boiler Spider Mine");
         add.accept("vaporescama.parte.perna", "Leg");
         add.accept("vaporescama.parte.valvula", "Valve");
+        add.accept("vaporescama.descoberta.covil.covil_toupeira_broca", "Drill Mole Gallery"); // PLAN-0036
+        add.accept("vaporescama.parte.broca", "Drill");
+        add.accept("vaporescama.parte.garras", "Claws");
         add.accept("vaporescama.parte.chifre", "Horn");
         add.accept("vaporescama.parte.cauda", "Tail");
         add.accept("vaporescama.parte.caldeira", "Boiler");

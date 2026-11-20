@@ -229,4 +229,39 @@ class DadosMonstroTest {
         f.addProperty("fora_cura", 1.5);
         recusa(f, "fora_cura");
     }
+
+    /**
+     * PLAN-0036: cada número, ataque e parte que a Toupeira-broca lê, tirado do JSON, é erro com o nome do campo (e não
+     * um tick que quebra no meio da luta). Os ticks recusam fração.
+     */
+    @Test
+    void toupeiraSemCadaCampoDizQualCampo() throws Exception {
+        var decl = DadosMonstro.CRIATURAS.get("toupeira_broca");
+        DadosMonstro.exigirDoCodigo("toupeira_broca", DadosMonstro.ler("toupeira_broca", json("/data/vaporescama/monstro/toupeira_broca.json")));
+        for (String campo : decl.numeros()) {
+            JsonObject j = json("/data/vaporescama/monstro/toupeira_broca.json");
+            assertNotNull(j.remove(campo), "o JSON não tem " + campo);
+            recusa("toupeira_broca", j, campo);
+        }
+        for (String ataque : decl.ataques()) {
+            JsonObject j = json("/data/vaporescama/monstro/toupeira_broca.json");
+            j.getAsJsonObject("ataques").remove(ataque);
+            j.add("escolha", new com.google.gson.JsonArray()); // senão a escolha acusa o ataque antes
+            var c = DadosMonstro.ler("toupeira_broca", j);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("toupeira_broca", c));
+            assertEquals("campo 'ataques." + ataque + "' faltando (obrigatório para toupeira_broca)", e.getMessage());
+        }
+        for (String parte : decl.partes()) {
+            JsonObject j = json("/data/vaporescama/monstro/toupeira_broca.json");
+            j.getAsJsonObject("partes").remove(parte);
+            var c = DadosMonstro.ler("toupeira_broca", j);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("toupeira_broca", c));
+            assertEquals("campo 'partes." + parte + "' faltando (obrigatória para toupeira_broca)", e.getMessage());
+        }
+        for (String tick : decl.ticks()) {
+            JsonObject t = json("/data/vaporescama/monstro/toupeira_broca.json");
+            t.addProperty(tick, 10.5);
+            recusa("toupeira_broca", t, tick);
+        }
+    }
 }

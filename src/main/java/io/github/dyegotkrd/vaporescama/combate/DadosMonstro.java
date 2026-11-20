@@ -81,6 +81,17 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),
                     List.of("tombo_quebra_perna", "tombo_curto", "escudo_desativado", "bote_recuperacao_sem_perna", "bote_travar_aviso",
                             "varrida_travar_aviso", "teia_travar_aviso", "teia_preso")).comChefe()),
+            Map.entry("toupeira_broca", new Declaracao( // PLAN-0036
+                    List.of("enterrar_distancia", "velocidade_enterrada", "enterrada_max", "enterrada_max_sem_garras", "mergulho",
+                            "emersao_distancia", "emersao_seguir", "emersao_travar_aviso", "emersao_busca", "emersao_impulso",
+                            "emersao_aviso_sem_broca", "tunel_travar_aviso", "tunel_impulso", "velocidade_investida", "broca_dano_sem_broca",
+                            "patada_abertura_sem_garras", "tombo_quebra_parte", "brocas_quebra_broca", "garras_quebra_garras",
+                            "couro_primeira_morte", "escudo_desativado", "fracao_ricochete"),
+                    List.of("fracao_ricochete"),
+                    List.of("emersao", "broca", "patada", "tunel", "desabamento"),
+                    List.of("broca", "garras"),
+                    List.of("enterrada_max", "enterrada_max_sem_garras", "mergulho", "emersao_travar_aviso", "emersao_aviso_sem_broca",
+                            "tunel_travar_aviso", "tombo_quebra_parte", "escudo_desativado")).comChefe()),
             Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),

@@ -567,6 +567,113 @@ def aranha_cabo(rng):
                                0.4 * normalizar(impacto(d, [0.0], 0.02, 300, 1400, rng))) * envelope(d, 0.002, 0.08))
 
 
+# --- Toupeira-broca (PLAN-0036): terra, pedra e a broca de aço. O que se ouve enterrada é o chão; em cima, a broca.
+
+def toupeira_aviso_emersao(rng):
+    """O chão estalando onde ela vai sair: ronco grave de terra que cresce e estalos de pedra cada vez mais juntos. 1,40 s (o aviso tem 1,50)."""
+    d = 1.40
+    ronco = banda(ruido(d, rng), 25, 140) * crescendo(d, 1.6)
+    estalos_ = impacto(d, acelerando(0.25, 0.85, d - 0.1), 0.02, 200, 1200, rng)
+    return normalizar(misturar(normalizar(ronco), 0.6 * normalizar(estalos_)) * envelope(d, 0.004, 0.05))
+
+
+def toupeira_aviso_broca(rng):
+    """A broca girando: zumbido de aço que sobe de rotação. 0,82 s (o aviso tem 0,90)."""
+    d = 0.82
+    t = tempo(d)
+    giro = banda(tom(d, 90 * 2 ** (t / d * 1.3), harmonicos=(1.0, 0.6, 0.4, 0.2)), 60, 1400)
+    raspa = banda(ruido(d, rng), 300, 1200) * (1 + 0.5 * np.sin(2 * np.pi * 30 * t))
+    return normalizar(misturar(normalizar(giro), 0.3 * normalizar(raspa)) * crescendo(d, 1.4) * envelope(d, 0.004, 0.04))
+
+
+def toupeira_aviso_patada(rng):
+    """As garras erguendo: arrasto de terra e um rosnado curto e grave. 0,72 s (o aviso tem 0,80)."""
+    d = 0.72
+    t = tempo(d)
+    rosnado = banda(tom(d, 70, harmonicos=(1.0, 0.7, 0.4)) + 0.6 * ruido(d, rng), 40, 500) * (1 + 0.4 * np.sin(2 * np.pi * 9 * t))
+    terra = banda(ruido(d, rng), 150, 900) * decaimento(d, 0.3)
+    return normalizar(misturar(normalizar(rosnado), 0.5 * normalizar(terra)) * crescendo(d, 1.2) * envelope(d, 0.004, 0.05))
+
+
+def toupeira_aviso_tunel(rng):
+    """A linha de terra levantando: ronco que corre de um lado ao outro, com pedrinhas rolando. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    t = tempo(d)
+    corre = banda_movel(ruido(d, rng), 60 * 2 ** (t / d * 1.5), largura_oitavas=1.2) * crescendo(d, 1.3)
+    pedras = impacto(d, [0.2, 0.37, 0.5, 0.66, 0.8, 0.93], 0.015, 400, 1400, rng)
+    return normalizar(misturar(normalizar(corre), 0.35 * normalizar(pedras)) * envelope(d, 0.004, 0.05))
+
+
+def toupeira_aviso_desabamento(rng):
+    """O teto rangendo: madeira e pedra cedendo, com poeira chiando grave. 1,40 s (o aviso tem 1,50)."""
+    d = 1.40
+    t = tempo(d)
+    range_ = banda(tom(d, 55 * 2 ** (-t / d * 0.4), harmonicos=(1.0, 0.5, 0.3)), 40, 600) * (1 + 0.6 * np.sin(2 * np.pi * 4 * t))
+    poeira = banda(ruido(d, rng), 200, 1000) * crescendo(d, 1.8)
+    return normalizar(misturar(normalizar(range_), 0.4 * normalizar(poeira)) * crescendo(d) * envelope(d, 0.004, 0.05))
+
+
+def toupeira_aviso_tremor(rng):
+    """O rastro: um tremor grave e curto de terra, que se repete enquanto ela cava. 0,45 s."""
+    d = 0.45
+    return normalizar(misturar(normalizar(banda(ruido(d, rng), 25, 120)), 0.5 * normalizar(impacto(d, [0.0], 0.05, 30, 200, rng)))
+                      * envelope(d, 0.004, 0.15))
+
+
+def toupeira_golpe_emersao(rng):
+    """Ela irrompe: estouro de terra e pedra voando. 0,70 s."""
+    d = 0.70
+    x = misturar(normalizar(impacto(d, [0.0, 0.03], 0.08, 25, 300, rng)), 0.7 * normalizar(banda(ruido(d, rng), 100, 1200) * decaimento(d, 0.25)),
+                 0.4 * normalizar(impacto(d, [0.12, 0.2, 0.31, 0.45], 0.02, 300, 1300, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.15))
+
+
+def toupeira_golpe_broca(rng):
+    """A broca perfurando: aço contra pedra, áspero e curto. 0,40 s."""
+    d = 0.40
+    t = tempo(d)
+    x = misturar(normalizar(banda(tom(d, 150, harmonicos=(1.0, 0.7, 0.5, 0.3)), 80, 1400) * (1 + 0.5 * np.sin(2 * np.pi * 40 * t))),
+                 0.6 * normalizar(impacto(d, [0.0], 0.04, 100, 800, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def toupeira_golpe_patada(rng):
+    """As garras varrendo: sopro de terra e baque seco. 0,35 s."""
+    d = 0.35
+    x = misturar(normalizar(banda(ruido(d, rng), 120, 900) * decaimento(d, 0.1)), 0.7 * normalizar(impacto(d, [0.08], 0.04, 40, 400, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def toupeira_golpe_tunel(rng):
+    """O túnel estourando em linha: série de baques que correm. 0,55 s."""
+    d = 0.55
+    return normalizar(impacto(d, [0.0, 0.07, 0.14, 0.21, 0.28], 0.05, 30, 300, rng) * envelope(d, 0.002, 0.12))
+
+
+def toupeira_golpe_desabamento(rng):
+    """O entulho caindo: pedras batendo umas nas outras, grave. 0,70 s."""
+    d = 0.70
+    pedras = impacto(d, [0.0, 0.06, 0.1, 0.18, 0.25, 0.33, 0.42], 0.03, 60, 900, rng)
+    return normalizar(misturar(normalizar(pedras), 0.5 * normalizar(banda(ruido(d, rng), 60, 500) * decaimento(d, 0.3))) * envelope(d, 0.002, 0.15))
+
+
+def toupeira_dano(rng):
+    """Golpe na toupeira: chapa da couraça batida e grunhido grave. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(metal(d, 0.0, 140, 0.08)), 0.7 * normalizar(banda(tom(d, 80, harmonicos=(1.0, 0.6)), 40, 400) * decaimento(d, 0.15)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def toupeira_morte(rng):
+    """A toupeira tombando: grunhido que desce, a broca parando e a terra assentando. 2,0 s."""
+    d = 2.0
+    t = tempo(d)
+    voz = banda(tom(d, 90 * 2 ** (-t / 0.9), harmonicos=(1.0, 0.6, 0.3)) + 0.3 * ruido(d, rng), 30, 400) * decaimento(d, 0.6)
+    broca = banda(tom(d, 160 * 2 ** (-t / 0.5), harmonicos=(1.0, 0.5)), 60, 900) * decaimento(d, 0.4)
+    terra = impacto(d, [1.1, 1.3], 0.08, 25, 200, rng)
+    return normalizar(misturar(normalizar(voz), 0.4 * normalizar(broca), 0.7 * normalizar(terra)) * envelope(d, 0.004, 0.3))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -629,6 +736,19 @@ SONS = {
     "aranha_caldeira/dano": aranha_dano,
     "aranha_caldeira/morte": aranha_morte,
     "aranha_caldeira/cabo": aranha_cabo,
+    "toupeira_broca/aviso/emersao": toupeira_aviso_emersao,
+    "toupeira_broca/aviso/broca": toupeira_aviso_broca,
+    "toupeira_broca/aviso/patada": toupeira_aviso_patada,
+    "toupeira_broca/aviso/tunel": toupeira_aviso_tunel,
+    "toupeira_broca/aviso/desabamento": toupeira_aviso_desabamento,
+    "toupeira_broca/aviso/tremor": toupeira_aviso_tremor,
+    "toupeira_broca/golpe/emersao": toupeira_golpe_emersao,
+    "toupeira_broca/golpe/broca": toupeira_golpe_broca,
+    "toupeira_broca/golpe/patada": toupeira_golpe_patada,
+    "toupeira_broca/golpe/tunel": toupeira_golpe_tunel,
+    "toupeira_broca/golpe/desabamento": toupeira_golpe_desabamento,
+    "toupeira_broca/dano": toupeira_dano,
+    "toupeira_broca/morte": toupeira_morte,
 }
 
 

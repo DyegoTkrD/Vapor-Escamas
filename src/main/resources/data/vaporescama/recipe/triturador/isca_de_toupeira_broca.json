@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:sebo_de_toupeira" },
+  "quantidade": 2,
+  "resultado": { "id": "vaporescama:isca_de_toupeira_broca", "count": 1 }
+}

@@ -34,6 +34,8 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             ovo(VaporEscama.OVO_ARANHA_CALDEIRA.getId().getPath());
+            ovo(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.OVO.getId().getPath()); // PLAN-0036
+            io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ITENS.forEach(i -> basicItem(i.get()));
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
                 ovo(o.getId().getPath());
@@ -83,6 +85,14 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Aranha-caldeira");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Ovo gerador de Aranha-caldeira");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.TOUPEIRA_BROCA.get(), "Toupeira-broca"); // PLAN-0036
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.OVO.get(), "Ovo gerador de Toupeira-broca");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.BROCA_DE_TOUPEIRA.get(), "Broca de toupeira");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.GARRA_ESCAVADORA.get(), "Garra escavadora");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), "Carcaça de toupeira-broca");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.COURO_BLINDADO.get(), "Couro blindado");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get(), "Sebo de toupeira");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ISCA.get(), "Isca de toupeira-broca");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Preso");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
@@ -254,6 +264,14 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Boiler Spider");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Boiler Spider Spawn Egg");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.TOUPEIRA_BROCA.get(), "Drill Mole"); // PLAN-0036
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.OVO.get(), "Drill Mole Spawn Egg");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.BROCA_DE_TOUPEIRA.get(), "Mole Drill");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.GARRA_ESCAVADORA.get(), "Digging Claw");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), "Drill Mole Carcass");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.COURO_BLINDADO.get(), "Armored Hide");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get(), "Mole Tallow");
+            add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ISCA.get(), "Drill Mole Bait");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Snared");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");

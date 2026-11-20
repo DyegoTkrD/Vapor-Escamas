@@ -119,6 +119,21 @@ public final class Sons {
         som("aranha_caldeira.dano", "Aranha-caldeira ferida", "Boiler Spider hurts");
         som("aranha_caldeira.morte", "Aranha-caldeira morre", "Boiler Spider dies");
         som("aranha_caldeira.cabo", "Cabo prende", "Cable snares");
+
+        // Toupeira-broca (PLAN-0036): avisos de alcance fixo; o tremor do rastro também (é o aviso de onde ela está).
+        fixo("toupeira_broca.aviso.emersao", "Chão estala sob os pés", "Ground cracks underfoot");
+        fixo("toupeira_broca.aviso.broca", "Broca gira", "Drill spins up");
+        fixo("toupeira_broca.aviso.patada", "Toupeira ergue as garras", "Drill Mole raises its claws");
+        fixo("toupeira_broca.aviso.tunel", "Terra se levanta em linha", "Earth heaves in a line");
+        fixo("toupeira_broca.aviso.desabamento", "Teto range", "Ceiling groans");
+        fixo("toupeira_broca.aviso.tremor", "Algo cava por baixo", "Something digs below");
+        som("toupeira_broca.golpe.emersao", "Toupeira irrompe do chão", "Drill Mole bursts out");
+        som("toupeira_broca.golpe.broca", "Broca perfura", "Drill bores");
+        som("toupeira_broca.golpe.patada", "Garras varrem", "Claws swipe");
+        som("toupeira_broca.golpe.tunel", "Túnel estoura", "Tunnel bursts");
+        som("toupeira_broca.golpe.desabamento", "Entulho cai", "Rubble falls");
+        som("toupeira_broca.dano", "Toupeira-broca ferida", "Drill Mole hurts");
+        som("toupeira_broca.morte", "Toupeira-broca morre", "Drill Mole dies");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");
