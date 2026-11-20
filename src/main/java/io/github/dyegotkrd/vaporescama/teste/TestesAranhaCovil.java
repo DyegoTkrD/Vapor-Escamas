@@ -338,6 +338,45 @@ public final class TestesAranhaCovil {
         a.succeed();
     }
 
+    /**
+     * Revisão do PLAN-0025: na mina do JSON, a aranha no centro da arena tem caminho até quem recuou para a galeria, dos
+     * dois lados dela, e a resposta não é a de alvo entocado (a tabela vale). Pega o trilho que trancava a galeria e o
+     * {@code canReach} de mob largo, que dava falso com o alvo do lado de +z.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 200, batch = LOTE_MINA)
+    public static void aranhaSegueQuemRecuaParaAGaleria(GameTestHelper a) {
+        Mina m = montarMina(a);
+        var nivel = a.getLevel();
+        BlockPos c = m.centro();
+        AranhaCaldeira aranha = VaporEscama.ARANHA_CALDEIRA.get().create(nivel);
+        List<ServerPlayer> jogadores = new ArrayList<>();
+        try {
+            aranha.moveTo(c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5);
+            nivel.addFreshEntity(aranha);
+            aranha.setNoAi(true);
+            aranha.setOnGround(true);
+            var d = dados();
+            int borda = c.getX() + m.estrutura().raio + 1, meia = (m.estrutura().larguraGaleria - 1) / 2;
+            for (int dz : new int[]{-meia, 0, meia}) {
+                ServerPlayer p = a.makeMockServerPlayerInLevel();
+                jogadores.add(p);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.moveTo(borda + 5.5, c.getY() + 1, c.getZ() + dz + 0.5, 0, 0);
+                p.setOnGround(true);
+                var caminho = aranha.getNavigation().createPath(p, 1);
+                a.assertTrue(caminho != null && caminho.getEndNode().x >= borda, "a aranha não entra na galeria (z " + dz + "): fim "
+                        + (caminho == null ? "nenhum" : caminho.getEndNode().asBlockPos().subtract(c)));
+                var resposta = aranha.respostaPara(p, d);
+                a.assertTrue(resposta == null, "jogador na galeria (z " + dz + ") lido como entocado: " + (resposta == null ? "" : resposta.nome()));
+            }
+        } finally {
+            jogadores.forEach(Entity::discard);
+            aranha.discard();
+            desmontarMina(a, m);
+        }
+        a.succeed();
+    }
+
     /** Monta a galeria (a peça da mina, só a área do teste) e diz se a aranha acha caminho de uma ponta à outra. */
     private static boolean galeria(GameTestHelper a, int largura, int altura) {
         var nivel = a.getLevel();
@@ -350,6 +389,8 @@ public final class TestesAranhaCovil {
         var peca = new io.github.dyegotkrd.vaporescama.covil.PecaMina(c, raio, 12, o.getY() + 30, 0, 3, 0, largura, altura, 40, AranhaCaldeira.ID);
         peca.postProcess(nivel, nivel.structureManager(), nivel.getChunkSource().getGenerator(), nivel.getRandom(),
                 new BoundingBox(o.getX(), o.getY() + 1, o.getZ(), o.getX() + 8, o.getY() + 7, o.getZ() + 8), new ChunkPos(o), c);
+        // Nasce no bloco do meio da galeria; quem nasce em cima de trilho passa por trilho, então o trilho que trancava a
+        // galeria só aparece em aranhaSegueQuemRecuaParaAGaleria, que parte da arena (revisão do PLAN-0025).
         AranhaCaldeira aranha = a.spawn(VaporEscama.ARANHA_CALDEIRA.get(), new Vec3(2.0, 1, 4.5));
         aranha.setNoAi(true);
         aranha.setOnGround(true); // a navegação de chão só traça caminho para quem está no chão
@@ -359,7 +400,8 @@ public final class TestesAranhaCovil {
             BlockPos alvo = a.absolutePos(new BlockPos(5, 1, 2));
             var caminho = aranha.getNavigation().createPath(alvo, 0);
             // O fim do caminho no alvo; canReach() vem falso mesmo assim (o nó alvo não chega a ser fechado na busca).
-            return caminho != null && caminho.getEndNode().asBlockPos().equals(alvo);
+            // Sem o trilho (revisão), o fim pode sair um bloco ao lado em z: vale chegar ao x do alvo.
+            return caminho != null && caminho.getEndNode().x >= alvo.getX();
         } finally {
             aranha.discard();
             for (BlockPos p : BlockPos.betweenClosed(a.absolutePos(new BlockPos(0, 1, 0)), a.absolutePos(new BlockPos(8, 7, 8)))) {
