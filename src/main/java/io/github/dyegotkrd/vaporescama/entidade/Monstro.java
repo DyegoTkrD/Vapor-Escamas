@@ -537,7 +537,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         sincronizarEstagio(parte.nome, p);
         if (r == Parte.Resultado.RICOCHETE) {
             if (level() instanceof ServerLevel s) {
-                s.sendParticles(ParticleTypes.CRIT, parte.getX(), parte.getY() + 0.5, parte.getZ(), 8, 0.2, 0.2, 0.2, 0.2);
+                s.sendParticles(ParticleTypes.ELECTRIC_SPARK, parte.getX(), parte.getY() + 0.5, parte.getZ(), 10, 0.2, 0.2, 0.2, 0.3);
             }
             level().playSound(null, parte.blockPosition(), Sons.RICOCHETE.get(), SoundSource.HOSTILE, 1f, 1f);
             return hurt(fonte, (float) Regras.ricochete(dano, d.numero("fracao_ricochete")));
