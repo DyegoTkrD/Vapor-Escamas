@@ -137,6 +137,7 @@ public final class Maquinas {
                 TODOS.forEach(b -> saida.accept(b.get()));
                 saida.accept(GLANDULA_DE_PRESSAO.get());
                 saida.accept(CORACAO_DE_PRESSAO.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get());
                 saida.accept(VaporEscama.ESCAMA_TERMICA.get());
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());

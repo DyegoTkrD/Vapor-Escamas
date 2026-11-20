@@ -96,6 +96,7 @@ final class DadosVapor {
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
+            itemModels().basicItem(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get());
             for (var m : Minerios.TODOS) {
                 itemModels().basicItem(m.bruto().get());
                 itemModels().basicItem(m.po().get());
@@ -365,6 +366,10 @@ final class DadosVapor {
                     .define('E', io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())
                     .define('T', Maquinas.TUBO_REFORCADO.get()).define('V', Maquinas.VALVULA_REFORCADA.get())
                     .unlockedBy("tem_valvula_reforcada", has(Maquinas.VALVULA_REFORCADA.get())).save(saida);
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get())
+                    .requires(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get(), 2)
+                    .requires(io.github.dyegotkrd.vaporescama.entidade.Mobs.PLACA_REBITADA.get()).requires(estelar)
+                    .unlockedBy("tem_engrenagem", has(io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())).save(saida);
             reforcar(saida, Maquinas.MANOMETRO_REFORCADO.get(), Maquinas.MANOMETRO.get(), estelar);
             reforcar(saida, Maquinas.TRITURADOR_MEDIO.get(), Maquinas.TRITURADOR.get(), estelar);
             reforcar(saida, Maquinas.FORNALHA_MEDIA.get(), Maquinas.FORNALHA.get(), estelar);

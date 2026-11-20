@@ -443,4 +443,151 @@ public final class TestesEngenhocas {
             a.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ Fase 3: distração e drone
+
+    static io.github.dyegotkrd.vaporescama.equipamento.Chamariz chamariz() {
+        return new net.minecraft.world.item.ItemStack(Mobs.DRONE_CHAMARIZ.get()).getItemHolder()
+                .getData(io.github.dyegotkrd.vaporescama.equipamento.Chamariz.TIPO);
+    }
+
+    /** Soldado com IA e jogador ao lado: distraído, não começa ataque em {@code distracao} ticks; depois começa. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 300, batch = LOTE)
+    public static void distraidoNaoComecaAtaque(GameTestHelper a) {
+        limpar(a);
+        var c = chamariz();
+        SoldadoAutomato s = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 1, 4.5));
+        s.setNoAi(false);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 6);
+        s.setTarget(p);
+        a.assertTrue(s.distrair(a.absoluteVec(new Vec3(1.5, 1.5, 1.5)), c.distracao(), c.imunidade()), "a distração não pegou");
+        long inicio = a.getLevel().getGameTime();
+        a.onEachTick(() -> {
+            if (a.getLevel().getGameTime() - inicio < c.distracao() - 1) {
+                a.assertTrue(s.maquina().estado() == MaquinaEstadosChefe.Estado.OCIOSO,
+                        "começou ataque distraído, " + (a.getLevel().getGameTime() - inicio) + " ticks depois: " + s.maquina().estado());
+            }
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(a.getLevel().getGameTime() - inicio >= c.distracao(), "cedo");
+            a.assertTrue(s.maquina().estado() != MaquinaEstadosChefe.Estado.OCIOSO, "não atacou depois da distração");
+        });
+    }
+
+    /** Ataque já avisado termina (o aviso continua honesto): distrair no aviso não impede o golpe. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void ataqueAvisadoTerminaMesmoDistraido(GameTestHelper a) {
+        limpar(a);
+        var c = chamariz();
+        SoldadoAutomato s = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 1, 4.5));
+        s.setNoAi(false);
+        s.setTarget(Jogadores.sobrevivencia(a, 4.5, 6));
+        s.iniciar(DadosMonstro.de(SoldadoAutomato.ID).orElseThrow().ataques().get("estocada"));
+        a.assertValueEqual(s.maquina().estado(), MaquinaEstadosChefe.Estado.AVISO, "estado depois de iniciar");
+        a.assertTrue(s.distrair(a.absoluteVec(new Vec3(1.5, 1.5, 1.5)), c.distracao(), c.imunidade()), "a distração não pegou no aviso");
+        a.succeedWhen(() -> a.assertValueEqual(s.maquina().estado(), MaquinaEstadosChefe.Estado.GOLPE, "estado"));
+    }
+
+    /** A segunda distração dentro da imunidade (depois de a primeira acabar) não pega. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void segundaDistracaoNaImunidadeNaoPega(GameTestHelper a) {
+        limpar(a);
+        var c = chamariz();
+        SoldadoAutomato s = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 1, 4.5));
+        Vec3 ponto = a.absoluteVec(new Vec3(1.5, 1.5, 1.5));
+        a.assertTrue(s.distrair(ponto, c.distracao(), c.imunidade()), "a primeira não pegou");
+        a.assertTrue(c.imunidade() > 20, "imunidade curta para o teste");
+        a.runAfterDelay(c.distracao() + 10, () -> {
+            a.assertFalse(s.distraido(), "segue distraído depois de distracao ticks");
+            a.assertFalse(s.distrair(ponto, c.distracao(), c.imunidade()), "a segunda pegou dentro da imunidade");
+            a.succeed();
+        });
+    }
+
+    /** Sem o perk {@code drone_chamariz}: o uso é recusado, o item fica e não entra em recarga, nenhum drone nasce. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 20, batch = LOTE)
+    public static void droneSemPerkERecusado(GameTestHelper a) {
+        limpar(a);
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 4.5);
+        var pilha = new net.minecraft.world.item.ItemStack(Mobs.DRONE_CHAMARIZ.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pilha);
+        var r = pilha.getItem().use(a.getLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        a.assertFalse(r.getResult().consumesAction(), "o uso sem o perk foi aceito");
+        a.assertValueEqual(p.getMainHandItem().getCount(), 1, "itens na mão");
+        a.assertFalse(p.getCooldowns().isOnCooldown(Mobs.DRONE_CHAMARIZ.get()), "entrou em recarga");
+        a.assertTrue(a.getLevel().getEntitiesOfClass(io.github.dyegotkrd.vaporescama.entidade.Drone.class, p.getBoundingBox().inflate(20),
+                d -> p.getUUID().equals(d.dono())).isEmpty(), "nasceu drone");
+        a.succeed();
+    }
+
+    /**
+     * Com o perk: o drone nasce no ponto mirado (antes da parede), distrai o soldado no raio, não tira vida, e depois de
+     * {@code duracao} volta ao inventário; o item fica em recarga.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void droneLancaDistraiEVolta(GameTestHelper a) {
+        limpar(a);
+        var c = chamariz();
+        for (int z = 0; z <= 8; z++) {
+            for (int y = 1; y <= 3; y++) {
+                a.setBlock(8, y, z, Blocks.STONE);
+            }
+        }
+        SoldadoAutomato s = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(5.5, 1, 6.5));
+        ServerPlayer p = engenheiro(a, 1.5, 4.5);
+        p.moveTo(p.getX(), p.getY(), p.getZ(), -90, 0); // olha para +X, até a parede em x 8
+        var pilha = new net.minecraft.world.item.ItemStack(Mobs.DRONE_CHAMARIZ.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pilha);
+        var r = pilha.getItem().use(a.getLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        a.assertTrue(r.getResult().consumesAction(), "o uso com o perk foi recusado");
+        var drones = a.getLevel().getEntitiesOfClass(io.github.dyegotkrd.vaporescama.entidade.Drone.class, p.getBoundingBox().inflate(20),
+                d -> p.getUUID().equals(d.dono()));
+        a.assertValueEqual(drones.size(), 1, "drones");
+        Vec3 onde = a.relativeVec(drones.get(0).position());
+        a.assertTrue(Math.abs(onde.x - 7.5) < 0.1, "o drone nasceu em x " + onde.x + ", e não antes da parede (7,5)");
+        a.assertTrue(s.distraido(), "o soldado no raio não ficou distraído");
+        a.assertTrue(p.getCooldowns().isOnCooldown(Mobs.DRONE_CHAMARIZ.get()), "o item não entrou em recarga");
+        a.assertValueEqual(p.getInventory().countItem(Mobs.DRONE_CHAMARIZ.get()), 0, "drones no inventário durante o voo");
+        a.runAfterDelay(c.duracao() + 5, () -> {
+            a.assertTrue(drones.get(0).isRemoved(), "o drone não acabou em duracao ticks");
+            a.assertValueEqual(p.getInventory().countItem(Mobs.DRONE_CHAMARIZ.get()), 1, "o drone não voltou ao inventário");
+            a.assertValueEqual(perdeu(s), 0f, "o drone tirou vida");
+            for (int z = 0; z <= 8; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    a.setBlock(8, y, z, Blocks.AIR);
+                }
+            }
+            a.succeed();
+        });
+    }
+
+    /**
+     * Raio: com um chamariz de raio 3, o soldado a 2 do ponto fica distraído e o de 5, não. Chefão fica
+     * {@code distracao_chefe} (40), mob {@code distracao} (80).
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void droneDistraiNoRaioEChefeMenos(GameTestHelper a) {
+        limpar(a);
+        var c = chamariz();
+        a.assertTrue(c.distracaoChefe() + 10 < c.distracao() - 10, "distrações próximas demais para o teste");
+        Caldrax caldrax = caldrax(a);
+        SoldadoAutomato perto = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 1, 1.5));
+        SoldadoAutomato longe = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(8.5, 1, 8.5));
+        ServerPlayer p = engenheiro(a, 0.5, 0.5);
+        Vec3 ponto = a.absoluteVec(new Vec3(4.5, 1.5, 3.5));
+        var curto = new io.github.dyegotkrd.vaporescama.equipamento.Chamariz(c.distracao(), c.distracaoChefe(), c.imunidade(), 3,
+                c.alcanceLancamento(), c.duracao(), c.recarga());
+        a.assertTrue(longe.position().distanceTo(ponto) > 3 && perto.position().distanceTo(ponto) <= 3, "posições não servem ao raio 3");
+        io.github.dyegotkrd.vaporescama.entidade.Drone.lancar(a.getLevel(), p, ponto, curto);
+        a.assertTrue(perto.distraido(), "o soldado a 2 do ponto não ficou distraído");
+        a.assertFalse(longe.distraido(), "o soldado fora do raio ficou distraído");
+        a.assertTrue(caldrax.distraido(), "o Caldrax no raio não ficou distraído");
+        a.startSequence()
+                .thenIdle(c.distracaoChefe() + 10)
+                .thenExecute(() -> {
+                    a.assertFalse(caldrax.distraido(), "o Caldrax segue distraído depois de distracao_chefe: ficou o tempo do mob");
+                    a.assertTrue(perto.distraido(), "o soldado já não está distraído no tempo do chefão");
+                })
+                .thenSucceed();
+    }
 }
