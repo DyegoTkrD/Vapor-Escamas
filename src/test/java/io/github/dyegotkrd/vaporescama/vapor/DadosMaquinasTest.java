@@ -160,6 +160,13 @@ class DadosMaquinasTest {
         JsonObject a = doMod("bomba");
         a.addProperty("alcance", 0);
         recusa("bomba", a, "campo 'alcance' fora da faixa");
+        for (String bancada : new String[]{"bancada", "bancada_de_dissecacao_media"}) { // PLAN-0030
+            JsonObject bt = doMod(bancada);
+            bt.addProperty("tanque", -1);
+            recusa(bancada, bt, "campo 'tanque' fora da faixa");
+        }
+        assertEquals(0, ((DadosMaquinas.Bancada) ler("bancada", doMod("bancada").toString())).tanque());
+        assertTrue(((DadosMaquinas.Bancada) ler("bancada_de_dissecacao_media", doMod("bancada_de_dissecacao_media").toString())).tanque() > 0);
         JsonObject l = doMod("lavadora");
         l.addProperty("tanque", 0);
         recusa("lavadora", l, "campo 'tanque' fora da faixa");

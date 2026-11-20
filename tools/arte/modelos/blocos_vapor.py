@@ -4,6 +4,7 @@ O aparato de média pressão (PLAN-0022) é o do tier 1 com cinta de cinábrio: 
     uv run modelos/blocos_vapor.py ../../src/main/resources/assets/vaporescama/textures
     uv run modelos/blocos_vapor.py --previa <png>   # folha do tier 1 ao lado do médio, 8x, para aprovar
     uv run modelos/blocos_vapor.py --previa-fluido <png>   # fluido e lavadora (PLAN-0026), ao lado da peça de vapor
+    uv run modelos/blocos_vapor.py --previa-gas <png>   # bancada do tier 2, reagente e gás (PLAN-0030)
 """
 import math
 import sys
@@ -21,6 +22,9 @@ VERDE = m.hexa("#4FA38A")
 CIN_L, CIN, CIN_S = m.hexa("#D9574A"), m.hexa("#A8322A"), m.hexa("#6E1F1A")
 # Fluido (PLAN-0026): azinhavre da paleta (Estilo Visual) marca o que leva água; a paleta não tem azul.
 AZI_L, AZI, AZI_S = m.hexa("#7CC4AB"), m.hexa("#4FA38A"), m.hexa("#2F6B5C")
+# Gás reagente (PLAN-0030): verde-amarelado pálido, longe do azinhavre da água e do cinza do vapor. A paleta não tem;
+# proposta para o Dyego. A textura do gás é cinza e esta cor vem da tinta (cliente/GasesCliente).
+GAS_L, GAS, GAS_S = m.hexa("#DCE3A0"), m.hexa("#B5C26A"), m.hexa("#7C8743")
 
 
 def base(material, chave):
@@ -413,6 +417,60 @@ def fluidos():
     return saida
 
 
+def bancada_media(estado):
+    """Bancada do tier 2 (PLAN-0030): a do tier 1 com as cintas de cinábrio da média pressão e um visor de gás no canto,
+    para se distinguir de longe."""
+    img = cinta_h(cinta_h(bancada_de_dissecacao(estado), 0), 14)
+    ret(img, 6, 13, 10, 14, m.hexa("#7A5524"))  # boca da tubulação, por cima da cinta
+    ret(img, 11, 2, 15, 6, m.hexa("#7A5524"))  # moldura de latão do visor
+    ret(img, 12, 3, 14, 5, GAS if estado != "perigo" else MORNO)
+    img.putpixel((12, 3), GAS_L)
+    return img
+
+
+def gas_reagente():
+    """Textura do gás: nuvem cinza-clara em volutas sobre fundo semitransparente; a cor vem da tinta do tipo de fluido."""
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            onda = math.sin(x * 0.8 + y * 0.35) + math.sin(y * 0.9 - x * 0.3)
+            v = 200 + int(28 * onda)
+            img.putpixel((x, y), (v, v, v, 150 + int(40 * onda)))
+    return img
+
+
+def reagente():
+    """Bolsa de reagente: a bexiga do sapo, uma membrana de couro com o gás verde-amarelado dentro e o gargalo amarrado."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    couro_l, couro, couro_s = (m.hexa(c) for c in m.RAMPAS["couro"])
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x - 7.5) / 5.5, (y - 9.5) / 5.5)
+            if d <= 1:
+                cor = couro_s if d > 0.85 else GAS_L if d < 0.35 and x < 8 and y < 10 else GAS if y < 11 else GAS_S
+                img.putpixel((x, y), cor)
+    ret(img, 6, 2, 10, 4, couro)  # gargalo
+    ret(img, 5, 4, 11, 5, couro_l)  # amarra
+    img.putpixel((7, 1), couro_s)
+    return img
+
+
+def gases():
+    """As texturas do PLAN-0030, nome e imagem: (pasta, nome, imagem)."""
+    saida = [("block", f"bancada_de_dissecacao_media_{e}", bancada_media(e)) for e in ("parada", "funcionando", "perigo")]
+    saida += [("block", "gas_reagente", gas_reagente()), ("item", "reagente", reagente())]
+    return saida
+
+
+def previa_gas(destino: Path, escala=8):
+    """Folha do PLAN-0030: a bancada do tier 2 ao lado da do tier 1, nos três estados; o reagente ao lado do gás tingido."""
+    pares = [(bancada_de_dissecacao(e), bancada_media(e)) for e in ("parada", "funcionando", "perigo")]
+    tingido = gas_reagente()
+    tingido.putdata([(r * GAS[0] // 255, g * GAS[1] // 255, b * GAS[2] // 255, 255) for r, g, b, _ in tingido.getdata()])
+    pares.append((reagente(), tingido))
+    folha(pares, destino, escala)
+
+
 def previa_fluido(destino: Path, escala=8):
     """Folha do PLAN-0026: cada peça de fluido ao lado da de vapor que mais lembra (tubo, tanque, triturador)."""
     pares = [(base("cobre", "tubo"), tubo_fluido()), (tanque_vapor(), tanque_fluido())]
@@ -458,6 +516,8 @@ def main(raiz: Path):
         img.save((i if nome == "coracao_de_pressao" else b) / f"{nome}.png")
     for nome, img in fluidos():
         img.save(b / f"{nome}.png")
+    for pasta, nome, img in gases():
+        img.save((b if pasta == "block" else i) / f"{nome}.png")
     print(f"blocos_vapor: texturas em {raiz}")
 
 
@@ -489,5 +549,7 @@ if __name__ == "__main__":
         previa(Path(sys.argv[2]))
     elif sys.argv[1] == "--previa-fluido":
         previa_fluido(Path(sys.argv[2]))
+    elif sys.argv[1] == "--previa-gas":
+        previa_gas(Path(sys.argv[2]))
     else:
         main(Path(sys.argv[1]))

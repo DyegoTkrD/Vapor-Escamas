@@ -78,7 +78,7 @@ public final class Maquinas {
     public static final DeferredBlock<FornalhaBlock> FORNALHA_MEDIA = bloco("fornalha_media", p -> new FornalhaBlock("fornalha_media", p),
             metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
-    public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", BancadaBlock::new, metal(MapColor.METAL));
+    public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", p -> new BancadaBlock("bancada", p), metal(MapColor.METAL));
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock> MONTADORA = bloco("montadora",
             io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock> AJUSTE = bloco("bancada_ajuste",
@@ -92,11 +92,16 @@ public final class Maquinas {
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.fluido.BombaBlock> BOMBA = bloco("bomba",
             io.github.dyegotkrd.vaporescama.fluido.BombaBlock::new, metal(MapColor.COLOR_RED));
     public static final DeferredBlock<LavadoraBlock> LAVADORA = bloco("lavadora", LavadoraBlock::new, metal(MapColor.COLOR_RED));
+    /** Bancada do tier 2 (PLAN-0030): média pressão, faz as receitas de tier 2 e tem tanque de saída para o fluido da receita. */
+    public static final DeferredBlock<BancadaBlock> BANCADA_MEDIA = bloco("bancada_de_dissecacao_media",
+            p -> new BancadaBlock("bancada_de_dissecacao_media", p), metal(MapColor.COLOR_RED));
 
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
     /** Núcleo da caldeira de média pressão (PLAN-0022). A fonte é a Aranha-caldeira (PLAN-0025); até lá, só pelo criativo. */
     public static final DeferredItem<Item> CORACAO_DE_PRESSAO = ITENS.registerSimpleItem("coracao_de_pressao");
+    /** Reagente do minério 4x (PLAN-0030): sai da carcaça do sapo-alambique e vira gás na bancada do tier 2. */
+    public static final DeferredItem<Item> REAGENTE = ITENS.registerSimpleItem("reagente");
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CaldeiraBE>> CALDEIRA_BE = BES.register("caldeira",
             () -> BlockEntityType.Builder.of(CaldeiraBE::new, CALDEIRA.get(), CALDEIRA_MEDIA.get()).build(null));
@@ -105,7 +110,7 @@ public final class Maquinas {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FornalhaBE>> FORNALHA_BE = BES.register("fornalha_vapor",
             () -> BlockEntityType.Builder.of(FornalhaBE::new, FORNALHA.get(), FORNALHA_MEDIA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BancadaBE>> BANCADA_BE = BES.register("bancada_de_dissecacao",
-            () -> BlockEntityType.Builder.of(BancadaBE::new, BANCADA.get()).build(null));
+            () -> BlockEntityType.Builder.of(BancadaBE::new, BANCADA.get(), BANCADA_MEDIA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.montagem.MontadoraBE>> MONTADORA_BE =
             BES.register("montadora", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE::new, MONTADORA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE>> AJUSTE_BE =
@@ -142,7 +147,7 @@ public final class Maquinas {
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
             TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA,
-            TANQUE_FLUIDO, TUBO_FLUIDO, BOMBA, LAVADORA);
+            TANQUE_FLUIDO, TUBO_FLUIDO, BOMBA, LAVADORA, BANCADA_MEDIA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -151,6 +156,7 @@ public final class Maquinas {
                 TODOS.forEach(b -> saida.accept(b.get()));
                 saida.accept(GLANDULA_DE_PRESSAO.get());
                 saida.accept(CORACAO_DE_PRESSAO.get());
+                saida.accept(REAGENTE.get());
                 saida.accept(VaporEscama.ESCAMA_TERMICA.get());
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());
@@ -199,5 +205,6 @@ public final class Maquinas {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LAVADORA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, LAVADORA_BE.get(), (be, lado) -> be.fluido());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, TANQUE_FLUIDO_BE.get(), (be, lado) -> be.fluido());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BANCADA_BE.get(), (be, lado) -> be.fluido());
     }
 }

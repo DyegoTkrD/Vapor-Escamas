@@ -6,12 +6,15 @@ import io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE;
 import io.github.dyegotkrd.vaporescama.dissecacao.MarcaGlandula;
 import io.github.dyegotkrd.vaporescama.dissecacao.ReceitaDissecacao;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.fluido.Gases;
+import io.github.dyegotkrd.vaporescama.vapor.DadosMaquinas;
 import io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina;
 import io.github.dyegotkrd.vaporescama.maquina.MaquinaProcessoBE;
 import io.github.dyegotkrd.vaporescama.maquina.Maquinas;
 import io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes;
 import io.github.dyegotkrd.vaporescama.vapor.RedeVapor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -25,7 +28,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -159,6 +166,186 @@ public final class TestesDissecacao {
                     a.assertTrue(conta(saidas(be), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get())) > 0, "sem a glândula da receita de tier 1");
                 })
                 .thenSucceed();
+    }
+
+    /** PLAN-0030: a do tier 2 faz a receita de tier 2 da carne podre. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300, batch = LOTE_TIER)
+    public static void bancadaT2FazReceitaDeTier2(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, new ItemStack(Items.ROTTEN_FLESH));
+        pressao(a, 20);
+        a.succeedWhen(() -> a.assertValueEqual(conta(saidas(be), new ItemStack(Items.LEATHER)), 1, "couro da receita de tier 2"));
+    }
+
+    /** PLAN-0030: a carcaça tem receita de tier 1 (glândula) e de tier 2 (diamante): a do tier 2 faz a de tier 2. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300, batch = LOTE_TIER)
+    public static void bancadaT2EscolheAMaiorTier(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, carcaca());
+        pressao(a, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "carcaça na entrada");
+            a.assertValueEqual(conta(saidas(be), new ItemStack(Items.DIAMOND)), 1, "diamantes da receita de tier 2");
+            a.assertValueEqual(conta(saidas(be), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get())), 0, "glândulas da receita de tier 1");
+        });
+    }
+
+    // ------------------------------------------------------------ bancada do tier 2 (PLAN-0030)
+
+    private static final IFluidHandler.FluidAction FAZ = IFluidHandler.FluidAction.EXECUTE;
+
+    private static BancadaBE bancadaMedia(GameTestHelper a, ItemStack entrada) {
+        a.setBlock(BANCADA, Maquinas.BANCADA_MEDIA.get());
+        BancadaBE be = a.getBlockEntity(BANCADA);
+        if (!entrada.isEmpty()) {
+            a.assertTrue(be.itens().insertItem(MaquinaProcessoBE.ENTRADA, entrada, false).isEmpty(), "a entrada recusou " + entrada);
+        }
+        return be;
+    }
+
+    /** Segura a rede da bancada na pressão dada (repõe o vapor a cada tick). */
+    private static void pressao(GameTestHelper a, double p) {
+        rede(a).adicionar(p * rede(a).volume() - rede(a).vapor());
+        a.onEachTick(() -> rede(a).adicionar(p * rede(a).volume() - rede(a).vapor()));
+    }
+
+    private static FluidStack gas(int mb) {
+        return new FluidStack(Gases.REAGENTE.get(), mb);
+    }
+
+    /** O reagente na bancada do tier 2, a 20: sai a quantidade de gás da receita no tanque e a entrada fica vazia. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void reagenteViraGasNaBancadaT2(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, new ItemStack(Maquinas.REAGENTE.get()));
+        int mb = receitaDoReagente(a).fluido().getAmount();
+        a.assertTrue(receitaDoReagente(a).fluido().is(Gases.REAGENTE.get()), "a receita do reagente não rende o gás");
+        pressao(a, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "o reagente ainda está na entrada");
+            a.assertValueEqual(be.tanque().getFluidAmount(), mb, "mB de gás no tanque da bancada");
+            a.assertTrue(be.tanque().getFluid().is(Gases.REAGENTE.get()), "fluido no tanque: " + be.tanque().getFluid());
+            a.assertTrue(saidas(be).stream().allMatch(ItemStack::isEmpty), "saiu item de uma receita só de fluido");
+        });
+    }
+
+    private static ReceitaDissecacao receitaDoReagente(GameTestHelper a) {
+        return (ReceitaDissecacao) a.getLevel().getRecipeManager()
+                .byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao/reagente")).orElseThrow().value();
+    }
+
+    /**
+     * O reagente na bancada do tier 1, com vapor na faixa: entra (tem receita, de tier 2) e não anda; também prova que
+     * a do tier 1 ignora receita com fluido (o caso bancadaT1IgnoraReceitaComFluido do plano).
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void reagenteNaBancadaT1NaoFazNada(GameTestHelper a) {
+        BancadaBE be = bancada(a, new ItemStack(Maquinas.REAGENTE.get()));
+        a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).is(Maquinas.REAGENTE.get()), "a bancada do tier 1 recusou o reagente");
+        a.assertTrue(be.fluido() == null, "a bancada do tier 1 expõe tanque");
+        vaporNaFaixa(a);
+        a.runAfterDelay(40, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso do reagente na bancada do tier 1");
+            a.assertBlockProperty(BANCADA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /**
+     * A carcaça do sapo-alambique (PLAN-0028) na bancada do tier 2 rende o reagente (receita de tier 2); na do tier 1,
+     * não anda.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void carcacaDoSapoRendeReagenteNaBancadaT2(GameTestHelper a) {
+        var carcaca = new ItemStack(io.github.dyegotkrd.vaporescama.entidade.Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get());
+        var receita = (ReceitaDissecacao) a.getLevel().getRecipeManager()
+                .byKey(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "dissecacao/sapo_alambique")).orElseThrow().value();
+        a.assertValueEqual(receita.tierMinimo(), 2, "tier da receita da carcaça do sapo");
+        BancadaBE be = bancadaMedia(a, carcaca);
+        pressao(a, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "a carcaça ainda está na entrada");
+            a.assertTrue(conta(saidas(be), new ItemStack(Maquinas.REAGENTE.get())) >= 1, "sem reagente da carcaça do sapo");
+        });
+    }
+
+    /** A carcaça do Caldrax (receita de tier 1) na bancada do tier 2: rende o mesmo que na do tier 1. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void bancadaT2FazReceitaDeTier1(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, carcaca());
+        pressao(a, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "a carcaça ainda está na entrada");
+            a.assertTrue(conta(saidas(be), new ItemStack(Maquinas.GLANDULA_DE_PRESSAO.get())) > 0, "sem a glândula da receita de tier 1");
+            a.assertValueEqual(be.tanque().getFluidAmount(), 0, "mB no tanque");
+        });
+    }
+
+    /** Tanque com 1 mB a menos que o espaço para a receita: o gás não cabe, não começa, não gasta vapor. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void bancadaT2ComTanqueCheioNaoComeca(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, new ItemStack(Maquinas.REAGENTE.get()));
+        int livre = DadosMaquinas.de("bancada_de_dissecacao_media", DadosMaquinas.Bancada.class).orElseThrow().tanque()
+                - receitaDoReagente(a).fluido().getAmount() + 1;
+        a.assertValueEqual(be.tanque().fill(gas(livre), FAZ), livre, "mB postos no tanque");
+        rede(a).adicionar(20 * rede(a).volume());
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso com o tanque sem espaço");
+            a.assertValueEqual(rede(a).pressao(), 20.0, "vapor gasto com o tanque sem espaço");
+            a.assertValueEqual(be.tanque().getFluidAmount(), livre, "mB no tanque");
+            a.succeed();
+        });
+    }
+
+    /** Água no tanque da bancada e a receita rende gás: não começa. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void bancadaT2ComOutroFluidoNoTanqueNaoComeca(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, new ItemStack(Maquinas.REAGENTE.get()));
+        be.tanque().fill(new FluidStack(Fluids.WATER, 100), FAZ);
+        pressao(a, 20);
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso com água no tanque");
+            a.assertValueEqual(be.tanque().getFluidAmount(), 100, "mB no tanque");
+            a.succeed();
+        });
+    }
+
+    /** A 9 (rede do tier 1): parada. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 60)
+    public static void bancadaT2ParadaNaPressaoDoTier1(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, new ItemStack(Maquinas.REAGENTE.get()));
+        pressao(a, 9);
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso a 9");
+            a.assertBlockProperty(BANCADA, EstadoMaquina.PROPRIEDADE, EstadoMaquina.PARADA);
+            a.succeed();
+        });
+    }
+
+    /** A capacidade de fluido da bancada só deixa tirar: nem gás nem água entram; tirar funciona. */
+    @GameTest(template = "piso_3x3")
+    public static void ninguemPoeFluidoNaBancada(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, ItemStack.EMPTY);
+        var h = a.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, a.absolutePos(BANCADA), Direction.UP);
+        a.assertTrue(h != null, "a bancada do tier 2 não expõe o tanque");
+        a.assertValueEqual(h.fill(gas(1000), FAZ), 0, "mB de gás postos de fora");
+        a.assertValueEqual(h.fill(new FluidStack(Fluids.WATER, 1000), FAZ), 0, "mB de água postos de fora");
+        be.tanque().fill(gas(500), FAZ);
+        a.assertValueEqual(h.drain(200, FAZ).getAmount(), 200, "mB tirados de fora");
+        a.assertValueEqual(be.tanque().getFluidAmount(), 300, "mB que ficaram");
+        a.succeed();
+    }
+
+    /** O gás do tanque da bancada sobrevive a salvar e carregar. */
+    @GameTest(template = "piso_3x3")
+    public static void tanqueDaBancadaSalvaECarrega(GameTestHelper a) {
+        BancadaBE be = bancadaMedia(a, ItemStack.EMPTY);
+        be.tanque().fill(gas(2500), FAZ);
+        var registros = a.getLevel().registryAccess();
+        var tag = be.saveWithoutMetadata(registros);
+        be.loadWithComponents(new net.minecraft.nbt.CompoundTag(), registros);
+        a.assertValueEqual(be.tanque().getFluidAmount(), 0, "carregar vazio devia zerar");
+        be.loadWithComponents(tag, registros);
+        a.assertValueEqual(be.tanque().getFluidAmount(), 2500, "mB depois de carregar");
+        a.assertTrue(be.tanque().getFluid().is(Gases.REAGENTE.get()), "fluido depois de carregar: " + be.tanque().getFluid());
+        a.succeed();
     }
 
     // ------------------------------------------------------------ drop e primeira glândula

@@ -552,4 +552,155 @@ public final class TestesFluido {
         a.assertValueEqual(fluido(a, MEIO).getTankCapacity(0), dadosLavadora().tanque(), "capacidade do tanque da lavadora");
         a.succeed();
     }
+
+    // ---- PLAN-0030: gás e minério 4x ----
+
+    private static FluidStack gas(int mb) {
+        return new FluidStack(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get(), mb);
+    }
+
+    /** O tanque de fluido do PLAN-0026 guarda o gás e devolve pela capacidade, sem mudança nele. */
+    @GameTest(template = "piso_3x3")
+    public static void tanqueGuardaGas(GameTestHelper a) {
+        a.setBlock(MEIO, Maquinas.TANQUE_FLUIDO.get());
+        var h = fluido(a, MEIO);
+        a.assertValueEqual(h.fill(gas(1000), FAZ), 1000, "mB de gás que entraram");
+        FluidStack tirado = h.drain(400, FAZ);
+        a.assertTrue(tirado.getFluid() == gas(1).getFluid(), "saiu outro fluido: " + tirado);
+        a.assertValueEqual(tirado.getAmount(), 400, "mB de gás tirados");
+        a.assertValueEqual(mb(a, MEIO), 600, "mB que ficaram");
+        a.succeed();
+    }
+
+    /** Gás dentro: água não entra. */
+    @GameTest(template = "piso_3x3")
+    public static void tanqueComGasRecusaAgua(GameTestHelper a) {
+        a.setBlock(MEIO, Maquinas.TANQUE_FLUIDO.get());
+        var h = fluido(a, MEIO);
+        h.fill(gas(500), FAZ);
+        a.assertValueEqual(h.fill(agua(1000), FAZ), 0, "mB de água que entraram no tanque com gás");
+        a.assertTrue(h.getFluidInTank(0).getFluid() == gas(1).getFluid(), "o fluido mudou");
+        a.succeed();
+    }
+
+    /** Clique com balde vazio no tanque com gás: o balde segue vazio e o tanque não muda (o gás não tem balde). */
+    @GameTest(template = "piso_3x3")
+    public static void baldeNaoPegaGas(GameTestHelper a) {
+        a.setBlock(MEIO, Maquinas.TANQUE_FLUIDO.get());
+        fluido(a, MEIO).fill(gas(1000), FAZ);
+        var jogador = a.makeMockPlayer(GameType.SURVIVAL);
+        jogador.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+        clicar(a, jogador, MEIO);
+        a.assertTrue(jogador.getMainHandItem().is(Items.BUCKET) && jogador.getMainHandItem().getCount() == 1,
+                "o balde mudou: " + jogador.getMainHandItem());
+        a.assertValueEqual(mb(a, MEIO), 1000, "mB no tanque depois do balde");
+        a.succeed();
+    }
+
+    /** Tanque com gás atrás da bomba, três tubos, tanque vazio na ponta: o gás anda como a água e a soma não muda. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 100)
+    public static void bombaLevaGasPeloTubo(GameTestHelper a) {
+        BlockPos origem = new BlockPos(1, 1, 4), bomba = new BlockPos(2, 1, 4), fim = new BlockPos(6, 1, 4);
+        a.setBlock(origem, Maquinas.TANQUE_FLUIDO.get());
+        bomba(a, bomba, Direction.EAST);
+        for (int x = 3; x <= 5; x++) {
+            a.setBlock(new BlockPos(x, 1, 4), Maquinas.TUBO_FLUIDO.get());
+        }
+        a.setBlock(fim, Maquinas.TANQUE_FLUIDO.get());
+        fluido(a, origem).fill(gas(1000), FAZ);
+        segurarPressao(a, bomba, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(mb(a, fim) >= 2 * passagem(), "mB de gás na ponta: " + mb(a, fim));
+            a.assertTrue(fluido(a, fim).getFluidInTank(0).getFluid() == gas(1).getFluid(), "chegou outro fluido");
+            a.assertValueEqual(mb(a, origem) + mb(a, fim), 1000, "soma dos dois tanques");
+        });
+    }
+
+    /** O gás está na tag comum de gases, é mais leve que o ar e não tem balde nem bloco. */
+    @GameTest(template = "piso_3x3")
+    public static void gasEstaNaTagDeGases(GameTestHelper a) {
+        var f = io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get();
+        a.assertTrue(f.defaultFluidState().is(net.neoforged.neoforge.common.Tags.Fluids.GASEOUS), "o gás fora de c:gaseous");
+        a.assertTrue(f.getFluidType().getDensity() < 0, "o gás não é mais leve que o ar");
+        a.assertTrue(f.getBucket() == Items.AIR, "o gás tem balde: " + f.getBucket());
+        a.assertTrue(f.defaultFluidState().createLegacyBlock().isAir(), "o gás tem bloco no mundo");
+        a.succeed();
+    }
+
+    /** 1 ferro bruto + 100 mB de gás a 20: 4 pós de ferro (a água dá 3) e o tanque vazio. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void lavadoraComGasRendeQuatroPos(GameTestHelper a) {
+        var be = lavadora(a, new ItemStack(Items.RAW_IRON), 0);
+        a.assertValueEqual(be.fluido().fill(gas(100), FAZ), 100, "mB de gás postos");
+        segurarPressao(a, MEIO, 20);
+        a.succeedWhen(() -> {
+            a.assertTrue(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(Minerios.POS_DO_JOGO_BASE.get(0).po().get()), "sem pó de ferro");
+            a.assertValueEqual(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).getCount(), 4, "pós de ferro com gás");
+            a.assertValueEqual(be.fluido().getFluidAmount(), 0, "mB de gás depois");
+        });
+    }
+
+    /** Um ferro com 1.000 mB de gás: depois do primeiro pó o tanque tem 1.000 menos a dose da receita, e fica. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 300)
+    public static void lavadoraComGasGastaADose(GameTestHelper a) {
+        var be = lavadora(a, new ItemStack(Items.RAW_IRON), 0);
+        be.fluido().fill(gas(1000), FAZ);
+        var receita = a.getLevel().getRecipeManager().getRecipeFor(Maquinas.TIPO_LAVADORA.get(),
+                new ReceitaLavadora.Entrada(new ItemStack(Items.RAW_IRON), gas(1)), a.getLevel()).orElseThrow().value();
+        int dose = receita.fluido().getAmount();
+        a.assertTrue(dose > 0 && dose < 1000, "dose da receita de gás: " + dose);
+        segurarPressao(a, MEIO, 20);
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertFalse(be.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).isEmpty(), "ainda lavando"))
+                .thenExecute(() -> a.assertValueEqual(be.fluido().getFluidAmount(), 1000 - dose, "mB de gás depois de um ferro"))
+                .thenIdle(20)
+                .thenExecute(() -> a.assertValueEqual(be.fluido().getFluidAmount(), 1000 - dose, "mB parada, sem entrada"))
+                .thenSucceed();
+    }
+
+    /** Gás 1 mB abaixo da dose: parada, progresso 0, gás intacto. */
+    @GameTest(template = "piso_3x3", timeoutTicks = 40)
+    public static void lavadoraSemGasBastanteNaoComeca(GameTestHelper a) {
+        var be = lavadora(a, new ItemStack(Items.RAW_IRON), 0);
+        int dose = a.getLevel().getRecipeManager().getRecipeFor(Maquinas.TIPO_LAVADORA.get(),
+                new ReceitaLavadora.Entrada(new ItemStack(Items.RAW_IRON), gas(1)), a.getLevel()).orElseThrow().value().fluido().getAmount();
+        be.fluido().fill(gas(dose - 1), FAZ);
+        RedeVapor r = rede(a, MEIO);
+        r.adicionar(20 * r.volume());
+        a.runAfterDelay(20, () -> {
+            a.assertValueEqual(be.progresso(), 0, "progresso com gás abaixo da dose");
+            a.assertValueEqual(be.fluido().getFluidAmount(), dose - 1, "mB de gás");
+            a.succeed();
+        });
+    }
+
+    /**
+     * A cadeia inteira: 1 reagente na bancada do tier 2 → gás no tanque dela → bomba (costas na bancada) → tubos →
+     * lavadora com 10 ferros brutos: 40 pós e os dois tanques vazios.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 1800)
+    public static void cadeiaDoReagenteAteOsQuatroPos(GameTestHelper a) {
+        BlockPos bancada = new BlockPos(1, 1, 4), bomba = new BlockPos(2, 1, 4), lav = new BlockPos(5, 1, 4);
+        a.setBlock(bancada, Maquinas.BANCADA_MEDIA.get());
+        io.github.dyegotkrd.vaporescama.dissecacao.BancadaBE b = a.getBlockEntity(bancada);
+        a.assertTrue(b.itens().insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Maquinas.REAGENTE.get()), false).isEmpty(), "a bancada recusou o reagente");
+        bomba(a, bomba, Direction.EAST);
+        for (int x = 3; x <= 4; x++) {
+            a.setBlock(new BlockPos(x, 1, 4), Maquinas.TUBO_FLUIDO.get());
+        }
+        a.setBlock(lav, Maquinas.LAVADORA.get());
+        LavadoraBE l = a.getBlockEntity(lav);
+        a.assertTrue(l.itens().insertItem(MaquinaProcessoBE.ENTRADA, new ItemStack(Items.RAW_IRON, 10), false).isEmpty(), "a lavadora recusou os brutos");
+        segurarPressao(a, bancada, 20);
+        segurarPressao(a, bomba, 20); // a mesma rede da bancada, se encostadas; repor de novo não soma nada
+        segurarPressao(a, lav, 20);
+        var po = Minerios.POS_DO_JOGO_BASE.get(0).po().get();
+        a.succeedWhen(() -> {
+            a.assertTrue(l.itens().getStackInSlot(MaquinaProcessoBE.ENTRADA).isEmpty(), "brutos ainda na lavadora");
+            a.assertTrue(l.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).is(po), "sem pó de ferro");
+            a.assertValueEqual(l.itens().getStackInSlot(MaquinaProcessoBE.SAIDA).getCount(), 40, "pós de ferro de 1 reagente");
+            a.assertValueEqual(l.fluido().getFluidAmount(), 0, "mB de gás na lavadora");
+            a.assertValueEqual(b.tanque().getFluidAmount(), 0, "mB de gás na bancada");
+        });
+    }
 }

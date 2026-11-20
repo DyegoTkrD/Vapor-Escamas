@@ -88,6 +88,9 @@ class AlcanceNivelTest {
             }
         }
         for (Path r : jsons(MAIN.resolve("recipe/dissecacao"))) {
+            if (!json(r).has("resultados")) {
+                continue; // PLAN-0030: receita só de fluido (o reagente vira gás) não dá chave de item
+            }
             for (JsonElement res : json(r).getAsJsonArray("resultados")) {
                 String item = doMod(res);
                 if (item != null) {

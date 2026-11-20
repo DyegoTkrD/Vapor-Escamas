@@ -55,6 +55,7 @@ final class DadosVapor {
         Ferramentas ferramentas = gerador.addProvider(event.includeServer(), new Ferramentas(saida, registros, event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new TagsItens(saida, registros, ferramentas.contentsGetter(), event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new Receitas(saida, registros));
+        gerador.addProvider(event.includeServer(), new TagsFluidos(saida, registros, event.getExistingFileHelper()));
     }
 
     private static final class Estados extends BlockStateProvider {
@@ -75,6 +76,7 @@ final class DadosVapor {
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
             porEstado(Maquinas.LAVADORA.get(), "lavadora");
+            porEstado(Maquinas.BANCADA_MEDIA.get(), "bancada_de_dissecacao_media");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -104,6 +106,7 @@ final class DadosVapor {
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
+            itemModels().basicItem(Maquinas.REAGENTE.get());
             for (var m : Minerios.TODOS) {
                 itemModels().basicItem(m.bruto().get());
                 itemModels().basicItem(m.po().get());
@@ -358,6 +361,26 @@ final class DadosVapor {
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
             fluido(saida);
+            gas(saida);
+        }
+
+        /**
+         * Gás e 4x (PLAN-0030). Bancada do tier 2, provisória: a do tier 1 no centro, cinábrio em volta (o mesmo das
+         * máquinas de fluido do PLAN-0026) e um tanque de fluido. Lavadora: uma receita por metal, bruto por tag + 100 mB
+         * de gás reagente → 4 pós.
+         */
+        private static void gas(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.BANCADA_MEDIA.get()).pattern("CTC").pattern("CBC").pattern("CCC")
+                    .define('C', cinabrio).define('T', Maquinas.TANQUE_FLUIDO.get()).define('B', Maquinas.BANCADA.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            var gas = new net.neoforged.neoforge.fluids.FluidStack(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get(), 100);
+            for (var m : Minerios.TODOS) {
+                lavar(saida, m.id() + "_bruto_reagente", m.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(m.po().get(), 4), gas);
+            }
+            for (var p : Minerios.POS_DO_JOGO_BASE) {
+                lavar(saida, p.id() + "_bruto_reagente", p.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(p.po().get(), 4), gas);
+            }
         }
 
         /**
@@ -382,17 +405,18 @@ final class DadosVapor {
                     .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
             var agua = new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
             for (var m : Minerios.TODOS) {
-                lavar(saida, m.id(), m.tagItem("raw_materials"), m.po().get(), agua);
+                lavar(saida, m.id(), m.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(m.po().get(), 3), agua);
             }
             for (var p : Minerios.POS_DO_JOGO_BASE) {
-                lavar(saida, p.id(), p.tagItem("raw_materials"), p.po().get(), agua);
+                lavar(saida, p.id(), p.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(p.po().get(), 3), agua);
             }
         }
 
-        private static void lavar(RecipeOutput saida, String metal, TagKey<Item> bruto, Item po, net.neoforged.neoforge.fluids.FluidStack agua) {
-            saida.accept(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "lavadora/" + metal),
-                    new io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora(net.minecraft.world.item.crafting.Ingredient.of(bruto), agua.copy(),
-                            new net.minecraft.world.item.ItemStack(po, 3), 0), null);
+        private static void lavar(RecipeOutput saida, String nome, TagKey<Item> bruto, net.minecraft.world.item.ItemStack pos,
+                                  net.neoforged.neoforge.fluids.FluidStack fluido) {
+            saida.accept(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "lavadora/" + nome),
+                    new io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora(net.minecraft.world.item.crafting.Ingredient.of(bruto), fluido.copy(),
+                            pos, 0), null);
         }
 
         /**
@@ -419,6 +443,19 @@ final class DadosVapor {
                                      TagKey<Item> estelar) {
             net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, reforcada).requires(comum).requires(estelar)
                     .unlockedBy("tem_estelar", has(estelar)).save(saida);
+        }
+    }
+
+    /** Gás na tag comum de gases (PLAN-0030), para outros mods tratarem como gás. */
+    private static final class TagsFluidos extends net.minecraft.data.tags.FluidTagsProvider {
+        TagsFluidos(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros, ExistingFileHelper existentes) {
+            super(saida, registros, VaporEscama.MODID, existentes);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider registros) {
+            tag(Tags.Fluids.GASEOUS).add(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get(),
+                    io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE_CORRENTE.get());
         }
     }
 }

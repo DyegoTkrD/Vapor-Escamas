@@ -57,6 +57,12 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
             case CALDEIRA -> aDireita(g, menu.numero(CALOR) + "/" + menu.numero(CALOR_MAX), 146, 66);
             case CONVERSOR -> aDireita(g, menu.numero(FE) + "/" + menu.numero(FE_MAX), 117, 66);
             case LAVADORA -> aDireita(g, menu.numero(FLUIDO) + "/" + menu.numero(FLUIDO_MAX) + " mB", 143, 66);
+            // A bancada com tanque (PLAN-0030): a coluna fica à direita das saídas.
+            case BANCADA -> {
+                if (menu.numero(FLUIDO_MAX) > 0) {
+                    aDireita(g, menu.numero(FLUIDO) + "/" + menu.numero(FLUIDO_MAX) + " mB", 143, 74);
+                }
+            }
             default -> {}
         }
     }
@@ -78,7 +84,13 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
                 termometro(g, x0 + 150, y0 + 16, menu.numero(CALOR), menu.numero(CALOR_MAX));
                 chama(g, x0 + 81, y0 + 36, menu.numero(COMBUSTIVEL) > 0);
             }
-            case TRITURADOR, FORNALHA, BANCADA, AJUSTE -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
+            case TRITURADOR, FORNALHA, AJUSTE -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
+            case BANCADA -> {
+                barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
+                if (menu.numero(FLUIDO_MAX) > 0) {
+                    coluna(g, x0 + 150, y0 + 16, 12, 56, menu.numero(FLUIDO), menu.numero(FLUIDO_MAX), corDoFluido(menu.numero(FLUIDO_ID)));
+                }
+            }
             case MONTADORA -> barra(g, x0 + 78, y0 + 48, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
             case CONVERSOR -> coluna(g, x0 + 120, y0 + 16, 14, 56, menu.numero(FE), menu.numero(FE_MAX), ELETRICO);
             case LAVADORA -> {

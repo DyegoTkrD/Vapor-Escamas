@@ -48,14 +48,15 @@ class ReceitaLavadoraTest {
     }
 
     /**
-     * Toda receita gerada rende 3 do pó do mesmo metal da entrada, com água; todo metal que o triturador mói
-     * ({@code c:raw_materials/<metal>}) tem a sua na lavadora.
+     * Toda receita gerada rende o pó do mesmo metal da entrada: 3 com água (PLAN-0026), 4 com o gás reagente
+     * (PLAN-0030), nenhum outro fluido; todo metal que o triturador mói ({@code c:raw_materials/<metal>}) tem as duas.
      */
     @Test
-    void cadaMetalDoTrituradorRendeTresPosNaLavadora() throws Exception {
+    void cadaMetalDoTrituradorRendeTresComAguaEQuatroComGas() throws Exception {
         Path gerado = recurso("/data/vaporescama/recipe/lavadora/iron.json").getParent();
         Path triturador = recurso("/data/vaporescama/recipe/triturador/ferro_bruto.json").getParent();
-        TreeMap<String, Path> lavadora = new TreeMap<>();
+        java.util.Map<String, Integer> rende = java.util.Map.of("minecraft:water", 3, "vaporescama:gas_reagente", 4);
+        java.util.Map<String, Set<String>> porFluido = new TreeMap<>();
         try (var l = Files.list(gerado)) {
             for (Path p : l.toList()) {
                 JsonObject r = json(p);
@@ -63,11 +64,12 @@ class ReceitaLavadoraTest {
                 assertNotNull(tag, p + " sem tag na entrada");
                 assertTrue(tag.startsWith("c:raw_materials/"), p + ": " + tag);
                 String metal = tag.substring("c:raw_materials/".length());
+                String fluido = r.getAsJsonObject("fluido").get("id").getAsString();
+                assertTrue(rende.containsKey(fluido), p + ": fluido " + fluido);
                 var res = r.getAsJsonObject("resultado");
                 assertEquals("vaporescama:" + metal + "_dust", res.get("id").getAsString(), p.toString());
-                assertEquals(3, res.get("count").getAsInt(), p.toString());
-                assertEquals("minecraft:water", r.getAsJsonObject("fluido").get("id").getAsString(), p.toString());
-                lavadora.put(tag, p);
+                assertEquals(rende.get(fluido), res.get("count").getAsInt(), p + " com " + fluido);
+                assertTrue(porFluido.computeIfAbsent(fluido, k -> new TreeSet<>()).add(tag), p + ": metal repetido com " + fluido);
             }
         }
         Set<String> doTriturador = new TreeSet<>();
@@ -80,6 +82,8 @@ class ReceitaLavadoraTest {
             }
         }
         assertEquals(8, doTriturador.size(), "metais no triturador: " + doTriturador);
-        assertEquals(doTriturador, lavadora.keySet(), "metais do triturador sem receita na lavadora (ou a mais)");
+        for (String fluido : rende.keySet()) {
+            assertEquals(doTriturador, porFluido.get(fluido), "metais do triturador sem receita com " + fluido + " na lavadora (ou a mais)");
+        }
     }
 }

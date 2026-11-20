@@ -21,6 +21,7 @@
     "vaporescama:tanque_fluido",
     "vaporescama:tubo_fluido",
     "vaporescama:bomba",
-    "vaporescama:lavadora"
+    "vaporescama:lavadora",
+    "vaporescama:bancada_de_dissecacao_media"
   ]
 }

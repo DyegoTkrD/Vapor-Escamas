@@ -209,6 +209,9 @@ public final class Dados {
             add(Maquinas.TUBO_FLUIDO.get(), "Tubo de fluido");
             add(Maquinas.BOMBA.get(), "Bomba a vapor");
             add(Maquinas.LAVADORA.get(), "Lavadora de minério");
+            add(Maquinas.BANCADA_MEDIA.get(), "Bancada de dissecação de média pressão");
+            add(Maquinas.REAGENTE.get(), "Bolsa de reagente");
+            add(io.github.dyegotkrd.vaporescama.fluido.Gases.TIPO_REAGENTE.get().getDescriptionId(), "Gás reagente");
             add("vaporescama.dica.perde_fluido", "Quebrar perde o fluido de dentro");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
@@ -390,6 +393,9 @@ public final class Dados {
             add(Maquinas.TUBO_FLUIDO.get(), "Fluid Pipe");
             add(Maquinas.BOMBA.get(), "Steam Pump");
             add(Maquinas.LAVADORA.get(), "Ore Washer");
+            add(Maquinas.BANCADA_MEDIA.get(), "Medium-Pressure Dissection Bench");
+            add(Maquinas.REAGENTE.get(), "Reagent Sac");
+            add(io.github.dyegotkrd.vaporescama.fluido.Gases.TIPO_REAGENTE.get().getDescriptionId(), "Reagent Gas");
             add("vaporescama.dica.perde_fluido", "Breaking it loses the fluid inside");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));

@@ -164,6 +164,7 @@ public class PluginJei implements IModPlugin {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR_MEDIO.get()), TRITURADOR);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.LAVADORA.get()), LAVADORA);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA_MEDIA.get()), DISSECACAO);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.AJUSTE.get()), AJUSTE);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
@@ -288,6 +289,10 @@ public class PluginJei implements IModPlugin {
             layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(receita.entrada());
             for (int i = 0; i < receita.resultados().size(); i++) {
                 layout.addSlot(RecipeIngredientRole.OUTPUT, 44 + 18 * i, 1).addItemStack(receita.resultados().get(i));
+            }
+            if (!receita.fluido().isEmpty()) { // PLAN-0030: o fluido vai para o tanque da bancada, depois dos itens
+                layout.addSlot(RecipeIngredientRole.OUTPUT, 44 + 18 * receita.resultados().size(), 1).setFluidRenderer(1000, false, 16, 16)
+                        .addFluidStack(receita.fluido().getFluid(), receita.fluido().getAmount());
             }
         }
 

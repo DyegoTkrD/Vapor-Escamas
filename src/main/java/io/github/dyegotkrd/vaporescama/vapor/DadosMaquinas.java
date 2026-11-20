@@ -79,8 +79,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Fornalha(double volume, FaixaTrabalho faixa, double consumo, double fatorVelocidade, double fatorVazamento)
             implements Processo {}
 
-    /** Bancada de Dissecação (PLAN-0007): {@code tier} é o maior {@code tier_minimo} de receita que ela faz. */
-    public record Bancada(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tier)
+    /**
+     * Bancada de Dissecação (PLAN-0007): {@code tier} é o maior {@code tier_minimo} de receita que ela faz;
+     * {@code tanque}: mB do tanque de saída do fluido da receita (PLAN-0030; 0 = sem tanque, a do tier 1).
+     */
+    public record Bancada(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tier, int tanque)
             implements Processo {}
 
     /**
@@ -139,8 +142,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
             Map.entry("triturador_medio", DadosMaquinas::triturador),
             Map.entry("fornalha_vapor", DadosMaquinas::fornalha),
             Map.entry("fornalha_media", DadosMaquinas::fornalha),
-            Map.entry("bancada", j -> new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                    j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1))),
+            Map.entry("bancada", DadosMaquinas::bancada),
+            Map.entry("bancada_de_dissecacao_media", DadosMaquinas::bancada),
             Map.entry("conversor", j -> new Conversor(j.numero("volume"), faixa(j), j.numero("consumo"), j.numero("fe_por_vapor"),
                     j.inteiro("fe_por_tick", 1), j.inteiro("buffer_fe", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("montadora", j -> new Montadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
@@ -214,6 +217,11 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     private static Caldeira caldeira(LeitorJson j) {
         return new Caldeira(j.numero("volume"), faixa(j), j.numero("aquecimento"), j.numero("resfriamento"),
                 j.positivo("calor_maximo"), j.numero("producao"), j.numero("potencia_explosao"), j.inteiro("glandulas_estouro", 0));
+    }
+
+    private static Bancada bancada(LeitorJson j) {
+        return new Bancada(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
+                j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tier", 1), j.inteiro("tanque", 0));
     }
 
     private static Triturador triturador(LeitorJson j) {

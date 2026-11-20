@@ -13,20 +13,24 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Clique com peça que tem receita põe na entrada; os outros cliques abrem a tela; funil nos dois sentidos. */
 public class BancadaBlock extends BlocoProcesso<BancadaBE> {
-    public static final MapCodec<BancadaBlock> CODEC = simpleCodec(BancadaBlock::new);
+    /** Nome do dado (PLAN-0030): a do tier 2 é o mesmo bloco com outro JSON ({@code tier}, faixa e tanque). */
+    private final String maquina;
+    private final MapCodec<BancadaBlock> codec;
 
-    public BancadaBlock(Properties propriedades) {
+    public BancadaBlock(String maquina, Properties propriedades) {
         super(propriedades, Maquinas.BANCADA_BE);
+        this.maquina = maquina;
+        this.codec = simpleCodec(p -> new BancadaBlock(maquina, p));
     }
 
     @Override
     public String maquina() {
-        return "bancada";
+        return maquina;
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
@@ -35,6 +39,15 @@ public class BancadaBlock extends BlocoProcesso<BancadaBE> {
         if (e != EstadoMaquina.PARADA) {
             nivel.addParticle(e == EstadoMaquina.PERIGO ? ParticleTypes.CLOUD : ParticleTypes.WHITE_ASH,
                     pos.getX() + aleatorio.nextDouble(), pos.getY() + 1.0, pos.getZ() + aleatorio.nextDouble(), 0, 0.05, 0);
+        }
+    }
+
+    /** A do tier 2 tem tanque: quebrar perde o gás de dentro, como o tanque de fluido (PLAN-0026). */
+    @Override
+    public void appendHoverText(net.minecraft.world.item.ItemStack pilha, net.minecraft.world.item.Item.TooltipContext contexto,
+                                java.util.List<net.minecraft.network.chat.Component> dica, net.minecraft.world.item.TooltipFlag flag) {
+        if (!maquina.equals("bancada")) {
+            dica.add(net.minecraft.network.chat.Component.translatable("vaporescama.dica.perde_fluido").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }
 }
