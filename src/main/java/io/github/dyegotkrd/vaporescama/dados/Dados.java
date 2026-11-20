@@ -39,6 +39,8 @@ public final class Dados {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
+            basicItem(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ANDARILHO.get()); // PLAN-0037
+            basicItem(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ARRAIA.get());
             basicItem(Equipamentos.CHASSI_ENGRENADO.get());
             basicItem(Equipamentos.EMPUNHADURA_DE_MOLA.get());
             basicItem(VaporEscama.ESCAMA_TERMICA.get());
@@ -104,6 +106,13 @@ public final class Dados {
             add(Mobs.CARANGUEJO_ESCAFANDRO.get(), "Caranguejo-escafandro");
             add(Mobs.OVO_CARANGUEJO_ESCAFANDRO.get(), "Ovo gerador de caranguejo-escafandro");
             add(Mobs.PLACA_DE_ESCAFANDRO.get(), "Placa de escafandro");
+            // PLAN-0037: montarias (entidade e item com o mesmo nome)
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ANDARILHO_DE_PISTAO.get(), "Andarilho de pistão");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ANDARILHO.get(), "Andarilho de pistão");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ARRAIA_DE_COBRE.get(), "Arraia de cobre");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ARRAIA.get(), "Arraia de cobre");
+            add("vaporescama.montaria.atordoada", "A montaria está atordoada");
+            add("vaporescama.montaria.dimensao", "%s não funciona nesta dimensão");
             add(Mobs.SANGUESSUGA_DE_FOLE.get(), "Sanguessuga de fole");
             add(Mobs.OVO_SANGUESSUGA_DE_FOLE.get(), "Ovo gerador de sanguessuga de fole");
             add(Mobs.BEXIGA_DE_AR.get(), "Bexiga de ar");
@@ -326,6 +335,13 @@ public final class Dados {
             add(Mobs.CARANGUEJO_ESCAFANDRO.get(), "Diving Crab");
             add(Mobs.OVO_CARANGUEJO_ESCAFANDRO.get(), "Diving Crab Spawn Egg");
             add(Mobs.PLACA_DE_ESCAFANDRO.get(), "Diving Plate");
+            // PLAN-0037: mounts
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ANDARILHO_DE_PISTAO.get(), "Piston Strider");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ANDARILHO.get(), "Piston Strider");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ARRAIA_DE_COBRE.get(), "Copper Ray");
+            add(io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ARRAIA.get(), "Copper Ray");
+            add("vaporescama.montaria.atordoada", "The mount is stunned");
+            add("vaporescama.montaria.dimensao", "%s does not work in this dimension");
             add(Mobs.SANGUESSUGA_DE_FOLE.get(), "Bellows Leech");
             add(Mobs.OVO_SANGUESSUGA_DE_FOLE.get(), "Bellows Leech Spawn Egg");
             add(Mobs.BEXIGA_DE_AR.get(), "Air Bladder");
