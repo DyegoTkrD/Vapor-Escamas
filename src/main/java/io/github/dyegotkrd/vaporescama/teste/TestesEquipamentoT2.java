@@ -194,7 +194,8 @@ public final class TestesEquipamentoT2 {
 
     /**
      * Trocar o chassi de oricalco pelo de prata lunar numa lâmina engraxada e gasta: a saída tem o chassi novo, o
-     * reforço e o mesmo desgaste. Desgaste maior que a durabilidade nova fica em durabilidade nova − 1.
+     * reforço e o mesmo desgaste. Desgaste que não cabe na durabilidade nova recusa a troca (revisão: limitá-lo fazia
+     * trocar e destrocar reparar de graça).
      */
     @GameTest(template = "piso_3x3", timeoutTicks = 300)
     public static void trocaOChassiEMantemReforcosEDano(GameTestHelper a) {
@@ -208,8 +209,13 @@ public final class TestesEquipamentoT2 {
         BancadaAjusteBE limite = a.getBlockEntity(new BlockPos(0, 1, 2));
         ((IItemHandlerModifiable) limite.itensDaTela()).setStackInSlot(BancadaAjusteBE.EQUIPAMENTO, forte);
         ((IItemHandlerModifiable) limite.itensDaTela()).setStackInSlot(BancadaAjusteBE.MATERIAL, new ItemStack(Equipamentos.CHASSI.get()));
-        ItemStack limitado = limite.resultado().orElseThrow();
-        a.assertValueEqual(limitado.getDamageValue(), limitado.getMaxDamage() - 1, "desgaste acima da durabilidade nova");
+        a.assertTrue(limite.resultado().isEmpty(), "trocou com desgaste acima da durabilidade nova: " + limite.resultado());
+        // Desgaste que cabe por um: troca, e o desgaste vem inteiro.
+        int maxComFerro = lamina(Equipamentos.CHASSI.get()).getMaxDamage();
+        forte.setDamageValue(maxComFerro - 1);
+        ((IItemHandlerModifiable) limite.itensDaTela()).setStackInSlot(BancadaAjusteBE.EQUIPAMENTO, forte);
+        a.assertValueEqual(limite.resultado().map(ItemStack::getDamageValue).orElse(-1), maxComFerro - 1, "desgaste que cabe na durabilidade nova");
+        ((IItemHandlerModifiable) limite.itensDaTela()).setStackInSlot(BancadaAjusteBE.EQUIPAMENTO, ItemStack.EMPTY);
         TestesAjuste.vaporNaFaixa(a);
         a.succeedWhen(() -> {
             ItemStack saida = be.itens().getStackInSlot(BancadaAjusteBE.SAIDA);

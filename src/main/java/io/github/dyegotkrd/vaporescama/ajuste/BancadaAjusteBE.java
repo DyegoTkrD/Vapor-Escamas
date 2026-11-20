@@ -33,8 +33,8 @@ import java.util.function.BiPredicate;
  * mesmo reforço já no item ou com a saída ocupada ({@link Reforco#podeAjustar}).
  * <p>
  * PLAN-0031: o material decide o modo. Reforço: põe (acima). Item de {@link #REMOVEDORES}: tira o último reforço. Parte
- * de arma: troca a parte do mesmo tipo da arma montada, mantendo reforços e desgaste (limitado à durabilidade nova − 1);
- * recusa se a arma deixaria de formar o tipo dela (cabeça de outro golpe, tipo de parte que ela não tem) ou se os
+ * de arma: troca a parte do mesmo tipo da arma montada, mantendo reforços e desgaste; recusa se o desgaste não cabe na
+ * durabilidade nova, se a arma deixaria de formar o tipo dela (cabeça de outro golpe, tipo de parte que ela não tem) ou se os
  * encaixes ficariam abaixo dos reforços postos. O que sai (o reforço tirado, a parte velha) volta no compartimento do
  * material, que acabou de esvaziar: por isso tirar e trocar só começam com um item ali.
  */
@@ -123,7 +123,11 @@ public class BancadaAjusteBE extends MaquinaBancadaBE<DadosMaquinas.Ajuste> {
         if (ParteArma.daArma(r).isEmpty() || Equipamento.de(r).flatMap(Equipamento::encaixes).orElse(0) < reforcos.size()) {
             return Optional.empty();
         }
-        r.setDamageValue(Math.min(arma.getDamageValue(), r.getMaxDamage() - 1));
+        // Desgaste que não cabe na durabilidade nova recusa a troca: limitá-lo faria trocar e destrocar virar reparo grátis.
+        if (arma.getDamageValue() >= r.getMaxDamage()) {
+            return Optional.empty();
+        }
+        r.setDamageValue(arma.getDamageValue());
         volta = new ItemStack(partes.get(i));
         return Optional.of(r);
     }
