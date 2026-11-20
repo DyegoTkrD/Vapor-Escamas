@@ -130,6 +130,21 @@ class DadosMaquinasTest {
         DadosMaquinas.limpar();
     }
 
+    /** PLAN-0040: cada campo da torreta com a sua faixa; o erro diz o campo. */
+    @Test
+    void torretaComCampoForaDaFaixaDizOCampo() throws Exception {
+        var bom = (DadosMaquinas.Torreta) DadosMaquinas.ler("torreta_de_rebites", doMod("torreta_de_rebites"));
+        assertEquals(40, bom.intervalo());
+        String[][] casos = {{"tombo", "2", "campo 'tombo' fora da faixa"}, {"intervalo", "0", "campo 'intervalo' fora da faixa"},
+                {"dano", "-1", "campo 'dano' fora da faixa"}, {"alcance", "0", "campo 'alcance' precisa ser maior que 0"},
+                {"consumo_tiro", "-1", "campo 'consumo_tiro' fora da faixa"}, {"intervalo", "1.5", "campo 'intervalo' precisa ser inteiro"}};
+        for (String[] c : casos) {
+            JsonObject t = doMod("torreta_de_rebites");
+            t.addProperty(c[0], Double.parseDouble(c[1]));
+            recusa("torreta_de_rebites", t, c[2]);
+        }
+    }
+
     /** PLAN-0022: saída negativa no redutor diz o campo; o dado anterior fica. */
     @Test
     void redutorComSaidaNegativaMantemOAnterior() throws Exception {

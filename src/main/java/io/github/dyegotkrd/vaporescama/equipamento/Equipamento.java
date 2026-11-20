@@ -68,6 +68,7 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
         event.register(ParteArma.TIPO);
         event.register(ArmaMontadaTipo.TIPO);
         event.register(Reforco.TIPO);
+        event.register(Chamariz.TIPO); // PLAN-0040
     }
 
     /**
