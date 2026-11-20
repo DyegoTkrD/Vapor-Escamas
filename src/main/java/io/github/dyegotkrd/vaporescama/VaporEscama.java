@@ -75,8 +75,8 @@ public class VaporEscama {
     public VaporEscama(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ConfigServidor.SPEC);
         // Vida de chefão em grupo passa de 1024, o teto do jogo (PLAN-0024); o accesstransformer.cfg abre o campo.
-        ((net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).maxValue =
-                io.github.dyegotkrd.vaporescama.entidade.Chefe.VIDA_MAXIMA;
+        io.github.dyegotkrd.vaporescama.entidade.Chefe.subirTetoDeVida(
+                (net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value());
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(Caldrax.ID, CALDRAX);
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, ARANHA_CALDEIRA);
         io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas
