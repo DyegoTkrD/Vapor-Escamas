@@ -29,14 +29,14 @@ def _novo():
 def braco():
     """Braço-pistão: o cilindro de cobre na diagonal, a haste de ferro e a cabeça larga do pistão embaixo à direita."""
     img = _novo()
-    for i in range(9):  # cilindro, do ombro (alto à esquerda) para baixo
-        for d in range(-2, 3):
-            x, y = 2 + i + d, 1 + i - d
-            if 0 <= x < 16 and 0 <= y < 16:
-                img.putpixel((x, y), COB_L if d == -2 else COB_S if d == 2 else COB)
-    for i in range(9, 11):  # haste
-        img.putpixel((2 + i, 1 + i), FER_L)
-        img.putpixel((3 + i, 1 + i), FER)
+    for y in range(16):
+        for x in range(16):
+            t = (x + y) / 2  # ao longo da diagonal, do ombro (alto à esquerda) ao punho
+            d = (x - y) / 2  # para o lado
+            if 1 <= t <= 9 and abs(d) <= 2.2:  # cilindro
+                img.putpixel((x, y), COB_L if d > 1.2 else COB_S if d < -1.2 else COB)
+            elif 9 < t <= 11 and abs(d) <= 0.7:  # haste
+                img.putpixel((x, y), FER_L if d > 0 else FER)
     for y in range(11, 15):  # cabeça do pistão
         for x in range(10, 16):
             img.putpixel((x, y), COB_L if y == 11 else COB_S if y == 14 else COB)
