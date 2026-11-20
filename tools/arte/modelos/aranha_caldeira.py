@@ -57,6 +57,8 @@ QUADRIL_X, QUADRIL_Y = 11, 22
 COXA, CANELA, PATA = 20, 30, 6
 ERGUE, ABRE = 35, 25  # graus: a coxa sobe do quadril, a canela desce abrindo para fora
 # Pernas por grupo: (z do quadril, yaw); yaw negativo aponta para a frente (-Z), positivo para trás.
+# Y e Z com o sinal trocado: no formato Bedrock só o X gira ao contrário do sentido destro (geo._rot_bedrock); com o
+# sinal antigo as pernas cruzavam embaixo do corpo no jogo (PLAN-0024, rodada de jogo 1).
 GRUPOS = {"d": [(-30, -45), (-24, -15)], "t": [(-18, 15), (-12, 45)]}
 
 
@@ -70,10 +72,10 @@ def perna(grupo, n, z, yaw, sinal):
     """Uma perna sob o osso do grupo: osso de yaw no quadril, coxa erguida, canela com pistão e pata, abrindo para fora."""
     x = QUADRIL_X * sinal
     nome = f"{grupo}_{n}"
-    e.osso(nome, (x, QUADRIL_Y, z), grupo, rot=(0, yaw * sinal, 0))
+    e.osso(nome, (x, QUADRIL_Y, z), grupo, rot=(0, -yaw * sinal, 0))
     # coxa: ao longo de ±X a partir do quadril, girada em Z para cima
     coxa = [((QUADRIL_X, QUADRIL_Y - 2, z - 2), (COXA, 4, 4))]
-    e.osso(nome + "_coxa", (x, QUADRIL_Y, z), nome, rot=(0, 0, ERGUE * sinal), cubos=_espelho(coxa, sinal))
+    e.osso(nome + "_coxa", (x, QUADRIL_Y, z), nome, rot=(0, 0, -ERGUE * sinal), cubos=_espelho(coxa, sinal))
     jx = QUADRIL_X + COXA * math.cos(math.radians(ERGUE))
     jy = QUADRIL_Y + COXA * math.sin(math.radians(ERGUE))
     canela = [
@@ -81,7 +83,7 @@ def perna(grupo, n, z, yaw, sinal):
         ((jx - 1.5, jy - CANELA, z - 1.5), (3, CANELA - 2, 3)),  # canela
         ((jx - 1, jy - CANELA - PATA, z - 1), (2, PATA, 2)),    # pata
     ]
-    e.osso(nome + "_canela", (jx * sinal, jy, z), nome, rot=(0, 0, ABRE * sinal), cubos=_espelho(canela, sinal))
+    e.osso(nome + "_canela", (jx * sinal, jy, z), nome, rot=(0, 0, -ABRE * sinal), cubos=_espelho(canela, sinal))
 
 
 for g, pernas in GRUPOS.items():
