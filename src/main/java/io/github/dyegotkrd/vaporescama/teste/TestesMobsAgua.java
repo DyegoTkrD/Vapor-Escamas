@@ -153,11 +153,15 @@ public final class TestesMobsAgua {
         return p;
     }
 
-    /** Mob com IA ligada perseguindo {@code alvo}. */
+    /**
+     * Mob com IA ligada perseguindo {@code alvo}, preso a ele: os jogadores simulados dos testes vizinhos do lote ficam a
+     * menos de 16 blocos, e a meta de alvo do jogo base trocaria para o mais perto (o caranguejo foi atrás de outro uma vez).
+     */
     static <T extends Monstro> T caçando(GameTestHelper a, EntityType<T> tipo, Vec3 onde, ServerPlayer alvo) {
         T m = mob(a, tipo, onde);
         m.setTarget(alvo);
         m.setNoAi(false);
+        a.onEachTick(() -> m.setTarget(alvo));
         return m;
     }
 
@@ -491,7 +495,8 @@ public final class TestesMobsAgua {
         double margem = a.absoluteVec(new Vec3(0, TOPO + 1, 0)).y;
         a.succeedWhen(() -> {
             a.assertTrue(m.getY() >= margem - 0.1 && m.getX() >= a.absoluteVec(new Vec3(4.7, 0, 0)).x,
-                    "o caranguejo não saiu para a margem: " + a.relativeVec(m.position()) + " (" + m.isInWater() + " na água)");
+                    "o caranguejo não saiu para a margem: " + a.relativeVec(m.position()) + " (" + m.isInWater() + " na água, estado "
+                            + m.maquina().estado() + ", caminho " + (m.getNavigation().getPath() == null ? "nenhum" : m.getNavigation().getPath().getTarget()) + ")");
             a.assertTrue(m.distanceTo(p) <= 2.5, "na margem, mas longe do jogador: " + m.distanceTo(p));
         });
     }
