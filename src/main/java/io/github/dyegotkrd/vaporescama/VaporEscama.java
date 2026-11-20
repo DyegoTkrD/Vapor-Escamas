@@ -43,10 +43,10 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_CALDRAX = ITENS.register(Caldrax.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(CALDRAX, 0x4A3F3C, 0xFF7A1A, new Item.Properties()));
 
-    /** Chefão-chave do tier 2 (PLAN-0024): corpo abaixo de 4 blocos, as pernas são partes fora da caixa. */
+    /** Chefão-chave do tier 2 (PLAN-0024): corpo abaixo de 4 blocos, as pernas são partes fora da caixa. Imune a fogo: é uma caldeira (Dyego, 2026-11-20). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira>> ARANHA_CALDEIRA =
             ENTIDADES.register(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, () -> EntityType.Builder
-                    .of(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira::new, MobCategory.MONSTER).sized(3.75f, 3.0f)
+                    .of(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira::new, MobCategory.MONSTER).sized(3.75f, 3.0f).fireImmune()
                     .build(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID));
 
     public static final DeferredItem<DeferredSpawnEggItem> OVO_ARANHA_CALDEIRA = ITENS.register(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID + "_spawn_egg",
