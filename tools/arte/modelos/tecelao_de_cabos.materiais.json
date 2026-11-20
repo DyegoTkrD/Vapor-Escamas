@@ -1,0 +1,15 @@
+{
+  "padrao": "latao",
+  "ossos": {
+    "carretel#0": "cobre",
+    "carretel#3": "ferro",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "cabeca#3": "ferro",
+    "presa_esq": "dente",
+    "presa_dir": "dente",
+    "corpo.down": "fuligem"
+  },
+  "partes": {},
+  "estagios": 2
+}

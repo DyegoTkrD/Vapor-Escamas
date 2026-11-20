@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:ponta_de_broca" },
+  "resultado": { "id": "minecraft:flint", "count": 1 }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:bomba"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_cinabrio": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/cinnabar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_cinabrio"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:bomba"
+    ]
+  }
+}

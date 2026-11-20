@@ -1,0 +1,13 @@
+{
+  "tier": 2,
+  "volume": 2,
+  "faixa": {
+    "minima": 16,
+    "maxima": 24,
+    "estouro": 30
+  },
+  "consumo": 2,
+  "duracao": 200,
+  "fator_vazamento": 2,
+  "tanque": 4000
+}

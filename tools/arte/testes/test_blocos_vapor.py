@@ -30,3 +30,33 @@ def test_nomes_cobrem_os_estados_dos_blocos():
 
 def test_deterministico():
     assert list(bv.tubo_reforcado().getdata()) == list(bv.tubo_reforcado().getdata())
+
+
+def test_fluido_lavadora_e_bomba_tem_cinabrio_e_tubo_de_fluido_nao_lembra_o_de_vapor():
+    """PLAN-0026: lavadora e bomba são de média pressão (cinábrio); o tubo de fluido tem azinhavre e nenhuma cor do
+    tubo de vapor, para não se confundir de longe."""
+    nomes = dict(bv.fluidos())
+    assert {f"lavadora_{e}" for e in ("parada", "funcionando", "perigo")} <= nomes.keys()
+    assert {"tubo_fluido", "tanque_fluido", "bomba_frente", "bomba_costas", "bomba_lado"} <= nomes.keys()
+    for nome, img in nomes.items():
+        assert img.size == (16, 16), nome
+        if nome.startswith(("lavadora_", "bomba_")):
+            assert _cores(img) & {bv.CIN, bv.CIN_S}, f"{nome} sem cinábrio"
+    tubo, vapor = _cores(nomes["tubo_fluido"]), _cores(bv.base("cobre", "tubo"))
+    assert bv.AZI in tubo and not tubo & vapor
+    assert _cores(nomes["lavadora_parada"]) != _cores(nomes["lavadora_funcionando"]) != _cores(nomes["lavadora_perigo"])
+
+
+def test_bancada_media_tem_cinabrio_e_gas_e_o_gas_e_cinza():
+    """PLAN-0030: a bancada do tier 2 tem cinábrio e o visor de gás e difere da do tier 1 em cada estado; a textura do
+    gás é cinza (a cor vem da tinta); o reagente tem a cor do gás."""
+    nomes = {n: img for _, n, img in bv.gases()}
+    assert {f"bancada_de_dissecacao_media_{e}" for e in ("parada", "funcionando", "perigo")} | {"gas_reagente", "reagente"} <= nomes.keys()
+    for e in ("parada", "funcionando", "perigo"):
+        img = nomes[f"bancada_de_dissecacao_media_{e}"]
+        assert img.size == (16, 16)
+        assert _cores(img) & {bv.CIN, bv.CIN_S}, e
+        assert list(img.getdata()) != list(bv.bancada_de_dissecacao(e).getdata()), e
+    assert bv.GAS in _cores(nomes["bancada_de_dissecacao_media_parada"])
+    assert all(r == g == b for r, g, b, _ in nomes["gas_reagente"].getdata())
+    assert bv.GAS in _cores(nomes["reagente"])

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "vaporescama:bancada_de_dissecacao"
+    },
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "T": {
+      "item": "vaporescama:tanque_fluido"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "CBC",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:bancada_de_dissecacao_media"
+  }
+}

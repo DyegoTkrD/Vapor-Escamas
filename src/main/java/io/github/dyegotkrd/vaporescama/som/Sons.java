@@ -119,6 +119,53 @@ public final class Sons {
         som("aranha_caldeira.dano", "Aranha-caldeira ferida", "Boiler Spider hurts");
         som("aranha_caldeira.morte", "Aranha-caldeira morre", "Boiler Spider dies");
         som("aranha_caldeira.cabo", "Cabo prende", "Cable snares");
+        som("tecelao_de_cabos.ambiente", "Tecelão de cabos tamborila", "Cable Weaver taps");
+        som("tecelao_de_cabos.dano", "Tecelão de cabos ferido", "Cable Weaver hurts");
+        som("tecelao_de_cabos.morte", "Tecelão de cabos para", "Cable Weaver dies");
+        som("tecelao_de_cabos.aviso.cabo", "Carretel do tecelão enrola", "Weaver winds its reel");
+        som("tecelao_de_cabos.aviso.mordida", "Tecelão abre as presas", "Weaver bares its fangs");
+        som("tecelao_de_cabos.golpe.cabo", "Tecelão cospe o cabo", "Weaver shoots its cable");
+        som("tecelao_de_cabos.golpe.mordida", "Tecelão morde", "Weaver bites");
+
+        som("operario_de_forja.ambiente", "Fornalha do operário crepita", "Forge Worker crackles");
+        som("operario_de_forja.dano", "Operário de forja ferido", "Forge Worker hurts");
+        som("operario_de_forja.morte", "Operário de forja apaga", "Forge Worker dies");
+        som("operario_de_forja.aviso.martelada", "Operário ergue o martelo", "Worker raises its hammer");
+        som("operario_de_forja.aviso.empurrao", "Porta do operário range", "Worker's door creaks");
+        som("operario_de_forja.golpe.martelada", "Martelo do operário bate", "Worker's hammer slams");
+        som("operario_de_forja.golpe.empurrao", "Operário empurra com a porta", "Worker shoves with its door");
+
+        som("atirador_de_rebites.ambiente", "Atirador de rebites suspira", "Rivet Gunner hisses");
+        som("atirador_de_rebites.dano", "Atirador de rebites ferido", "Rivet Gunner hurts");
+        som("atirador_de_rebites.morte", "Atirador de rebites tomba", "Rivet Gunner dies");
+        som("atirador_de_rebites.aviso.tiro", "Rebitadeira carrega e trava", "Rivet gun primes and locks");
+        som("atirador_de_rebites.aviso.coronhada", "Atirador vira a rebitadeira", "Gunner turns its rivet gun");
+        som("atirador_de_rebites.golpe.tiro", "Rebitadeira dispara", "Rivet gun fires");
+        som("atirador_de_rebites.golpe.coronhada", "Atirador dá a coronhada", "Gunner strikes with the stock");
+
+        som("zangao_de_latao.ambiente", "Zangão de latão zumbe", "Brass Drone buzzes");
+        som("zangao_de_latao.dano", "Zangão de latão ferido", "Brass Drone hurts");
+        som("zangao_de_latao.morte", "Zangão de latão cai", "Brass Drone dies");
+        som("zangao_de_latao.aviso.ferroada", "Asas do zangão aceleram", "Drone's wings speed up");
+        som("zangao_de_latao.aviso.zumbido", "Zangão zumbe grave", "Drone drones low");
+        som("zangao_de_latao.golpe.ferroada", "Zangão mergulha e ferroa", "Drone dives and stings");
+        som("zangao_de_latao.golpe.zumbido", "Zangão sopra para baixo", "Drone blasts downward");
+
+        som("verme_broca.ambiente", "Verme-broca mói a pedra", "Drill Worm grinds");
+        som("verme_broca.dano", "Verme-broca ferido", "Drill Worm hurts");
+        som("verme_broca.morte", "Verme-broca para", "Drill Worm dies");
+        som("verme_broca.aviso.emergir", "O chão treme", "The ground rumbles");
+        som("verme_broca.aviso.chicote", "Anéis do verme rangem", "Worm's rings creak");
+        som("verme_broca.golpe.emergir", "Verme-broca irrompe do chão", "Drill Worm bursts out");
+        som("verme_broca.golpe.chicote", "Verme chicoteia", "Worm lashes");
+
+        som("sapo_alambique.ambiente", "Sapo-alambique coaxa", "Alembic Toad croaks");
+        som("sapo_alambique.dano", "Sapo-alambique ferido", "Alembic Toad hurts");
+        som("sapo_alambique.morte", "Sapo-alambique morre", "Alembic Toad dies");
+        som("sapo_alambique.aviso.cuspe", "Alambique do sapo ferve", "Toad's alembic boils");
+        som("sapo_alambique.aviso.cabecada", "Sapo coaxa curto", "Toad croaks short");
+        som("sapo_alambique.golpe.cuspe", "Sapo cospe veneno", "Toad spits venom");
+        som("sapo_alambique.golpe.cabecada", "Sapo dá a cabeçada", "Toad headbutts");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

@@ -58,6 +58,43 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_AVE_DE_FOLE = VaporEscama.ITENS.register(AveDeFole.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(AVE_DE_FOLE, 0x6B4630, 0xB8893A, new Item.Properties()));
 
+    // Tier 2 (PLAN-0028): sem trava de tier (decisão do Dyego, 2026-11-19); o que segura é o lugar e o peso de spawn.
+    public static final DeferredHolder<EntityType<?>, EntityType<TecelaoDeCabos>> TECELAO_DE_CABOS = VaporEscama.ENTIDADES.register(
+            TecelaoDeCabos.ID, () -> EntityType.Builder.of(TecelaoDeCabos::new, MobCategory.MONSTER).sized(1.0f, 0.6f)
+                    .clientTrackingRange(8).build(TecelaoDeCabos.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_TECELAO_DE_CABOS = VaporEscama.ITENS.register(TecelaoDeCabos.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(TECELAO_DE_CABOS, 0x7A5524, 0xE0B860, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<OperarioDeForja>> OPERARIO_DE_FORJA = VaporEscama.ENTIDADES.register(
+            OperarioDeForja.ID, () -> EntityType.Builder.of(OperarioDeForja::new, MobCategory.MONSTER).sized(1.0f, 2.2f)
+                    .clientTrackingRange(8).build(OperarioDeForja.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_OPERARIO_DE_FORJA = VaporEscama.ITENS.register(OperarioDeForja.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(OPERARIO_DE_FORJA, 0x3A3D42, 0xFF7A1A, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AtiradorDeRebites>> ATIRADOR_DE_REBITES = VaporEscama.ENTIDADES.register(
+            AtiradorDeRebites.ID, () -> EntityType.Builder.of(AtiradorDeRebites::new, MobCategory.MONSTER).sized(0.7f, 1.9f)
+                    .clientTrackingRange(8).build(AtiradorDeRebites.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_ATIRADOR_DE_REBITES = VaporEscama.ITENS.register(AtiradorDeRebites.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(ATIRADOR_DE_REBITES, 0x5C6068, 0xB5613C, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ZangaoDeLatao>> ZANGAO_DE_LATAO = VaporEscama.ENTIDADES.register(
+            ZangaoDeLatao.ID, () -> EntityType.Builder.of(ZangaoDeLatao::new, MobCategory.MONSTER).sized(0.7f, 0.6f)
+                    .clientTrackingRange(8).build(ZangaoDeLatao.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_ZANGAO_DE_LATAO = VaporEscama.ITENS.register(ZangaoDeLatao.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(ZANGAO_DE_LATAO, 0xB8893A, 0x3A3D42, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<VermeBroca>> VERME_BROCA = VaporEscama.ENTIDADES.register(
+            VermeBroca.ID, () -> EntityType.Builder.of(VermeBroca::new, MobCategory.MONSTER).sized(1.2f, 0.9f)
+                    .clientTrackingRange(8).build(VermeBroca.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_VERME_BROCA = VaporEscama.ITENS.register(VermeBroca.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(VERME_BROCA, 0x4A403A, 0xBDB8AC, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SapoAlambique>> SAPO_ALAMBIQUE = VaporEscama.ENTIDADES.register(
+            SapoAlambique.ID, () -> EntityType.Builder.of(SapoAlambique::new, MobCategory.MONSTER).sized(1.0f, 0.9f)
+                    .clientTrackingRange(8).build(SapoAlambique.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_SAPO_ALAMBIQUE = VaporEscama.ITENS.register(SapoAlambique.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(SAPO_ALAMBIQUE, 0xB5613C, 0x9AAAC2, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -71,9 +108,27 @@ public final class Mobs {
     /** Ave: reforço de armadura (fôlego) e triturador (couro). */
     public static final DeferredItem<Item> MEMBRANA_DE_FOLE = VaporEscama.ITENS.registerSimpleItem("membrana_de_fole");
 
+    /** Tecelão: empunhadura de arma (parte) e triturador (linha). */
+    public static final DeferredItem<Item> CABO_TRANCADO = VaporEscama.ITENS.registerSimpleItem("cabo_trancado");
+
+    /** Operário: reforço de armadura (proteção térmica) e triturador (pepitas de ferro). */
+    public static final DeferredItem<Item> PLACA_DE_FORNALHA = VaporEscama.ITENS.registerSimpleItem("placa_de_fornalha");
+
+    /** Atirador: munição (PLAN-0032 faz a bala) e triturador (pepita de ferro). */
+    public static final DeferredItem<Item> REBITE = VaporEscama.ITENS.registerSimpleItem("rebite");
+
+    /** Zangão: combustível (o dobro da glândula de óleo). */
+    public static final DeferredItem<Item> FAVO_DE_OLEO = VaporEscama.ITENS.registerSimpleItem("favo_de_oleo");
+
+    /** Verme: reforço de arma (brocada) e triturador (pederneira). */
+    public static final DeferredItem<Item> PONTA_DE_BROCA = VaporEscama.ITENS.registerSimpleItem("ponta_de_broca");
+
+    /** Sapo: a carcaça limpa vai à dissecação de tier 2 (receita e reagente no PLAN-0030). */
+    public static final DeferredItem<Item> CARCACA_DE_SAPO_ALAMBIQUE = VaporEscama.ITENS.registerSimpleItem("carcaca_de_sapo_alambique");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -90,6 +145,12 @@ public final class Mobs {
         event.put(LAGARTO_DE_FULIGEM.get(), Mob.createMobAttributes().build());
         event.put(CAO_MECANICO.get(), Mob.createMobAttributes().build());
         event.put(AVE_DE_FOLE.get(), AveDeFole.atributos().build());
+        event.put(TECELAO_DE_CABOS.get(), Mob.createMobAttributes().build());
+        event.put(OPERARIO_DE_FORJA.get(), Mob.createMobAttributes().build());
+        event.put(ATIRADOR_DE_REBITES.get(), Mob.createMobAttributes().build());
+        event.put(ZANGAO_DE_LATAO.get(), AveDeFole.atributos().build()); // o voo exige o atributo, como a ave
+        event.put(VERME_BROCA.get(), Mob.createMobAttributes().build());
+        event.put(SAPO_ALAMBIQUE.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -101,6 +162,12 @@ public final class Mobs {
         event.register(BESOURO_COURACADO.get(), chao, altura, Mobs::besouro, substitui);
         event.register(LAGARTO_DE_FULIGEM.get(), chao, altura, Mobs::lagarto, substitui);
         event.register(AVE_DE_FOLE.get(), chao, altura, Mobs::ave, substitui);
+        event.register(TECELAO_DE_CABOS.get(), chao, altura, Mobs::tecelao, substitui);
+        event.register(OPERARIO_DE_FORJA.get(), chao, altura, Mobs::ave, substitui); // a regra da ave: na superfície, de noite
+        event.register(ATIRADOR_DE_REBITES.get(), chao, altura, Mobs::noEscuro, substitui); // sem spawn próprio: vem com o operário
+        event.register(ZANGAO_DE_LATAO.get(), chao, altura, Mobs::zangao, substitui);
+        event.register(VERME_BROCA.get(), chao, altura, Mobs::verme, substitui);
+        event.register(SAPO_ALAMBIQUE.get(), chao, altura, Mobs::sapo, substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -110,6 +177,12 @@ public final class Mobs {
             event.accept(OVO_LAGARTO_DE_FULIGEM);
             event.accept(OVO_CAO_MECANICO);
             event.accept(OVO_AVE_DE_FOLE);
+            event.accept(OVO_TECELAO_DE_CABOS);
+            event.accept(OVO_OPERARIO_DE_FORJA);
+            event.accept(OVO_ATIRADOR_DE_REBITES);
+            event.accept(OVO_ZANGAO_DE_LATAO);
+            event.accept(OVO_VERME_BROCA);
+            event.accept(OVO_SAPO_ALAMBIQUE);
         }
     }
 
@@ -147,23 +220,64 @@ public final class Mobs {
                 () -> lavaPerto(nivel, pos, (int) d.numero("raio_lava"), motivo == MobSpawnType.CHUNK_GENERATION));
     }
 
-    /**
-     * Lava a até {@code raio} blocos na horizontal, de 2 em 2 (poça de lava tem mais de um bloco), e 2 na vertical. Na
-     * geração de mundo, só dentro do chunk do ponto ({@link RegraSpawn#faixa}).
-     */
+    /** Sapo: qualquer luz, fora do pacífico, em chão de mob, com água a até {@code raio_agua} blocos. A conta em {@link RegraSpawn#sapo}. */
+    public static boolean sapo(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        var dados = DadosMonstro.de(SapoAlambique.ID);
+        return dados.isPresent() && RegraSpawn.sapo(nivel.getDifficulty() == Difficulty.PEACEFUL, Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso),
+                () -> fluidoPerto(nivel, pos, (int) dados.get().numero("raio_agua"), motivo == MobSpawnType.CHUNK_GENERATION, net.minecraft.tags.FluidTags.WATER));
+    }
+
+    /** Lava perto, para o lagarto: {@link #fluidoPerto} com a lava. */
     public static boolean lavaPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio, boolean soNoChunk) {
+        return fluidoPerto(nivel, pos, raio, soNoChunk, net.minecraft.tags.FluidTags.LAVA);
+    }
+
+    /**
+     * O fluido a até {@code raio} blocos na horizontal, de 2 em 2 (poça tem mais de um bloco), e 2 na vertical. Na
+     * geração de mundo, só dentro do chunk do ponto ({@link RegraSpawn#faixa}). O lagarto procura lava; o sapo, água.
+     */
+    public static boolean fluidoPerto(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int raio, boolean soNoChunk,
+                                      net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> fluido) {
         int[] fx = RegraSpawn.faixa(pos.getX(), raio, soNoChunk), fz = RegraSpawn.faixa(pos.getZ(), raio, soNoChunk);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = fx[0]; x <= fx[1]; x += 2) {
             for (int z = fz[0]; z <= fz[1]; z += 2) {
                 for (int y = pos.getY() - 2; y <= pos.getY() + 2; y++) {
-                    if (nivel.getFluidState(p.set(x, y, z)).is(net.minecraft.tags.FluidTags.LAVA)) {
+                    if (nivel.getFluidState(p.set(x, y, z)).is(fluido)) {
                         return true;
                     }
                 }
             }
         }
         return false;
+    }
+
+    /** Tecelão: no escuro, sem céu e abaixo de {@code altura_max_spawn} (caverna). A conta em {@link RegraSpawn#tecelao}. Sem os dados, não nasce. */
+    public static boolean tecelao(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        var dados = DadosMonstro.de(TecelaoDeCabos.ID);
+        return dados.isPresent() && RegraSpawn.tecelao(pos.getY(), (int) dados.get().numero("altura_max_spawn"), nivel.canSeeSky(pos),
+                () -> noEscuro(tipo, nivel, motivo, pos, acaso));
+    }
+
+    /** Zangão: ao ar livre e de dia. A conta em {@link RegraSpawn#zangao}. */
+    public static boolean zangao(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        return RegraSpawn.zangao(nivel.getDifficulty() == Difficulty.PEACEFUL, nivel.canSeeSky(pos), !deDia(nivel),
+                Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso));
+    }
+
+    /**
+     * Dia pelo relógio do mundo. Não serve {@code !Monster.isDarkEnoughToSpawn}: a luz do céu na superfície é 15 também
+     * de noite, e aquela conta dá "claro" em quase metade das tentativas noturnas e perto de tocha (revisão do PLAN-0028).
+     */
+    public static boolean deDia(ServerLevelAccessor nivel) {
+        return nivel.getLevel().isDay();
+    }
+
+    /** Verme: no escuro, abaixo de {@code altura_max_spawn}, sobre chão que ele cava. A conta em {@link RegraSpawn#verme}. Sem os dados, não nasce. */
+    public static boolean verme(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
+        var dados = DadosMonstro.de(VermeBroca.ID);
+        return dados.isPresent() && RegraSpawn.verme(pos.getY(), (int) dados.get().numero("altura_max_spawn"),
+                nivel.getBlockState(pos.below()).is(VermeBroca.CAVA), () -> noEscuro(tipo, nivel, motivo, pos, acaso));
     }
 
     /** Ave: ao ar livre e no escuro (de noite). A conta em {@link RegraSpawn#ave}. */

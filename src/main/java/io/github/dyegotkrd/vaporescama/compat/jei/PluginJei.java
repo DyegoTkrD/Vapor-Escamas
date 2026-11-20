@@ -44,6 +44,8 @@ import java.util.stream.Collectors;
 public class PluginJei implements IModPlugin {
     static final RecipeType<ReceitaTriturador> TRITURADOR = RecipeType.create(VaporEscama.MODID, "triturador", ReceitaTriturador.class);
     static final RecipeType<ReceitaDissecacao> DISSECACAO = RecipeType.create(VaporEscama.MODID, "dissecacao", ReceitaDissecacao.class);
+    static final RecipeType<io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora> LAVADORA = RecipeType.create(VaporEscama.MODID, "lavadora",
+            io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora.class);
     static final RecipeType<Montagem> MONTAGEM = RecipeType.create(VaporEscama.MODID, "montagem", Montagem.class);
 
     /** Uma montagem no JEI (PLAN-0009): cada encaixe com as partes que cabem nele e a arma montada com as primeiras. */
@@ -131,6 +133,8 @@ public class PluginJei implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registro) {
         registro.addRecipeCategories(new Categoria(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.TRITURADOR.get()))));
+        registro.addRecipeCategories(new CategoriaLavadora(registro.getJeiHelpers().getGuiHelper()
+                .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.LAVADORA.get()))));
         registro.addRecipeCategories(new CategoriaDissecacao(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.BANCADA.get()))));
         registro.addRecipeCategories(new CategoriaAjuste(registro.getJeiHelpers().getGuiHelper()
@@ -145,6 +149,8 @@ public class PluginJei implements IModPlugin {
         if (nivel != null) {
             registro.addRecipes(TRITURADOR, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_TRITURADOR.get())
                     .stream().map(RecipeHolder::value).toList());
+            registro.addRecipes(LAVADORA, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_LAVADORA.get())
+                    .stream().map(RecipeHolder::value).toList());
             registro.addRecipes(DISSECACAO, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_DISSECACAO.get())
                     .stream().map(RecipeHolder::value).toList());
         }
@@ -156,7 +162,9 @@ public class PluginJei implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registro) {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR.get()), TRITURADOR);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.TRITURADOR_MEDIO.get()), TRITURADOR);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.LAVADORA.get()), LAVADORA);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA_MEDIA.get()), DISSECACAO);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.AJUSTE.get()), AJUSTE);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
@@ -208,6 +216,47 @@ public class PluginJei implements IModPlugin {
         }
     }
 
+    /** Lavadora (PLAN-0026): o bruto e o fluido (com a quantidade em mB) → os pós. */
+    private record CategoriaLavadora(IDrawable icone) implements IRecipeCategory<io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora> {
+        @Override
+        public RecipeType<io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora> getRecipeType() {
+            return LAVADORA;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Maquinas.LAVADORA.get().getName();
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icone;
+        }
+
+        @Override
+        public int getWidth() {
+            return 96;
+        }
+
+        @Override
+        public int getHeight() {
+            return 20;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder layout, io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora receita, IFocusGroup focos) {
+            layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(receita.entrada());
+            layout.addSlot(RecipeIngredientRole.INPUT, 19, 1).setFluidRenderer(1000, false, 16, 16)
+                    .addFluidStack(receita.fluido().getFluid(), receita.fluido().getAmount());
+            layout.addSlot(RecipeIngredientRole.OUTPUT, 60, 1).addItemStack(receita.resultado());
+        }
+
+        @Override
+        public void draw(io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora receita, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
+            g.drawString(Minecraft.getInstance().font, "→", 42, 6, 0xFF404040, false);
+        }
+    }
+
     /** Dissecação (PLAN-0007): a peça e tudo o que ela rende; o tier mínimo aparece quando passa de 1. */
     private record CategoriaDissecacao(IDrawable icone) implements IRecipeCategory<ReceitaDissecacao> {
         @Override
@@ -240,6 +289,10 @@ public class PluginJei implements IModPlugin {
             layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(receita.entrada());
             for (int i = 0; i < receita.resultados().size(); i++) {
                 layout.addSlot(RecipeIngredientRole.OUTPUT, 44 + 18 * i, 1).addItemStack(receita.resultados().get(i));
+            }
+            if (!receita.fluido().isEmpty()) { // PLAN-0030: o fluido vai para o tanque da bancada, depois dos itens
+                layout.addSlot(RecipeIngredientRole.OUTPUT, 44 + 18 * receita.resultados().size(), 1).setFluidRenderer(1000, false, 16, 16)
+                        .addFluidStack(receita.fluido().getFluid(), receita.fluido().getAmount());
             }
         }
 

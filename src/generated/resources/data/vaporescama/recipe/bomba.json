@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "F": {
+      "item": "vaporescama:tubo_fluido"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "FPF",
+    "CTC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:bomba"
+  }
+}

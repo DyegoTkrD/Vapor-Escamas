@@ -4,5 +4,6 @@
   "consumo": 1,
   "duracao": 200,
   "fator_vazamento": 2,
-  "tier": 1
+  "tier": 1,
+  "tanque": 0
 }

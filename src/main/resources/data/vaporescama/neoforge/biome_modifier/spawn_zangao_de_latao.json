@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#vaporescama:spawn_zangao_de_latao",
+  "spawners": { "type": "vaporescama:zangao_de_latao", "weight": 10, "minCount": 2, "maxCount": 3 }
+}

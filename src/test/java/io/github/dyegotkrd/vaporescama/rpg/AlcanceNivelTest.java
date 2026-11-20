@@ -81,7 +81,16 @@ class AlcanceNivelTest {
                 c.add("processado:triturador/" + item);
             }
         }
+        for (Path r : jsons(GERADO.resolve("recipe/lavadora"))) { // PLAN-0026: geradas pelo runData
+            String item = doMod(json(r).get("resultado"));
+            if (item != null) {
+                c.add("processado:lavadora/" + item);
+            }
+        }
         for (Path r : jsons(MAIN.resolve("recipe/dissecacao"))) {
+            if (!json(r).has("resultados")) {
+                continue; // PLAN-0030: receita só de fluido (o reagente vira gás) não dá chave de item
+            }
             for (JsonElement res : json(r).getAsJsonArray("resultados")) {
                 String item = doMod(res);
                 if (item != null) {

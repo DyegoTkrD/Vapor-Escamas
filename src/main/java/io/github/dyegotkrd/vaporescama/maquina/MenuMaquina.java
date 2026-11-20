@@ -26,7 +26,9 @@ public class MenuMaquina extends AbstractContainerMenu {
      * cada valor de {@code ContainerData} como {@code short}: cada número vai em duas metades de 16 bits (2 espaços).
      */
     public static final int PRESSAO = 0, MINIMA = 1, MAXIMA = 2, ESTOURO = 3, CALOR = 4, CALOR_MAX = 5,
-            COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, NUMERO = 11, TOTAL = 12;
+            COMBUSTIVEL = 6, PROGRESSO = 7, DURACAO = 8, FE = 9, FE_MAX = 10, NUMERO = 11,
+    /** Fluido do tanque da máquina (PLAN-0026): mB, capacidade e o id numérico do fluido no registro. */
+            FLUIDO = 12, FLUIDO_MAX = 13, FLUIDO_ID = 14, TOTAL = 15;
 
     /**
      * Compartimento da máquina na tela; {@code saida} não aceita item posto pelo jogador. {@code aceita} é o que o
@@ -60,7 +62,12 @@ public class MenuMaquina extends AbstractContainerMenu {
         AJUSTE(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.EQUIPAMENTO_ACEITO),
                 new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.MATERIAL_ACEITO),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
-        CONVERSOR;
+        CONVERSOR,
+        /** Lavadora de minério (PLAN-0026): os compartimentos do triturador, mais a barra do tanque. */
+        LAVADORA(new Compartimento(56, 35, false, LavadoraBE.ENTRADA_ACEITA),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
+        /** Bomba a vapor (PLAN-0026): só o manômetro. */
+        BOMBA;
 
         public final Compartimento[] slots;
 

@@ -117,7 +117,7 @@ class RpgTest {
     @Test
     void guiaPedeGravura() throws IOException {
         var paginas = Guia.ler(JsonParser.parseString(Files.readString(AlcanceNivelTest.GUIA)));
-        assertEquals(13, paginas.size()); // PLAN-0025: mina, luta_aranha e pecas_aranha
+        assertEquals(19, paginas.size()); // 10 da Fase 1, uma por mob do tier 2 (PLAN-0028) e mina, luta_aranha e pecas_aranha (PLAN-0025)
         for (var p : paginas) {
             assertTrue(p.icone().isPresent(), "página sem ícone no índice: " + p.id());
         }

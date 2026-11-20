@@ -1,0 +1,14 @@
+{
+  "type": "vaporescama:lavadora",
+  "entrada": {
+    "tag": "c:raw_materials/star_iron"
+  },
+  "fluido": {
+    "amount": 100,
+    "id": "vaporescama:gas_reagente"
+  },
+  "resultado": {
+    "count": 4,
+    "id": "vaporescama:star_iron_dust"
+  }
+}

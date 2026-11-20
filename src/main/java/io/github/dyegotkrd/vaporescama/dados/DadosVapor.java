@@ -55,6 +55,7 @@ final class DadosVapor {
         Ferramentas ferramentas = gerador.addProvider(event.includeServer(), new Ferramentas(saida, registros, event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new TagsItens(saida, registros, ferramentas.contentsGetter(), event.getExistingFileHelper()));
         gerador.addProvider(event.includeServer(), new Receitas(saida, registros));
+        gerador.addProvider(event.includeServer(), new TagsFluidos(saida, registros, event.getExistingFileHelper()));
     }
 
     private static final class Estados extends BlockStateProvider {
@@ -74,6 +75,8 @@ final class DadosVapor {
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
+            porEstado(Maquinas.LAVADORA.get(), "lavadora");
+            porEstado(Maquinas.BANCADA_MEDIA.get(), "bancada_de_dissecacao_media");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -92,9 +95,18 @@ final class DadosVapor {
                     modLoc("block/redutor_lado")).texture("particle", modLoc("block/redutor_lado"));
             directionalBlock(Maquinas.REDUTOR.get(), redutor);
             simpleBlockItem(Maquinas.REDUTOR.get(), redutor);
+            // Fluido (PLAN-0026): a bomba olha para o norte com a frente, como o redutor.
+            ModelFile bomba = models().cube("bomba", modLoc("block/bomba_lado"), modLoc("block/bomba_lado"),
+                    modLoc("block/bomba_frente"), modLoc("block/bomba_costas"), modLoc("block/bomba_lado"),
+                    modLoc("block/bomba_lado")).texture("particle", modLoc("block/bomba_lado"));
+            directionalBlock(Maquinas.BOMBA.get(), bomba);
+            simpleBlockItem(Maquinas.BOMBA.get(), bomba);
+            simpleBlockWithItem(Maquinas.TANQUE_FLUIDO.get(), cubeAll(Maquinas.TANQUE_FLUIDO.get()));
+            tubo(Maquinas.TUBO_FLUIDO.get(), "tubo_fluido");
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
+            itemModels().basicItem(Maquinas.REAGENTE.get());
             for (var m : Minerios.TODOS) {
                 itemModels().basicItem(m.bruto().get());
                 itemModels().basicItem(m.po().get());
@@ -355,6 +367,63 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
+            fluido(saida);
+            gas(saida);
+        }
+
+        /**
+         * Gás e 4x (PLAN-0030). Bancada do tier 2, provisória: a do tier 1 no centro, cinábrio em volta (o mesmo das
+         * máquinas de fluido do PLAN-0026) e um tanque de fluido. Lavadora: uma receita por metal, bruto por tag + 100 mB
+         * de gás reagente → 4 pós.
+         */
+        private static void gas(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.BANCADA_MEDIA.get()).pattern("CTC").pattern("CBC").pattern("CCC")
+                    .define('C', cinabrio).define('T', Maquinas.TANQUE_FLUIDO.get()).define('B', Maquinas.BANCADA.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            var gas = new net.neoforged.neoforge.fluids.FluidStack(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get(), 100);
+            for (var m : Minerios.TODOS) {
+                lavar(saida, m.id() + "_bruto_reagente", m.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(m.po().get(), 4), gas);
+            }
+            for (var p : Minerios.POS_DO_JOGO_BASE) {
+                lavar(saida, p.id() + "_bruto_reagente", p.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(p.po().get(), 4), gas);
+            }
+        }
+
+        /**
+         * Fluido e lavadora (PLAN-0026). Fabricação provisória com o lingote de cinábrio (PLAN-0023) e o tubo reforçado
+         * (PLAN-0022); o Dyego ajusta o custo na avaliação. Lavadora: uma receita por metal, bruto por tag + 250 mB de
+         * água → 3 pós.
+         */
+        private static void fluido(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_FLUIDO.get(), 8).pattern("CCC").pattern("VVV").pattern("CCC")
+                    .define('C', Tags.Items.INGOTS_COPPER).define('V', Tags.Items.GLASS_PANES)
+                    .unlockedBy("tem_cobre", has(Tags.Items.INGOTS_COPPER)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TANQUE_FLUIDO.get()).pattern("CVC").pattern("VBV").pattern("CVC")
+                    .define('C', cinabrio).define('V', Tags.Items.GLASS_PANES).define('B', Items.BUCKET)
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.BOMBA.get()).pattern("CTC").pattern("FPF").pattern("CTC")
+                    .define('C', cinabrio).define('T', Maquinas.TUBO_REFORCADO.get()).define('F', Maquinas.TUBO_FLUIDO.get())
+                    .define('P', Items.PISTON).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.LAVADORA.get()).pattern("CFC").pattern("BKB").pattern("CTC")
+                    .define('C', cinabrio).define('F', Maquinas.TUBO_FLUIDO.get()).define('B', Items.BUCKET)
+                    .define('K', Maquinas.TRITURADOR.get()).define('T', Maquinas.TUBO_REFORCADO.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            var agua = new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
+            for (var m : Minerios.TODOS) {
+                lavar(saida, m.id(), m.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(m.po().get(), 3), agua);
+            }
+            for (var p : Minerios.POS_DO_JOGO_BASE) {
+                lavar(saida, p.id(), p.tagItem("raw_materials"), new net.minecraft.world.item.ItemStack(p.po().get(), 3), agua);
+            }
+        }
+
+        private static void lavar(RecipeOutput saida, String nome, TagKey<Item> bruto, net.minecraft.world.item.ItemStack pos,
+                                  net.neoforged.neoforge.fluids.FluidStack fluido) {
+            saida.accept(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "lavadora/" + nome),
+                    new io.github.dyegotkrd.vaporescama.maquina.ReceitaLavadora(net.minecraft.world.item.crafting.Ingredient.of(bruto), fluido.copy(),
+                            pos, 0), null);
         }
 
         /**
@@ -381,6 +450,19 @@ final class DadosVapor {
                                      TagKey<Item> estelar) {
             net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, reforcada).requires(comum).requires(estelar)
                     .unlockedBy("tem_estelar", has(estelar)).save(saida);
+        }
+    }
+
+    /** Gás na tag comum de gases (PLAN-0030), para outros mods tratarem como gás. */
+    private static final class TagsFluidos extends net.minecraft.data.tags.FluidTagsProvider {
+        TagsFluidos(PackOutput saida, CompletableFuture<HolderLookup.Provider> registros, ExistingFileHelper existentes) {
+            super(saida, registros, VaporEscama.MODID, existentes);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider registros) {
+            tag(Tags.Fluids.GASEOUS).add(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get(),
+                    io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE_CORRENTE.get());
         }
     }
 }

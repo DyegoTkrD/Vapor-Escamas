@@ -1,4 +1,4 @@
-"""Ícones 16x16 dos drops dos mobs do Overworld tier 1 (PLAN-0010), pelo kit de materiais.
+"""Ícones 16x16 dos drops dos mobs do Overworld, tier 1 (PLAN-0010) e tier 2 (PLAN-0028), pelo kit de materiais.
 
     uv run modelos/drops_mobs.py ../../src/main/resources/assets/vaporescama/textures/item
 """
@@ -139,9 +139,113 @@ def membrana_de_fole():
     return img
 
 
+# --- tier 2 (PLAN-0028)
+
+def cabo_trancado():
+    """Rolo de cabo de aço trançado (o trançado em diagonal, claro e escuro), com a ponta presa por uma luva de latão."""
+    img = _novo()
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if 3.2 <= r <= 6.4:
+                borda = r > 5.7 or r < 3.8
+                img.putpixel((x, y), FUL if borda else (ACO_L if (x + y) % 3 == 0 else (ACO if (x + y) % 3 == 1 else FER)))
+    for x, y in ((12, 11), (13, 12), (14, 13)):
+        img.putpixel((x, y), LAT)
+        img.putpixel((x, y - 1), LAT_L)
+    return img
+
+
+def placa_de_fornalha():
+    """Pedaço da porta da fornalha: chapa de ferro grossa com a grade da janela ainda em brasa."""
+    img = _novo()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            borda = x in (3, 12) or y in (2, 13)
+            img.putpixel((x, y), FUL if borda else (FER_L if y == 3 or x == 4 else FER))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), FUL if (x in (6, 9) or y in (6, 9)) else (INCAND if (x + y) % 2 else QUENTE))
+    for y in (4, 11):
+        img.putpixel((11, y), LAT_L)  # rebites da dobradiça
+    return img
+
+
+def rebite():
+    """Três rebites de ferro com a cabeça abaulada de latão, espalhados."""
+    img = _novo()
+    for cx, cy in ((5, 5), (11, 7), (6, 11)):
+        for y in range(cy - 2, cy + 1):
+            for x in range(cx - 2, cx + 2):
+                topo = y == cy - 2 and x in (cx - 1, cx)
+                if y == cy - 2 and not topo:
+                    continue
+                img.putpixel((x, y), LAT_L if topo else (LAT if y == cy - 1 else LAT_S))
+        for y in range(cy + 1, cy + 4):
+            img.putpixel((cx - 1, y), FER_L)
+            img.putpixel((cx, y), FER_S)
+    return img
+
+
+def favo_de_oleo():
+    """Favo de latão com células hexagonais cheias de óleo escuro; duas com o brilho quente do óleo."""
+    img = _novo()
+    oleo = m.hexa("#3A2A1E")
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if abs(x - 7.5) + abs(y - 7.5) * 0.6 > 7:
+                continue
+            parede = (y % 4 == 1) or ((x + (2 if (y // 4) % 2 else 0)) % 4 == 1)
+            img.putpixel((x, y), (LAT_S if y > 9 else LAT) if parede else oleo)
+    for x, y in ((6, 6), (10, 10)):
+        img.putpixel((x, y), QUENTE)
+    img.putpixel((7, 7), INCAND)
+    return img
+
+
+def ponta_de_broca():
+    """A ponta da broca do verme: cone de aço em degraus, na diagonal, com a rosca escura e a base de ferro."""
+    img = _novo()
+    for i in range(12):
+        meia = max(0, (11 - i) // 3)  # larga na base (embaixo, à esquerda), fina na ponta
+        for d in range(-meia, meia + 1):
+            x, y = 2 + i + d, 13 - i + d
+            if 0 <= x < 16 and 0 <= y < 16:
+                img.putpixel((x, y), FUL if abs(d) == meia else (ACO if (i + d) % 3 else ACO_L))
+    for x, y in ((12, 3), (13, 2)):
+        img.putpixel((x, y), ACO_L)
+    for x, y in ((1, 12), (2, 14), (3, 15), (0, 13)):
+        img.putpixel((x, y), FER_S)
+    return img
+
+
+def carcaca_de_sapo_alambique():
+    """O sapo de cobre inteiro, de lado e encolhido, com o alambique intacto nas costas (o bulbo claro com o brilho dentro)."""
+    img = _novo()
+    for y in range(7, 14):
+        for x in range(2, 14):
+            if math.hypot((x - 7.5) / 6, (y - 10.5) / 3.6) <= 1:
+                borda = math.hypot((x - 7.5) / 6, (y - 10.5) / 3.6) > 0.82
+                img.putpixel((x, y), FUL if borda else (COB_L if y < 10 else (COB if y < 12 else COB_S)))
+    for x, y in ((3, 9), (4, 8)):
+        img.putpixel((x, y), LAT_L)  # olho
+    vidro, vidro_s = m.hexa("#E8E4DA"), m.hexa("#BDB8AC")
+    for y in range(3, 7):
+        for x in range(6, 10):
+            img.putpixel((x, y), FUL if x in (6, 9) or y == 3 else (vidro if x == 7 else vidro_s))
+    img.putpixel((8, 5), QUENTE)
+    img.putpixel((7, 2), LAT)
+    img.putpixel((7, 1), LAT)
+    img.putpixel((8, 1), LAT_S)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
-          "membrana_de_fole": membrana_de_fole}
+          "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
+          "placa_de_fornalha": placa_de_fornalha, "rebite": rebite,
+          "favo_de_oleo": favo_de_oleo, "ponta_de_broca": ponta_de_broca,
+          "carcaca_de_sapo_alambique": carcaca_de_sapo_alambique}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

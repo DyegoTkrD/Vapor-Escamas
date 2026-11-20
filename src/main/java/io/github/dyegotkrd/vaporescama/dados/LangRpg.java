@@ -97,6 +97,31 @@ final class LangRpg {
                 "Todo golpe tem aviso: pose, som e brasa. Esquive com Alt (gasta fôlego). Golpes na cabeça o derrubam.");
         guia(add, "covil_isca", "Depois da caçada",
                 "A carcaça vai à bancada de dissecação: glândula, escamas e óleo.\n\nDois óleos no triturador fazem a isca, que chama o Caldrax ao covil. Sem isca, ele volta em alguns dias.");
+        // PLAN-0028: os mobs do tier 2
+        guia(add, "tecelao_de_cabos", "O tecelão de cabos",
+                "Aranha de latão das cavernas. O cabo vem em linha reta e prende: saia da linha durante o aviso. Depois do cabo ele recolhe devagar, e é a hora de chegar perto.");
+        guia(add, "operario_de_forja", "O operário de forja",
+                "Autômato da superfície com uma porta de fornalha por escudo. Arma comum ricocheteia na porta: contorne e bata pelas costas. Depois da martelada ele demora a se erguer.");
+        guia(add, "atirador_de_rebites", "O atirador de rebites",
+                "Escolta do operário. Mira com um fio de vapor e, pouco antes do tiro, a mira trava: dê um passo para o lado. Parede e escudo seguram o rebite. Perto demais, ele recua.");
+        guia(add, "zangao_de_latao", "O zangão de latão",
+                "Voa alto demais para a lâmina. Desce só na ferroada e fica embaixo enquanto se recupera: é a janela. Com arma de fogo, derrube-o do chão.");
+        guia(add, "verme_broca", "O verme-broca",
+                "Anda enterrado, e golpe nele quase não entra. O chão treme e solta terra antes de ele emergir: afaste-se. Fora do chão fica exposto um tempo. Sobre tábua não se enterra.");
+        guia(add, "sapo_alambique", "O sapo-alambique",
+                "Caçada limpa: o alambique das costas quebra fácil. Quebrado, o sapo para de cuspir veneno, mas a carcaça estraga. Bata pela frente para levar a carcaça à dissecação.");
+        add.accept("vaporescama.diario.aviso.cabo", "Saia da linha");
+        add.accept("vaporescama.diario.aviso.mordida", "Presas de perto");
+        add.accept("vaporescama.diario.aviso.martelada", "Escudo não segura");
+        add.accept("vaporescama.diario.aviso.empurrao", "Porta à frente");
+        add.accept("vaporescama.diario.aviso.tiro", "Passo depois da trava");
+        add.accept("vaporescama.diario.aviso.coronhada", "Encurralado, ele bate");
+        add.accept("vaporescama.diario.aviso.ferroada", "Mergulha e fica embaixo");
+        add.accept("vaporescama.diario.aviso.zumbido", "Não fique embaixo");
+        add.accept("vaporescama.diario.aviso.emergir", "Chão treme: afaste-se");
+        add.accept("vaporescama.diario.aviso.chicote", "Varre a frente");
+        add.accept("vaporescama.diario.aviso.cuspe", "Veneno em cone");
+        add.accept("vaporescama.diario.aviso.cabecada", "Cabeçada curta");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
         guia(add, "mina", "Algo maior nas minas",
@@ -198,6 +223,31 @@ final class LangRpg {
                 "Every attack is telegraphed: pose, sound, embers. Dodge with Alt (costs breath). Head hits knock it down.");
         guia(add, "covil_isca", "After the hunt",
                 "The carcass goes to the dissection bench: gland, scales and oil.\n\nTwo oils in the crusher make bait; used in the lair, it calls the Caldrax. Without bait, it comes back by itself in a few days.");
+        // PLAN-0028: the tier 2 mobs
+        guia(add, "tecelao_de_cabos", "The Cable Weaver",
+                "A brass cave spider. The cable comes in a straight line and holds you: step out of the line during the warning. After the cable it reels in slowly; that is when to close in.");
+        guia(add, "operario_de_forja", "The Forge Worker",
+                "A surface automaton with a furnace door for a shield. Common weapons glance off the door: go around and strike its back. After the hammer slam it is slow to rise.");
+        guia(add, "atirador_de_rebites", "The Rivet Gunner",
+                "The worker's escort. It aims with a thread of steam and, just before the shot, the aim locks: take one step aside. Walls and shields stop the rivet. Too close, it backs off.");
+        guia(add, "zangao_de_latao", "The Brass Drone",
+                "It flies too high for a blade. It only comes down for the sting and stays low while it recovers: that is the window. With a firearm, shoot it from the ground.");
+        guia(add, "verme_broca", "The Drill Worm",
+                "It moves buried, and hits barely get through. The ground shakes and spits dirt before it bursts out: step away. Out of the ground it stays exposed for a while. It cannot burrow in planks.");
+        guia(add, "sapo_alambique", "The Alembic Toad",
+                "A clean hunt: the alembic on its back breaks easily. Broken, the toad stops spitting venom, but the carcass is ruined. Strike from the front to bring the carcass to dissection.");
+        add.accept("vaporescama.diario.aviso.cabo", "Leave the line");
+        add.accept("vaporescama.diario.aviso.mordida", "Fangs up close");
+        add.accept("vaporescama.diario.aviso.martelada", "Shields won't hold");
+        add.accept("vaporescama.diario.aviso.empurrao", "Door comes forward");
+        add.accept("vaporescama.diario.aviso.tiro", "Step after the lock");
+        add.accept("vaporescama.diario.aviso.coronhada", "Cornered, it strikes");
+        add.accept("vaporescama.diario.aviso.ferroada", "Dives, then stays low");
+        add.accept("vaporescama.diario.aviso.zumbido", "Don't stand below");
+        add.accept("vaporescama.diario.aviso.emergir", "Ground shakes: step away");
+        add.accept("vaporescama.diario.aviso.chicote", "Sweeps the front");
+        add.accept("vaporescama.diario.aviso.cuspe", "Venom in a cone");
+        add.accept("vaporescama.diario.aviso.cabecada", "Short headbutt");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
         guia(add, "mina", "Something bigger in the mines",

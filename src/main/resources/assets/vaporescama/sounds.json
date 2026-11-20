@@ -171,6 +171,174 @@
     "subtitle": "subtitles.vaporescama.ave_de_fole.golpe.rajada",
     "sounds": [{"name": "vaporescama:ave_de_fole/golpe/rajada"}]
   },
+  "tecelao_de_cabos.ambiente": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.ambiente",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/ambiente"}]
+  },
+  "tecelao_de_cabos.dano": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.dano",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/dano"}]
+  },
+  "tecelao_de_cabos.morte": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.morte",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/morte"}]
+  },
+  "tecelao_de_cabos.aviso.cabo": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.aviso.cabo",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/aviso/cabo"}]
+  },
+  "tecelao_de_cabos.aviso.mordida": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.aviso.mordida",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/aviso/mordida"}]
+  },
+  "tecelao_de_cabos.golpe.cabo": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.golpe.cabo",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/golpe/cabo"}]
+  },
+  "tecelao_de_cabos.golpe.mordida": {
+    "subtitle": "subtitles.vaporescama.tecelao_de_cabos.golpe.mordida",
+    "sounds": [{"name": "vaporescama:tecelao_de_cabos/golpe/mordida"}]
+  },
+  "operario_de_forja.ambiente": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.ambiente",
+    "sounds": [{"name": "vaporescama:operario_de_forja/ambiente"}]
+  },
+  "operario_de_forja.dano": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.dano",
+    "sounds": [{"name": "vaporescama:operario_de_forja/dano"}]
+  },
+  "operario_de_forja.morte": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.morte",
+    "sounds": [{"name": "vaporescama:operario_de_forja/morte"}]
+  },
+  "operario_de_forja.aviso.martelada": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.aviso.martelada",
+    "sounds": [{"name": "vaporescama:operario_de_forja/aviso/martelada"}]
+  },
+  "operario_de_forja.aviso.empurrao": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.aviso.empurrao",
+    "sounds": [{"name": "vaporescama:operario_de_forja/aviso/empurrao"}]
+  },
+  "operario_de_forja.golpe.martelada": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.golpe.martelada",
+    "sounds": [{"name": "vaporescama:operario_de_forja/golpe/martelada"}]
+  },
+  "operario_de_forja.golpe.empurrao": {
+    "subtitle": "subtitles.vaporescama.operario_de_forja.golpe.empurrao",
+    "sounds": [{"name": "vaporescama:operario_de_forja/golpe/empurrao"}]
+  },
+  "atirador_de_rebites.ambiente": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.ambiente",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/ambiente"}]
+  },
+  "atirador_de_rebites.dano": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.dano",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/dano"}]
+  },
+  "atirador_de_rebites.morte": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.morte",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/morte"}]
+  },
+  "atirador_de_rebites.aviso.tiro": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.aviso.tiro",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/aviso/tiro"}]
+  },
+  "atirador_de_rebites.aviso.coronhada": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.aviso.coronhada",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/aviso/coronhada"}]
+  },
+  "atirador_de_rebites.golpe.tiro": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.golpe.tiro",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/golpe/tiro"}]
+  },
+  "atirador_de_rebites.golpe.coronhada": {
+    "subtitle": "subtitles.vaporescama.atirador_de_rebites.golpe.coronhada",
+    "sounds": [{"name": "vaporescama:atirador_de_rebites/golpe/coronhada"}]
+  },
+  "zangao_de_latao.ambiente": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.ambiente",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/ambiente"}]
+  },
+  "zangao_de_latao.dano": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.dano",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/dano"}]
+  },
+  "zangao_de_latao.morte": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.morte",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/morte"}]
+  },
+  "zangao_de_latao.aviso.ferroada": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.aviso.ferroada",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/aviso/ferroada"}]
+  },
+  "zangao_de_latao.aviso.zumbido": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.aviso.zumbido",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/aviso/zumbido"}]
+  },
+  "zangao_de_latao.golpe.ferroada": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.golpe.ferroada",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/golpe/ferroada"}]
+  },
+  "zangao_de_latao.golpe.zumbido": {
+    "subtitle": "subtitles.vaporescama.zangao_de_latao.golpe.zumbido",
+    "sounds": [{"name": "vaporescama:zangao_de_latao/golpe/zumbido"}]
+  },
+  "verme_broca.ambiente": {
+    "subtitle": "subtitles.vaporescama.verme_broca.ambiente",
+    "sounds": [{"name": "vaporescama:verme_broca/ambiente"}]
+  },
+  "verme_broca.dano": {
+    "subtitle": "subtitles.vaporescama.verme_broca.dano",
+    "sounds": [{"name": "vaporescama:verme_broca/dano"}]
+  },
+  "verme_broca.morte": {
+    "subtitle": "subtitles.vaporescama.verme_broca.morte",
+    "sounds": [{"name": "vaporescama:verme_broca/morte"}]
+  },
+  "verme_broca.aviso.emergir": {
+    "subtitle": "subtitles.vaporescama.verme_broca.aviso.emergir",
+    "sounds": [{"name": "vaporescama:verme_broca/aviso/emergir"}]
+  },
+  "verme_broca.aviso.chicote": {
+    "subtitle": "subtitles.vaporescama.verme_broca.aviso.chicote",
+    "sounds": [{"name": "vaporescama:verme_broca/aviso/chicote"}]
+  },
+  "verme_broca.golpe.emergir": {
+    "subtitle": "subtitles.vaporescama.verme_broca.golpe.emergir",
+    "sounds": [{"name": "vaporescama:verme_broca/golpe/emergir"}]
+  },
+  "verme_broca.golpe.chicote": {
+    "subtitle": "subtitles.vaporescama.verme_broca.golpe.chicote",
+    "sounds": [{"name": "vaporescama:verme_broca/golpe/chicote"}]
+  },
+  "sapo_alambique.ambiente": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.ambiente",
+    "sounds": [{"name": "vaporescama:sapo_alambique/ambiente"}]
+  },
+  "sapo_alambique.dano": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.dano",
+    "sounds": [{"name": "vaporescama:sapo_alambique/dano"}]
+  },
+  "sapo_alambique.morte": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.morte",
+    "sounds": [{"name": "vaporescama:sapo_alambique/morte"}]
+  },
+  "sapo_alambique.aviso.cuspe": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.aviso.cuspe",
+    "sounds": [{"name": "vaporescama:sapo_alambique/aviso/cuspe"}]
+  },
+  "sapo_alambique.aviso.cabecada": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.aviso.cabecada",
+    "sounds": [{"name": "vaporescama:sapo_alambique/aviso/cabecada"}]
+  },
+  "sapo_alambique.golpe.cuspe": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.golpe.cuspe",
+    "sounds": [{"name": "vaporescama:sapo_alambique/golpe/cuspe"}]
+  },
+  "sapo_alambique.golpe.cabecada": {
+    "subtitle": "subtitles.vaporescama.sapo_alambique.golpe.cabecada",
+    "sounds": [{"name": "vaporescama:sapo_alambique/golpe/cabecada"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

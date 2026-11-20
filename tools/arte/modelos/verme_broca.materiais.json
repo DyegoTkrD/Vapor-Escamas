@@ -1,0 +1,22 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "cabeca#1": "dente",
+    "cabeca#2": "dente",
+    "cabeca#3": "dente",
+    "cabeca#4": "latao",
+    "cabeca#5": "latao",
+    "cabeca#6": "latao",
+    "cabeca#7": "latao",
+    "anel1#1": "latao",
+    "anel2#1": "latao",
+    "anel3#1": "latao",
+    "anel4#1": "latao",
+    "anel1#2": "brasa",
+    "anel2#2": "brasa",
+    "anel3#2": "brasa",
+    "cauda": "fuligem"
+  },
+  "partes": {},
+  "estagios": 2
+}

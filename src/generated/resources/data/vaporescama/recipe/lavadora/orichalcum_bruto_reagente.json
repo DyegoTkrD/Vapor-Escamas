@@ -1,0 +1,14 @@
+{
+  "type": "vaporescama:lavadora",
+  "entrada": {
+    "tag": "c:raw_materials/orichalcum"
+  },
+  "fluido": {
+    "amount": 100,
+    "id": "vaporescama:gas_reagente"
+  },
+  "resultado": {
+    "count": 4,
+    "id": "vaporescama:orichalcum_dust"
+  }
+}

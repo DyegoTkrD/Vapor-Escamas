@@ -1,0 +1,19 @@
+{
+  "padrao": "latao",
+  "ossos": {
+    "corpo#1": "cobre",
+    "abdomen#1": "ferro",
+    "ferrao": "dente",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "antena_esq": "ferro",
+    "antena_dir": "ferro",
+    "asa1_esq": "ferro",
+    "asa1_dir": "ferro",
+    "asa2_esq": "ferro",
+    "asa2_dir": "ferro",
+    "corpo.down": "fuligem"
+  },
+  "partes": {},
+  "estagios": 2
+}

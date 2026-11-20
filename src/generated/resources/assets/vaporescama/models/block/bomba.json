@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "vaporescama:block/bomba_lado",
+    "east": "vaporescama:block/bomba_lado",
+    "north": "vaporescama:block/bomba_frente",
+    "particle": "vaporescama:block/bomba_lado",
+    "south": "vaporescama:block/bomba_costas",
+    "up": "vaporescama:block/bomba_lado",
+    "west": "vaporescama:block/bomba_lado"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_sapo_alambique" },
+  "tier_minimo": 2,
+  "resultados": [
+    { "id": "vaporescama:reagente", "count": 1 }
+  ]
+}

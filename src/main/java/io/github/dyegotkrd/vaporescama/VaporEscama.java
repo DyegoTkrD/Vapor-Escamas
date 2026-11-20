@@ -98,6 +98,7 @@ public class VaporEscama {
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, ARANHA_CALDEIRA);
         io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas
         Maquinas.registrar(modBus);
+        io.github.dyegotkrd.vaporescama.fluido.Gases.registrar(modBus);
         io.github.dyegotkrd.vaporescama.mundo.Minerios.registrar(modBus);
         io.github.dyegotkrd.vaporescama.entidade.Mobs.registrar(modBus); // antes de ENTIDADES.register: põe os tipos no registro
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {

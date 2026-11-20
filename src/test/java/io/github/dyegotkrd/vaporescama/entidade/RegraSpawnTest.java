@@ -29,6 +29,46 @@ class RegraSpawnTest {
                 "a varredura de lava é a última conta");
     }
 
+    /** PLAN-0028: o tecelão só na caverna (abaixo do limite e sem céu); o escuro, que sorteia, por último. */
+    @Test
+    void tecelaoNaCavernaNoEscuro() {
+        assertTrue(RegraSpawn.tecelao(40, 40, false, () -> true), "no limite, sem céu, no escuro");
+        assertFalse(RegraSpawn.tecelao(41, 40, false, () -> true), "acima do limite");
+        assertFalse(RegraSpawn.tecelao(10, 40, true, () -> true), "vendo o céu");
+        assertFalse(RegraSpawn.tecelao(10, 40, false, () -> false), "na luz");
+        assertFalse(RegraSpawn.tecelao(41, 40, false, () -> { throw new AssertionError("sorteou o escuro acima do limite"); }),
+                "o escuro é a última conta");
+    }
+
+    /** PLAN-0028: o zangão é a ave com a luz invertida: ao ar livre e de dia. */
+    @Test
+    void zangaoNasceAoArLivreDeDia() {
+        assertTrue(RegraSpawn.zangao(false, true, false, true), "ao ar livre, no claro, em chão de mob");
+        assertFalse(RegraSpawn.zangao(false, true, true, true), "de noite (escuro)");
+        assertFalse(RegraSpawn.zangao(false, false, false, true), "sob teto");
+        assertFalse(RegraSpawn.zangao(true, true, false, true), "no pacífico");
+        assertFalse(RegraSpawn.zangao(false, true, false, false), "fora do chão de mob");
+    }
+
+    /** PLAN-0028: o verme só abaixo do limite, sobre chão que cava e no escuro; o escuro, que sorteia, por último. */
+    @Test
+    void vermeNoFundoSobreChaoQueCava() {
+        assertTrue(RegraSpawn.verme(0, 0, true, () -> true), "no limite, sobre pedra, no escuro");
+        assertFalse(RegraSpawn.verme(1, 0, true, () -> true), "acima do limite");
+        assertFalse(RegraSpawn.verme(-30, 0, false, () -> true), "sobre chão que não cava");
+        assertFalse(RegraSpawn.verme(-30, 0, true, () -> false), "na luz");
+        assertFalse(RegraSpawn.verme(-30, 0, false, () -> { throw new AssertionError("sorteou o escuro sobre tábua"); }), "o escuro é a última conta");
+    }
+
+    /** PLAN-0028: o sapo nasce em qualquer luz com água perto; a varredura da água, cara, por último. */
+    @Test
+    void sapoPertoDaAgua() {
+        assertTrue(RegraSpawn.sapo(false, true, () -> true), "com água perto, em chão de mob");
+        assertFalse(RegraSpawn.sapo(false, true, () -> false), "sem água perto");
+        assertFalse(RegraSpawn.sapo(true, true, () -> true), "no pacífico");
+        assertFalse(RegraSpawn.sapo(false, false, () -> { throw new AssertionError("varreu a água fora do chão de mob"); }), "a água é a última conta");
+    }
+
     @Test
     void varreduraSoNoChunkNaGeracao() {
         assertArrayEquals(new int[] {8, 32}, RegraSpawn.faixa(20, 12, false), "spawn natural: raio inteiro");

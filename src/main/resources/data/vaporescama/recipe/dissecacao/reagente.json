@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:reagente" },
+  "tier_minimo": 2,
+  "fluido": { "id": "vaporescama:gas_reagente", "amount": 1000 }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/bancada_de_dissecacao_media_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/bancada_de_dissecacao_media_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/bancada_de_dissecacao_media_perigo"
+    }
+  }
+}
