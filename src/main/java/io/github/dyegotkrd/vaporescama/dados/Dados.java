@@ -34,7 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
-                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE, Mobs.OVO_PIRANHA_DE_REBITE, Mobs.OVO_ENGUIA_DE_BOBINA, Mobs.OVO_SANGUESSUGA_DE_FOLE)) {
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE, Mobs.OVO_PIRANHA_DE_REBITE, Mobs.OVO_ENGUIA_DE_BOBINA, Mobs.OVO_SANGUESSUGA_DE_FOLE, Mobs.OVO_CARANGUEJO_ESCAFANDRO)) {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
@@ -93,6 +93,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Mola");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
+            add(Mobs.CARANGUEJO_ESCAFANDRO.get(), "Caranguejo-escafandro");
+            add(Mobs.OVO_CARANGUEJO_ESCAFANDRO.get(), "Ovo gerador de caranguejo-escafandro");
+            add(Mobs.PLACA_DE_ESCAFANDRO.get(), "Placa de escafandro");
             add(Mobs.SANGUESSUGA_DE_FOLE.get(), "Sanguessuga de fole");
             add(Mobs.OVO_SANGUESSUGA_DE_FOLE.get(), "Ovo gerador de sanguessuga de fole");
             add(Mobs.BEXIGA_DE_AR.get(), "Bexiga de ar");
@@ -169,6 +172,7 @@ public final class Dados {
             add("vaporescama.reforco.dentada", "Dentada");
             add("vaporescama.reforco.fornalhada", "Fornalhada");
             add("vaporescama.reforco.brocada", "Brocada");
+            add("vaporescama.reforco.escafandrada", "Escafandrada");
             add("vaporescama.reforco.arejada", "Arejada");
             add("vaporescama.reforco.nadadeira", "Nadadeira");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Chassi engrenado");
@@ -273,6 +277,9 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Spring");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
+            add(Mobs.CARANGUEJO_ESCAFANDRO.get(), "Diving Crab");
+            add(Mobs.OVO_CARANGUEJO_ESCAFANDRO.get(), "Diving Crab Spawn Egg");
+            add(Mobs.PLACA_DE_ESCAFANDRO.get(), "Diving Plate");
             add(Mobs.SANGUESSUGA_DE_FOLE.get(), "Bellows Leech");
             add(Mobs.OVO_SANGUESSUGA_DE_FOLE.get(), "Bellows Leech Spawn Egg");
             add(Mobs.BEXIGA_DE_AR.get(), "Air Bladder");
@@ -349,6 +356,7 @@ public final class Dados {
             add("vaporescama.reforco.dentada", "Toothed");
             add("vaporescama.reforco.fornalhada", "Furnace-plated");
             add("vaporescama.reforco.brocada", "Drill-tipped");
+            add("vaporescama.reforco.escafandrada", "Diving-plated");
             add("vaporescama.reforco.arejada", "Air-bladdered");
             add("vaporescama.reforco.nadadeira", "Finned");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Geared Chassis");

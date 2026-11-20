@@ -1,0 +1,25 @@
+{
+  "vida": 50,
+  "velocidade": 0.18,
+  "pausa_entre_ataques": 22,
+  "xp": 12,
+  "ataques": {
+    "pinca": { "aviso": 24, "golpe": 4, "recuperacao": 24, "janela": [1, 3], "dano": 10, "pesado": true,
+               "forma": { "tipo": "arco", "raio_interno": 0, "raio_externo": 2.5, "direcao": 0, "abertura": 120, "altura": 1.5 } },
+    "estocada": { "aviso": 12, "golpe": 3, "recuperacao": 14, "janela": [1, 2], "dano": 5, "pesado": false,
+                  "forma": { "tipo": "linha", "comprimento": 2.5, "largura": 1, "altura": 1.2 } }
+  },
+  "escolha": [
+    { "ataque": "estocada", "dist_min": 0, "dist_max": 2.5, "peso": 2 },
+    { "ataque": "pinca", "dist_min": 0, "dist_max": 2.2, "peso": 1 }
+  ],
+  "partes": {
+    "carapaca": { "vida": 30, "dureza": 3, "exige_lamina": false, "estagios": 2 }
+  },
+  "fracao_ricochete": 0.1,
+  "escudo_desativado": 100,
+  "pinca_lentidao_ticks": 40,
+  "pinca_lentidao_nivel": 1,
+  "placas_quebra_carapaca": 1,
+  "profundidade_min": 1
+}

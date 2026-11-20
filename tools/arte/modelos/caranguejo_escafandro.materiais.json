@@ -1,0 +1,20 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#1": "ventre",
+    "carapaca": "latao",
+    "carapaca#1": "adamantino",
+    "carapaca#2": "adamantino",
+    "carapaca#3": "adamantino",
+    "carapaca#4": "ferro",
+    "carapaca#5": "ferro",
+    "carapaca#6": "brasa",
+    "carapaca_toco": "fuligem",
+    "olho_esq#1": "olho",
+    "olho_dir#1": "olho",
+    "pinca#1": "latao",
+    "corpo.down": "ventre"
+  },
+  "partes": {"carapaca": ["carapaca"]},
+  "estagios": 2
+}

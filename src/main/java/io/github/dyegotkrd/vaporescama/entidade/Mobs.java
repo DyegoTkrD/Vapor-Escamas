@@ -114,6 +114,12 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_SANGUESSUGA_DE_FOLE = VaporEscama.ITENS.register(SanguessugaDeFole.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(SANGUESSUGA_DE_FOLE, 0x452C20, 0x8C5F3F, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<CaranguejoEscafandro>> CARANGUEJO_ESCAFANDRO = VaporEscama.ENTIDADES.register(
+            CaranguejoEscafandro.ID, () -> EntityType.Builder.of(CaranguejoEscafandro::new, MobCategory.MONSTER).sized(1.2f, 0.8f)
+                    .clientTrackingRange(8).build(CaranguejoEscafandro.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_CARANGUEJO_ESCAFANDRO = VaporEscama.ITENS.register(CaranguejoEscafandro.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(CARANGUEJO_ESCAFANDRO, 0x3A3D42, 0xE0B860, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -154,9 +160,12 @@ public final class Mobs {
     /** Sanguessuga: reforço de armadura (fôlego na água) e triturador (bola de slime). */
     public static final DeferredItem<Item> BEXIGA_DE_AR = VaporEscama.ITENS.registerSimpleItem("bexiga_de_ar");
 
+    /** Caranguejo: reforço de armadura (escafandrada) e triturador (pepitas de ferro). */
+    public static final DeferredItem<Item> PLACA_DE_ESCAFANDRO = VaporEscama.ITENS.registerSimpleItem("placa_de_escafandro");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA, BEXIGA_DE_AR);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA, BEXIGA_DE_AR, PLACA_DE_ESCAFANDRO);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -182,6 +191,7 @@ public final class Mobs {
         event.put(PIRANHA_DE_REBITE.get(), Mob.createMobAttributes().build());
         event.put(ENGUIA_DE_BOBINA.get(), Mob.createMobAttributes().build());
         event.put(SANGUESSUGA_DE_FOLE.get(), Mob.createMobAttributes().build());
+        event.put(CARANGUEJO_ESCAFANDRO.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -202,6 +212,7 @@ public final class Mobs {
         event.register(PIRANHA_DE_REBITE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(PiranhaDeRebite.ID), substitui);
         event.register(ENGUIA_DE_BOBINA.get(), SpawnPlacementTypes.IN_WATER, altura, agua(EnguiaDeBobina.ID), substitui);
         event.register(SANGUESSUGA_DE_FOLE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(SanguessugaDeFole.ID), substitui);
+        event.register(CARANGUEJO_ESCAFANDRO.get(), SpawnPlacementTypes.IN_WATER, altura, agua(CaranguejoEscafandro.ID), substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -220,6 +231,7 @@ public final class Mobs {
             event.accept(OVO_PIRANHA_DE_REBITE);
             event.accept(OVO_ENGUIA_DE_BOBINA);
             event.accept(OVO_SANGUESSUGA_DE_FOLE);
+            event.accept(OVO_CARANGUEJO_ESCAFANDRO);
         }
     }
 

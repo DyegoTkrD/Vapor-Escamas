@@ -1,6 +1,7 @@
 package io.github.dyegotkrd.vaporescama.teste;
 
 import io.github.dyegotkrd.vaporescama.VaporEscama;
+import io.github.dyegotkrd.vaporescama.entidade.CaranguejoEscafandro;
 import io.github.dyegotkrd.vaporescama.entidade.EnguiaDeBobina;
 import io.github.dyegotkrd.vaporescama.entidade.Mobs;
 import io.github.dyegotkrd.vaporescama.entidade.Monstro;
@@ -19,6 +20,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -231,14 +234,18 @@ public final class TestesMobsAgua {
         });
     }
 
-    /** Com o jogador de pé na borda seca, a piranha persegue e não sai da água. */
+    /**
+     * Com o jogador de pé na borda seca, a piranha persegue e não sai do tanque: nunca passa para cima da borda (pode
+     * aflorar na superfície, como o golfinho, mas volta) e, no fim, está dentro d'água.
+     */
     @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 200)
     public static void piranhaNaoSaiDaAgua(GameTestHelper a) {
         tanque(a);
         ServerPlayer p = alvo(a, new Vec3(8.5, TOPO + 1, 4.5));
         PiranhaDeRebite m = caçando(a, Mobs.PIRANHA_DE_REBITE.get(), new Vec3(5.5, TOPO - 1, 4.5), p);
-        a.onEachTick(() -> a.assertTrue(m.tickCount < 3 || m.isInWater(), "a piranha saiu da água em " + m.position())); // a água é vista no primeiro tick dela
-        a.runAfterDelay(120, a::succeed);
+        AABB agua = new AABB(a.absoluteVec(new Vec3(1, FUNDO, 1)), a.absoluteVec(new Vec3(8, TOPO + 1.2, 8)));
+        a.onEachTick(() -> a.assertTrue(agua.contains(m.position()), "a piranha saiu do tanque: " + m.position()));
+        a.runAfterDelay(120, () -> a.succeedWhen(() -> a.assertTrue(m.isInWater(), "a piranha não voltou à água: " + m.position())));
     }
 
     /**
@@ -273,7 +280,7 @@ public final class TestesMobsAgua {
         TestesMobsT2.limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
         PiranhaDeRebite m = mob(a, Mobs.PIRANHA_DE_REBITE.get(), new Vec3(4.5, 3, 4.5));
         m.setNoGravity(true);
-        ServerPlayer cima = TestesMonstros.jogador(a, 4.5, 4, 5.5), baixo = TestesMonstros.jogador(a, 3.8, 2, 5.5), longe = TestesMonstros.jogador(a, 4.5, 3, 7.8);
+        ServerPlayer cima = TestesMonstros.jogador(a, 4.5, 4, 5.5), baixo = TestesMonstros.jogador(a, 4.5, 2, 5.5), longe = TestesMonstros.jogador(a, 4.5, 3, 7.8);
         a.runAfterDelay(70, () -> {
             m.aplicarGolpe(m.ataqueEfetivo("mordida"), dados(PiranhaDeRebite.ID));
             a.assertTrue(cima.getHealth() < cima.getMaxHealth(), "a mordida não pegou quem estava um bloco acima");
@@ -459,5 +466,214 @@ public final class TestesMobsAgua {
     public static void bexigaDaFolegoAteOTeto(GameTestHelper a) {
         reforcoNoAtributo(a, Mobs.BEXIGA_DE_AR.get(), Attributes.OXYGEN_BONUS, "folego_agua", "bonus", 2);
         a.succeed();
+    }
+
+    // ------------------------------------------------------------ caranguejo-escafandro
+
+    /** O tanque com uma praia: a metade de x 5 a 7 cheia de pedra até a superfície (a margem fica no y {@code TOPO} + 1). */
+    static BlockPos praia(GameTestHelper a) {
+        BlockPos canto = tanque(a);
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(5, FUNDO, 1), new BlockPos(7, TOPO, 7))) {
+            a.setBlock(p, Blocks.STONE);
+        }
+        return canto;
+    }
+
+    /**
+     * Sair da água não salva: com o jogador parado na praia, o caranguejo que nasce no fundo do tanque anda pelo fundo,
+     * sobe e sai para a margem atrás dele (em cima da pedra, a até 2,5 blocos do jogador).
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 400)
+    public static void caranguejoSaiDaAguaAtrasDoJogador(GameTestHelper a) {
+        praia(a);
+        ServerPlayer p = alvo(a, new Vec3(7.5, TOPO + 1, 4.5));
+        CaranguejoEscafandro m = caçando(a, Mobs.CARANGUEJO_ESCAFANDRO.get(), new Vec3(2.5, FUNDO, 4.5), p);
+        double margem = a.absoluteVec(new Vec3(0, TOPO + 1, 0)).y;
+        a.succeedWhen(() -> {
+            a.assertTrue(m.getY() >= margem - 0.1 && m.getX() >= a.absoluteVec(new Vec3(4.7, 0, 0)).x,
+                    "o caranguejo não saiu para a margem: " + a.relativeVec(m.position()) + " (" + m.isInWater() + " na água)");
+            a.assertTrue(m.distanceTo(p) <= 2.5, "na margem, mas longe do jogador: " + m.distanceTo(p));
+        });
+    }
+
+    /** A pinça pesada prende quem acerta (lentidão com duração e nível do JSON); a estocada fere sem prender. */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 120)
+    public static void pincaPrendeEEstocadaNao(GameTestHelper a) {
+        TestesMobsT2.limpar(a, new BlockPos(0, 2, 0), new BlockPos(8, 2, 8));
+        var d = dados(CaranguejoEscafandro.ID);
+        a.assertTrue(d.ataques().get("pinca").pesado(), "a pinça não é pesada");
+        CaranguejoEscafandro pinca = mob(a, Mobs.CARANGUEJO_ESCAFANDRO.get(), new Vec3(2.5, 2, 2.5)),
+                estocada = mob(a, Mobs.CARANGUEJO_ESCAFANDRO.get(), new Vec3(6.5, 2, 2.5));
+        ServerPlayer p1 = TestesMonstros.jogador(a, 2.5, 2, 4.2), p2 = TestesMonstros.jogador(a, 6.5, 2, 4.2);
+        a.runAfterDelay(70, () -> {
+            pinca.aplicarGolpe(pinca.ataqueEfetivo("pinca"), d);
+            var lento = p1.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            a.assertTrue(lento != null, "a pinça não prendeu");
+            a.assertValueEqual(lento.getDuration(), (int) d.numero("pinca_lentidao_ticks"), "duração da lentidão da pinça");
+            a.assertValueEqual(lento.getAmplifier(), (int) d.numero("pinca_lentidao_nivel"), "nível da lentidão da pinça");
+            estocada.aplicarGolpe(estocada.ataqueEfetivo("estocada"), d);
+            a.assertTrue(p2.getHealth() < p2.getMaxHealth(), "a estocada não acertou: o teste não prova nada");
+            a.assertFalse(p2.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a estocada prendeu como a pinça");
+            a.succeed();
+        });
+    }
+
+    /** O casco de escafandro ensina o corte 3: a lâmina de chifre (corte 2) e a espada de ferro ricocheteiam. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void carapacaDoCaranguejoRicocheteiaNoCorte2(GameTestHelper a) {
+        CaranguejoEscafandro m = mob(a, Mobs.CARANGUEJO_ESCAFANDRO.get());
+        var d = dados(CaranguejoEscafandro.ID);
+        double vida = d.partes().get("carapaca").vida();
+        a.assertTrue(d.partes().get("carapaca").dureza() > 2, "casco com dureza até 2: a lâmina de chifre corta e o teste não prova nada");
+        ServerPlayer p = TestesMonstros.jogador(a, 4.5, 1, 6.5);
+        for (Item arma : List.of(net.minecraft.world.item.Items.IRON_SWORD, Equipamentos.LAMINA_DE_CHIFRE.get())) {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(arma));
+            m.setHealth(m.getMaxHealth());
+            m.invulnerableTime = 0;
+            m.hurtParte(m.parteEntidade("carapaca"), deJogador(a, p), 10);
+            a.assertValueEqual(m.parte("carapaca").vida(), vida, "vida do casco depois de " + arma);
+            a.assertValueEqual(m.getHealth(), (float) (m.getMaxHealth() - 10 * d.numero("fracao_ricochete")), "vida do corpo depois do ricochete de " + arma);
+        }
+        a.succeed();
+    }
+
+    static final String LOTE_CASCO = "vaporescama_monstro_agua_casco";
+
+    /** Casco com dureza 2 (o corte da lâmina de chifre): o que o corte 3 do PLAN-0031 faz no casco de dureza 3. */
+    @BeforeBatch(batch = LOTE_CASCO)
+    public static void antesCasco(ServerLevel n) {
+        TestesMonstros.recarregar(n, j -> j.get(CaranguejoEscafandro.ID).getAsJsonObject("partes").getAsJsonObject("carapaca").addProperty("dureza", 2));
+    }
+
+    @AfterBatch(batch = LOTE_CASCO)
+    public static void depoisCasco(ServerLevel n) {
+        TestesMonstros.recarregar(n, j -> {});
+    }
+
+    /** Corte igual à dureza tira dano cheio do casco; quebrado, ele solta {@code placas_quebra_carapaca} placas de escafandro. */
+    @GameTest(template = "piso_9x9", batch = LOTE_CASCO)
+    public static void cascoCedeAoCorteDaDurezaESoltaPlaca(GameTestHelper a) {
+        CaranguejoEscafandro m = mob(a, Mobs.CARANGUEJO_ESCAFANDRO.get());
+        var d = dados(CaranguejoEscafandro.ID);
+        a.assertValueEqual(d.partes().get("carapaca").dureza(), 2, "dureza do casco no lote");
+        ServerPlayer p = TestesMonstros.jogador(a, 4.5, 1, 6.5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Equipamentos.LAMINA_DE_CHIFRE.get()));
+        double vida = d.partes().get("carapaca").vida();
+        m.hurtParte(m.parteEntidade("carapaca"), deJogador(a, p), 10);
+        a.assertValueEqual(m.parte("carapaca").vida(), vida - 10, "vida do casco depois de um golpe de 10 com corte igual à dureza");
+        m.invulnerableTime = 0;
+        m.setHealth(m.getMaxHealth());
+        m.hurtParte(m.parteEntidade("carapaca"), deJogador(a, p), (float) vida);
+        a.assertTrue(m.quebrada("carapaca"), "o casco não quebrou");
+        a.assertTrue(m.isAlive(), "o caranguejo morreu: o drop da morte esconderia o da quebra");
+        a.assertTrue(TestesMonstros.noChao(a, m.position(), Mobs.PLACA_DE_ESCAFANDRO.get()) >= (int) d.numero("placas_quebra_carapaca"), "o casco quebrou sem soltar a placa");
+        a.succeed();
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void caranguejoSoltaPlaca(GameTestHelper a) {
+        TestesMonstros.soltaNaMorte(a, Mobs.CARANGUEJO_ESCAFANDRO.get(), Mobs.PLACA_DE_ESCAFANDRO.get());
+    }
+
+    @GameTest(template = "piso_3x3", batch = LOTE)
+    public static void spawnDoCaranguejoNaPraiaENoFundo(GameTestHelper a) {
+        spawnNosBiomas(a, CaranguejoEscafandro.ID, Mobs.CARANGUEJO_ESCAFANDRO.get(),
+                List.of(net.minecraft.world.level.biome.Biomes.BEACH, net.minecraft.world.level.biome.Biomes.RIVER, net.minecraft.world.level.biome.Biomes.OCEAN),
+                net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.NETHER_WASTES);
+        TestesMonstros.trituradorMoi(a, Mobs.PLACA_DE_ESCAFANDRO.get(), net.minecraft.world.item.Items.IRON_NUGGET);
+        a.succeed();
+    }
+
+    // ------------------------------------------------------------ comuns aos quatro
+
+    record Caso(EntityType<? extends Monstro> tipo, Item drop) {}
+
+    static List<Caso> casos() {
+        return List.of(new Caso(Mobs.PIRANHA_DE_REBITE.get(), Mobs.NADADEIRA_DE_LATAO.get()), new Caso(Mobs.ENGUIA_DE_BOBINA.get(), Mobs.BOBINA_DE_ENGUIA.get()),
+                new Caso(Mobs.SANGUESSUGA_DE_FOLE.get(), Mobs.BEXIGA_DE_AR.get()), new Caso(Mobs.CARANGUEJO_ESCAFANDRO.get(), Mobs.PLACA_DE_ESCAFANDRO.get()));
+    }
+
+    /** Decisão fixa: drop de equipamento só com jogador matando; morto por dano genérico, nenhum dos quatro solta nada. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void dropsDosAquaticosSoComJogador(GameTestHelper a) {
+        for (Caso c : casos()) {
+            Monstro m = mob(a, c.tipo());
+            Vec3 onde = m.position();
+            m.hurt(a.getLevel().damageSources().generic(), 1000);
+            a.assertTrue(m.isDeadOrDying(), "o golpe de 1000 não matou o " + m.id());
+            a.assertValueEqual(TestesMonstros.noChao(a, onde, c.drop()), 0, m.id() + " morto sem jogador soltou " + c.drop());
+        }
+        a.succeed();
+    }
+
+    /** Cada ataque toca o aviso dele ao começar, e aviso e golpe de cada ataque são sons próprios do mob. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void avisoEGolpeDosAquaticosSaoDeCadaAtaque(GameTestHelper a) {
+        for (Caso c : casos()) {
+            Monstro primeiro = mob(a, c.tipo());
+            List<String> nomes = primeiro.disparaveis().stream().filter(n -> n.startsWith("telegraph.")).map(n -> n.substring("telegraph.".length())).toList();
+            primeiro.discard();
+            java.util.Set<Object> avisos = new java.util.HashSet<>(), golpes = new java.util.HashSet<>();
+            for (String ataque : nomes) {
+                Monstro m = mob(a, c.tipo());
+                var aviso = io.github.dyegotkrd.vaporescama.som.Sons.aviso(m.id(), ataque);
+                var golpe = io.github.dyegotkrd.vaporescama.som.Sons.golpe(m.id(), ataque);
+                a.assertTrue(aviso != null && golpe != null, m.id() + "." + ataque + ": sem aviso ou golpe em Sons");
+                int desde = TestesMonstros.SONS.size();
+                m.iniciar(m.ataqueEfetivo(ataque));
+                var ouvidos = TestesMonstros.SONS.subList(desde, TestesMonstros.SONS.size()).stream().filter(o -> o.onde().distanceTo(m.position()) < 0.5).map(Object::toString).toList();
+                a.assertValueEqual(ouvidos, List.of(aviso.getLocation().getPath() + "/HOSTILE"), m.id() + "." + ataque + ": sons ao iniciar");
+                avisos.add(aviso);
+                golpes.add(golpe);
+                m.discard();
+            }
+            a.assertValueEqual(avisos.size(), nomes.size(), c.tipo() + ": avisos repetidos");
+            a.assertValueEqual(golpes.size(), nomes.size(), c.tipo() + ": golpes repetidos");
+        }
+        a.succeed();
+    }
+
+    /** O ambiente de cada um é o som próprio, parado e sem alvo. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void ambienteDosAquaticos(GameTestHelper a) {
+        for (Caso c : casos()) {
+            Monstro m = mob(a, c.tipo());
+            int desde = TestesMonstros.SONS.size();
+            m.playAmbientSound();
+            var ouvidos = TestesMonstros.SONS.subList(desde, TestesMonstros.SONS.size()).stream().filter(o -> o.onde().distanceTo(m.position()) < 0.5).map(Object::toString).toList();
+            a.assertValueEqual(ouvidos, List.of(m.id() + ".ambiente/HOSTILE"), m.id() + ": ambiente parado");
+            m.discard();
+        }
+        a.succeed();
+    }
+
+    /** Ferido e morto tocam os sons próprios, em HOSTILE. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void danoEMorteDosAquaticos(GameTestHelper a) {
+        for (Caso c : casos()) {
+            TestesMonstros.danoEMorte(a, mob(a, c.tipo()));
+        }
+        a.succeed();
+    }
+
+    /** O som do golpe sai da troca de estado de verdade (IA ligada depois de {@code iniciar}): um teste por mob. */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 100)
+    public static void golpeDaPiranha(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.PIRANHA_DE_REBITE.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 100)
+    public static void golpeDaEnguia(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.ENGUIA_DE_BOBINA.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 100)
+    public static void golpeDaSanguessuga(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.SANGUESSUGA_DE_FOLE.get());
+    }
+
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 100)
+    public static void golpeDoCaranguejo(GameTestHelper a) {
+        TestesMonstros.golpeTocaOSomDoAtaque(a, Mobs.CARANGUEJO_ESCAFANDRO.get());
     }
 }

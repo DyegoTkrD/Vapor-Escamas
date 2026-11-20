@@ -11,6 +11,7 @@
     "vaporescama:placa_de_fornalha": {"nome": "vaporescama.reforco.fornalhada", "armadura": {"habilidades": {"protecao_termica": {"reducao": 0.1}}}},
     "vaporescama:ponta_de_broca": {"nome": "vaporescama.reforco.brocada", "arma": {"dano": 1}},
     "vaporescama:nadadeira_de_latao": {"nome": "vaporescama.reforco.nadadeira", "armadura": {"habilidades": {"nado": {"eficiencia": 0.25}}}},
-    "vaporescama:bexiga_de_ar": {"nome": "vaporescama.reforco.arejada", "armadura": {"habilidades": {"folego_agua": {"bonus": 1}}}}
+    "vaporescama:bexiga_de_ar": {"nome": "vaporescama.reforco.arejada", "armadura": {"habilidades": {"folego_agua": {"bonus": 1}}}},
+    "vaporescama:placa_de_escafandro": {"nome": "vaporescama.reforco.escafandrada", "armadura": {"armadura": 2}}
   }
 }
