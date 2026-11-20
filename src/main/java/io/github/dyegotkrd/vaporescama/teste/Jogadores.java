@@ -23,9 +23,22 @@ final class Jogadores {
     private Jogadores() {}
 
     static ServerPlayer sobrevivencia(GameTestHelper a, double x, double z) {
+        return sobrevivencia(a, x, z, null);
+    }
+
+    /** O mesmo, guardando em {@code barra} (se não for nula) o que vai para a barra de ação. */
+    static ServerPlayer sobrevivencia(GameTestHelper a, double x, double z, List<net.minecraft.network.chat.Component> barra) {
         var server = a.getLevel().getServer();
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
-        ServerPlayer p = new ServerPlayer(server, a.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        ServerPlayer p = new ServerPlayer(server, a.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            @Override
+            public void displayClientMessage(net.minecraft.network.chat.Component msg, boolean naBarra) {
+                if (barra != null && naBarra) {
+                    barra.add(msg);
+                }
+                super.displayClientMessage(msg, naBarra);
+            }
+        };
         Connection conexao = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(conexao);
         server.getPlayerList().placeNewPlayer(conexao, p, cookie);

@@ -136,8 +136,7 @@ public class TorretaBE extends MaquinaBE<DadosMaquinas.Torreta> {
     protected boolean trabalhar(Level nivel, BlockPos pos, DadosMaquinas.Torreta d, FaixaTrabalho.Estado situacao) {
         int limite = (int) perk("torretas");
         if (situacao == FaixaTrabalho.Estado.PARADA || limite < 1 || !ativa(limite)) {
-            espera = 0;
-            return false;
+            return false; // a espera não zera: a pressão oscilando na mínima atiraria a cada volta, sem o intervalo
         }
         if (--espera > 0) {
             return true;
@@ -190,6 +189,16 @@ public class TorretaBE extends MaquinaBE<DadosMaquinas.Torreta> {
                 s.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
             s.sendParticles(ParticleTypes.CRIT, b.x, b.y, b.z, 4, 0.1, 0.1, 0.1, 0.1);
+        }
+    }
+
+    /**
+     * Mob morto pela torreta não deixa nada (PLAN-0040, decisão 3): o {@code killed_by_player} só segura as loot tables
+     * do mod; as do jogo base e de outros mods (carne podre, pólvora, equipamento) cairiam e a torreta viraria fazenda.
+     */
+    public static void aoDropar(net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) {
+        if (e.getSource().is(DANO)) {
+            e.setCanceled(true);
         }
     }
 

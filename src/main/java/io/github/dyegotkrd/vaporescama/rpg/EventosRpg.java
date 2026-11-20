@@ -89,9 +89,6 @@ public final class EventosRpg {
         }
         String id = BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).getPath();
         int xp = ProgressoJogador.ganhar(p, "maquina:" + id);
-        if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
-            d.definirDono(p);
-        }
         String perk = perkDaMaquina(id, e.getLevel().getBlockEntity(e.getPos()));
         double valor = perk == null ? 0 : ProgressoJogador.perk(p, perk);
         if (xp == 0 && valor > 0) {
@@ -101,6 +98,10 @@ public final class EventosRpg {
                     && regras.classes().get(pr.principal()).perks().containsKey(perk) ? pr.principal() : pr.secundaria();
             p.displayClientMessage(Component.translatable("vaporescama.perk.retorno", e.getPlacedBlock().getBlock().getName(),
                     Component.translatable("vaporescama.perk." + perk, valorPerk(perk, valor)), Component.translatable("vaporescama.classe." + classe)), true);
+        }
+        // Depois do retorno: o aviso da torreta parada (PLAN-0040, revisão) é o que fica na barra
+        if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
+            d.definirDono(p);
         }
     }
 

@@ -224,6 +224,32 @@ public final class TestesEngenhocas {
         });
     }
 
+    /**
+     * Revisão: pressão oscilando na mínima (cai a cada tiro, a caldeira repõe) não fura o intervalo. A rede alterna entre
+     * abaixo da mínima e o meio a cada tick; em 60 ticks cabem no máximo dois tiros.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void pressaoOscilandoNaoFuraOIntervalo(GameTestHelper a) {
+        limpar(a);
+        var d = dados();
+        BlockPos pos = new BlockPos(4, 1, 2);
+        SoldadoAutomato s = alvo(a, Mobs.SOLDADO_AUTOMATO.get(), new Vec3(4.5, 1, 5.5));
+        torreta(a, pos, engenheiro(a, 0.5, 8.5));
+        a.onEachTick(() -> {
+            RedeVapor r = rede(a, pos);
+            if (r != null) {
+                double alvo = a.getTick() % 2 == 0 ? meio() : d.faixa().minima() / 2;
+                r.adicionar(alvo * r.volume() - r.vapor());
+            }
+            s.invulnerableTime = 0; // cada tiro conta, mesmo em seguida
+        });
+        a.runAfterDelay(60, () -> {
+            a.assertTrue(perdeu(s) > 0, "a torreta não atirou: o teste não prova nada");
+            a.assertTrue(perdeu(s) <= 2 * d.dano(), "atirou " + perdeu(s) / d.dano() + " vezes em 60 ticks com intervalo " + d.intervalo());
+            a.succeed();
+        });
+    }
+
     /** Dono sem o perk, ou torreta posta por comando (sem dono): parada, não atira nem gasta. */
     @GameTest(template = "piso_9x9", timeoutTicks = 100, batch = LOTE)
     public static void torretaSemPerkOuSemDonoNaoAtira(GameTestHelper a) {
@@ -360,6 +386,59 @@ public final class TestesEngenhocas {
                     for (String k : ProgressoJogador.de(eng).chaves()) {
                         a.assertFalse(k.startsWith("parte:") || k.startsWith("drop:"), "o dono ganhou " + k);
                     }
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Revisão: mob do jogo base morto pela torreta também não deixa nada. A loot table dele não pede {@code killed_by_player};
+     * a espada com chance de drop 2 garante que, sem o corte, algo cairia.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE)
+    public static void torretaNaoDaDropDeMobDoJogoBase(GameTestHelper a) {
+        limpar(a);
+        BlockPos pos = new BlockPos(4, 1, 2);
+        var husk = alvo(a, EntityType.HUSK, new Vec3(4.5, 1, 5.5));
+        husk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        husk.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 2f);
+        husk.setHealth((float) dados().dano());
+        torreta(a, pos, engenheiro(a, 0.5, 8.5));
+        manter(a, pos, meio());
+        AABB volta = new AABB(a.absolutePos(new BlockPos(4, 1, 5))).inflate(4);
+        a.startSequence()
+                .thenWaitUntil(() -> a.assertTrue(husk.isDeadOrDying(), "a torreta não matou o husk"))
+                .thenIdle(25)
+                .thenExecute(() -> a.assertTrue(a.getLevel().getEntitiesOfClass(ItemEntity.class, volta).isEmpty(), "o husk morto pela torreta deixou item"))
+                .thenSucceed();
+    }
+
+    /**
+     * Revisão: a terceira torreta colocada pelo jogador avisa o limite na barra de ação; o retorno do perk, que vem no
+     * mesmo evento, não passa por cima.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 40, batch = LOTE)
+    public static void terceiraTorretaAvisaOLimiteNaBarra(GameTestHelper a) {
+        limpar(a);
+        List<net.minecraft.network.chat.Component> barra = new java.util.ArrayList<>();
+        ServerPlayer eng = Jogadores.sobrevivencia(a, 0.5, 8.5, barra);
+        eng.setData(ProgressoJogador.TIPO, new ProgressoJogador(DadosRpg.regras().progressao().inicio(1), List.of(), CLASSE, "", true));
+        var item = new net.minecraft.world.item.ItemStack(Maquinas.TORRETA.get());
+        for (int x : new int[] {1, 4, 7}) {
+            a.setBlock(new BlockPos(x, 1, 1), Blocks.STONE); // o limpar tira o piso: o apoio da colocação
+        }
+        a.startSequence()
+                .thenExecute(() -> TestesRpg.colocar(a, eng, item.copy(), new BlockPos(1, 1, 1)))
+                .thenIdle(1)
+                .thenExecute(() -> TestesRpg.colocar(a, eng, item.copy(), new BlockPos(4, 1, 1)))
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    TestesRpg.colocar(a, eng, item.copy(), new BlockPos(7, 1, 1));
+                    for (int x : new int[] {1, 4, 7}) {
+                        a.assertBlockPresent(Maquinas.TORRETA.get(), new BlockPos(x, 2, 1));
+                    }
+                    var ultima = barra.isEmpty() ? null : barra.get(barra.size() - 1);
+                    a.assertTrue(ultima != null && ultima.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().equals("vaporescama.torreta.limite"), "a barra terminou com " + ultima + " em vez do aviso de limite");
                 })
                 .thenSucceed();
     }
