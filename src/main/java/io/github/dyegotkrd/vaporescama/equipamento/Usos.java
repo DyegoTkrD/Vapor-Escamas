@@ -68,11 +68,13 @@ public final class Usos {
                 quantidade = t.quantidade();
                 chance = t.chanceExtra();
             }
+            // a receita de tier 2 (PLAN-0030) só anda na bancada do tier 2: a dica aponta para ela, não para a do tier 1
+            ItemLike onde = receita instanceof ReceitaDissecacao d && d.tierMinimo() >= 2 ? Maquinas.BANCADA_MEDIA.get() : estacao;
             // a dissecação rende vários itens: um uso por resultado
             List<ItemStack> resultados = receita instanceof ReceitaDissecacao d ? d.resultados() : List.of(receita.getResultItem(nivel.registryAccess()));
             for (ItemStack resultado : resultados) {
                 if (!resultado.isEmpty() && vistas.add(tipo + " " + quantidade + " " + resultado.getItemHolder().getRegisteredName() + " " + resultado.getCount() + " " + chance)) {
-                    usos.add(new Uso.Receita(new ItemStack(estacao), quantidade, resultado.copy(), chance));
+                    usos.add(new Uso.Receita(new ItemStack(onde), quantidade, resultado.copy(), chance));
                 }
             }
         }
