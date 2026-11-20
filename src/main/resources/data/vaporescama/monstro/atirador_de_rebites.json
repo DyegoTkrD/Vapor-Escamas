@@ -1,0 +1,20 @@
+{
+  "vida": 30,
+  "velocidade": 0.25,
+  "pausa_entre_ataques": 30,
+  "xp": 10,
+  "ataques": {
+    "tiro": { "aviso": 24, "golpe": 2, "recuperacao": 30, "janela": [0, 1], "dano": 7, "pesado": false,
+              "forma": { "tipo": "linha", "comprimento": 11, "largura": 0.6, "altura": 2 } },
+    "coronhada": { "aviso": 10, "golpe": 3, "recuperacao": 14, "janela": [1, 2], "dano": 4, "pesado": false,
+                   "forma": { "tipo": "arco", "raio_interno": 0, "raio_externo": 1.8, "direcao": 0, "abertura": 90, "altura": 2 } }
+  },
+  "escolha": [
+    { "ataque": "coronhada", "dist_min": 0, "dist_max": 2, "peso": 1 },
+    { "ataque": "tiro", "dist_min": 4, "dist_max": 11, "peso": 1 }
+  ],
+  "partes": {},
+  "tiro_travar_aviso": 8,
+  "distancia_preferida": 8,
+  "distancia_recuo": 4
+}

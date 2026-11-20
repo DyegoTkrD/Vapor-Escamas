@@ -1,0 +1,19 @@
+{
+  "vida": 18,
+  "velocidade": 0.6,
+  "pausa_entre_ataques": 16,
+  "xp": 6,
+  "ataques": {
+    "ferroada": { "aviso": 12, "golpe": 4, "recuperacao": 24, "janela": [1, 3], "dano": 6, "pesado": false,
+                  "forma": { "tipo": "linha", "comprimento": 3, "largura": 1.2, "altura": 1.5 } },
+    "zumbido": { "aviso": 14, "golpe": 4, "recuperacao": 16, "janela": [1, 3], "dano": 3, "pesado": false,
+                 "forma": { "tipo": "caixa", "frente": 0, "cima": -3, "direita": 0, "meia_frente": 1.5, "meia_altura": 3, "meia_lado": 1.5 } }
+  },
+  "escolha": [
+    { "ataque": "ferroada", "dist_min": 1, "dist_max": 3.5, "peso": 2 },
+    { "ataque": "zumbido", "dist_min": 0, "dist_max": 1.5, "peso": 1 }
+  ],
+  "partes": {},
+  "altura_voo": 5,
+  "distancia_voo": 2
+}

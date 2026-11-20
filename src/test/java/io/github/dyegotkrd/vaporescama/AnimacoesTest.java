@@ -25,12 +25,23 @@ class AnimacoesTest {
     /** PLAN-0010: todo mob tem cada animação que dispara, e cada ataque do JSON dele está na lista de disparáveis. */
     @Test
     void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
-        java.util.Map<String, java.util.List<String>> mobs = java.util.Map.of(
-                io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS,
-                io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS,
-                io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS,
-                io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.ID, io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.DISPARAVEIS,
-                io.github.dyegotkrd.vaporescama.entidade.AveDeFole.ID, io.github.dyegotkrd.vaporescama.entidade.AveDeFole.DISPARAVEIS);
+        java.util.Map<String, java.util.List<String>> mobs = java.util.Map.ofEntries(
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.ID, io.github.dyegotkrd.vaporescama.entidade.CaoMecanico.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AveDeFole.ID, io.github.dyegotkrd.vaporescama.entidade.AveDeFole.DISPARAVEIS),
+                // Tier 2 (PLAN-0028)
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.ID, io.github.dyegotkrd.vaporescama.entidade.TecelaoDeCabos.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.ID, io.github.dyegotkrd.vaporescama.entidade.OperarioDeForja.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.ID, io.github.dyegotkrd.vaporescama.entidade.AtiradorDeRebites.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.ID, io.github.dyegotkrd.vaporescama.entidade.ZangaoDeLatao.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.VermeBroca.ID, java.util.List.copyOf(new java.util.ArrayList<String>() {{
+                    addAll(io.github.dyegotkrd.vaporescama.entidade.VermeBroca.DISPARAVEIS);
+                    add("idle_enterrado"); // as animações de fundo do verme enterrado (VermeBroca.base)
+                    add("walk_enterrado");
+                }})),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.ID, io.github.dyegotkrd.vaporescama.entidade.SapoAlambique.DISPARAVEIS));
         for (var e : mobs.entrySet()) {
             JsonObject animacoes = animacoes(e.getKey());
             for (String nome : java.util.List.of("idle", "walk")) {

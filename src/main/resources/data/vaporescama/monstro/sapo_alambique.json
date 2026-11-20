@@ -1,0 +1,22 @@
+{
+  "vida": 40,
+  "velocidade": 0.2,
+  "pausa_entre_ataques": 22,
+  "xp": 10,
+  "ataques": {
+    "cuspe": { "aviso": 18, "golpe": 4, "recuperacao": 22, "janela": [1, 3], "dano": 4, "pesado": false,
+               "forma": { "tipo": "cone", "alcance": 6, "abertura": 40, "altura_min": -1, "altura_max": 2 } },
+    "cabecada": { "aviso": 10, "golpe": 3, "recuperacao": 14, "janela": [1, 2], "dano": 6, "pesado": false,
+                  "forma": { "tipo": "linha", "comprimento": 1.8, "largura": 1.2, "altura": 1.2 } }
+  },
+  "escolha": [
+    { "ataque": "cabecada", "dist_min": 0, "dist_max": 1.8, "peso": 2 },
+    { "ataque": "cuspe", "dist_min": 2, "dist_max": 6, "peso": 1 }
+  ],
+  "partes": {
+    "alambique": { "vida": 10, "dureza": 0, "exige_lamina": false, "estagios": 2 }
+  },
+  "cuspe_veneno_ticks": 80,
+  "cuspe_veneno_nivel": 0,
+  "raio_agua": 6
+}

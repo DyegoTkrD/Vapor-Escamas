@@ -34,7 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
-                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE)) {
+                    Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE)) {
                 ovo(o.getId().getPath());
             }
             Mobs.DROPS.forEach(d -> basicItem(d.get()));
@@ -93,6 +93,24 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Mola");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mandíbula mecânica");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Membrana de fole");
+            add(Mobs.SAPO_ALAMBIQUE.get(), "Sapo-alambique");
+            add(Mobs.OVO_SAPO_ALAMBIQUE.get(), "Ovo gerador de sapo-alambique");
+            add(Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get(), "Carcaça de sapo-alambique");
+            add(Mobs.VERME_BROCA.get(), "Verme-broca");
+            add(Mobs.OVO_VERME_BROCA.get(), "Ovo gerador de verme-broca");
+            add(Mobs.PONTA_DE_BROCA.get(), "Ponta de broca");
+            add(Mobs.ZANGAO_DE_LATAO.get(), "Zangão de latão");
+            add(Mobs.OVO_ZANGAO_DE_LATAO.get(), "Ovo gerador de zangão de latão");
+            add(Mobs.FAVO_DE_OLEO.get(), "Favo de óleo");
+            add(Mobs.ATIRADOR_DE_REBITES.get(), "Atirador de rebites");
+            add(Mobs.OVO_ATIRADOR_DE_REBITES.get(), "Ovo gerador de atirador de rebites");
+            add(Mobs.REBITE.get(), "Rebite");
+            add(Mobs.OPERARIO_DE_FORJA.get(), "Operário de forja");
+            add(Mobs.OVO_OPERARIO_DE_FORJA.get(), "Ovo gerador de operário de forja");
+            add(Mobs.PLACA_DE_FORNALHA.get(), "Placa de fornalha");
+            add(Mobs.TECELAO_DE_CABOS.get(), "Tecelão de cabos");
+            add(Mobs.OVO_TECELAO_DE_CABOS.get(), "Ovo gerador de tecelão de cabos");
+            add(Mobs.CABO_TRANCADO.get(), "Cabo trançado");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Escama térmica");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Chifre incandescente");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Óleo de Caldrax");
@@ -140,6 +158,8 @@ public final class Dados {
             add("vaporescama.reforco.couracada", "Couraçada");
             add("vaporescama.reforco.foleada", "Foleada");
             add("vaporescama.reforco.dentada", "Dentada");
+            add("vaporescama.reforco.fornalhada", "Fornalhada");
+            add("vaporescama.reforco.brocada", "Brocada");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Chassi engrenado");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Empunhadura de mola");
             add("vaporescama.jei.montagem", "Montagem");
@@ -254,6 +274,24 @@ public final class Dados {
             add(Mobs.MOLA.get(), "Spring");
             add(Mobs.MANDIBULA_MECANICA.get(), "Mechanical Jaw");
             add(Mobs.MEMBRANA_DE_FOLE.get(), "Bellows Membrane");
+            add(Mobs.SAPO_ALAMBIQUE.get(), "Alembic Toad");
+            add(Mobs.OVO_SAPO_ALAMBIQUE.get(), "Alembic Toad Spawn Egg");
+            add(Mobs.CARCACA_DE_SAPO_ALAMBIQUE.get(), "Alembic Toad Carcass");
+            add(Mobs.VERME_BROCA.get(), "Drill Worm");
+            add(Mobs.OVO_VERME_BROCA.get(), "Drill Worm Spawn Egg");
+            add(Mobs.PONTA_DE_BROCA.get(), "Drill Tip");
+            add(Mobs.ZANGAO_DE_LATAO.get(), "Brass Drone");
+            add(Mobs.OVO_ZANGAO_DE_LATAO.get(), "Brass Drone Spawn Egg");
+            add(Mobs.FAVO_DE_OLEO.get(), "Oil Comb");
+            add(Mobs.ATIRADOR_DE_REBITES.get(), "Rivet Gunner");
+            add(Mobs.OVO_ATIRADOR_DE_REBITES.get(), "Rivet Gunner Spawn Egg");
+            add(Mobs.REBITE.get(), "Rivet");
+            add(Mobs.OPERARIO_DE_FORJA.get(), "Forge Worker");
+            add(Mobs.OVO_OPERARIO_DE_FORJA.get(), "Forge Worker Spawn Egg");
+            add(Mobs.PLACA_DE_FORNALHA.get(), "Furnace Plate");
+            add(Mobs.TECELAO_DE_CABOS.get(), "Cable Weaver");
+            add(Mobs.OVO_TECELAO_DE_CABOS.get(), "Cable Weaver Spawn Egg");
+            add(Mobs.CABO_TRANCADO.get(), "Braided Cable");
             add(VaporEscama.ESCAMA_TERMICA.get(), "Thermal Scale");
             add(VaporEscama.CHIFRE_INCANDESCENTE.get(), "Glowing Horn");
             add(VaporEscama.OLEO_DE_CALDRAX.get(), "Caldrax Oil");
@@ -301,6 +339,8 @@ public final class Dados {
             add("vaporescama.reforco.couracada", "Plated");
             add("vaporescama.reforco.foleada", "Bellowed");
             add("vaporescama.reforco.dentada", "Toothed");
+            add("vaporescama.reforco.fornalhada", "Furnace-plated");
+            add("vaporescama.reforco.brocada", "Drill-tipped");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Geared Chassis");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Spring Grip");
             add("vaporescama.jei.montagem", "Assembly");

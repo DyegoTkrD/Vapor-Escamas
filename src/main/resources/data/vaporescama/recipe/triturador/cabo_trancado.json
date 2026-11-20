@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:cabo_trancado" },
+  "resultado": { "id": "minecraft:string", "count": 2 }
+}

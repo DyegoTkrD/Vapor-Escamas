@@ -22,6 +22,29 @@ public final class RegraSpawn {
         return !pacifico && chaoDeMob && luzDeBloco <= luzMax && lavaPerto.getAsBoolean();
     }
 
+    /** Zangão de latão (PLAN-0028): fora do pacífico, vendo o céu, de dia ({@code escuro} é a noite do relógio, {@link Mobs#deDia}), em chão de mob. */
+    public static boolean zangao(boolean pacifico, boolean veCeu, boolean escuro, boolean chaoDeMob) {
+        return !pacifico && veCeu && !escuro && chaoDeMob;
+    }
+
+    /** Verme-broca (PLAN-0028): abaixo de {@code yMax}, sobre chão que cava, no escuro de monstro (que sorteia: por último). */
+    public static boolean verme(int y, int yMax, boolean chaoCavavel, BooleanSupplier escuro) {
+        return y <= yMax && chaoCavavel && escuro.getAsBoolean();
+    }
+
+    /** Sapo-alambique (PLAN-0028): de dia ou de noite, fora do pacífico, em chão de mob e com água perto (a conta cara, por último). */
+    public static boolean sapo(boolean pacifico, boolean chaoDeMob, BooleanSupplier aguaPerto) {
+        return !pacifico && chaoDeMob && aguaPerto.getAsBoolean();
+    }
+
+    /**
+     * Tecelão de cabos (PLAN-0028): caverna, abaixo de {@code yMax} e sem céu, no escuro de monstro ({@code escuro}: luz,
+     * pacífico e chão, a conta do soldado). O escuro sorteia: só por último.
+     */
+    public static boolean tecelao(int y, int yMax, boolean veCeu, BooleanSupplier escuro) {
+        return y <= yMax && !veCeu && escuro.getAsBoolean();
+    }
+
     /**
      * Faixa {@code [de, até]} da varredura num eixo: {@code raio} em volta de {@code centro}; na geração de mundo, cortada
      * ao chunk do centro (a região da geração não deve ler os vizinhos).

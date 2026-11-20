@@ -1,0 +1,452 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.atirador_de_rebites",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 2.2,
+        "visible_bounds_offset": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "raiz",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "coxa_esq",
+          "pivot": [
+            1.5,
+            12,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                0.5,
+                6,
+                -1
+              ],
+              "size": [
+                2,
+                6,
+                2
+              ],
+              "uv": [
+                0,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "name": "coxa_dir",
+          "pivot": [
+            -1.5,
+            12,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                6,
+                -1
+              ],
+              "size": [
+                2,
+                6,
+                2
+              ],
+              "uv": [
+                8,
+                13
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "canela_esq",
+          "pivot": [
+            1.5,
+            6,
+            0
+          ],
+          "parent": "coxa_esq",
+          "cubes": [
+            {
+              "origin": [
+                0.5,
+                1,
+                -1
+              ],
+              "size": [
+                2,
+                5,
+                2
+              ],
+              "uv": [
+                38,
+                13
+              ]
+            },
+            {
+              "origin": [
+                0,
+                0,
+                -2.5
+              ],
+              "size": [
+                3,
+                1,
+                4
+              ],
+              "uv": [
+                0,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "canela_dir",
+          "pivot": [
+            -1.5,
+            6,
+            0
+          ],
+          "parent": "coxa_dir",
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                1,
+                -1
+              ],
+              "size": [
+                2,
+                5,
+                2
+              ],
+              "uv": [
+                46,
+                13
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                -2.5
+              ],
+              "size": [
+                3,
+                1,
+                4
+              ],
+              "uv": [
+                14,
+                27
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "corpo",
+          "pivot": [
+            0,
+            12,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                12,
+                -2
+              ],
+              "size": [
+                6,
+                2,
+                4
+              ],
+              "uv": [
+                0,
+                21
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                14,
+                -2
+              ],
+              "size": [
+                7,
+                9,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -2,
+                15,
+                2
+              ],
+              "size": [
+                4,
+                7,
+                3
+              ],
+              "uv": [
+                30,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -0.5,
+                22,
+                3
+              ],
+              "size": [
+                1,
+                2,
+                1
+              ],
+              "uv": [
+                38,
+                27
+              ]
+            },
+            {
+              "origin": [
+                -2.5,
+                22.5,
+                -2.5
+              ],
+              "size": [
+                5,
+                1,
+                5
+              ],
+              "uv": [
+                20,
+                21
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cabeca",
+          "pivot": [
+            0,
+            23,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                23,
+                -2.5
+              ],
+              "size": [
+                4,
+                5,
+                4
+              ],
+              "uv": [
+                44,
+                0
+              ]
+            },
+            {
+              "origin": [
+                0.5,
+                25,
+                -3
+              ],
+              "size": [
+                1.5,
+                1.5,
+                1
+              ],
+              "uv": [
+                42,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_esq",
+          "pivot": [
+            4.5,
+            22,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                3.5,
+                13,
+                -1
+              ],
+              "size": [
+                2,
+                9,
+                2
+              ],
+              "uv": [
+                22,
+                0
+              ]
+            },
+            {
+              "origin": [
+                3.5,
+                20,
+                -1.5
+              ],
+              "size": [
+                2.5,
+                3,
+                3
+              ],
+              "uv": [
+                40,
+                21
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_dir",
+          "pivot": [
+            -4.5,
+            22,
+            0
+          ],
+          "parent": "corpo",
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                20,
+                -1.5
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                50,
+                21
+              ]
+            },
+            {
+              "origin": [
+                -5.5,
+                14,
+                -1
+              ],
+              "size": [
+                2,
+                6,
+                2
+              ],
+              "uv": [
+                16,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rebitadeira",
+          "pivot": [
+            -4.5,
+            14,
+            0
+          ],
+          "parent": "braco_dir",
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                11,
+                -2
+              ],
+              "size": [
+                3,
+                4,
+                4
+              ],
+              "uv": [
+                24,
+                13
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                7,
+                -1
+              ],
+              "size": [
+                1,
+                4,
+                1
+              ],
+              "uv": [
+                28,
+                27
+              ]
+            },
+            {
+              "origin": [
+                -6.5,
+                12,
+                1
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                32,
+                27
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

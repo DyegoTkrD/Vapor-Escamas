@@ -14,6 +14,18 @@
      "imagem": "vaporescama:textures/gui/diario/caldrax.png", "chefe": "caldrax", "avisos": ["investida", "cauda", "jato", "superaquecimento"],
      "detalhe": "vaporescama:textures/gui/diario/caldrax_sem_cauda.png"},
     {"id": "covil_isca", "abre_com": ["chefe:caldrax"], "tipo": "estacao", "item": "vaporescama:bancada_de_dissecacao", "receita": "vaporescama:dissecacao/caldrax"},
-    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"}
+    {"id": "montagem", "abre_com": ["maquina:montadora", "maquina:bancada_ajuste"], "tipo": "maquina", "item": "vaporescama:montadora", "receita": "vaporescama:montadora"},
+    {"id": "tecelao_de_cabos", "abre_com": ["drop:cabo_trancado"], "tipo": "chefe", "item": "vaporescama:cabo_trancado",
+     "imagem": "vaporescama:textures/gui/diario/tecelao_de_cabos.png", "chefe": "tecelao_de_cabos", "avisos": ["cabo", "mordida"]},
+    {"id": "operario_de_forja", "abre_com": ["drop:placa_de_fornalha", "parte:operario_de_forja/porta"], "tipo": "chefe", "item": "vaporescama:placa_de_fornalha",
+     "imagem": "vaporescama:textures/gui/diario/operario_de_forja.png", "chefe": "operario_de_forja", "avisos": ["martelada", "empurrao"]},
+    {"id": "atirador_de_rebites", "abre_com": ["drop:rebite"], "tipo": "chefe", "item": "vaporescama:rebite",
+     "imagem": "vaporescama:textures/gui/diario/atirador_de_rebites.png", "chefe": "atirador_de_rebites", "avisos": ["tiro", "coronhada"]},
+    {"id": "zangao_de_latao", "abre_com": ["drop:favo_de_oleo"], "tipo": "chefe", "item": "vaporescama:favo_de_oleo",
+     "imagem": "vaporescama:textures/gui/diario/zangao_de_latao.png", "chefe": "zangao_de_latao", "avisos": ["ferroada", "zumbido"]},
+    {"id": "verme_broca", "abre_com": ["drop:ponta_de_broca"], "tipo": "chefe", "item": "vaporescama:ponta_de_broca",
+     "imagem": "vaporescama:textures/gui/diario/verme_broca.png", "chefe": "verme_broca", "avisos": ["emergir", "chicote"]},
+    {"id": "sapo_alambique", "abre_com": ["drop:carcaca_de_sapo_alambique", "parte:sapo_alambique/alambique"], "tipo": "chefe", "item": "vaporescama:carcaca_de_sapo_alambique",
+     "imagem": "vaporescama:textures/gui/diario/sapo_alambique.png", "chefe": "sapo_alambique", "avisos": ["cuspe", "cabecada"]}
   ]
 }

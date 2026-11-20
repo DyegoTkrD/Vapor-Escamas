@@ -1,0 +1,15 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#2": "cobre",
+    "corpo#3": "latao",
+    "cabeca#1": "olho",
+    "rebitadeira#0": "latao",
+    "rebitadeira#1": "latao",
+    "rebitadeira#2": "cobre",
+    "canela_esq#1": "fuligem",
+    "canela_dir#1": "fuligem"
+  },
+  "partes": {},
+  "estagios": 2
+}

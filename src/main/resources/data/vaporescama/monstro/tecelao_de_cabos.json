@@ -1,0 +1,20 @@
+{
+  "vida": 28,
+  "velocidade": 0.3,
+  "pausa_entre_ataques": 20,
+  "xp": 8,
+  "ataques": {
+    "cabo": { "aviso": 16, "golpe": 4, "recuperacao": 20, "janela": [1, 3], "dano": 2, "pesado": false,
+              "forma": { "tipo": "linha", "comprimento": 8, "largura": 0.8, "altura": 1.5 } },
+    "mordida": { "aviso": 10, "golpe": 3, "recuperacao": 12, "janela": [1, 2], "dano": 6, "pesado": false,
+                 "forma": { "tipo": "arco", "raio_interno": 0, "raio_externo": 1.8, "direcao": 0, "abertura": 90, "altura": 1.2 } }
+  },
+  "escolha": [
+    { "ataque": "mordida", "dist_min": 0, "dist_max": 1.8, "peso": 2 },
+    { "ataque": "cabo", "dist_min": 2.5, "dist_max": 8, "peso": 1 }
+  ],
+  "partes": {},
+  "cabo_lentidao_ticks": 60,
+  "cabo_lentidao_nivel": 1,
+  "altura_max_spawn": 40
+}
