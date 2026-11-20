@@ -452,6 +452,7 @@ public final class TestesAranhaCovil {
     public static void pernaCortadaSoltaAGarra(GameTestHelper a) {
         AranhaCaldeira c = aranhaComPartes(a);
         int garras = (int) dados().numero("garras_quebra_perna");
+        a.assertTrue(garras > 0, "garras_quebra_perna 0 no JSON: o teste não prova nada");
         ServerPlayer p = TestesAranha.jogador(a, 4.5, 8.5);
         p.setItemInHand(InteractionHand.MAIN_HAND, TestesMontagem.laminaMontada());
         TestesAranha.golpes(c, "perna_de", TestesAranha.deJogador(a, p), 100, 40);
@@ -467,6 +468,7 @@ public final class TestesAranhaCovil {
     /** O martelo quebra a válvula: cai {@code valvulas_quebra_valvula} válvula, e nenhuma garra. */
     @GameTest(template = "piso_9x9")
     public static void valvulaQuebradaSoltaAValvula(GameTestHelper a) {
+        a.assertTrue(dados().numero("valvulas_quebra_valvula") > 0, "valvulas_quebra_valvula 0 no JSON: o teste não prova nada");
         AranhaCaldeira c = aranhaComPartes(a);
         ServerPlayer p = TestesAranha.jogador(a, 4.5, 8.5);
         p.setItemInHand(InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
