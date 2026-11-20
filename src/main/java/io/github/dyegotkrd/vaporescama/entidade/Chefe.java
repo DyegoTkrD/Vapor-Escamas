@@ -213,10 +213,27 @@ public abstract class Chefe extends Monstro {
             return null; // fora do alcance da busca de caminho, "sem caminho" não quer dizer entocado
         }
         var caminho = getNavigation().createPath(alvo, 1);
-        if (caminho == null || !caminho.canReach()) {
+        if (caminho == null || !chega(caminho, alvo)) {
             return d.ataques().get(ataqueAlvoEntocado());
         }
         return null;
+    }
+
+    /**
+     * O caminho leva ao alvo. {@code canReach} compara o nó com o bloco do alvo, e o nó de mob largo é o canto de menor x
+     * e z da pegada (4×4 na aranha): com o alvo do lado de +x ou +z, ou numa galeria justa, dava falso com o chefão
+     * encostado nele (revisão do PLAN-0025). Vale também o fim do caminho com a pegada a até 1 bloco do alvo.
+     */
+    private boolean chega(net.minecraft.world.level.pathfinder.Path caminho, Player alvo) {
+        if (caminho.canReach()) {
+            return true;
+        }
+        var fim = caminho.getEndNode();
+        if (fim == null || Math.abs(fim.y - alvo.getY()) > 1) {
+            return false;
+        }
+        double meio = getBbWidth() / 2;
+        return Math.max(Math.abs(fim.x + meio - alvo.getX()), Math.abs(fim.z + meio - alvo.getZ())) <= meio + 1;
     }
 
     /** Quebra o que está logo à frente com dureza até {@code entocado_dureza_max} (pedra), se a regra mobGriefing deixar. */

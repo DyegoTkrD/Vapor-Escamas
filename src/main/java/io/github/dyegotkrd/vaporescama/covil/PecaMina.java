@@ -13,10 +13,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -29,9 +27,12 @@ import java.util.function.Supplier;
 
 /**
  * Mina abandonada da Aranha-caldeira (PLAN-0025), numa peça só, como a {@link PecaCovil}: a arena (casca fechada contra
- * caverna e aquífero, piso de ardósia e cascalho com trilhos soltos, correntes pendendo do teto, núcleo no centro), uma
- * galeria da parede leste até o poço, com molduras de madeira e trilho, e o poço com escada até um castelete de madeira
+ * caverna e aquífero, piso de ardósia e cascalho, correntes pendendo do teto, núcleo no centro), uma galeria da parede
+ * leste até o poço, com molduras de madeira, e o poço com escada até um castelete de madeira
  * na superfície, com lanterna, e respiradouros em volta da boca. Medidas no JSON da estrutura.
+ *
+ * <p>Sem trilho (revisão do PLAN-0025): a navegação do jogo trata trilho como intransponível para quem não está em
+ * cima de um, e a pegada de 4×4 da aranha sempre cobre o meio da galeria: o trilho a trancava na arena.
  *
  * <p>O poço fica a {@code distancia_poco} blocos a leste do centro, que está no meio de um chunk: com 32, cai no meio do
  * chunk dois chunks ao lado, e o poço, o castelete e os respiradouros (até 7 blocos da boca) leem o mapa de altura de um
@@ -154,8 +155,6 @@ public class PecaMina extends StructurePiece {
                         estado = casca(x, y, z);
                     } else if (y == cy) {
                         estado = Math.floorMod(sorte(x, y, z), 5) == 0 ? CASCALHO : PISO;
-                    } else if (y == cy + 1 && !parede && Math.abs(dx) > 2 && Math.floorMod(sorte(x, y, z), 23) == 0) {
-                        estado = Blocks.RAIL.defaultBlockState(); // trilho solto
                     } else if (y >= teto - corrente) {
                         estado = CORRENTE;
                     } else {
@@ -166,7 +165,7 @@ public class PecaMina extends StructurePiece {
             }
         }
         PecaCovil.nucleo(nivel, caixa, centro, chefe);
-        // Galeria, da parede leste da arena até o poço; molduras de madeira a cada MOLDURA blocos, trilho no meio.
+        // Galeria, da parede leste da arena até o poço; molduras de madeira a cada MOLDURA blocos.
         int inicio = cx + raio + 1;
         for (int x = Math.max(caixa.minX(), inicio); x <= Math.min(caixa.maxX(), px + 1); x++) {
             boolean moldura = (x - inicio) % MOLDURA == MOLDURA / 2 && x <= px;
@@ -184,8 +183,6 @@ public class PecaMina extends StructurePiece {
                         estado = moldura && lado ? POSTE : casca(x, y, z);
                     } else if (x == px && z == cz) {
                         estado = escada(Direction.WEST);
-                    } else if (y == cy + 1 && z == cz && x > inicio && x < px) {
-                        estado = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST);
                     } else {
                         estado = CAVE_AIR;
                     }
