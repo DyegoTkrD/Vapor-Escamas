@@ -60,3 +60,17 @@ def test_bancada_media_tem_cinabrio_e_gas_e_o_gas_e_cinza():
     assert bv.GAS in _cores(nomes["bancada_de_dissecacao_media_parada"])
     assert all(r == g == b for r, g, b, _ in nomes["gas_reagente"].getdata())
     assert bv.GAS in _cores(nomes["reagente"])
+
+
+def test_logistica_cobre_os_estados_e_o_tubo_de_itens_nao_e_o_de_vapor():
+    """PLAN-0027: o tubo de itens se distingue do de vapor na faixa que o modelo mostra; o extrator é máquina média."""
+    nomes = dict(bv.logistica())
+    assert {"tubo_item", "tubo_filtro", "extrator_costas"} <= nomes.keys()
+    for e in ("parada", "funcionando", "perigo"):
+        assert {f"extrator_frente_{e}", f"extrator_lado_{e}"} <= nomes.keys()
+        assert _cores(nomes[f"extrator_lado_{e}"]) & {bv.CIN, bv.CIN_S}, f"extrator_lado_{e} sem cinábrio"
+    faixa = lambda img: {img.getpixel((x, y)) for x in range(16) for y in range(6, 10)}
+    assert not faixa(nomes["tubo_item"]) & faixa(bv.base("cobre", "tubo"))
+    assert faixa(nomes["tubo_item"]) != faixa(nomes["tubo_filtro"])
+    assert len({tuple(nomes[f"extrator_lado_{e}"].getdata()) for e in ("parada", "funcionando", "perigo")}) == 3
+    assert list(bv.extrator("lado", "perigo").getdata()) == list(bv.extrator("lado", "perigo").getdata())

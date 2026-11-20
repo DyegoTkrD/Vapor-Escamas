@@ -233,6 +233,12 @@ public final class Dados {
             add(Maquinas.REAGENTE.get(), "Bolsa de reagente");
             add(io.github.dyegotkrd.vaporescama.fluido.Gases.TIPO_REAGENTE.get().getDescriptionId(), "Gás reagente");
             add("vaporescama.dica.perde_fluido", "Quebrar perde o fluido de dentro");
+            add(Maquinas.TUBO_ITEM.get(), "Tubo de itens");
+            add(Maquinas.TUBO_FILTRO.get(), "Tubo de filtro");
+            add(Maquinas.EXTRATOR.get(), "Extrator a vapor");
+            add("vaporescama.filtro.modo.item", "Item");
+            add("vaporescama.filtro.modo.tag", "Tag");
+            add("vaporescama.filtro.sem_tag", "Sem tag");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -432,6 +438,12 @@ public final class Dados {
             add(Maquinas.REAGENTE.get(), "Reagent Sac");
             add(io.github.dyegotkrd.vaporescama.fluido.Gases.TIPO_REAGENTE.get().getDescriptionId(), "Reagent Gas");
             add("vaporescama.dica.perde_fluido", "Breaking it loses the fluid inside");
+            add(Maquinas.TUBO_ITEM.get(), "Item Pipe");
+            add(Maquinas.TUBO_FILTRO.get(), "Filter Pipe");
+            add(Maquinas.EXTRATOR.get(), "Steam Extractor");
+            add("vaporescama.filtro.modo.item", "Item");
+            add("vaporescama.filtro.modo.tag", "Tag");
+            add("vaporescama.filtro.sem_tag", "No tag");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));

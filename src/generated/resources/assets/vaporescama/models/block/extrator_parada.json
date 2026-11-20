@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "vaporescama:block/extrator_costas",
+    "east": "vaporescama:block/extrator_lado_parada",
+    "north": "vaporescama:block/extrator_lado_parada",
+    "particle": "vaporescama:block/extrator_lado_parada",
+    "south": "vaporescama:block/extrator_lado_parada",
+    "up": "vaporescama:block/extrator_frente_parada",
+    "west": "vaporescama:block/extrator_lado_parada"
+  }
+}

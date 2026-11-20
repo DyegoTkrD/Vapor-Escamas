@@ -22,6 +22,9 @@
     "vaporescama:tubo_fluido",
     "vaporescama:bomba",
     "vaporescama:lavadora",
-    "vaporescama:bancada_de_dissecacao_media"
+    "vaporescama:bancada_de_dissecacao_media",
+    "vaporescama:tubo_item",
+    "vaporescama:tubo_filtro",
+    "vaporescama:extrator"
   ]
 }

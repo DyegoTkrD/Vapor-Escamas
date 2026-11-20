@@ -179,6 +179,24 @@ class DadosMaquinasTest {
         quebrado.addProperty("capacidade", -1);
         dados.apply(Map.of(id, quebrado), null, null);
         assertSame(bom, DadosMaquinas.de("tanque_fluido").orElseThrow());
+    }
+
+    /** PLAN-0027: intervalo zero ou alcance negativo no extrator dizem o campo; o dado anterior fica. */
+    @Test
+    void extratorComIntervaloZeroMantemOAnterior() throws Exception {
+        JsonObject zero = doMod("extrator");
+        zero.addProperty("intervalo", 0);
+        recusa("extrator", zero, "campo 'intervalo' fora da faixa");
+        JsonObject negativo = doMod("extrator");
+        negativo.addProperty("alcance", -1);
+        recusa("extrator", negativo, "campo 'alcance' fora da faixa");
+        var id = ResourceLocation.fromNamespaceAndPath("vaporescama", "extrator");
+        DadosMaquinas dados = new DadosMaquinas();
+        dados.apply(Map.of(id, doMod("extrator")), null, null);
+        var bom = DadosMaquinas.de("extrator", DadosMaquinas.Extrator.class).orElseThrow();
+        assertEquals(8, bom.itensPorVez());
+        dados.apply(Map.of(id, zero), null, null);
+        assertSame(bom, DadosMaquinas.de("extrator").orElseThrow());
         DadosMaquinas.limpar();
     }
 }

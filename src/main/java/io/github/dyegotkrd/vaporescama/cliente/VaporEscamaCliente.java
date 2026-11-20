@@ -19,6 +19,8 @@ public class VaporEscamaCliente {
         modBus.addListener(VaporEscamaCliente::propriedades);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU.get(), TelaMaquina::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(io.github.dyegotkrd.vaporescama.maquina.Maquinas.MENU_FILTRO.get(), TelaFiltro::new));
         modBus.addListener(EsquivaCliente::teclas);
         modBus.addListener(GasesCliente::registrar);
         DiarioCliente.iniciar(modBus);

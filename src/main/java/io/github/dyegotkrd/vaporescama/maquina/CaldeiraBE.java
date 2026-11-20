@@ -28,6 +28,16 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
             setChanged();
         }
     };
+    /**
+     * O que funis e extratores veem (PLAN-0027): põem combustível, não tiram. Com o compartimento cru, um funil embaixo
+     * esvaziava a caldeira.
+     */
+    private final net.neoforged.neoforge.items.IItemHandler externo = new net.neoforged.neoforge.items.wrapper.RangedWrapper(combustivel, 0, 1) {
+        @Override
+        public ItemStack extractItem(int slot, int qtd, boolean simular) {
+            return ItemStack.EMPTY;
+        }
+    };
     private SimCaldeira sim;
     /** Os dados com que {@link #sim} foi montada: outro objeto (um /reload) refaz a conta, levando calor e combustível. */
     private DadosMaquinas.Caldeira dadosSim;
@@ -48,6 +58,10 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
     @Override
     public ItemStackHandler itens() {
         return combustivel;
+    }
+
+    public net.neoforged.neoforge.items.IItemHandler externo() {
+        return externo;
     }
 
     @Override

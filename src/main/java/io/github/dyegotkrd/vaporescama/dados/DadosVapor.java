@@ -103,6 +103,11 @@ final class DadosVapor {
             simpleBlockItem(Maquinas.BOMBA.get(), bomba);
             simpleBlockWithItem(Maquinas.TANQUE_FLUIDO.get(), cubeAll(Maquinas.TANQUE_FLUIDO.get()));
             tubo(Maquinas.TUBO_FLUIDO.get(), "tubo_fluido");
+            // Logística (PLAN-0027): tubos mais finos que o de vapor; o extrator olha para cima no modelo, como o pistão.
+            tubo(Maquinas.TUBO_ITEM.get(), "tubo_item", 6, 10);
+            tubo(Maquinas.TUBO_FILTRO.get(), "tubo_filtro", 6, 10);
+            directionalBlock(Maquinas.EXTRATOR.get(), e -> extrator(e.getValue(EstadoMaquina.PROPRIEDADE).getSerializedName()));
+            simpleBlockItem(Maquinas.EXTRATOR.get(), extrator("parada"));
 
             itemModels().basicItem(Maquinas.GLANDULA_DE_PRESSAO.get());
             itemModels().basicItem(Maquinas.CORACAO_DE_PRESSAO.get());
@@ -131,13 +136,24 @@ final class DadosVapor {
             simpleBlockItem(bloco, fechada);
         }
 
+        private ModelFile extrator(String estado) {
+            String lado = "block/extrator_lado_" + estado;
+            return models().cube("extrator_" + estado, modLoc("block/extrator_costas"), modLoc("block/extrator_frente_" + estado),
+                    modLoc(lado), modLoc(lado), modLoc(lado), modLoc(lado)).texture("particle", modLoc(lado));
+        }
+
         private void tubo(Block bloco, String nome) {
+            tubo(bloco, nome, 5, 11);
+        }
+
+        /** Tubo de seção {@code a} a {@code b} (em 16 avos): centro e um braço, girado para cada direção ligada. */
+        private void tubo(Block bloco, String nome, int a, int b) {
             ModelFile centro = models().withExistingParent(nome + "_centro", mcLoc("block/block")).texture("t", modLoc("block/" + nome))
                     .texture("particle", modLoc("block/" + nome))
-                    .element().from(5, 5, 5).to(11, 11, 11).allFaces((d, f) -> f.texture("#t")).end();
+                    .element().from(a, a, a).to(b, b, b).allFaces((d, f) -> f.texture("#t")).end();
             ModelFile lado = models().withExistingParent(nome + "_lado", mcLoc("block/block")).texture("t", modLoc("block/" + nome))
                     .texture("particle", modLoc("block/" + nome))
-                    .element().from(5, 5, 0).to(11, 11, 5).allFaces((d, f) -> f.texture("#t")).end();
+                    .element().from(a, a, 0).to(b, b, a).allFaces((d, f) -> f.texture("#t")).end();
             var multi = getMultipartBuilder(bloco).part().modelFile(centro).addModel().end();
             for (Direction d : Direction.values()) {
                 int rx = d == Direction.UP ? 270 : d == Direction.DOWN ? 90 : 0;
@@ -367,6 +383,7 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
+            logistica(saida, Minerios.CINABRIO.tagItem("ingots"));
             fluido(saida);
             gas(saida);
         }
@@ -443,6 +460,18 @@ final class DadosVapor {
             net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, Maquinas.REDUTOR.get())
                     .requires(Maquinas.VALVULA.get()).requires(Maquinas.TUBO_REFORCADO.get()).requires(estelar)
                     .unlockedBy("tem_estelar", has(estelar)).save(saida);
+        }
+
+        /** Logística do tier 2 (PLAN-0027), com o cinábrio do PLAN-0023. Proposta, como os números. */
+        private static void logistica(RecipeOutput saida, TagKey<Item> cinabrio) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_ITEM.get(), 8).pattern("CGC")
+                    .define('C', cinabrio).define('G', Tags.Items.GLASS_PANES).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, Maquinas.TUBO_FILTRO.get())
+                    .requires(Maquinas.TUBO_ITEM.get()).requires(Items.IRON_BARS)
+                    .unlockedBy("tem_tubo_item", has(Maquinas.TUBO_ITEM.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.EXTRATOR.get()).pattern("CTC").pattern("PHP").pattern("CCC")
+                    .define('C', cinabrio).define('T', Maquinas.TUBO_REFORCADO.get()).define('P', Items.PISTON).define('H', Items.HOPPER)
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
         }
 
         /** Peça do tier 1 + um lingote de ferro estelar = a reforçada. */

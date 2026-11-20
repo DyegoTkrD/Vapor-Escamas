@@ -67,7 +67,9 @@ public class MenuMaquina extends AbstractContainerMenu {
         LAVADORA(new Compartimento(56, 35, false, LavadoraBE.ENTRADA_ACEITA),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
         /** Bomba a vapor (PLAN-0026): só o manômetro. */
-        BOMBA;
+        BOMBA,
+        /** Extrator (PLAN-0027): não guarda item; a tela mostra só a pressão. */
+        EXTRATOR;
 
         public final Compartimento[] slots;
 

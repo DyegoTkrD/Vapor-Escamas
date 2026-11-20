@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "estado=funcionando,facing=down": {
+      "model": "vaporescama:block/extrator_funcionando",
+      "x": 180
+    },
+    "estado=funcionando,facing=east": {
+      "model": "vaporescama:block/extrator_funcionando",
+      "x": 90,
+      "y": 90
+    },
+    "estado=funcionando,facing=north": {
+      "model": "vaporescama:block/extrator_funcionando",
+      "x": 90
+    },
+    "estado=funcionando,facing=south": {
+      "model": "vaporescama:block/extrator_funcionando",
+      "x": 90,
+      "y": 180
+    },
+    "estado=funcionando,facing=up": {
+      "model": "vaporescama:block/extrator_funcionando"
+    },
+    "estado=funcionando,facing=west": {
+      "model": "vaporescama:block/extrator_funcionando",
+      "x": 90,
+      "y": 270
+    },
+    "estado=parada,facing=down": {
+      "model": "vaporescama:block/extrator_parada",
+      "x": 180
+    },
+    "estado=parada,facing=east": {
+      "model": "vaporescama:block/extrator_parada",
+      "x": 90,
+      "y": 90
+    },
+    "estado=parada,facing=north": {
+      "model": "vaporescama:block/extrator_parada",
+      "x": 90
+    },
+    "estado=parada,facing=south": {
+      "model": "vaporescama:block/extrator_parada",
+      "x": 90,
+      "y": 180
+    },
+    "estado=parada,facing=up": {
+      "model": "vaporescama:block/extrator_parada"
+    },
+    "estado=parada,facing=west": {
+      "model": "vaporescama:block/extrator_parada",
+      "x": 90,
+      "y": 270
+    },
+    "estado=perigo,facing=down": {
+      "model": "vaporescama:block/extrator_perigo",
+      "x": 180
+    },
+    "estado=perigo,facing=east": {
+      "model": "vaporescama:block/extrator_perigo",
+      "x": 90,
+      "y": 90
+    },
+    "estado=perigo,facing=north": {
+      "model": "vaporescama:block/extrator_perigo",
+      "x": 90
+    },
+    "estado=perigo,facing=south": {
+      "model": "vaporescama:block/extrator_perigo",
+      "x": 90,
+      "y": 180
+    },
+    "estado=perigo,facing=up": {
+      "model": "vaporescama:block/extrator_perigo"
+    },
+    "estado=perigo,facing=west": {
+      "model": "vaporescama:block/extrator_perigo",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

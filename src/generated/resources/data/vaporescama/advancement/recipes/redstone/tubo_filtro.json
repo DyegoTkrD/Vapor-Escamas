@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:tubo_filtro"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_tubo_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:tubo_item"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_tubo_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:tubo_filtro"
+    ]
+  }
+}
