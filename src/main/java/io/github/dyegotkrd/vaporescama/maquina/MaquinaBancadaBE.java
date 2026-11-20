@@ -21,7 +21,7 @@ import java.util.function.BiPredicate;
  * Base das estações de equipamento (PLAN-0009; Arquitetura, invariante 8), extraída da montadora no segundo uso, a
  * bancada de ajuste: várias entradas e uma saída, o resultado calculado das entradas (não de receita), progresso
  * acelerado pela pressão ({@link FaixaTrabalho#fatorPressao}), consumo de vapor na faixa, funil (entra só nas
- * entradas, sai só da saída) e gravação. Começa só com a saída vazia; ao terminar, cada entrada perde uma unidade.
+ * entradas, sai só da saída) e gravação. Começa só com a saída vazia; ao terminar, cada entrada perde {@link #gasta} (padrão uma unidade).
  */
 public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends MaquinaBE<D> implements BlocoMaquina.ComItens {
     private final int entradas;
@@ -123,12 +123,17 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
         if (progresso >= d.duracao()) {
             progresso = 0;
             for (int i = 0; i < entradas; i++) {
-                interno.extractItem(i, 1, false);
+                interno.extractItem(i, gasta(i), false);
             }
             interno.setStackInSlot(entradas, resultado.get().copy());
             aoConcluir();
         }
         return true;
+    }
+
+    /** Quanto a entrada {@code slot} perde ao terminar (PLAN-0041: a forja gasta 0 do molde e a quantidade da receita do lingote). */
+    protected int gasta(int slot) {
+        return 1;
     }
 
     /** Depois de gastar as entradas e pôr o resultado na saída (PLAN-0031: a bancada de ajuste devolve o que tirou). */

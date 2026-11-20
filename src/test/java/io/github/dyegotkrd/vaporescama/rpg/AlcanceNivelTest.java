@@ -81,6 +81,12 @@ class AlcanceNivelTest {
                 c.add("processado:triturador/" + item);
             }
         }
+        for (Path r : jsons(MAIN.resolve("recipe/forja"))) { // PLAN-0041
+            String item = doMod(json(r).get("resultado"));
+            if (item != null) {
+                c.add("processado:forja_a_vapor/" + item);
+            }
+        }
         for (Path r : jsons(MAIN.resolve("recipe/dissecacao"))) {
             for (JsonElement res : json(r).getAsJsonArray("resultados")) {
                 String item = doMod(res);

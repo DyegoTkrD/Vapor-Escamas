@@ -17,6 +17,7 @@
     "vaporescama:redutor",
     "vaporescama:caldeira_media",
     "vaporescama:triturador_medio",
-    "vaporescama:fornalha_media"
+    "vaporescama:fornalha_media",
+    "vaporescama:forja_a_vapor"
   ]
 }

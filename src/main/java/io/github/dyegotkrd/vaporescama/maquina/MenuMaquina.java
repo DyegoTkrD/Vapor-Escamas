@@ -60,7 +60,11 @@ public class MenuMaquina extends AbstractContainerMenu {
         AJUSTE(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.EQUIPAMENTO_ACEITO),
                 new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.MATERIAL_ACEITO),
                 new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA)),
-        CONVERSOR;
+        CONVERSOR,
+        /** Forja a vapor (PLAN-0041): molde em cima, lingote embaixo, saída; a disposição da bancada de ajuste. */
+        FORJA(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.forja.ForjaBE.MOLDE_ACEITO),
+                new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.forja.ForjaBE.LINGOTE_ACEITO),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA));
 
         public final Compartimento[] slots;
 

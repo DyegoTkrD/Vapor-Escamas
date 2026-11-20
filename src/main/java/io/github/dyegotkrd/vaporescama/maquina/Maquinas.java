@@ -83,6 +83,10 @@ public final class Maquinas {
             io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock::new, metal(MapColor.METAL));
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock> AJUSTE = bloco("bancada_ajuste",
             io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBlock::new, metal(MapColor.METAL));
+    /** Forja a vapor (PLAN-0041): molde + lingotes → parte de arma, na faixa média. */
+    public static final DeferredBlock<io.github.dyegotkrd.vaporescama.forja.ForjaBlock> FORJA = bloco("forja_a_vapor",
+            io.github.dyegotkrd.vaporescama.forja.ForjaBlock::new,
+            metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
 
     /** Núcleo da caldeira. Sai da dissecação da carcaça do Caldrax; a primeira de cada jogador vem na primeira morte (PLAN-0007, MarcaGlandula). */
     public static final DeferredItem<Item> GLANDULA_DE_PRESSAO = ITENS.registerSimpleItem("glandula_de_pressao");
@@ -101,6 +105,8 @@ public final class Maquinas {
             BES.register("montadora", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.montagem.MontadoraBE::new, MONTADORA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE>> AJUSTE_BE =
             BES.register("bancada_ajuste", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE::new, AJUSTE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.forja.ForjaBE>> FORJA_BE =
+            BES.register("forja_a_vapor", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.forja.ForjaBE::new, FORJA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ManometroBE>> MANOMETRO_BE = BES.register("manometro",
             () -> BlockEntityType.Builder.of(ManometroBE::new, MANOMETRO.get(), MANOMETRO_REFORCADO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversorBE>> CONVERSOR_BE = BES.register("conversor",
@@ -115,6 +121,11 @@ public final class Maquinas {
     public static final DeferredHolder<RecipeSerializer<?>, ReceitaDissecacao.Serializador> SERIALIZADOR_DISSECACAO =
             SERIALIZADORES.register("dissecacao", ReceitaDissecacao.Serializador::new);
 
+    public static final DeferredHolder<RecipeType<?>, RecipeType<io.github.dyegotkrd.vaporescama.forja.ReceitaForja>> TIPO_FORJA = TIPOS.register("forja",
+            () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "forja")));
+    public static final DeferredHolder<RecipeSerializer<?>, io.github.dyegotkrd.vaporescama.forja.ReceitaForja.Serializador> SERIALIZADOR_FORJA =
+            SERIALIZADORES.register("forja", io.github.dyegotkrd.vaporescama.forja.ReceitaForja.Serializador::new);
+
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MenuMaquina>> MENU =
             MENUS.register("maquina", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMaquina::doCliente));
 
@@ -122,7 +133,8 @@ public final class Maquinas {
     public static final net.minecraft.tags.TagKey<Block> TAG = net.minecraft.tags.BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "maquinas"));
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
-            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA);
+            TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA,
+            FORJA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -160,6 +172,7 @@ public final class Maquinas {
                         VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA,
                         VaporEscama.BUSSOLA_DE_PRESSAO).forEach(i -> saida.accept(i.get()));
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.TIER2.forEach(i -> saida.accept(i.get())); // PLAN-0031
+                io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MOLDES.forEach(i -> saida.accept(i.get())); // PLAN-0041
             }).build());
 
     public static void registrar(IEventBus modBus) {
@@ -180,6 +193,7 @@ public final class Maquinas {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BANCADA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MONTADORA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, AJUSTE_BE.get(), (be, lado) -> be.itens());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FORJA_BE.get(), (be, lado) -> be.itens());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERSOR_BE.get(), (be, lado) -> be.energia());
     }
 }

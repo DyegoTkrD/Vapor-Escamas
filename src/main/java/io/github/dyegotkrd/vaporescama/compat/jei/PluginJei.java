@@ -45,6 +45,8 @@ public class PluginJei implements IModPlugin {
     static final RecipeType<ReceitaTriturador> TRITURADOR = RecipeType.create(VaporEscama.MODID, "triturador", ReceitaTriturador.class);
     static final RecipeType<ReceitaDissecacao> DISSECACAO = RecipeType.create(VaporEscama.MODID, "dissecacao", ReceitaDissecacao.class);
     static final RecipeType<Montagem> MONTAGEM = RecipeType.create(VaporEscama.MODID, "montagem", Montagem.class);
+    static final RecipeType<io.github.dyegotkrd.vaporescama.forja.ReceitaForja> FORJA =
+            RecipeType.create(VaporEscama.MODID, "forja", io.github.dyegotkrd.vaporescama.forja.ReceitaForja.class);
 
     /** Uma montagem no JEI (PLAN-0009): cada encaixe com as partes que cabem nele e a arma montada com as primeiras. */
     record Montagem(List<List<ItemStack>> partes, ItemStack arma) {}
@@ -137,6 +139,8 @@ public class PluginJei implements IModPlugin {
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.AJUSTE.get()))));
         registro.addRecipeCategories(new CategoriaMontagem(registro.getJeiHelpers().getGuiHelper()
                 .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.MONTADORA.get()))));
+        registro.addRecipeCategories(new CategoriaForja(registro.getJeiHelpers().getGuiHelper()
+                .createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Maquinas.FORJA.get()))));
     }
 
     @Override
@@ -146,6 +150,8 @@ public class PluginJei implements IModPlugin {
             registro.addRecipes(TRITURADOR, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_TRITURADOR.get())
                     .stream().map(RecipeHolder::value).toList());
             registro.addRecipes(DISSECACAO, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_DISSECACAO.get())
+                    .stream().map(RecipeHolder::value).toList());
+            registro.addRecipes(FORJA, nivel.getRecipeManager().getAllRecipesFor(Maquinas.TIPO_FORJA.get())
                     .stream().map(RecipeHolder::value).toList());
         }
         registro.addRecipes(MONTAGEM, montagens());
@@ -159,6 +165,7 @@ public class PluginJei implements IModPlugin {
         registro.addRecipeCatalyst(new ItemStack(Maquinas.BANCADA.get()), DISSECACAO);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.MONTADORA.get()), MONTAGEM);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.AJUSTE.get()), AJUSTE);
+        registro.addRecipeCatalyst(new ItemStack(Maquinas.FORJA.get()), FORJA);
         // A fornalha a vapor funde as receitas de fundição do jogo base (PLAN-0006): entra na categoria do JEI.
         registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
         registro.addRecipeCatalyst(new ItemStack(Maquinas.FORNALHA_MEDIA.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
@@ -330,6 +337,49 @@ public class PluginJei implements IModPlugin {
 
         @Override
         public void draw(Ajuste a, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
+            var fonte = Minecraft.getInstance().font;
+            g.drawString(fonte, "+", 19, 6, 0xFF404040, false);
+            g.drawString(fonte, "→", 55, 6, 0xFF404040, false);
+        }
+    }
+
+    /** Forja (PLAN-0041): molde, lingotes com a quantidade e a parte. */
+    private record CategoriaForja(IDrawable icone) implements IRecipeCategory<io.github.dyegotkrd.vaporescama.forja.ReceitaForja> {
+        @Override
+        public RecipeType<io.github.dyegotkrd.vaporescama.forja.ReceitaForja> getRecipeType() {
+            return FORJA;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("vaporescama.jei.forja");
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icone;
+        }
+
+        @Override
+        public int getWidth() {
+            return 96;
+        }
+
+        @Override
+        public int getHeight() {
+            return 20;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder layout, io.github.dyegotkrd.vaporescama.forja.ReceitaForja r, IFocusGroup focos) {
+            layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(r.molde());
+            layout.addSlot(RecipeIngredientRole.INPUT, 25, 1).addItemStacks(java.util.Arrays.stream(r.entrada().getItems())
+                    .map(i -> i.copyWithCount(r.quantidade())).toList());
+            layout.addSlot(RecipeIngredientRole.OUTPUT, 78, 1).addItemStack(r.resultado());
+        }
+
+        @Override
+        public void draw(io.github.dyegotkrd.vaporescama.forja.ReceitaForja r, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
             var fonte = Minecraft.getInstance().font;
             g.drawString(fonte, "+", 19, 6, 0xFF404040, false);
             g.drawString(fonte, "→", 55, 6, 0xFF404040, false);

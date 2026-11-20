@@ -108,6 +108,17 @@ public final class Equipamentos {
             java.util.List.of(MONTANTE, MARRETA), PARTES_DE_PRATA_LUNAR, FERRAMENTAS_DE_PRATA_LUNAR, ARMADURA_DE_PRATA_LUNAR)
             .<DeferredItem<? extends Item>>flatMap(java.util.List::stream).toList();
 
+    /** Moldes da forja a vapor (PLAN-0041): não se gastam; um por compartimento, por isso não empilham. */
+    public static final DeferredItem<Item> MOLDE_DE_CHASSI = molde("molde_de_chassi");
+    public static final DeferredItem<Item> MOLDE_DE_EMPUNHADURA = molde("molde_de_empunhadura");
+    public static final DeferredItem<Item> MOLDE_DE_GUARDA = molde("molde_de_guarda");
+    public static final DeferredItem<Item> MOLDE_DE_POMO = molde("molde_de_pomo");
+    public static final java.util.List<DeferredItem<Item>> MOLDES = java.util.List.of(MOLDE_DE_CHASSI, MOLDE_DE_EMPUNHADURA, MOLDE_DE_GUARDA, MOLDE_DE_POMO);
+
+    private static DeferredItem<Item> molde(String nome) {
+        return VaporEscama.ITENS.registerSimpleItem(nome, new Item.Properties().stacksTo(1));
+    }
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

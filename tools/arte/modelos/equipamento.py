@@ -366,6 +366,32 @@ T2 = {
 }
 
 
+def molde(peca):
+    """Molde da forja a vapor (PLAN-0041): bloco de cinábrio com a cavidade na forma da parte, centrada. O fundo da
+    cavidade é fuligem; a borda de cima e da esquerda da cavidade pega a sombra do cinábrio, para ler fundura."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for y in range(2, 16):
+        for x in range(16):
+            img.putpixel((x, y), CIN_L if y == 2 else CIN_S if y == 15 or x in (0, 15) else CIN)
+    forma = peca()
+    pontos = [(x, y) for y in range(16) for x in range(16) if forma.getpixel((x, y))[3] > 0]
+    xs, ys = [p[0] for p in pontos], [p[1] for p in pontos]
+    dx = (16 - (max(xs) - min(xs) + 1)) // 2 - min(xs)
+    dy = 3 + (12 - (max(ys) - min(ys) + 1)) // 2 - min(ys)
+    cavidade = {(x + dx, y + dy) for x, y in pontos if 1 <= x + dx <= 14 and 3 <= y + dy <= 14}
+    for x, y in cavidade:
+        img.putpixel((x, y), CIN_S if (x - 1, y) not in cavidade or (x, y - 1) not in cavidade else m.FULIGEM)
+    return img
+
+
+MOLDES = {
+    "molde_de_chassi": lambda: molde(chassi_oricalco),
+    "molde_de_empunhadura": lambda: molde(empunhadura_oricalco),
+    "molde_de_guarda": lambda: molde(guarda_prata_lunar),
+    "molde_de_pomo": lambda: molde(pomo_prata_lunar),
+}
+
+
 def main(saida: Path):
     saida.mkdir(parents=True, exist_ok=True)
     chassi().save(saida / "chassi.png")
@@ -380,7 +406,7 @@ def main(saida: Path):
     machado_oricalco().save(saida / "orichalcum_axe.png")
     pa_oricalco().save(saida / "orichalcum_shovel.png")
     enxada_oricalco().save(saida / "orichalcum_hoe.png")
-    for nome, desenho in T2.items():
+    for nome, desenho in (T2 | MOLDES).items():
         desenho().save(saida / f"{nome}.png")
     print(f"equipamento: {saida}")
 

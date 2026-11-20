@@ -74,6 +74,7 @@ final class DadosVapor {
             porEstado(Maquinas.BANCADA.get(), "bancada_de_dissecacao");
             porEstado(Maquinas.MONTADORA.get(), "montadora");
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
+            porEstado(Maquinas.FORJA.get(), "forja_a_vapor");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -386,6 +387,25 @@ final class DadosVapor {
             armadura(saida, armaduraPrata.get(2).get(), prata, adamantino, "AAA", "AEA", "A A");
             armadura(saida, armaduraPrata.get(3).get(), prata, adamantino, "AEA", "A A");
             medias(saida, estelar);
+            forja(saida);
+        }
+
+        /**
+         * Forja a vapor e moldes (PLAN-0041), provisórias. Molde: 4 cinábrios em cruz em volta de um item que lembra a forma.
+         * Forja: cinábrio, tubo reforçado, bigorna e a fornalha a vapor, na âncora da bancada de ajuste.
+         */
+        private static void forja(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.FORJA.get()).pattern("CTC").pattern("CBC").pattern("CFC")
+                    .define('C', cinabrio).define('T', Maquinas.TUBO_REFORCADO.get()).define('B', Items.ANVIL).define('F', Maquinas.FORNALHA.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            java.util.Map<Item, net.minecraft.world.level.ItemLike> forma = java.util.Map.of(
+                    Equipamentos.MOLDE_DE_CHASSI.get(), Equipamentos.CHASSI.get(), Equipamentos.MOLDE_DE_EMPUNHADURA.get(), Items.STICK,
+                    Equipamentos.MOLDE_DE_GUARDA.get(), Items.IRON_BARS, Equipamentos.MOLDE_DE_POMO.get(), Items.IRON_NUGGET);
+            for (var molde : Equipamentos.MOLDES) {
+                ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, molde.get()).pattern(" C ").pattern("CXC").pattern(" C ")
+                        .define('C', cinabrio).define('X', forma.get(molde.get())).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            }
         }
 
         /**

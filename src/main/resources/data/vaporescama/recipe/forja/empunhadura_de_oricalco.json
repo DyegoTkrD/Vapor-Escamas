@@ -1,0 +1,13 @@
+{
+  "type": "vaporescama:forja",
+  "molde": {
+    "item": "vaporescama:molde_de_empunhadura"
+  },
+  "entrada": {
+    "tag": "c:ingots/orichalcum"
+  },
+  "quantidade": 2,
+  "resultado": {
+    "id": "vaporescama:empunhadura_de_oricalco"
+  }
+}

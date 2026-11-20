@@ -1,0 +1,13 @@
+{
+  "type": "vaporescama:forja",
+  "molde": {
+    "item": "vaporescama:molde_de_chassi"
+  },
+  "entrada": {
+    "tag": "c:ingots/moon_silver"
+  },
+  "quantidade": 4,
+  "resultado": {
+    "id": "vaporescama:chassi_de_prata_lunar"
+  }
+}

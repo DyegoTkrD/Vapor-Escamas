@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "X": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "pattern": [
+    " C ",
+    "CXC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:molde_de_guarda"
+  }
+}

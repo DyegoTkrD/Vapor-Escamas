@@ -1,0 +1,13 @@
+{
+  "type": "vaporescama:forja",
+  "molde": {
+    "item": "vaporescama:molde_de_chassi"
+  },
+  "entrada": {
+    "tag": "c:ingots/orichalcum"
+  },
+  "quantidade": 3,
+  "resultado": {
+    "id": "vaporescama:chassi_de_oricalco"
+  }
+}
