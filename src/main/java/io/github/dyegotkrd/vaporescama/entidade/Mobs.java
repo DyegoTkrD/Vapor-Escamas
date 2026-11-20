@@ -259,10 +259,18 @@ public final class Mobs {
                 () -> noEscuro(tipo, nivel, motivo, pos, acaso));
     }
 
-    /** Zangão: ao ar livre e no claro (de dia): a ave com a luz invertida. A conta em {@link RegraSpawn#zangao}. */
+    /** Zangão: ao ar livre e de dia. A conta em {@link RegraSpawn#zangao}. */
     public static boolean zangao(EntityType<? extends Mob> tipo, ServerLevelAccessor nivel, MobSpawnType motivo, BlockPos pos, RandomSource acaso) {
-        return RegraSpawn.zangao(nivel.getDifficulty() == Difficulty.PEACEFUL, nivel.canSeeSky(pos), Monster.isDarkEnoughToSpawn(nivel, pos, acaso),
+        return RegraSpawn.zangao(nivel.getDifficulty() == Difficulty.PEACEFUL, nivel.canSeeSky(pos), !deDia(nivel),
                 Mob.checkMobSpawnRules(tipo, nivel, motivo, pos, acaso));
+    }
+
+    /**
+     * Dia pelo relógio do mundo. Não serve {@code !Monster.isDarkEnoughToSpawn}: a luz do céu na superfície é 15 também
+     * de noite, e aquela conta dá "claro" em quase metade das tentativas noturnas e perto de tocha (revisão do PLAN-0028).
+     */
+    public static boolean deDia(ServerLevelAccessor nivel) {
+        return nivel.getLevel().isDay();
     }
 
     /** Verme: no escuro, abaixo de {@code altura_max_spawn}, sobre chão que ele cava. A conta em {@link RegraSpawn#verme}. Sem os dados, não nasce. */

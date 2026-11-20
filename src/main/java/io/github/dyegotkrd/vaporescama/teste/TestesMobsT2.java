@@ -499,12 +499,36 @@ public final class TestesMobsT2 {
         a.succeed();
     }
 
-    /** O zangão só nasce vendo o céu (de dia): sob teto, não (o positivo é o JUnit; o GameTest não vê o céu). */
-    @GameTest(template = "piso_9x9", timeoutTicks = 100)
-    public static void zangaoNaoNasceSobTeto(GameTestHelper a) {
+    private static final String LOTE_HORA = "vaporescama_t2_hora";
+    private static long horaAntes;
+
+    /** O lote mexe no relógio do mundo (o servidor de teste não roda o ciclo do dia): guarda a hora e devolve no fim. */
+    @BeforeBatch(batch = LOTE_HORA)
+    public static void antesHora(ServerLevel n) {
+        horaAntes = n.getDayTime();
+    }
+
+    @AfterBatch(batch = LOTE_HORA)
+    public static void depoisHora(ServerLevel n) {
+        n.setDayTime(horaAntes);
+    }
+
+    /**
+     * O zangão nasce de dia pelo relógio: à meia-noite, não; ao meio-dia, sim (a luz de tocha não conta). E só vendo o
+     * céu: sob teto, ao meio-dia, não. O positivo ao ar livre é o JUnit {@code RegraSpawnTest}: no GameTest nada vê o céu.
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE_HORA, timeoutTicks = 100)
+    public static void zangaoSoDeDiaEAoArLivre(GameTestHelper a) {
+        ServerLevel n = a.getLevel();
         BlockPos teto = TestesMonstros.caixaFechada(a, new BlockPos(0, 1, 0), true);
+        n.setDayTime(18000);
+        a.runAfterDelay(2, () -> {
+            a.assertFalse(Mobs.deDia(n), "meia-noite contou como dia");
+            n.setDayTime(6000);
+        });
         a.runAfterDelay(20, () -> {
-            a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::zangao, Mobs.ZANGAO_DE_LATAO.get(), a.getLevel(), teto, 64), "o zangão nasceu sob teto");
+            a.assertTrue(Mobs.deDia(n), "meio-dia não contou como dia");
+            a.assertFalse(TestesMonstros.aceitaAlgumaVez(Mobs::zangao, Mobs.ZANGAO_DE_LATAO.get(), n, teto, 64), "o zangão nasceu sob teto");
             TestesMonstros.desmontar(a, new BlockPos(0, 1, 0));
             a.succeed();
         });

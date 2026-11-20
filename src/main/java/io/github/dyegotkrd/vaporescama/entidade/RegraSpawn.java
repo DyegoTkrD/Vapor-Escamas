@@ -22,7 +22,7 @@ public final class RegraSpawn {
         return !pacifico && chaoDeMob && luzDeBloco <= luzMax && lavaPerto.getAsBoolean();
     }
 
-    /** Zangão de latão (PLAN-0028): a ave com a luz invertida; fora do pacífico, vendo o céu, no claro (de dia), em chão de mob. */
+    /** Zangão de latão (PLAN-0028): fora do pacífico, vendo o céu, de dia ({@code escuro} é a noite do relógio, {@link Mobs#deDia}), em chão de mob. */
     public static boolean zangao(boolean pacifico, boolean veCeu, boolean escuro, boolean chaoDeMob) {
         return !pacifico && veCeu && !escuro && chaoDeMob;
     }

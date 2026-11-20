@@ -52,6 +52,24 @@ class DadosMonstroTest {
         assertTrue(trava > 0 && trava < c.ataques().get("tiro").aviso(), "tiro_travar_aviso " + trava + " fora de (0, " + c.ataques().get("tiro").aviso() + ")");
     }
 
+    /**
+     * PLAN-0028 (caso "JSON incompleto"): o operário sem {@code fracao_ricochete} é recusado na carga com o campo; e cada
+     * número declarado dos seis mobs do tier 2, faltando, também.
+     */
+    @Test
+    void numeroDoTier2FaltandoERecusado() throws Exception {
+        JsonObject operario = json("/data/vaporescama/monstro/operario_de_forja.json");
+        operario.remove("fracao_ricochete");
+        recusa("operario_de_forja", operario, "fracao_ricochete");
+        for (String criatura : java.util.List.of("tecelao_de_cabos", "operario_de_forja", "atirador_de_rebites", "zangao_de_latao", "verme_broca", "sapo_alambique")) {
+            for (String numero : DadosMonstro.CRIATURAS.get(criatura).numeros()) {
+                JsonObject j = json("/data/vaporescama/monstro/" + criatura + ".json");
+                j.remove(numero);
+                recusa(criatura, j, numero);
+            }
+        }
+    }
+
     /** PLAN-0010: número exclusivo da criatura faltando é erro com o campo na carga, e a carga mantém o anterior. */
     @Test
     void numeroExclusivoFaltandoEErroNaCarga() throws Exception {
