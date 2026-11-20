@@ -1,0 +1,18 @@
+{
+  "padrao": "couro",
+  "ossos": {
+    "corpo#1": "escama",
+    "corpo#2": "escama",
+    "cabeca": "ventre",
+    "cabeca#1": "dente",
+    "cabeca#2": "olho",
+    "cabeca#3": "olho",
+    "fole#1": "escama",
+    "fole#2": "escama",
+    "fole#3": "latao",
+    "cauda#1": "ventre",
+    "corpo.down": "ventre"
+  },
+  "partes": {},
+  "estagios": 2
+}

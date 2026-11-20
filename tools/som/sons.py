@@ -933,6 +933,228 @@ def sapo_morte(rng):
     return normalizar(x * envelope(d, 0.004, 0.12))
 
 
+# --- Mobs aquáticos (PLAN-0029). O abafado de debaixo d'água é do jogo: aqui só o timbre de cada um.
+# Piranha de rebite: chapa fina e dentes de serra batendo, rápidos e médios.
+
+def _dentes(d, inicios, rng):
+    """Dentes de serra batendo: estalo seco de chapa fina, médio."""
+    return misturar(impacto(d, inicios, 0.008, 300, 1300, rng), 0.3 * sum(metal(d, i, 620, 0.03) for i in inicios))
+
+
+def piranha_aviso_mordida(rng):
+    """A boca abrindo: dentes rangendo cada vez mais juntos. 0,42 s (o aviso tem 0,50)."""
+    d = 0.42
+    return normalizar(_dentes(d, acelerando(0.07, 0.75, 0.38), rng) * crescendo(d) * envelope(d, 0.003, 0.03))
+
+
+def piranha_golpe_mordida(rng):
+    """A mordida: dois estalos fechando. 0,20 s."""
+    d = 0.20
+    return normalizar(_dentes(d, [0.0, 0.05], rng) * envelope(d, 0.002, 0.05))
+
+
+def piranha_aviso_investida(rng):
+    """Rebites vibrando e a cauda batendo a água antes do bote: zumbido grave que sobe. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    t = tempo(d)
+    zumbido = tom(d, 140 + 120 * t / d, harmonicos=(1.0, 0.5, 0.3)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 22 * t)))
+    x = misturar(normalizar(banda(zumbido, 80, 900)), 0.4 * normalizar(_dentes(d, [0.0, 0.2, 0.36], rng)))
+    return normalizar(x * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def piranha_golpe_investida(rng):
+    """O bote: chapa raspando a água num golpe. 0,25 s."""
+    d = 0.25
+    x = misturar(normalizar(banda(ruido(d, rng), 150, 1000) * decaimento(d, 0.06)), 0.6 * normalizar(_dentes(d, [0.02], rng)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def piranha_ambiente(rng):
+    """Parada: três estalos de dente, soltos. 0,6 s."""
+    d = 0.6
+    return normalizar(_dentes(d, [0.0, 0.22, 0.31], rng) * envelope(d, 0.003, 0.08))
+
+
+def piranha_dano(rng):
+    """Chapa amassando: estalo e um tinido curto. 0,25 s."""
+    d = 0.25
+    return normalizar(misturar(normalizar(impacto(d, [0.0], 0.02, 200, 1200, rng)), 0.5 * normalizar(metal(d, 0.0, 480, 0.05))) * envelope(d, 0.002, 0.06))
+
+
+def piranha_morte(rng):
+    """Os dentes batendo cada vez mais devagar até parar. 0,7 s."""
+    d = 0.7
+    return normalizar(_dentes(d, [0.0, 0.12, 0.28, 0.48], rng) * decaimento(d, 0.3) * envelope(d, 0.003, 0.1))
+
+
+# --- Enguia de bobina: zumbido elétrico grave das bobinas de cobre e faíscas abafadas.
+
+def _bobina(d, freq):
+    """Zumbido de bobina: tom grave com harmônicos ímpares (zumbido de transformador)."""
+    return banda(tom(d, freq, harmonicos=(1.0, 0.0, 0.5, 0.0, 0.3, 0.0, 0.15)), 50, 1200)
+
+
+def enguia_aviso_descarga(rng):
+    """As bobinas carregando: o zumbido sobe e engrossa, faíscas cada vez mais juntas. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    t = tempo(d)
+    x = misturar(normalizar(_bobina(d, 60 + 60 * (t / d) ** 2)), 0.35 * normalizar(impacto(d, acelerando(0.18, 0.8, 1.05), 0.006, 400, 1400, rng)))
+    return normalizar(x * crescendo(d, 2.0) * envelope(d, 0.004, 0.04))
+
+
+def enguia_golpe_descarga(rng):
+    """A descarga: estalo forte e o zumbido caindo. 0,50 s."""
+    d = 0.50
+    t = tempo(d)
+    x = misturar(normalizar(impacto(d, [0.0, 0.03, 0.07], 0.015, 100, 1400, rng)), 0.7 * normalizar(_bobina(d, 120 - 70 * t / d) * decaimento(d, 0.15)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def enguia_aviso_mordida(rng):
+    """Um zumbido curto e a boca abrindo. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    x = misturar(normalizar(_bobina(d, 90)), 0.4 * normalizar(impacto(d, [0.4], 0.02, 200, 900, rng)))
+    return normalizar(x * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def enguia_golpe_mordida(rng):
+    """A mordida: baque mole e grave. 0,22 s."""
+    d = 0.22
+    return normalizar(impacto(d, [0.0], 0.03, 80, 700, rng) * envelope(d, 0.002, 0.05))
+
+
+def enguia_ambiente(rng):
+    """Parada: o zumbido baixo das bobinas, oscilando. 1,0 s."""
+    d = 1.0
+    t = tempo(d)
+    return normalizar(_bobina(d, 70) * (0.6 + 0.4 * np.sin(2 * np.pi * 1.5 * t)) * envelope(d, 0.01, 0.2))
+
+
+def enguia_dano(rng):
+    """Faísca e o zumbido engasgando. 0,30 s."""
+    d = 0.30
+    x = misturar(normalizar(impacto(d, [0.0], 0.01, 300, 1400, rng)), 0.6 * normalizar(_bobina(d, 110) * decaimento(d, 0.08)))
+    return normalizar(x * envelope(d, 0.002, 0.07))
+
+
+def enguia_morte(rng):
+    """As bobinas descarregando: o zumbido descendo até apagar, dois estalos. 1,0 s."""
+    d = 1.0
+    t = tempo(d)
+    x = misturar(normalizar(_bobina(d, 110 * 2 ** (-t / d * 2)) * decaimento(d, 0.4)), 0.4 * normalizar(impacto(d, [0.0, 0.35], 0.01, 300, 1300, rng)))
+    return normalizar(x * envelope(d, 0.004, 0.15))
+
+
+# --- Sanguessuga de fole: o fole puxando e soltando ar, couro molhado.
+
+def _fole(d, rng, sobe=True):
+    """O fole puxando ar: sopro grave filtrado, inchando ou murchando."""
+    t = tempo(d)
+    curva = (t / d) if sobe else (1 - t / d)
+    return banda(ruido(d, rng), 90, 700) * (0.3 + 0.7 * curva)
+
+
+def sanguessuga_aviso_ventosa(rng):
+    """O fole se enchendo, cada vez mais forte, e a ventosa abrindo. 0,62 s (o aviso tem 0,70)."""
+    d = 0.62
+    x = misturar(normalizar(_fole(d, rng)), 0.4 * normalizar(impacto(d, [0.5], 0.02, 120, 600, rng)))
+    return normalizar(x * crescendo(d) * envelope(d, 0.004, 0.04))
+
+
+def sanguessuga_golpe_ventosa(rng):
+    """A ventosa pega e suga: estalo úmido e o ar saindo de uma vez. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(impacto(d, [0.0], 0.015, 100, 700, rng)), 0.8 * normalizar(_fole(d, rng, sobe=False) * decaimento(d, 0.15)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def sanguessuga_aviso_mordida(rng):
+    """Couro estalando, curto. 0,42 s (o aviso tem 0,50)."""
+    d = 0.42
+    return normalizar(impacto(d, acelerando(0.1, 0.7, 0.38), 0.015, 100, 650, rng) * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def sanguessuga_golpe_mordida(rng):
+    """A mordida: baque úmido. 0,20 s."""
+    d = 0.20
+    return normalizar(impacto(d, [0.0], 0.025, 80, 600, rng) * envelope(d, 0.002, 0.05))
+
+
+def sanguessuga_ambiente(rng):
+    """Parada: o fole respirando devagar, enche e esvazia. 1,2 s."""
+    d = 1.2
+    t = tempo(d)
+    return normalizar(banda(ruido(d, rng), 90, 600) * (0.2 + 0.8 * np.sin(np.pi * t / d) ** 2) * envelope(d, 0.01, 0.15))
+
+
+def sanguessuga_dano(rng):
+    """O fole furado: ar escapando curto. 0,30 s."""
+    d = 0.30
+    return normalizar(misturar(normalizar(impacto(d, [0.0], 0.02, 100, 700, rng)), 0.5 * normalizar(_fole(d, rng, sobe=False))) * envelope(d, 0.002, 0.07))
+
+
+def sanguessuga_morte(rng):
+    """O fole murchando de vez. 0,9 s."""
+    d = 0.9
+    return normalizar(_fole(d, rng, sobe=False) * decaimento(d, 0.35) * envelope(d, 0.004, 0.15))
+
+
+# --- Caranguejo-escafandro: hidráulica da pinça, casco de escafandro (metal grosso e grave).
+
+def _hidraulica(d, rng, sobe=True):
+    """Pistão hidráulico: chiado grave com o tom da bomba subindo ou descendo."""
+    t = tempo(d)
+    f = 70 + 80 * (t / d if sobe else 1 - t / d)
+    return misturar(banda(ruido(d, rng), 80, 600), 0.6 * banda(tom(d, f, harmonicos=(1.0, 0.5, 0.25)), 50, 800))
+
+
+def caranguejo_aviso_pinca(rng):
+    """A pinça abrindo devagar sob pressão, e a trava no fim. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    x = misturar(normalizar(_hidraulica(d, rng)), 0.5 * normalizar(metal(d, 1.0, 160, 0.06)))
+    return normalizar(x * crescendo(d) * envelope(d, 0.004, 0.04))
+
+
+def caranguejo_golpe_pinca(rng):
+    """A pinça fecha: estalo grosso de metal. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(impacto(d, [0.0], 0.04, 60, 500, rng)), 0.6 * normalizar(metal(d, 0.0, 130, 0.12)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def caranguejo_aviso_estocada(rng):
+    """A pata recolhendo: hidráulica curta. 0,52 s (o aviso tem 0,60)."""
+    d = 0.52
+    return normalizar(_hidraulica(d, rng) * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def caranguejo_golpe_estocada(rng):
+    """A estocada da pata: baque metálico. 0,25 s."""
+    d = 0.25
+    x = misturar(normalizar(impacto(d, [0.0], 0.03, 70, 600, rng)), 0.4 * normalizar(metal(d, 0.0, 210, 0.06)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def caranguejo_ambiente(rng):
+    """Parado: patas batendo no fundo e a válvula do escafandro soltando bolhas. 1,0 s."""
+    d = 1.0
+    x = misturar(normalizar(impacto(d, [0.0, 0.18, 0.55, 0.7], 0.02, 80, 500, rng)), 0.4 * normalizar(impacto(d, [0.35, 0.4, 0.46], 0.01, 250, 1000, rng)))
+    return normalizar(x * envelope(d, 0.004, 0.12))
+
+
+def caranguejo_dano(rng):
+    """O casco do escafandro amassando: metal grave. 0,35 s."""
+    d = 0.35
+    return normalizar(misturar(normalizar(metal(d, 0.0, 150, 0.1)), 0.6 * normalizar(impacto(d, [0.0], 0.03, 60, 500, rng))) * envelope(d, 0.002, 0.08))
+
+
+def caranguejo_morte(rng):
+    """A hidráulica perdendo pressão e o casco caindo no fundo. 1,0 s."""
+    d = 1.0
+    x = misturar(normalizar(_hidraulica(d, rng, sobe=False) * decaimento(d, 0.35)), 0.6 * normalizar(impacto(d, [0.7], 0.06, 50, 400, rng)))
+    return normalizar(x * envelope(d, 0.004, 0.15))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -1022,6 +1244,34 @@ SONS = {
     "sapo_alambique/ambiente": sapo_ambiente,
     "sapo_alambique/dano": sapo_dano,
     "sapo_alambique/morte": sapo_morte,
+    "piranha_de_rebite/aviso/mordida": piranha_aviso_mordida,
+    "piranha_de_rebite/golpe/mordida": piranha_golpe_mordida,
+    "piranha_de_rebite/aviso/investida": piranha_aviso_investida,
+    "piranha_de_rebite/golpe/investida": piranha_golpe_investida,
+    "piranha_de_rebite/ambiente": piranha_ambiente,
+    "piranha_de_rebite/dano": piranha_dano,
+    "piranha_de_rebite/morte": piranha_morte,
+    "enguia_de_bobina/aviso/descarga": enguia_aviso_descarga,
+    "enguia_de_bobina/golpe/descarga": enguia_golpe_descarga,
+    "enguia_de_bobina/aviso/mordida": enguia_aviso_mordida,
+    "enguia_de_bobina/golpe/mordida": enguia_golpe_mordida,
+    "enguia_de_bobina/ambiente": enguia_ambiente,
+    "enguia_de_bobina/dano": enguia_dano,
+    "enguia_de_bobina/morte": enguia_morte,
+    "sanguessuga_de_fole/aviso/ventosa": sanguessuga_aviso_ventosa,
+    "sanguessuga_de_fole/golpe/ventosa": sanguessuga_golpe_ventosa,
+    "sanguessuga_de_fole/aviso/mordida": sanguessuga_aviso_mordida,
+    "sanguessuga_de_fole/golpe/mordida": sanguessuga_golpe_mordida,
+    "sanguessuga_de_fole/ambiente": sanguessuga_ambiente,
+    "sanguessuga_de_fole/dano": sanguessuga_dano,
+    "sanguessuga_de_fole/morte": sanguessuga_morte,
+    "caranguejo_escafandro/aviso/pinca": caranguejo_aviso_pinca,
+    "caranguejo_escafandro/golpe/pinca": caranguejo_golpe_pinca,
+    "caranguejo_escafandro/aviso/estocada": caranguejo_aviso_estocada,
+    "caranguejo_escafandro/golpe/estocada": caranguejo_golpe_estocada,
+    "caranguejo_escafandro/ambiente": caranguejo_ambiente,
+    "caranguejo_escafandro/dano": caranguejo_dano,
+    "caranguejo_escafandro/morte": caranguejo_morte,
     "covil/isca": covil_isca,
     "covil/nascer": covil_nascer,
     "aranha_caldeira/aviso/estocada": aranha_aviso_estocada,

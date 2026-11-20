@@ -57,7 +57,7 @@ public final class TestesUsos {
                         Maquinas.GLANDULA_DE_PRESSAO.get(), VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get(),
                         VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get())) // PLAN-0025
                 .forEach(d -> a.assertTrue(naTag.contains(d), "fora da tag drops_de_monstro: " + BuiltInRegistries.ITEM.getKey(d)));
-        a.assertTrue(naTag.size() == 22, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 22");
+        a.assertTrue(naTag.size() == 26, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 26");
         for (Item d : naTag) {
             a.assertFalse(usos(a, d).isEmpty(), "drop sem uso: " + BuiltInRegistries.ITEM.getKey(d));
         }

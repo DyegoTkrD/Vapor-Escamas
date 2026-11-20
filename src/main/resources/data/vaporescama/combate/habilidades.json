@@ -1,5 +1,7 @@
 {
   "protecao_termica_teto": 0.4,
   "folego_fator_piso": 0.5,
-  "folego_fator_teto": 2
+  "folego_fator_teto": 2,
+  "nado_teto": 0.5,
+  "folego_agua_teto": 2
 }

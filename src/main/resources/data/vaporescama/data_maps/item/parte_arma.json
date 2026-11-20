@@ -10,6 +10,7 @@
     "vaporescama:empunhadura_de_oricalco": {"parte": "empunhadura", "dano": 0.5, "velocidade_ataque": 0.1, "durabilidade": 150},
     "vaporescama:chassi_engrenado": {"parte": "chassi", "dano": 1, "velocidade_ataque": 0.45, "durabilidade": 250},
     "vaporescama:empunhadura_de_mola": {"parte": "empunhadura", "velocidade_ataque": 0.2, "durabilidade": 200},
-    "vaporescama:cabo_trancado": {"parte": "empunhadura", "velocidade_ataque": 0.25, "durabilidade": 350}
+    "vaporescama:cabo_trancado": {"parte": "empunhadura", "velocidade_ataque": 0.25, "durabilidade": 350},
+    "vaporescama:bobina_de_enguia": {"parte": "chassi", "dano": 1.5, "velocidade_ataque": 0.45, "durabilidade": 500}
   }
 }

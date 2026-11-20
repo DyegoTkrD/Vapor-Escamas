@@ -1,0 +1,18 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "corpo#1": "latao",
+    "corpo#2": "latao",
+    "corpo#3": "cobre",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "mandibula": "latao",
+    "mandibula#1": "dente",
+    "cauda#1": "latao",
+    "nadadeira_esq": "latao",
+    "nadadeira_dir": "latao",
+    "corpo.down": "cobre"
+  },
+  "partes": {},
+  "estagios": 2
+}

@@ -106,5 +106,33 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `sapo_alambique/aviso/cabecada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `sapo_alambique/golpe/cuspe.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
 | `sapo_alambique/golpe/cabecada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-19 |
+| `piranha_de_rebite/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/aviso/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/aviso/investida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/golpe/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `piranha_de_rebite/golpe/investida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/aviso/descarga.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/aviso/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/golpe/descarga.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `enguia_de_bobina/golpe/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/aviso/ventosa.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/aviso/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/golpe/ventosa.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `sanguessuga_de_fole/golpe/mordida.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/aviso/pinca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/aviso/estocada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/golpe/pinca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `caranguejo_escafandro/golpe/estocada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 
 Os originais CC0 não estão no repositório; a URL acima leva a eles. As músicas (PLAN-0019) são geradas por IA e declaradas como tal; os `wav` originais ficam fora do repositório, refazem-se com a legenda e a semente acima. Nenhum arquivo do jogo base está no repositório.

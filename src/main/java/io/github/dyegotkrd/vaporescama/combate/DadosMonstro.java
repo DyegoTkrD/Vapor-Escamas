@@ -105,7 +105,15 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
             Map.entry("verme_broca", new Declaracao(List.of("xp", "fracao_enterrado", "ticks_exposto", "escudo_desativado", "altura_max_spawn"),
                     List.of("fracao_enterrado"), List.of("emergir", "chicote"), List.of())),
             Map.entry("sapo_alambique", new Declaracao(List.of("xp", "cuspe_veneno_ticks", "cuspe_veneno_nivel", "raio_agua"),
-                    List.of(), List.of("cuspe", "cabecada"), List.of("alambique"))));
+                    List.of(), List.of("cuspe", "cabecada"), List.of("alambique"))),
+            Map.entry("piranha_de_rebite", new Declaracao(List.of("xp", "ticks_seco", "profundidade_min"),
+                    List.of(), List.of("mordida", "investida"), List.of())),
+            Map.entry("enguia_de_bobina", new Declaracao(List.of("xp", "ticks_seco", "profundidade_min"),
+                    List.of(), List.of("descarga", "mordida"), List.of())),
+            Map.entry("sanguessuga_de_fole", new Declaracao(List.of("xp", "ar_drenado", "ticks_seco", "profundidade_min"),
+                    List.of(), List.of("ventosa", "mordida"), List.of())),
+            Map.entry("caranguejo_escafandro", new Declaracao(List.of("xp", "fracao_ricochete", "escudo_desativado", "pinca_lentidao_ticks", "pinca_lentidao_nivel", "placas_quebra_carapaca", "profundidade_min"),
+                    List.of("fracao_ricochete"), List.of("pinca", "estocada"), List.of("carapaca"))));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);

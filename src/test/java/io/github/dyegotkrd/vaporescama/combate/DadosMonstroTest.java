@@ -100,6 +100,16 @@ class DadosMonstroTest {
         DadosMonstro.ler("lagarto_de_fuligem", json("/data/vaporescama/monstro/lagarto_de_fuligem.json"));
     }
 
+    /** PLAN-0029: os números da água que o Java lê (o dreno da ventosa, a morte em seco, a profundidade do spawn) são exigidos na carga. */
+    @Test
+    void numerosDaAguaSaoExigidos() throws Exception {
+        for (String campo : java.util.List.of("ar_drenado", "ticks_seco", "profundidade_min")) {
+            JsonObject j = json("/data/vaporescama/monstro/sanguessuga_de_fole.json");
+            j.remove(campo);
+            recusa("sanguessuga_de_fole", j, campo);
+        }
+    }
+
     /** Arquivo de criatura que nenhuma classe lê é recusado (um erro de digitação no nome não vira criatura muda). */
     @Test
     void criaturaDesconhecidaERecusada() throws Exception {
