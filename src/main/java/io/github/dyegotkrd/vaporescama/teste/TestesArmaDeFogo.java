@@ -215,6 +215,26 @@ public final class TestesArmaDeFogo {
         a.succeed();
     }
 
+    /**
+     * Revisão do PLAN-0032: o tiro sai da arma que atirou, não da mão principal. Lâmina com {@code incendiar} na principal
+     * e pistola na secundária: a bala fere sem acender; mosquete na principal e pistola na secundária: corte da pistola.
+     */
+    @GameTest(template = "piso_9x9")
+    public static void tiroUsaAArmaQueAtirou(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 4.5, 1.5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, TestesMontagem.laminaMontada());
+        p.setItemInHand(InteractionHand.OFF_HAND, carregada(pistola()));
+        BonecoTeste b = boneco(a, 4.5, 6.5);
+        mirar(p, b.getBoundingBox().getCenter());
+        p.gameMode.useItem(p, a.getLevel(), p.getOffhandItem(), InteractionHand.OFF_HAND);
+        a.assertTrue(b.getHealth() < b.getMaxHealth(), "a pistola da secundária não acertou");
+        a.assertValueEqual(b.getRemainingFireTicks() > 0, false, "a bala acendeu o alvo com o incendiar da lâmina");
+        p.setItemInHand(InteractionHand.MAIN_HAND, mosquete());
+        a.assertTrue(tipo(pistola()).corte() != tipo(mosquete()).corte(), "pistola e mosquete com o mesmo corte: o teste não prova nada");
+        a.assertValueEqual(Monstro.golpe(ArmaDeFogo.fonte(p, p.getOffhandItem()), 10).corte(), tipo(pistola()).corte(), "corte do tiro da pistola com o mosquete na principal");
+        a.succeed();
+    }
+
     /** Alcance 4 não pega o boneco a 5 blocos; 6 pega (mesmo raio, mesmo alvo: só o alcance muda). */
     @GameTest(template = "piso_9x9")
     public static void tiroNaoPassaDoAlcance(GameTestHelper a) {

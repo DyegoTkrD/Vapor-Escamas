@@ -570,7 +570,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         boolean jogador = fonte.getEntity() instanceof Player;
         if (io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.ehBala(fonte)) {
             // Tiro de arma de fogo (PLAN-0032): corte da arma na mão mais bala_perfurante; a flecha segue com corte 0
-            return new Golpe(dano, jogador, Golpe.Tipo.BALA, fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.corte(p) : 0);
+            return new Golpe(dano, jogador, Golpe.Tipo.BALA, io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.corte(fonte));
         }
         if (fonte.getDirectEntity() instanceof Projectile) {
             return new Golpe(dano, jogador, Golpe.Tipo.BALA, 0);

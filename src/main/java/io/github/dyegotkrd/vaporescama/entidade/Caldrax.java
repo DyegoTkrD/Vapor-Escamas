@@ -543,7 +543,7 @@ public class Caldrax extends Monstro {
             double fator;
             if (io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.ehBala(fonte)) {
                 // tiro: tombo da arma × (1 + tombo_bala do Artilheiro)
-                fator = io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.fatorTombo(p);
+                fator = io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.fatorTombo(fonte);
             } else {
                 // atordoar (PLAN-0009): a arma com a habilidade acumula o dano vezes o fator, só no golpe direto (flecha não).
                 double atordoar = fonte.getDirectEntity() == p

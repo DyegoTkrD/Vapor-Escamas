@@ -149,7 +149,7 @@ public class ArmaDeFogo extends Item {
                 e -> !e.isSpectator() && e.isPickable(), olho.distanceToSqr(fim));
         if (acerto != null) {
             fim = acerto.getLocation();
-            acerto.getEntity().hurt(fonte(p), (float) t.municao(bala).dano());
+            acerto.getEntity().hurt(fonte(p, arma), (float) t.municao(bala).dano());
         }
         rastro(nivel, olho, fim);
         nivel.playSound(null, p.getX(), p.getY(), p.getZ(), Sons.ARMA_TIRO.get(), SoundSource.PLAYERS, 2f, 1f);
@@ -166,20 +166,47 @@ public class ArmaDeFogo extends Item {
         nivel.sendParticles(ParticleTypes.CRIT, fim.x, fim.y, fim.z, 6, 0.1, 0.1, 0.1, 0.2);
     }
 
+    /**
+     * Fonte do tiro: leva a arma que atirou, para o corte, o tombo e os encantamentos saírem dela e não da mão principal
+     * (revisão do PLAN-0032: lâmina com {@code incendiar} na principal e pistola na secundária acendia cada bala).
+     */
+    public static final class Fonte extends DamageSource {
+        private final ItemStack arma;
+
+        private Fonte(Player p, ItemStack arma) {
+            super(p.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BALA), p);
+            this.arma = arma.copy();
+        }
+
+        @Override
+        public ItemStack getWeaponItem() {
+            return arma;
+        }
+    }
+
+    public static DamageSource fonte(Player p, ItemStack arma) {
+        return new Fonte(p, arma);
+    }
+
+    /** Fonte com a arma de fogo da mão (a principal primeiro), para os testes. */
     public static DamageSource fonte(Player p) {
-        return new DamageSource(p.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BALA), p);
+        return fonte(p, ArmaDeFogoTipo.de(p.getMainHandItem()).isPresent() ? p.getMainHandItem() : p.getOffhandItem());
     }
 
-    /** Corte da bala de quem atirou: o da arma de fogo na mão (a principal primeiro) mais {@code bala_perfurante}. */
-    public static int corte(Player p) {
-        int base = ArmaDeFogoTipo.de(p.getMainHandItem()).or(() -> ArmaDeFogoTipo.de(p.getOffhandItem())).map(ArmaDeFogoTipo::corte).orElse(0);
-        return base + (int) ProgressoJogador.perk(p, "bala_perfurante");
+    private static Optional<ArmaDeFogoTipo> tipoDoTiro(DamageSource fonte) {
+        return fonte instanceof Fonte f ? ArmaDeFogoTipo.de(f.arma) : Optional.empty();
     }
 
-    /** Fração do dano que a bala soma ao tombo: {@code tombo} da arma × (1 + {@code tombo_bala}). Sem arma de fogo na mão, 0. */
-    public static double fatorTombo(Player p) {
-        double base = ArmaDeFogoTipo.de(p.getMainHandItem()).or(() -> ArmaDeFogoTipo.de(p.getOffhandItem())).map(ArmaDeFogoTipo::tombo).orElse(0.0);
-        return base * (1 + ProgressoJogador.perk(p, "tombo_bala"));
+    /** Corte da bala: o da arma que atirou mais {@code bala_perfurante} de quem atirou. */
+    public static int corte(DamageSource fonte) {
+        int perk = fonte.getEntity() instanceof Player p ? (int) ProgressoJogador.perk(p, "bala_perfurante") : 0;
+        return tipoDoTiro(fonte).map(ArmaDeFogoTipo::corte).orElse(0) + perk;
+    }
+
+    /** Fração do dano que a bala soma ao tombo: {@code tombo} da arma que atirou × (1 + {@code tombo_bala}). */
+    public static double fatorTombo(DamageSource fonte) {
+        double perk = fonte.getEntity() instanceof Player p ? ProgressoJogador.perk(p, "tombo_bala") : 0;
+        return tipoDoTiro(fonte).map(ArmaDeFogoTipo::tombo).orElse(0.0) * (1 + perk);
     }
 
     /** Tiro de bala? Fonte {@code vaporescama:bala} (a flecha segue como projétil). */
