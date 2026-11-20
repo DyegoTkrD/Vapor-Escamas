@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "E": {
+      "tag": "c:ingots/adamantine"
+    }
+  },
+  "pattern": [
+    "AEA",
+    "AAA",
+    "AAA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:moon_silver_chestplate"
+  }
+}

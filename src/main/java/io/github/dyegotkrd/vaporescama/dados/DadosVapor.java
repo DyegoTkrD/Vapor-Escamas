@@ -182,6 +182,7 @@ final class DadosVapor {
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(EstruturaCovil.RESPIRADOURO.get());
 
             tag(io.github.dyegotkrd.vaporescama.equipamento.TiersFerramenta.INCORRETO_ORICALCO).addTag(BlockTags.INCORRECT_FOR_IRON_TOOL);
+            tag(io.github.dyegotkrd.vaporescama.equipamento.TiersFerramenta.INCORRETO_PRATA_LUNAR).addTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
             for (var m : Minerios.TODOS) {
                 Block pedra = m.pedra().get(), ardosia = m.ardosia().get();
                 tag(m.tagBloco()).add(pedra, ardosia);
@@ -224,6 +225,24 @@ final class DadosVapor {
             tag(Tags.Items.MELEE_WEAPON_TOOLS).add(Equipamentos.LAMINA.get(), Equipamentos.MARTELO.get(), Equipamentos.MACHADO_DE_ORICALCO.get());
             tag(Tags.Items.MINING_TOOL_TOOLS).add(Equipamentos.PICARETA_DE_ORICALCO.get());
             tag(Tags.Items.TOOLS_MACE).add(Equipamentos.MARTELO.get());
+            // PLAN-0031: o montante segue a lâmina (#swords, logo vaporescama:laminas) e a marreta o martelo.
+            tag(ItemTags.SWORDS).add(Equipamentos.MONTANTE.get());
+            tag(Equipamento.MARTELOS).add(Equipamentos.MARRETA.get());
+            tag(ItemTags.WEAPON_ENCHANTABLE).add(Equipamentos.MARRETA.get());
+            tag(ItemTags.DURABILITY_ENCHANTABLE).add(Equipamentos.MARRETA.get());
+            tag(ItemTags.SHARP_WEAPON_ENCHANTABLE).add(Equipamentos.MARRETA.get());
+            tag(Tags.Items.TOOLS_MACE).add(Equipamentos.MARRETA.get());
+            tag(Tags.Items.MELEE_WEAPON_TOOLS).add(Equipamentos.MONTANTE.get(), Equipamentos.MARRETA.get(), Equipamentos.MACHADO_DE_PRATA_LUNAR.get());
+            tag(Tags.Items.MINING_TOOL_TOOLS).add(Equipamentos.PICARETA_DE_PRATA_LUNAR.get());
+            tag(ItemTags.PICKAXES).add(Equipamentos.PICARETA_DE_PRATA_LUNAR.get());
+            tag(ItemTags.AXES).add(Equipamentos.MACHADO_DE_PRATA_LUNAR.get());
+            tag(ItemTags.SHOVELS).add(Equipamentos.PA_DE_PRATA_LUNAR.get());
+            tag(ItemTags.HOES).add(Equipamentos.ENXADA_DE_PRATA_LUNAR.get());
+            tag(ItemTags.HEAD_ARMOR).add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(0).get());
+            tag(ItemTags.CHEST_ARMOR).add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(1).get());
+            tag(ItemTags.LEG_ARMOR).add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(2).get());
+            tag(ItemTags.FOOT_ARMOR).add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(3).get());
+            tag(io.github.dyegotkrd.vaporescama.ajuste.BancadaAjusteBE.REMOVEDORES).add(Items.SHEARS);
             for (var m : Minerios.TODOS) {
                 copy(m.tagBloco(), m.tagItem("ores"));
                 filha(Tags.Items.RAW_MATERIALS, m.tagItem("raw_materials"), m.bruto().get());
@@ -354,6 +373,18 @@ final class DadosVapor {
                     .define('O', Minerios.ORICALCO.tagItem("ingots")).define('T', Maquinas.TUBO.get()).define('B', Items.ANVIL)
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
+            // PLAN-0031: ferramentas e armadura de prata lunar; um lingote de adamantino no lugar do de ferro estelar.
+            // As quatro partes de prata lunar são JSON à mão em recipe/partes_prata_lunar_mesa/ (o PLAN-0041 pode levá-las à forja).
+            var prata = Minerios.PRATA_LUNAR.tagItem("ingots");
+            ferramenta(saida, Equipamentos.PICARETA_DE_PRATA_LUNAR.get(), prata, "OOO", " S ", " S ");
+            ferramenta(saida, Equipamentos.MACHADO_DE_PRATA_LUNAR.get(), prata, "OO", "OS", " S");
+            ferramenta(saida, Equipamentos.PA_DE_PRATA_LUNAR.get(), prata, "O", "S", "S");
+            ferramenta(saida, Equipamentos.ENXADA_DE_PRATA_LUNAR.get(), prata, "OO", " S", " S");
+            var armaduraPrata = Equipamentos.ARMADURA_DE_PRATA_LUNAR;
+            armadura(saida, armaduraPrata.get(0).get(), prata, adamantino, "AAA", "AEA");
+            armadura(saida, armaduraPrata.get(1).get(), prata, adamantino, "AEA", "AAA", "AAA");
+            armadura(saida, armaduraPrata.get(2).get(), prata, adamantino, "AAA", "AEA", "A A");
+            armadura(saida, armaduraPrata.get(3).get(), prata, adamantino, "AEA", "A A");
             medias(saida, estelar);
         }
 

@@ -353,12 +353,16 @@ public final class TestesMontagem {
         a.succeed();
     }
 
-    /** Revisão rodada 1: na bigorna, lâmina gasta mais lingote de ferro ou de oricalco repara e as partes ficam. */
+    /**
+     * Revisão rodada 1: na bigorna, lâmina gasta mais lingote de ferro ou de oricalco repara e as partes ficam. PLAN-0031:
+     * cada lingote com o chassi dele (o de ferro não aceita mais oricalco: {@code TestesEquipamentoT2.bigornaReparaSoComOLingoteDoChassi}).
+     */
     @GameTest(template = "piso_3x3", timeoutTicks = 20)
     public static void bigornaReparaEMantemAsPartes(GameTestHelper a) {
         ServerPlayer p = a.makeMockServerPlayerInLevel();
         for (Item lingote : List.of(Items.IRON_INGOT, io.github.dyegotkrd.vaporescama.mundo.Minerios.ORICALCO.lingote().get())) {
-            ItemStack gasta = laminaMontada();
+            ItemStack gasta = lingote == Items.IRON_INGOT ? laminaMontada()
+                    : montada(Equipamentos.LAMINA.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), Equipamentos.CHASSI_DE_ORICALCO.get(), Items.STICK);
             gasta.setDamageValue(gasta.getMaxDamage() - 1);
             var menu = new net.minecraft.world.inventory.AnvilMenu(0, p.getInventory(),
                     net.minecraft.world.inventory.ContainerLevelAccess.create(a.getLevel(), a.absolutePos(MONTADORA)));

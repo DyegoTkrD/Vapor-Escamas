@@ -40,6 +40,16 @@
     "vaporescama:adamantine_helmet": {"armadura": 3, "resistencia": 2.5, "encaixes": 1, "habilidades": {"protecao_termica": {"reducao": 0.1}}},
     "vaporescama:adamantine_chestplate": {"armadura": 8, "resistencia": 2.5, "encaixes": 1, "habilidades": {"protecao_termica": {"reducao": 0.15}}},
     "vaporescama:adamantine_leggings": {"armadura": 6, "resistencia": 2.5, "encaixes": 1, "habilidades": {"protecao_termica": {"reducao": 0.1}}},
-    "vaporescama:adamantine_boots": {"armadura": 3, "resistencia": 2.5, "encaixes": 1, "habilidades": {"protecao_termica": {"reducao": 0.05}}}
+    "vaporescama:adamantine_boots": {"armadura": 3, "resistencia": 2.5, "encaixes": 1, "habilidades": {"protecao_termica": {"reducao": 0.05}}},
+    "vaporescama:montante": {"encaixes": 1},
+    "vaporescama:marreta": {"encaixes": 1},
+    "vaporescama:moon_silver_pickaxe": {"corte": 2, "dano": 5.5, "velocidade_ataque": 1.2},
+    "vaporescama:moon_silver_axe": {"corte": 3, "dano": 10, "velocidade_ataque": 1.0},
+    "vaporescama:moon_silver_shovel": {"corte": 2, "dano": 6, "velocidade_ataque": 1.0},
+    "vaporescama:moon_silver_hoe": {"corte": 2, "dano": 1, "velocidade_ataque": 4.0},
+    "vaporescama:moon_silver_helmet": {"armadura": 4, "resistencia": 3, "encaixes": 2, "habilidades": {"protecao_termica": {"reducao": 0.1}}},
+    "vaporescama:moon_silver_chestplate": {"armadura": 9, "resistencia": 3, "encaixes": 2, "habilidades": {"protecao_termica": {"reducao": 0.15}}},
+    "vaporescama:moon_silver_leggings": {"armadura": 7, "resistencia": 3, "encaixes": 2, "habilidades": {"protecao_termica": {"reducao": 0.1}}},
+    "vaporescama:moon_silver_boots": {"armadura": 4, "resistencia": 3, "encaixes": 2, "habilidades": {"protecao_termica": {"reducao": 0.05}}}
   }
 }

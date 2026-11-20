@@ -154,7 +154,7 @@ def _ardosia(w: int, h: int, rng: random.Random) -> Grade:
 
 def face(material: str, w: int, h: int, *chave: str) -> Grade:
     rng = semente(material, *chave)
-    if material in ("latao", "cobre", "ferro", "adamantino"):
+    if material in ("latao", "cobre", "ferro", "adamantino", "prata_lunar"):
         return _chapa(material, w, h, rng, rebites=True)
     if material in ("escama", "quitina", "lagarto"):
         return _escama(material, w, h, rng)

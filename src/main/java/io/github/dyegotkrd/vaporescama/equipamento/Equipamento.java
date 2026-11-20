@@ -82,7 +82,7 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
         Optional<ParteArma.Soma> soma = ParteArma.daArma(item);
         if (soma.isPresent()) {
             ParteArma.Soma s = soma.get();
-            Optional<Integer> encaixes = base == null ? Optional.empty() : base.encaixes();
+            Optional<Integer> encaixes = encaixes(base == null ? Optional.empty() : base.encaixes(), s.encaixes());
             Habilidades h = base == null ? s.habilidades() : s.habilidades().mais(base.habilidades());
             e = new Equipamento(Optional.of(s.corte()), Optional.of(s.dano()), Optional.of(s.velocidadeAtaque()), Optional.empty(), Optional.empty(), encaixes, h);
         }
@@ -99,6 +99,11 @@ public record Equipamento(Optional<Integer> corte, Optional<Double> dano, Option
             }
         }
         return Optional.of(e);
+    }
+
+    /** Encaixes da arma montada (PLAN-0031): os do item mais os das partes, com o teto do codec; sem nenhum, ausente. */
+    static Optional<Integer> encaixes(Optional<Integer> doItem, int dasPartes) {
+        return dasPartes == 0 ? doItem : Optional.of(Math.min(16, doItem.orElse(0) + dasPartes));
     }
 
     /**

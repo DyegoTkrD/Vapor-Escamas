@@ -104,21 +104,25 @@ def martelo():
 
 # Oricalco: a mesma rampa do minério (modelos/minerios.py).
 ORI = {"L": m.hexa("#F2CC7A"), "B": m.hexa("#D29A4A"), "S": m.hexa("#8E5A2C")}
-CORES = dict(ORI, M=MAD, m=MAD_S, C=COB, F=FER, f=FER_S, A=m.hexa("#BDB8AC"), a=m.hexa("#8E8A82"))
+CIN_L, CIN, CIN_S = (m.hexa(c) for c in m.RAMPAS["cinabrio"])
+CORES = dict(ORI, M=MAD, m=MAD_S, C=COB, F=FER, f=FER_S, A=m.hexa("#BDB8AC"), a=m.hexa("#8E8A82"), R=CIN)
+# Prata lunar (PLAN-0031): os mesmos desenhos do oricalco na rampa do minério; R é o cinábrio das receitas.
+PRA_L, PRA, PRA_S = (m.hexa(c) for c in m.RAMPAS["prata_lunar"])
+CORES_PRATA = dict(CORES, L=PRA_L, B=PRA, S=PRA_S)
 
 
-def grade(desenho):
+def grade(desenho, cores=CORES):
     """Ícone a partir de uma grade de letras (CORES); '.' é vazio. A grade fica encostada embaixo."""
     img = Image.new("RGBA", (16, 16), VAZIO)
     y0 = 16 - len(desenho)
     for dy, linha in enumerate(desenho):
         for x, ch in enumerate(linha):
             if ch != ".":
-                img.putpixel((x, y0 + dy), CORES[ch])
+                img.putpixel((x, y0 + dy), cores[ch])
     return img
 
 
-def chassi_oricalco():
+def chassi_oricalco(cores=CORES):
     """Chassi de oricalco: a armação em H do chassi de ferro, em oricalco, com o tubo de cobre no meio."""
     return grade((
         "..LLLLLLLLLLLL..",
@@ -131,10 +135,10 @@ def chassi_oricalco():
         "..LB........BL..",
         "..LB........BL..",
         "..SSSSSSSSSSSS..",
-    ))
+    ), cores)
 
 
-def empunhadura_oricalco():
+def empunhadura_oricalco(cores=CORES):
     """Empunhadura de oricalco: graveto na diagonal com duas cintas e o pomo de oricalco."""
     return grade((
         "...........Mm",
@@ -149,7 +153,7 @@ def empunhadura_oricalco():
         "..LB.........",
         ".LBS.........",
         "..S..........",
-    ))
+    ), cores)
 
 
 def chassi_engrenado():
@@ -186,7 +190,7 @@ def empunhadura_mola():
     ))
 
 
-def picareta_oricalco():
+def picareta_oricalco(cores=CORES):
     """Picareta de oricalco: arco largo de oricalco sobre o cabo de madeira."""
     return grade((
         "....SLLLLLL.....",
@@ -205,10 +209,10 @@ def picareta_oricalco():
         "..Mm............",
         ".Mm.............",
         "Mm..............",
-    ))
+    ), cores)
 
 
-def machado_oricalco():
+def machado_oricalco(cores=CORES):
     """Machado de oricalco: lâmina larga à esquerda do topo do cabo."""
     return grade((
         "......LLL.......",
@@ -227,10 +231,10 @@ def machado_oricalco():
         ".Mm.............",
         "Mm..............",
         "................",
-    ))
+    ), cores)
 
 
-def pa_oricalco():
+def pa_oricalco(cores=CORES):
     """Pá de oricalco: lâmina em gota na ponta do cabo."""
     return grade((
         "..........LLL...",
@@ -249,10 +253,10 @@ def pa_oricalco():
         "..Mm............",
         ".Mm.............",
         "Mm..............",
-    ))
+    ), cores)
 
 
-def enxada_oricalco():
+def enxada_oricalco(cores=CORES):
     """Enxada de oricalco: lâmina chata atravessada na ponta do cabo."""
     return grade((
         ".......LLLLL....",
@@ -271,7 +275,95 @@ def enxada_oricalco():
         "..Mm............",
         ".Mm.............",
         "Mm..............",
-    ))
+    ), cores)
+
+
+def montante():
+    """Montante (PLAN-0031): a lâmina de chifre mais longa, guarda larga de prata lunar com o cinábrio no meio, cabo de
+    madeira e pomo de prata lunar e cinábrio. Ícone fixo; as partes aparecem na dica."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for i in range(11):  # lâmina: de (5,10) até a ponta (15,0)
+        x, y = 5 + i, 10 - i
+        if i < 10:
+            img.putpixel((x + 1, y), PAR_S)
+            img.putpixel((x, y - 1), INCAND if i > 6 else QUENTE)
+        img.putpixel((x, y), INCAND if i == 10 else PAR_L if i % 3 == 1 else PAR)
+    for d in range(-3, 4):  # guarda, perpendicular
+        img.putpixel((4 + d, 11 + d), CIN if d == 0 else PRA_L if d < 0 else PRA_S)
+    for i in range(3):  # cabo de madeira
+        img.putpixel((3 - i, 12 + i), MAD_L if i == 0 else MAD)
+        img.putpixel((4 - i, 13 + i), MAD_S)
+    img.putpixel((0, 15), CIN)  # pomo
+    img.putpixel((0, 14), PRA_L)
+    return img
+
+
+def marreta():
+    """Marreta (PLAN-0031): o martelo com a cabeça de ponta de cauda mais larga e o pomo de prata lunar na ponta do cabo."""
+    img = Image.new("RGBA", (16, 16), VAZIO)
+    for y in range(16):
+        for x in range(16):
+            a, b = x - y, x + y
+            if abs(a - 7) <= 3 and abs(b - 15) <= 7:  # cabeça
+                borda = abs(a - 7) >= 2.5 or abs(b - 15) >= 6.5
+                img.putpixel((x, y), ESC_S if borda else ESC_L if a > 7 else ESC)
+            elif abs(a - 2) <= 1 and abs(b - 15) <= 1:  # chassi
+                img.putpixel((x, y), COB if (a, b) == (2, 15) else FER_L if a > 2 else FER_S if a < 2 else FER)
+            elif -11 <= a <= 0 and b in (14, 15):  # cabo
+                img.putpixel((x, y), MAD_S if b == 14 else MAD_L if a % 3 == 0 else MAD)
+    for x, y in ((7, 0), (15, 8)):  # esporões nas pontas da cabeça
+        img.putpixel((x, y), PAR_L)
+    img.putpixel((11, 3), QUENTE)  # placa quente
+    for x, y, cor in ((0, 14, PRA_L), (1, 15, PRA_S), (0, 15, CIN), (1, 14, PRA)):  # pomo
+        img.putpixel((x, y), cor)
+    return img
+
+
+def guarda_prata_lunar():
+    """Guarda de prata lunar: barra atravessada com o cinábrio no meio."""
+    return grade((
+        ".SLLLLLLLLLLLLS.",
+        "SBBBBBBRRBBBBBBS",
+        ".SSSSSSRRSSSSSS.",
+        "......SBBS......",
+        ".......SS.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ), CORES_PRATA)
+
+
+def pomo_prata_lunar():
+    """Pomo de prata lunar: bola de prata com o cinábrio encravado e o toco do cabo."""
+    return grade((
+        "......LLL.......",
+        ".....LBBBS......",
+        "....LBRRBBS.....",
+        "....LBRRBBS.....",
+        ".....SBBSS......",
+        "......SSS.......",
+        ".......Mm.......",
+        ".......Mm.......",
+        "................",
+        "................",
+        "................",
+    ), CORES_PRATA)
+
+
+T2 = {
+    "montante": montante,
+    "marreta": marreta,
+    "chassi_de_prata_lunar": lambda: chassi_oricalco(CORES_PRATA),
+    "empunhadura_de_prata_lunar": lambda: empunhadura_oricalco(CORES_PRATA),
+    "guarda_de_prata_lunar": guarda_prata_lunar,
+    "pomo_de_prata_lunar": pomo_prata_lunar,
+    "moon_silver_pickaxe": lambda: picareta_oricalco(CORES_PRATA),
+    "moon_silver_axe": lambda: machado_oricalco(CORES_PRATA),
+    "moon_silver_shovel": lambda: pa_oricalco(CORES_PRATA),
+    "moon_silver_hoe": lambda: enxada_oricalco(CORES_PRATA),
+}
 
 
 def main(saida: Path):
@@ -288,6 +380,8 @@ def main(saida: Path):
     machado_oricalco().save(saida / "orichalcum_axe.png")
     pa_oricalco().save(saida / "orichalcum_shovel.png")
     enxada_oricalco().save(saida / "orichalcum_hoe.png")
+    for nome, desenho in T2.items():
+        desenho().save(saida / f"{nome}.png")
     print(f"equipamento: {saida}")
 
 

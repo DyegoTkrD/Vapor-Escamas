@@ -159,6 +159,7 @@ public final class Maquinas {
                 java.util.stream.Stream.of(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA, VaporEscama.CABO_DE_ARANHA, VaporEscama.FIANDEIRA,
                         VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA,
                         VaporEscama.BUSSOLA_DE_PRESSAO).forEach(i -> saida.accept(i.get()));
+                io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.TIER2.forEach(i -> saida.accept(i.get())); // PLAN-0031
             }).build());
 
     public static void registrar(IEventBus modBus) {

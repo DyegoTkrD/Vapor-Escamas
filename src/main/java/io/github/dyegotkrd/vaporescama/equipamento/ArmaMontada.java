@@ -19,14 +19,15 @@ import java.util.stream.Stream;
  * Armas montadas por partes (PLAN-0009): a lâmina e o martelo. Os números vêm das partes ({@link Equipamento#de});
  * aqui fica o que o registro do item fixa e a durabilidade, que o jogo lê por {@link Item#getMaxDamage(ItemStack)}.
  * Reparo na grade bloqueado ({@code setNoRepair}): a receita de reparo do jogo base cria um item novo, sem as partes.
- * Na bigorna, com lingote de ferro ou de oricalco (os metais dos chassis), a pilha é a mesma e as partes ficam.
+ * Na bigorna a pilha é a mesma e as partes ficam; o que repara é o {@code reparo} do chassi no data map (PLAN-0031).
  */
 public final class ArmaMontada {
     private ArmaMontada() {}
 
     /**
      * Durabilidade só para a arma sem o componente {@code partes} (dado corrompido); com partes vale a soma delas.
-     * Encantabilidade e reparo: fixados no registro (exceção da regra 2, como no PLAN-0007).
+     * Encantabilidade: fixada no registro (exceção da regra 2, como no PLAN-0007). O ingrediente de reparo daqui não
+     * decide mais: {@link #reparaCom} lê o chassi (PLAN-0031).
      */
     public static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 100, 6f, 0f, 14,
             () -> Ingredient.fromValues(Stream.of(new Ingredient.TagValue(Tags.Items.INGOTS_IRON),
@@ -41,6 +42,19 @@ public final class ArmaMontada {
         return ParteArma.daArma(pilha).map(ParteArma.Soma::durabilidade).orElse(doRegistro);
     }
 
+    /**
+     * Se {@code material} repara a arma na bigorna (PLAN-0031): o {@code reparo} de alguma parte (só o chassi o tem).
+     * Sem partes válidas, nada repara.
+     */
+    static boolean reparaCom(ItemStack pilha, ItemStack material) {
+        if (ParteArma.daArma(pilha).isEmpty()) {
+            return false;
+        }
+        return pilha.getOrDefault(Componentes.PARTES.get(), java.util.List.<net.minecraft.core.Holder<Item>>of()).stream()
+                .map(h -> h.getData(ParteArma.TIPO)).filter(java.util.Objects::nonNull)
+                .anyMatch(p -> p.reparo().map(r -> r.test(material)).orElse(false));
+    }
+
     /** Lâmina montada: espada (golpe em varredura, encantamentos de espada). */
     public static class Lamina extends SwordItem {
         public Lamina(Item.Properties propriedades) {
@@ -50,6 +64,11 @@ public final class ArmaMontada {
         @Override
         public int getMaxDamage(ItemStack pilha) {
             return durabilidade(pilha, super.getMaxDamage(pilha));
+        }
+
+        @Override
+        public boolean isValidRepairItem(ItemStack pilha, ItemStack material) {
+            return reparaCom(pilha, material);
         }
     }
 
@@ -62,6 +81,11 @@ public final class ArmaMontada {
         @Override
         public int getMaxDamage(ItemStack pilha) {
             return durabilidade(pilha, super.getMaxDamage(pilha));
+        }
+
+        @Override
+        public boolean isValidRepairItem(ItemStack pilha, ItemStack material) {
+            return reparaCom(pilha, material);
         }
 
         @Override

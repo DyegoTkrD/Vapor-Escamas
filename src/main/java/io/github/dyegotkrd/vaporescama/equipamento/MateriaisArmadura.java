@@ -28,4 +28,10 @@ public final class MateriaisArmadura {
             new EnumMap<>(ArmorItem.Type.class), 12, SoundEvents.ARMOR_EQUIP_IRON,
             () -> Ingredient.of(Minerios.ADAMANTINO.tagItem("ingots")),
             List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "adamantine"))), 0f, 0f));
+
+    /** Prata lunar (PLAN-0031): camada em {@code textures/models/armor/moon_silver_layer_1.png} e {@code _layer_2.png}. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PRATA_LUNAR = REGISTRO.register("moon_silver", () -> new ArmorMaterial(
+            new EnumMap<>(ArmorItem.Type.class), 15, SoundEvents.ARMOR_EQUIP_IRON,
+            () -> Ingredient.of(Minerios.PRATA_LUNAR.tagItem("ingots")),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "moon_silver"))), 0f, 0f));
 }

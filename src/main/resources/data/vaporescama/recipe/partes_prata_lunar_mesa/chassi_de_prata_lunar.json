@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "O": {
+      "item": "vaporescama:chassi_de_oricalco"
+    }
+  },
+  "pattern": [
+    " P ",
+    "POP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:chassi_de_prata_lunar"
+  }
+}

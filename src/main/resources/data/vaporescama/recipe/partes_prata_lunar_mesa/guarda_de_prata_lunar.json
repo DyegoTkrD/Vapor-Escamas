@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    }
+  },
+  "pattern": [
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:guarda_de_prata_lunar"
+  }
+}
