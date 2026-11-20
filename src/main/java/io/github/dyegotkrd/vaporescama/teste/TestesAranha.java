@@ -629,6 +629,18 @@ public final class TestesAranha {
         a.succeed();
     }
 
+    /** O teto de vida sobe até VIDA_MAXIMA e não baixa o de outro mod que já o subiu mais (revisão do PLAN-0024). */
+    @GameTest(template = "piso_9x9")
+    public static void tetoDeVidaNaoBaixaODeOutroMod(GameTestHelper a) {
+        var doJogo = new net.minecraft.world.entity.ai.attributes.RangedAttribute("teste.vida", 20, 1, 1024);
+        var deOutroMod = new net.minecraft.world.entity.ai.attributes.RangedAttribute("teste.vida", 20, 1, 1e9);
+        io.github.dyegotkrd.vaporescama.entidade.Chefe.subirTetoDeVida(doJogo);
+        io.github.dyegotkrd.vaporescama.entidade.Chefe.subirTetoDeVida(deOutroMod);
+        a.assertTrue(doJogo.getMaxValue() == io.github.dyegotkrd.vaporescama.entidade.Chefe.VIDA_MAXIMA, "o teto do jogo não subiu: " + doJogo.getMaxValue());
+        a.assertTrue(deOutroMod.getMaxValue() == 1e9, "baixou o teto de outro mod: " + deOutroMod.getMaxValue());
+        a.succeed();
+    }
+
     /** Teto por golpe: 1000 de dano tiram só tetoDanoChefe da vida máxima. */
     @GameTest(template = "piso_9x9")
     public static void tetoLimitaOGolpe(GameTestHelper a) {

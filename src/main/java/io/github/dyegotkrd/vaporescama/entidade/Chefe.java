@@ -50,6 +50,11 @@ public abstract class Chefe extends Monstro {
      */
     public static final double VIDA_MAXIMA = 1_000_000;
 
+    /** Sobe o teto do atributo até {@link #VIDA_MAXIMA}, sem baixar o de outro mod que já o subiu mais (AttributeFix e afins). */
+    public static void subirTetoDeVida(net.minecraft.world.entity.ai.attributes.RangedAttribute vida) {
+        vida.maxValue = Math.max(vida.maxValue, VIDA_MAXIMA);
+    }
+
     private final Map<UUID, double[]> danoPor = new HashMap<>(); // jogador → {dano recente, tick}
     /** Dano que tirou vida de fato, por jogador, na luta inteira: decide quem contribuiu para o drop (PLAN-0014). */
     private final Map<UUID, Double> danoTotal = new HashMap<>();
