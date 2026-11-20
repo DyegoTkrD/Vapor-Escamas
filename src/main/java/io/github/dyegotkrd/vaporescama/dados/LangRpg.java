@@ -115,6 +115,21 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.chicote", "Varre a frente");
         add.accept("vaporescama.diario.aviso.cuspe", "Veneno em cone");
         add.accept("vaporescama.diario.aviso.cabecada", "Cabeçada curta");
+        // PLAN-0029: os mobs da água e a página das três regras
+        guia(add, "debaixo_dagua", "Debaixo d'água",
+                "Três coisas mudam na água. O inimigo vem de cima e de baixo: encoste no fundo ou numa parede. A descarga da enguia só pega quem está na água: saia. O ar acaba em 15 segundos: a bexiga dobra.");
+        guia(add, "piranha_de_rebite", "A piranha de rebite",
+                "Vem em cardume e cerca por todos os lados, até por baixo. Morre com um golpe: mate depressa, de costas para uma parede, ou saia da água. Não sai atrás de você.");
+        guia(add, "enguia_de_bobina", "A enguia de bobina",
+                "Mora na água funda. As bobinas zumbem e faíscam antes da descarga, que pega tudo em volta, mas só quem está dentro d'água. No aviso, afaste-se ou suba para a margem.");
+        guia(add, "sanguessuga_de_fole", "A sanguessuga de fole",
+                "O fole incha antes da ventosa, e cada ventosa que pega tira um quinto do seu ar. Morde fraco: o perigo é o relógio. Mate rápido ou suba para respirar.");
+        guia(add, "caranguejo_escafandro", "O caranguejo-escafandro",
+                "Anda no fundo e sai para a praia atrás de você: sair da água não salva. A pinça demora a fechar, mas prende. O casco de escafandro ricocheteia a arma comum: bata no corpo.");
+        add.accept("vaporescama.diario.aviso.descarga", "Saia da água");
+        add.accept("vaporescama.diario.aviso.ventosa", "Tira o seu ar");
+        add.accept("vaporescama.diario.aviso.pinca", "Prende: esquive");
+        add.accept("vaporescama.diario.aviso.estocada", "Golpe curto à frente");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
     }
@@ -228,6 +243,21 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.chicote", "Sweeps the front");
         add.accept("vaporescama.diario.aviso.cuspe", "Venom in a cone");
         add.accept("vaporescama.diario.aviso.cabecada", "Short headbutt");
+        // PLAN-0029: the water mobs and the page of the three rules
+        guia(add, "debaixo_dagua", "Under water",
+                "Three things change in water. Enemies come from above and below: keep to the bottom or a wall. The eel's discharge only hits who is in the water: get out. Air runs out in 15 seconds: the bladder doubles it.");
+        guia(add, "piranha_de_rebite", "The Rivet Piranha",
+                "It comes in schools and surrounds you on every side, even from below. One hit kills it: kill fast, back to a wall, or leave the water. It will not follow you out.");
+        guia(add, "enguia_de_bobina", "The Coil Eel",
+                "It lives in deep water. The coils hum and spark before the discharge, which hits everything around, but only who is in the water. On the warning, back off or climb ashore.");
+        guia(add, "sanguessuga_de_fole", "The Bellows Leech",
+                "The bellows swell before the sucker, and each sucker that lands takes a fifth of your air. Its bite is weak: the danger is the clock. Kill it fast or go up to breathe.");
+        guia(add, "caranguejo_escafandro", "The Diving Crab",
+                "It walks the bottom and follows you onto the beach: leaving the water won't save you. The claw is slow to close, but it holds. The diving helmet deflects common weapons: hit the body.");
+        add.accept("vaporescama.diario.aviso.descarga", "Get out of the water");
+        add.accept("vaporescama.diario.aviso.ventosa", "Takes your air");
+        add.accept("vaporescama.diario.aviso.pinca", "It holds: dodge");
+        add.accept("vaporescama.diario.aviso.estocada", "Short jab ahead");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
     }

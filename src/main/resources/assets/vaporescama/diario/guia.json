@@ -26,6 +26,16 @@
     {"id": "verme_broca", "abre_com": ["drop:ponta_de_broca"], "tipo": "chefe", "item": "vaporescama:ponta_de_broca",
      "imagem": "vaporescama:textures/gui/diario/verme_broca.png", "chefe": "verme_broca", "avisos": ["emergir", "chicote"]},
     {"id": "sapo_alambique", "abre_com": ["drop:carcaca_de_sapo_alambique", "parte:sapo_alambique/alambique"], "tipo": "chefe", "item": "vaporescama:carcaca_de_sapo_alambique",
-     "imagem": "vaporescama:textures/gui/diario/sapo_alambique.png", "chefe": "sapo_alambique", "avisos": ["cuspe", "cabecada"]}
+     "imagem": "vaporescama:textures/gui/diario/sapo_alambique.png", "chefe": "sapo_alambique", "avisos": ["cuspe", "cabecada"]},
+    {"id": "debaixo_dagua", "abre_com": ["drop:nadadeira_de_latao", "drop:bobina_de_enguia", "drop:bexiga_de_ar", "drop:placa_de_escafandro"],
+     "tipo": "maquina", "item": "vaporescama:bexiga_de_ar"},
+    {"id": "piranha_de_rebite", "abre_com": ["drop:nadadeira_de_latao"], "tipo": "chefe", "item": "vaporescama:nadadeira_de_latao",
+     "imagem": "vaporescama:textures/gui/diario/piranha_de_rebite.png", "chefe": "piranha_de_rebite", "avisos": ["mordida", "investida"]},
+    {"id": "enguia_de_bobina", "abre_com": ["drop:bobina_de_enguia"], "tipo": "chefe", "item": "vaporescama:bobina_de_enguia",
+     "imagem": "vaporescama:textures/gui/diario/enguia_de_bobina.png", "chefe": "enguia_de_bobina", "avisos": ["descarga", "mordida"]},
+    {"id": "sanguessuga_de_fole", "abre_com": ["drop:bexiga_de_ar"], "tipo": "chefe", "item": "vaporescama:bexiga_de_ar",
+     "imagem": "vaporescama:textures/gui/diario/sanguessuga_de_fole.png", "chefe": "sanguessuga_de_fole", "avisos": ["ventosa", "mordida"]},
+    {"id": "caranguejo_escafandro", "abre_com": ["drop:placa_de_escafandro", "parte:caranguejo_escafandro/carapaca"], "tipo": "chefe", "item": "vaporescama:placa_de_escafandro",
+     "imagem": "vaporescama:textures/gui/diario/caranguejo_escafandro.png", "chefe": "caranguejo_escafandro", "avisos": ["pinca", "estocada"]}
   ]
 }
