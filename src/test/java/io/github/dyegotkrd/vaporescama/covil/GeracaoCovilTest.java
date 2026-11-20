@@ -40,4 +40,14 @@ class GeracaoCovilTest {
         int n = zona.get("chunk_count").getAsInt();
         assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
     }
+
+    /** PLAN-0034: a lagoa da Leviatã também gera em pântano, como o covil do Caldrax; não cai em cima dele. */
+    @Test
+    void lagoaLongeDoCovilDoCaldrax() throws Exception {
+        var zona = json("/data/vaporescama/worldgen/structure_set/covil_leviata.json").getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
+        assertNotNull(zona, "o structure_set da lagoa não tem exclusion_zone");
+        assertEquals("vaporescama:covil_caldrax", zona.get("other_set").getAsString());
+        int n = zona.get("chunk_count").getAsInt();
+        assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
+    }
 }

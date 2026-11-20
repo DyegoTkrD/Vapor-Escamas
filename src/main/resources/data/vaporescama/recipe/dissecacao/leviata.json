@@ -1,0 +1,8 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_leviata" },
+  "resultados": [
+    { "id": "vaporescama:bexiga_de_pressao", "count": 1 },
+    { "id": "vaporescama:oleo_de_leviata", "count": 3 }
+  ]
+}

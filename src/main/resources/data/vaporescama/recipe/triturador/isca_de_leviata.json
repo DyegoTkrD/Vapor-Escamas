@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:oleo_de_leviata" },
+  "quantidade": 2,
+  "resultado": { "id": "vaporescama:isca_de_leviata", "count": 1 }
+}

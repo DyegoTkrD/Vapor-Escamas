@@ -41,6 +41,15 @@ public class RenderizadorMonstro<T extends Monstro> extends GeoEntityRenderer<T>
                     getBone(ossos.getOrDefault(parte, parte)).ifPresent(o -> o.setHidden(quebrada));
                     getBone(parte + "_toco").ifPresent(o -> o.setHidden(!quebrada));
                 }
+                if (m instanceof io.github.dyegotkrd.vaporescama.entidade.Leviata l) {
+                    // PLAN-0034: o corpo curva pela trilha da cabeça. Junta curvaN sem animação, girada em valor absoluto a cada
+                    // quadro; Y da GeckoLib é o do arquivo com sinal trocado, e Y positivo do arquivo vira a frente para a direita.
+                    float[] curvas = l.curvas();
+                    for (int i = 0; i < curvas.length; i++) {
+                        float rad = -curvas[i] * net.minecraft.util.Mth.DEG_TO_RAD;
+                        getBone("curva" + (i + 1)).ifPresent(o -> o.setRotY(rad));
+                    }
+                }
             }
         });
         addRenderLayer(new AutoGlowingGeoLayer<>(this));

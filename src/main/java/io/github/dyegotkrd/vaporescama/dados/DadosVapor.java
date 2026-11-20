@@ -266,6 +266,8 @@ final class DadosVapor {
                     VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
             // Aranha (PLAN-0025): só os que já têm uso; cabo, garra e válvula entram quando o PLAN-0031/0032 der o uso.
             drops.add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get());
+            // Leviatã (PLAN-0034): carcaça e óleo; barbatana, bolsa e bexiga entram quando o PLAN-0031 der o uso.
+            drops.add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

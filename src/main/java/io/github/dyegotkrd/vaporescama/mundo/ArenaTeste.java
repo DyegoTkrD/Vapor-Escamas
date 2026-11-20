@@ -28,6 +28,35 @@ public final class ArenaTeste {
 
     /** Constrói em volta de {@code centro} com o chefão {@code chefe} (id de {@link Chefes}) no centro (PLAN-0024). */
     public static Chefe construir(ServerLevel nivel, BlockPos centro, int raio, String chefe) {
+        BlockPos casa = chefe.equals(io.github.dyegotkrd.vaporescama.entidade.Leviata.ID) ? lagoa(nivel, centro) : piso(nivel, centro, raio);
+        Chefe c = Chefes.nascer(nivel, chefe, casa, MobSpawnType.COMMAND);
+        if (c == null) {
+            throw new IllegalStateException("o chefão '" + chefe + "' não nasceu na arena");
+        }
+        // A arena é um covil (PLAN-0007): o chefão volta a ela, a isca funciona e o retorno sozinho também.
+        var registro = io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(nivel);
+        registro.registrar(casa, chefe);
+        registro.nasceu(casa, c.getUUID());
+        c.definirCovil(casa);
+        return c;
+    }
+
+    /**
+     * A Leviatã precisa de água (PLAN-0034): a arena dela é a lagoa do covil de verdade ({@code covil_leviata.json}), com
+     * a superfície em {@code centro}; sem o núcleo, que registraria um segundo covil. Devolve o fundo, onde ela nasce.
+     */
+    private static BlockPos lagoa(ServerLevel nivel, BlockPos centro) {
+        var e = (io.github.dyegotkrd.vaporescama.covil.EstruturaCovil) nivel.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.dyegotkrd.vaporescama.VaporEscama.MODID, "covil_leviata"));
+        var peca = (io.github.dyegotkrd.vaporescama.covil.PecaLagoa) e.peca(centro, centro.getY(), (x, z) -> centro.getY());
+        peca.postProcess(nivel, nivel.structureManager(), nivel.getChunkSource().getGenerator(), nivel.getRandom(), peca.getBoundingBox(),
+                new net.minecraft.world.level.ChunkPos(centro), centro);
+        nivel.setBlockAndUpdate(peca.nucleo(), Blocks.MUD.defaultBlockState());
+        return peca.nucleo().above();
+    }
+
+    /** Piso, mureta e céu aberto; devolve o bloco acima do centro, onde o chefão nasce. */
+    private static BlockPos piso(ServerLevel nivel, BlockPos centro, int raio) {
         var piso = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         var muro = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
         var ar = Blocks.AIR.defaultBlockState();
@@ -40,15 +69,6 @@ public final class ArenaTeste {
                 }
             }
         }
-        Chefe c = Chefes.nascer(nivel, chefe, centro.above(), MobSpawnType.COMMAND);
-        if (c == null) {
-            throw new IllegalStateException("o chefão '" + chefe + "' não nasceu na arena");
-        }
-        // A arena é um covil (PLAN-0007): o chefão volta a ela, a isca funciona e o retorno sozinho também.
-        var registro = io.github.dyegotkrd.vaporescama.covil.RegistroCovis.de(nivel);
-        registro.registrar(centro.above(), chefe);
-        registro.nasceu(centro.above(), c.getUUID());
-        c.definirCovil(centro.above());
-        return c;
+        return centro.above();
     }
 }

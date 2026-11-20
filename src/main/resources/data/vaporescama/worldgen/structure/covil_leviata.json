@@ -1,0 +1,15 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_leviata",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "chefe": "leviata",
+  "peca": "lagoa",
+  "y_arena": -60,
+  "raio_arena": 7,
+  "altura_arena": 5,
+  "respiradouros": 6,
+  "distancia_respiradouros": 14,
+  "cobertura_minima": 0
+}

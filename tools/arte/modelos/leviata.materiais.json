@@ -1,0 +1,36 @@
+{
+  "padrao": "escama",
+  "ossos": {
+    "cabeca#1": "ferro",
+    "cabeca#2": "olho",
+    "cabeca#3": "olho",
+    "mandibula#1": "dente",
+    "bolsa_de_gas": "couro",
+    "bolsa_de_gas_toco": "couro",
+    "barbatana": "parte",
+    "barbatana#1": "parte",
+    "barbatana_toco": "parte",
+    "cauda": "parte",
+    "cabeca.down": "ventre",
+    "mandibula.down": "ventre",
+    "corpo1#1": "ferro",
+    "corpo1#2": "ventre",
+    "corpo2#1": "ferro",
+    "corpo2#2": "ventre",
+    "corpo3#1": "ferro",
+    "corpo3#2": "ventre",
+    "corpo4#1": "ferro",
+    "corpo4#2": "ventre",
+    "corpo5#1": "ferro",
+    "corpo5#2": "ventre"
+  },
+  "partes": {
+    "barbatana": [
+      "barbatana"
+    ],
+    "bolsa_de_gas": [
+      "bolsa_de_gas"
+    ]
+  },
+  "estagios": 2
+}
