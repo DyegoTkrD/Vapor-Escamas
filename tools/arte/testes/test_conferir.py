@@ -1,4 +1,5 @@
 import json
+import math
 
 import pytest
 from PIL import Image
@@ -71,3 +72,50 @@ def test_textura_inexistente_da_erro_sem_imagem(tmp_path):
 def test_animacao_interpola_rotacao():
     anim = {"bones": {"b": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 90, 0]}}}}
     assert geo.pose(anim, 0.5)["b"].rotacao == pytest.approx((0, 45, 0))
+
+
+def _geckolib(ossos, ponta, nome):
+    """Ponto no mundo como a GeckoLib 4.9.3 o desenha: pivô e cubo com X espelhado, osso girado por (-x, -y, z) em Z·Y·X
+    destro; o espelho volta no fim para comparar no espaço do arquivo."""
+    def rot(eixo, a):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        return {"x": [[1, 0, 0], [0, c, -s], [0, s, c]], "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]],
+                "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[eixo]
+
+    def mul(m, p):
+        return [sum(m[i][k] * p[k] for k in range(3)) for i in range(3)]
+
+    p = [-ponta[0], ponta[1], ponta[2]]
+    while nome is not None:
+        b = ossos[nome]
+        piv = [-b["pivot"][0], b["pivot"][1], b["pivot"][2]]
+        rx, ry, rz = b.get("rotation", (0, 0, 0))
+        q = [p[i] - piv[i] for i in range(3)]
+        q = mul(rot("z", rz), mul(rot("y", -ry), mul(rot("x", -rx), q)))
+        p = [q[i] + piv[i] for i in range(3)]
+        nome = b.get("parent")
+    return (-p[0], p[1], p[2])
+
+
+def test_rotacao_do_osso_bate_com_a_geckolib(tmp_path):
+    # PLAN-0024, jogo 1: a prévia girava Y e Z ao contrário do jogo e escondeu as pernas cruzadas da aranha.
+    ossos = {"pai": {"name": "pai", "pivot": [3, 10, -2], "rotation": [20, -30, 40]},
+             "filho": {"name": "filho", "parent": "pai", "pivot": [8, 14, 1], "rotation": [-15, 50, 35],
+                       "cubes": [{"origin": [8, 13, 0], "size": [12, 2, 2], "uv": [0, 0]}]}}
+    caminho = tmp_path / "r.geo.json"
+    caminho.write_text(json.dumps({"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.r", "texture_width": 64, "texture_height": 32},
+        "bones": list(ossos.values())}]}))
+    m = geo.matrizes_ossos(geo.ler_modelo(caminho), {})["filho"]
+    for ponta in ((20, 15, 2), (8, 13, 0), (14, 13, 2)):
+        assert geo.aplicar(m, ponta) == pytest.approx(_geckolib(ossos, ponta, "filho"))
+
+
+def test_z_positivo_abaixa_osso_do_lado_esquerdo(tmp_path):
+    # Braço ao longo de +X (lado esquerdo) com Z +35: no jogo a ponta desce, não sobe.
+    caminho = tmp_path / "z.geo.json"
+    caminho.write_text(json.dumps({"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.z", "texture_width": 64, "texture_height": 32},
+        "bones": [{"name": "b", "pivot": [0, 10, 0], "rotation": [0, 0, 35], "cubes": []}]}]}))
+    m = geo.matrizes_ossos(geo.ler_modelo(caminho), {})["b"]
+    assert geo.aplicar(m, (16, 10, 0))[1] < 10

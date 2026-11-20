@@ -171,6 +171,16 @@ def _rot(rx: float, ry: float, rz: float) -> Mat:
     return _mul(mz, _mul(my, mx))
 
 
+def _rot_bedrock(rx: float, ry: float, rz: float) -> Mat:
+    """Rotação de um osso do .geo.json/.animation.json como a GeckoLib a desenha, no espaço do arquivo.
+
+    A GeckoLib 4.9.3 espelha o X do pivô (BakedModelFactory.Builtin.constructBone) e da origem dos cubos
+    (constructCube) e gira o osso por (-x, -y, z), em Z·Y·X destro (RenderUtil.rotateMatrixAroundBone). Desfeito o espelho, no espaço do arquivo isso é (-x, +y, -z): só o X sai invertido.
+    Até a rodada de jogo 1 do PLAN-0024 a prévia usava (-x, -y, z) sem o espelho, e mostrava Y e Z ao contrário do jogo.
+    """
+    return _rot(-rx, ry, -rz)
+
+
 def _em_torno(pivo: Vec, m: Mat) -> Mat:
     return _mul(_trans(*pivo), _mul(m, _trans(-pivo[0], -pivo[1], -pivo[2])))
 
@@ -188,9 +198,8 @@ def matrizes_ossos(modelo: Modelo, poses: dict[str, PoseOsso]) -> dict[str, Mat]
             return cache[nome]
         o = modelo.ossos[nome]
         p = poses.get(nome, PoseOsso())
-        # Sinal de X e Y invertido como na GeckoLib, que lê o formato Bedrock.
         rx, ry, rz = (o.rotacao[0] + p.rotacao[0], o.rotacao[1] + p.rotacao[1], o.rotacao[2] + p.rotacao[2])
-        local = _mul(_trans(*p.posicao), _em_torno(o.pivo, _mul(_rot(-rx, -ry, rz), _esc(*p.escala))))
+        local = _mul(_trans(*p.posicao), _em_torno(o.pivo, _mul(_rot_bedrock(rx, ry, rz), _esc(*p.escala))))
         m = local if o.pai is None else _mul(de(o.pai), local)
         cache[nome] = m
         return m
@@ -211,7 +220,7 @@ def faces_mundo(modelo: Modelo, poses: dict[str, PoseOsso]):
             x1, y1, z1 = (c.origem[k] + c.tamanho[k] + i for k in range(3))
             m = mats[nome]
             if c.pivo is not None and any(c.rotacao):
-                m = _mul(m, _em_torno(c.pivo, _rot(-c.rotacao[0], -c.rotacao[1], c.rotacao[2])))
+                m = _mul(m, _em_torno(c.pivo, _rot_bedrock(*c.rotacao)))
             cantos = {
                 "north": [(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)],
                 "south": [(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)],
