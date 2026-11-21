@@ -275,6 +275,34 @@ public final class TestesVespa {
         });
     }
 
+    /** Rasante contra uma parede: ela para nela, e quem está atrás não leva (o trecho é o que ela andou, não o tempo). */
+    @GameTest(template = "piso_9x9", timeoutTicks = 240, batch = LOTE)
+    public static void rasanteNaoPassaDaParede(GameTestHelper a) {
+        VespaRainha c = vespa(a);
+        for (int x = 0; x <= 8; x++) {
+            for (int y = 1; y <= 6; y++) {
+                a.setBlock(new BlockPos(x, y, 6), Blocks.STONE);
+            }
+        }
+        ServerPlayer p = TestesAranha.jogador(a, 4.5, 7.5);
+        RegistroAtaque r = dados().ataques().get("rasante");
+        a.runAfterDelay(INICIO, () -> {
+            lutar(a, c, p);
+            c.iniciar(r);
+        });
+        a.runAfterDelay(INICIO + r.aviso() + r.golpe() + 2, () -> {
+            a.assertTrue(c.getZ() < a.absoluteVec(new Vec3(0, 0, 6)).z, "a vespa passou da parede: o teste não prova nada");
+            a.assertTrue(p.getHealth() == p.getMaxHealth(), "o rasante atravessou a parede: " + p.getHealth());
+            for (int x = 0; x <= 8; x++) {
+                for (int y = 1; y <= 6; y++) {
+                    a.setBlock(new BlockPos(x, y, 6), Blocks.AIR);
+                }
+            }
+            c.discard();
+            a.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ Fase 2: partes
 
     private static int golpes(VespaRainha c, String parte, DamageSource fonte, float dano, int max) {
@@ -322,10 +350,11 @@ public final class TestesVespa {
         p.moveTo(a.absoluteVec(new Vec3(4.5, 1, 1.5)));
         lutar(a, c, p);
         c.pausar(400);
-        a.runAfterDelay(100, () -> {
+        double[] em100 = {0};
+        a.runAfterDelay(100, () -> em100[0] = c.getY() - p.getY());
+        a.runAfterDelay(240, () -> {
             double alto = c.getY() - p.getY();
-            // o voo pára cerca de um bloco acima do pedido (o mesmo no voo inteiro, pairaNaAlturaDeVoo)
-            a.assertTrue(Math.abs(alto - d.numero("altura_voo_ferida")) < 1.2 && alto < d.numero("altura_voo") - 2, "sem asas pairando a " + alto + " acima do alvo");
+            a.assertTrue(Math.abs(alto - d.numero("altura_voo_ferida")) < 0.5, "sem asas pairando a " + alto + " acima do alvo (a " + em100[0] + " com 100 ticks)");
             c.discard();
             a.succeed();
         });
@@ -548,6 +577,59 @@ public final class TestesVespa {
             a.assertValueEqual(avisos[0], n, "avisos de ferroada");
             a.assertTrue(em(c, MaquinaEstadosChefe.Estado.TOMBO) && c.cravada(), "a última ferroada errada não cravou: " + c.maquina().estado());
             a.assertTrue(p.getHealth() == p.getMaxHealth(), "uma ferroada passou o teto: o teste não prova o erro");
+            for (int x = 3; x <= 5; x++) {
+                for (int z = 3; z <= 5; z++) {
+                    a.setBlock(new BlockPos(x, 3, z), Blocks.AIR);
+                }
+            }
+            c.discard();
+            a.succeed();
+        });
+    }
+
+    /** Um tombo no meio da cadeia não encurta a próxima: depois dele, as ferroadas voltam a ser ferroadas_quantidade. */
+    @GameTest(template = "piso_9x9", timeoutTicks = 360, batch = LOTE)
+    public static void tomboNaCadeiaNaoEncurtaAProxima(GameTestHelper a) {
+        VespaRainha c = vespa(a);
+        var d = dados();
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                a.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+            }
+        }
+        ServerPlayer p = TestesAranha.jogador(a, 4.5, 4.5);
+        RegistroAtaque f = d.ataques().get("ferroadas");
+        int n = (int) d.numero("ferroadas_quantidade"), ciclo = f.aviso() + f.golpe();
+        a.assertTrue(n > 1, "ferroadas_quantidade 1: o teste não prova o encadeamento");
+        a.runAfterDelay(INICIO, () -> {
+            lutar(a, c, p);
+            c.iniciar(f);
+        });
+        a.runAfterDelay(INICIO + ciclo + 2, () -> {
+            a.assertTrue(em(c, MaquinaEstadosChefe.Estado.AVISO), "a segunda ferroada não começou: " + c.maquina().estado());
+            c.pausar(400); // ocioso depois do tombo: sem zumbido
+            c.maquina().tombar(2);
+        });
+        int novo = INICIO + ciclo + 8;
+        int[] avisos = {0};
+        boolean[] antes = {false}, cravouCedo = {false};
+        a.runAfterDelay(novo, () -> c.iniciar(f));
+        for (int t = novo; t < novo + n * ciclo + 10; t++) {
+            int tt = t;
+            a.runAfterDelay(t, () -> {
+                boolean aviso = em(c, MaquinaEstadosChefe.Estado.AVISO) && c.maquina().ataque().nome().equals("ferroadas");
+                if (aviso && !antes[0]) {
+                    avisos[0]++;
+                }
+                antes[0] = aviso;
+                if (tt > novo && tt < novo + (n - 1) * ciclo && em(c, MaquinaEstadosChefe.Estado.TOMBO)) {
+                    cravouCedo[0] = true;
+                }
+            });
+        }
+        a.runAfterDelay(novo + n * ciclo + 12, () -> {
+            a.assertFalse(cravouCedo[0], "depois do tombo, cravou antes da última ferroada");
+            a.assertValueEqual(avisos[0], n, "avisos de ferroada depois do tombo");
             for (int x = 3; x <= 5; x++) {
                 for (int z = 3; z <= 5; z++) {
                     a.setBlock(new BlockPos(x, 3, z), Blocks.AIR);
