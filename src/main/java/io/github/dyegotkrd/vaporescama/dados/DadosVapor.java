@@ -294,6 +294,8 @@ final class DadosVapor {
                     VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get());
             // Toupeira-broca (PLAN-0036): carcaça (dissecação) e sebo (isca); broca, garra e couro entram com o uso do PLAN-0031.
             drops.add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get());
+            // Leviatã (PLAN-0034): carcaça e óleo; barbatana, bolsa e bexiga entram quando o PLAN-0031 der o uso.
+            drops.add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

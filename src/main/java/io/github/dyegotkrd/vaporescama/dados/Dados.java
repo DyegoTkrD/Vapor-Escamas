@@ -37,6 +37,8 @@ public final class Dados {
             ovo(VaporEscama.OVO_COLOSSO.getId().getPath());
             ovo(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.OVO.getId().getPath()); // PLAN-0036
             io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ITENS.forEach(i -> basicItem(i.get()));
+            ovo(io.github.dyegotkrd.vaporescama.entidade.Leviatas.OVO_LEVIATA.getId().getPath());
+            io.github.dyegotkrd.vaporescama.entidade.Leviatas.ITENS.forEach(i -> basicItem(i.get()));
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE, Mobs.OVO_PIRANHA_DE_REBITE, Mobs.OVO_ENGUIA_DE_BOBINA, Mobs.OVO_SANGUESSUGA_DE_FOLE, Mobs.OVO_CARANGUEJO_ESCAFANDRO)) {
                 ovo(o.getId().getPath());
@@ -119,6 +121,14 @@ public final class Dados {
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.COURO_BLINDADO.get(), "Couro blindado");
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get(), "Sebo de toupeira");
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ISCA.get(), "Isca de toupeira-broca");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.LEVIATA.get(), "Leviatã de rio");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.OVO_LEVIATA.get(), "Ovo gerador de Leviatã de rio");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), "Carcaça de leviatã");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BARBATANA_DE_LEVIATA.get(), "Barbatana de leviatã");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BOLSA_DE_GAS.get(), "Bolsa de gás");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BEXIGA_DE_PRESSAO.get(), "Bexiga de pressão");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get(), "Óleo de leviatã");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.ISCA_DE_LEVIATA.get(), "Isca de leviatã");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Preso");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
@@ -395,6 +405,14 @@ public final class Dados {
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.COURO_BLINDADO.get(), "Armored Hide");
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get(), "Mole Tallow");
             add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.ISCA.get(), "Drill Mole Bait");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.LEVIATA.get(), "River Leviathan");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.OVO_LEVIATA.get(), "River Leviathan Spawn Egg");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), "Leviathan Carcass");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BARBATANA_DE_LEVIATA.get(), "Leviathan Fin");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BOLSA_DE_GAS.get(), "Gas Sac");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.BEXIGA_DE_PRESSAO.get(), "Pressure Bladder");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get(), "Leviathan Oil");
+            add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.ISCA_DE_LEVIATA.get(), "Leviathan Bait");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Snared");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");

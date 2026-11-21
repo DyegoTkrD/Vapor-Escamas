@@ -119,6 +119,19 @@ public final class Sons {
         som("aranha_caldeira.dano", "Aranha-caldeira ferida", "Boiler Spider hurts");
         som("aranha_caldeira.morte", "Aranha-caldeira morre", "Boiler Spider dies");
         som("aranha_caldeira.cabo", "Cabo prende", "Cable snares");
+        // Leviatã de rio (PLAN-0034): avisos de alcance fixo, como os dos outros chefões (as bolhas e o chiado da bolsa).
+        fixo("leviata.aviso.bote", "Leviatã ergue o pescoço", "River Leviathan rears its neck");
+        fixo("leviata.aviso.chicote", "Cauda da Leviatã sai da água", "River Leviathan's tail breaks the surface");
+        fixo("leviata.aviso.jato", "Bolsa da Leviatã infla", "River Leviathan's gas sac swells");
+        fixo("leviata.aviso.mergulho", "Bolhas correm pela água", "Bubbles race through the water");
+        fixo("leviata.aviso.nuvem_de_gas", "Bolsa da Leviatã chia", "River Leviathan's gas sac hisses");
+        som("leviata.golpe.bote", "Leviatã dá o bote", "River Leviathan lunges");
+        som("leviata.golpe.chicote", "Leviatã chicoteia", "River Leviathan lashes");
+        som("leviata.golpe.jato", "Leviatã cospe um jato", "River Leviathan spits a jet");
+        som("leviata.golpe.mergulho", "Leviatã sai da água", "River Leviathan bursts out");
+        som("leviata.golpe.nuvem_de_gas", "Leviatã solta gás", "River Leviathan releases gas");
+        som("leviata.dano", "Leviatã ferida", "River Leviathan hurts");
+        som("leviata.morte", "Leviatã morre", "River Leviathan dies");
         som("tecelao_de_cabos.ambiente", "Tecelão de cabos tamborila", "Cable Weaver taps");
         som("tecelao_de_cabos.dano", "Tecelão de cabos ferido", "Cable Weaver hurts");
         som("tecelao_de_cabos.morte", "Tecelão de cabos para", "Cable Weaver dies");

@@ -85,6 +85,9 @@ final class LangRpg {
         add.accept("vaporescama.parte.cauda", "Cauda");
         add.accept("vaporescama.parte.caldeira", "Caldeira");
         add.accept("vaporescama.parte.carapaca", "Carapaça");
+        add.accept("vaporescama.parte.barbatana", "Barbatana");
+        add.accept("vaporescama.parte.bolsa_de_gas", "Bolsa de gás");
+        add.accept("vaporescama.descoberta.covil.covil_leviata", "Lagoa da Leviatã");
         add.accept("vaporescama.lado.arma", "arma");
         add.accept("vaporescama.lado.armadura", "armadura");
         add.accept("vaporescama.nivel.subiu", "Você chegou ao nível %s. Veja os perks no diário de campo.");
@@ -248,6 +251,9 @@ final class LangRpg {
         add.accept("vaporescama.parte.cauda", "Tail");
         add.accept("vaporescama.parte.caldeira", "Boiler");
         add.accept("vaporescama.parte.carapaca", "Carapace");
+        add.accept("vaporescama.parte.barbatana", "Fin");
+        add.accept("vaporescama.parte.bolsa_de_gas", "Gas Sac");
+        add.accept("vaporescama.descoberta.covil.covil_leviata", "River Leviathan Pool");
         add.accept("vaporescama.lado.arma", "weapon");
         add.accept("vaporescama.lado.armadura", "armor");
         add.accept("vaporescama.nivel.subiu", "You reached level %s. See your perks in the field journal.");

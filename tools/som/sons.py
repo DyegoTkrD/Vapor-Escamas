@@ -565,6 +565,101 @@ def aranha_cabo(rng):
     d = 0.35
     return normalizar(misturar(normalizar(metal(d, 0.0, 520, 0.06, parciais=(1.0, 1.8, 3.3))),
                                0.4 * normalizar(impacto(d, [0.0], 0.02, 300, 1400, rng))) * envelope(d, 0.002, 0.08))
+# --- Leviatã de rio (PLAN-0034): água, escama pesada, placas de ferro e a bolsa de gás. Avisos legíveis de longe: o
+# pescoço erguendo, a cauda saindo da água, a bolsa inflando e chiando, as bolhas correndo até a beira.
+
+def leviata_aviso_bote(rng):
+    """O pescoço erguendo da água: água escorrendo e um ronco grave que cresce. 1,00 s (o aviso tem 1,10)."""
+    d = 1.00
+    agua = banda(ruido(d, rng), 300, 2500) * decaimento(d, 0.5)
+    ronco = banda(ruido(d, rng), 30, 160) * crescendo(d, 1.5)
+    return normalizar(misturar(0.6 * normalizar(agua), normalizar(ronco)) * envelope(d, 0.004, 0.05))
+
+
+def leviata_aviso_chicote(rng):
+    """A cauda saindo da água: espirro grande e o arrasto grave das placas. 0,82 s (o aviso tem 0,90)."""
+    d = 0.82
+    espirro = banda(ruido(d, rng), 400, 3000) * decaimento(d, 0.25)
+    arrasto = banda(ruido(d, rng), 60, 400) * crescendo(d, 1.2)
+    return normalizar(misturar(normalizar(espirro), 0.8 * normalizar(arrasto)) * envelope(d, 0.003, 0.05))
+
+
+def leviata_aviso_jato(rng):
+    """A bolsa inflando e a boca abrindo: fole de couro enchendo, com um gorgolejo. 1,20 s (o aviso tem 1,30)."""
+    d = 1.20
+    t = tempo(d)
+    fole = banda_movel(ruido(d, rng), 120 * 2 ** (t / d * 1.5), largura_oitavas=1.0) * crescendo(d, 1.4)
+    gorgolejo = banda(ruido(d, rng), 80, 500) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t))
+    return normalizar(misturar(normalizar(fole), 0.5 * normalizar(gorgolejo)) * envelope(d, 0.004, 0.05))
+
+
+def leviata_aviso_mergulho(rng):
+    """As bolhas correndo: borbulhar grave que acelera e se aproxima. 1,90 s (o aviso tem 2,00)."""
+    d = 1.90
+    bolhas = sum(metal(d, i, 180 + 40 * (n % 4), 0.03, parciais=(1.0, 1.5)) for n, i in enumerate(acelerando(0.14, 0.94, d - 0.05)))
+    agua = banda(ruido(d, rng), 60, 300)
+    return normalizar(misturar(normalizar(bolhas), 0.5 * normalizar(agua)) * crescendo(d, 1.2) * envelope(d, 0.004, 0.05))
+
+
+def leviata_aviso_nuvem_de_gas(rng):
+    """A bolsa chiando sem abrir a boca: chiado de gás preso que treme e sobe. 1,40 s (o aviso tem 1,50)."""
+    d = 1.40
+    t = tempo(d)
+    chiado = banda_movel(ruido(d, rng), 500 * 2 ** (t / d * 0.8), largura_oitavas=1.2) * (1 + 0.4 * np.sin(2 * np.pi * 7 * t))
+    ronco = banda(ruido(d, rng), 40, 200)
+    return normalizar(misturar(normalizar(chiado), 0.5 * normalizar(ronco)) * crescendo(d, 1.3) * envelope(d, 0.004, 0.05))
+
+
+def leviata_golpe_bote(rng):
+    """A cabeça caindo na praia: baque pesado e areia molhada. 0,50 s."""
+    d = 0.50
+    x = misturar(normalizar(impacto(d, [0.0, 0.05], 0.06, 30, 250, rng)), 0.5 * normalizar(banda(ruido(d, rng), 300, 2000) * decaimento(d, 0.15)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def leviata_golpe_chicote(rng):
+    """A cauda varrendo: sopro de ar e água atirada. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(banda(ruido(d, rng), 150, 1200) * decaimento(d, 0.12)), 0.7 * normalizar(banda(ruido(d, rng), 500, 3000) * decaimento(d, 0.2)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def leviata_golpe_jato(rng):
+    """O jato de água: jorro grave e contínuo que acaba. 0,50 s."""
+    d = 0.50
+    return normalizar(banda(ruido(d, rng), 100, 1500) * decaimento(d, 0.35) * envelope(d, 0.002, 0.1))
+
+
+def leviata_golpe_mergulho(rng):
+    """A saída do mergulho: erupção de água e o baque do corpo na beira. 0,50 s."""
+    d = 0.50
+    x = misturar(normalizar(banda(ruido(d, rng), 200, 2500) * decaimento(d, 0.2)), normalizar(impacto(d, [0.08], 0.07, 25, 200, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def leviata_golpe_nuvem_de_gas(rng):
+    """A bolsa soltando o gás: sopro grave que se espalha. 0,30 s."""
+    d = 0.30
+    return normalizar(banda(ruido(d, rng), 80, 900) * decaimento(d, 0.2) * envelope(d, 0.002, 0.08))
+
+
+def leviata_dano(rng):
+    """Golpe na Leviatã: placa de ferro batida e água espirrando. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(metal(d, 0.0, 140, 0.1)), 0.6 * normalizar(banda(ruido(d, rng), 400, 2500) * decaimento(d, 0.1)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def leviata_morte(rng):
+    """A serpente afundando: ronco que desce, a bolsa esvaziando e a água fechando. 2,0 s."""
+    d = 2.0
+    t = tempo(d)
+    ronco = banda(tom(d, 60 * 2 ** (-t / 1.0), harmonicos=(1.0, 0.6, 0.3)) + 0.4 * ruido(d, rng), 25, 300) * decaimento(d, 0.7)
+    gas = banda_movel(ruido(d, rng), 600 * 2 ** (-t / d * 1.4), largura_oitavas=1.0) * decaimento(d, 0.6)
+    agua = banda(ruido(d, rng), 200, 1500) * decaimento(d, 0.3)
+    return normalizar(misturar(normalizar(ronco), 0.5 * normalizar(gas), 0.4 * normalizar(agua)) * envelope(d, 0.004, 0.3))
+
+
 # --- tier 2 (PLAN-0028). Tecelão de cabos: latão leve, carretel e patas finas
 
 def tecelao_aviso_cabo(rng):
@@ -1563,6 +1658,18 @@ SONS = {
     "toupeira_broca/golpe/desabamento": toupeira_golpe_desabamento,
     "toupeira_broca/dano": toupeira_dano,
     "toupeira_broca/morte": toupeira_morte,
+    "leviata/aviso/bote": leviata_aviso_bote,
+    "leviata/aviso/chicote": leviata_aviso_chicote,
+    "leviata/aviso/jato": leviata_aviso_jato,
+    "leviata/aviso/mergulho": leviata_aviso_mergulho,
+    "leviata/aviso/nuvem_de_gas": leviata_aviso_nuvem_de_gas,
+    "leviata/golpe/bote": leviata_golpe_bote,
+    "leviata/golpe/chicote": leviata_golpe_chicote,
+    "leviata/golpe/jato": leviata_golpe_jato,
+    "leviata/golpe/mergulho": leviata_golpe_mergulho,
+    "leviata/golpe/nuvem_de_gas": leviata_golpe_nuvem_de_gas,
+    "leviata/dano": leviata_dano,
+    "leviata/morte": leviata_morte,
 }
 
 

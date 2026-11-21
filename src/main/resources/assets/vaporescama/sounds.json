@@ -630,5 +630,53 @@
   "toupeira_broca.morte": {
     "subtitle": "subtitles.vaporescama.toupeira_broca.morte",
     "sounds": [{"name": "vaporescama:toupeira_broca/morte"}]
+  },
+  "leviata.aviso.bote": {
+    "subtitle": "subtitles.vaporescama.leviata.aviso.bote",
+    "sounds": [{"name": "vaporescama:leviata/aviso/bote", "attenuation_distance": 32}]
+  },
+  "leviata.aviso.chicote": {
+    "subtitle": "subtitles.vaporescama.leviata.aviso.chicote",
+    "sounds": [{"name": "vaporescama:leviata/aviso/chicote", "attenuation_distance": 32}]
+  },
+  "leviata.aviso.jato": {
+    "subtitle": "subtitles.vaporescama.leviata.aviso.jato",
+    "sounds": [{"name": "vaporescama:leviata/aviso/jato", "attenuation_distance": 32}]
+  },
+  "leviata.aviso.mergulho": {
+    "subtitle": "subtitles.vaporescama.leviata.aviso.mergulho",
+    "sounds": [{"name": "vaporescama:leviata/aviso/mergulho", "attenuation_distance": 32}]
+  },
+  "leviata.aviso.nuvem_de_gas": {
+    "subtitle": "subtitles.vaporescama.leviata.aviso.nuvem_de_gas",
+    "sounds": [{"name": "vaporescama:leviata/aviso/nuvem_de_gas", "attenuation_distance": 32}]
+  },
+  "leviata.golpe.bote": {
+    "subtitle": "subtitles.vaporescama.leviata.golpe.bote",
+    "sounds": [{"name": "vaporescama:leviata/golpe/bote"}]
+  },
+  "leviata.golpe.chicote": {
+    "subtitle": "subtitles.vaporescama.leviata.golpe.chicote",
+    "sounds": [{"name": "vaporescama:leviata/golpe/chicote"}]
+  },
+  "leviata.golpe.jato": {
+    "subtitle": "subtitles.vaporescama.leviata.golpe.jato",
+    "sounds": [{"name": "vaporescama:leviata/golpe/jato"}]
+  },
+  "leviata.golpe.mergulho": {
+    "subtitle": "subtitles.vaporescama.leviata.golpe.mergulho",
+    "sounds": [{"name": "vaporescama:leviata/golpe/mergulho"}]
+  },
+  "leviata.golpe.nuvem_de_gas": {
+    "subtitle": "subtitles.vaporescama.leviata.golpe.nuvem_de_gas",
+    "sounds": [{"name": "vaporescama:leviata/golpe/nuvem_de_gas"}]
+  },
+  "leviata.dano": {
+    "subtitle": "subtitles.vaporescama.leviata.dano",
+    "sounds": [{"name": "vaporescama:leviata/dano"}]
+  },
+  "leviata.morte": {
+    "subtitle": "subtitles.vaporescama.leviata.morte",
+    "sounds": [{"name": "vaporescama:leviata/morte"}]
   }
 }

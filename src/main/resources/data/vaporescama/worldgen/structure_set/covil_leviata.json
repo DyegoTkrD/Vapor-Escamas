@@ -1,0 +1,7 @@
+{
+  "structures": [ { "structure": "vaporescama:covil_leviata", "weight": 1 } ],
+  "placement": {
+    "type": "minecraft:random_spread", "spacing": 64, "separation": 32, "salt": 20261120,
+    "exclusion_zone": { "other_set": "vaporescama:covil_caldrax", "chunk_count": 4 }
+  }
+}

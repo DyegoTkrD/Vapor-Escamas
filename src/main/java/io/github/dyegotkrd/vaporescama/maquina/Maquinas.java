@@ -223,6 +223,7 @@ public final class Maquinas {
                         VaporEscama.NUCLEO_DA_FORNALHA, VaporEscama.ESCORIA_DE_FORNALHA, VaporEscama.ISCA_DE_COLOSSO).forEach(i -> saida.accept(i.get())); // PLAN-0033
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.TIER2.forEach(i -> saida.accept(i.get())); // PLAN-0031
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MOLDES.forEach(i -> saida.accept(i.get())); // PLAN-0041
+                io.github.dyegotkrd.vaporescama.entidade.Leviatas.ITENS.forEach(i -> saida.accept(i.get())); // Leviatã de rio (PLAN-0034)
             }).build());
 
     public static void registrar(IEventBus modBus) {

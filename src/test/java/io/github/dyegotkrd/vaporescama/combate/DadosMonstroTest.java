@@ -146,6 +146,39 @@ class DadosMonstroTest {
         }
     }
 
+    /**
+     * PLAN-0034: a Leviatã sem cada número que o Java lê (os dela e os comuns de chefão) é recusada com o campo; sem
+     * cada ataque e parte que o código chama, também; o fator da água é fração.
+     */
+    @Test
+    void leviataSemCadaCampoERecusada() throws Exception {
+        String arq = "/data/vaporescama/monstro/leviata.json";
+        DadosMonstro.Declaracao decl = DadosMonstro.CRIATURAS.get("leviata");
+        assertTrue(decl.numeros().containsAll(DadosMonstro.CHEFE.numeros()), "a Leviatã não leva os números comuns de chefão");
+        for (String numero : decl.numeros()) {
+            JsonObject j = json(arq);
+            j.remove(numero);
+            recusa("leviata", j, numero);
+        }
+        for (String ataque : decl.ataques()) {
+            JsonObject j = json(arq);
+            j.getAsJsonObject("ataques").remove(ataque);
+            j.getAsJsonArray("escolha").asList().removeIf(o -> o.getAsJsonObject().get("ataque").getAsString().equals(ataque));
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("leviata", DadosMonstro.ler("leviata", j)));
+            assertTrue(e.getMessage().startsWith("campo 'ataques." + ataque + "'"), e.getMessage());
+        }
+        for (String parte : decl.partes()) {
+            JsonObject j = json(arq);
+            j.getAsJsonObject("partes").remove(parte);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("leviata", DadosMonstro.ler("leviata", j)));
+            assertTrue(e.getMessage().startsWith("campo 'partes." + parte + "'"), e.getMessage());
+        }
+        JsonObject fracao = json(arq);
+        fracao.addProperty("agua_recuperacao_fator", 1.5);
+        recusa("leviata", fracao, "agua_recuperacao_fator");
+        DadosMonstro.exigirDoCodigo("leviata", DadosMonstro.ler("leviata", json(arq)));
+    }
+
     /** Arquivo de criatura que nenhuma classe lê é recusado (um erro de digitação no nome não vira criatura muda). */
     @Test
     void criaturaDesconhecidaERecusada() throws Exception {

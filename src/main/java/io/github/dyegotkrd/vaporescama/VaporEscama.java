@@ -127,6 +127,7 @@ public class VaporEscama {
         io.github.dyegotkrd.vaporescama.mundo.Minerios.registrar(modBus);
         io.github.dyegotkrd.vaporescama.entidade.Mobs.registrar(modBus); // antes de ENTIDADES.register: põe os tipos no registro
         io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.registrar(modBus); // PLAN-0036: idem
+        io.github.dyegotkrd.vaporescama.entidade.Leviatas.registrar(modBus); // PLAN-0034; idem
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new DadosMaquinas());
             e.addListener(new io.github.dyegotkrd.vaporescama.combate.DadosMonstro());

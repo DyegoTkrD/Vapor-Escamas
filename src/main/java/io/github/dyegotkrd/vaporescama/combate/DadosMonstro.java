@@ -134,7 +134,17 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
             Map.entry("sanguessuga_de_fole", new Declaracao(List.of("xp", "ar_drenado", "ticks_seco", "profundidade_min"),
                     List.of(), List.of("ventosa", "mordida"), List.of())),
             Map.entry("caranguejo_escafandro", new Declaracao(List.of("xp", "fracao_ricochete", "escudo_desativado", "pinca_lentidao_ticks", "pinca_lentidao_nivel", "placas_quebra_carapaca", "profundidade_min"),
-                    List.of("fracao_ricochete"), List.of("pinca", "estocada"), List.of("carapaca"))));
+                    List.of("fracao_ricochete"), List.of("pinca", "estocada"), List.of("carapaca"))),
+            // Chefão 4 do tier 2 (PLAN-0034)
+            Map.entry("leviata", new Declaracao(
+                    List.of("escudo_desativado", "fracao_ricochete", "terra_max", "ticks_seco", "velocidade_terra", "agua_recuperacao_fator",
+                            "bote_velocidade", "bote_sem_barbatana", "chicote_recuperacao_sem_barbatana", "chicote_puxao", "jato_empurrao",
+                            "nuvem_raio", "nuvem_duracao", "nuvem_lentidao_ticks", "nuvem_lentidao_nivel",
+                            "barbatanas_quebra", "bolsas_quebra", "bexiga_primeira_morte"),
+                    List.of("fracao_ricochete", "agua_recuperacao_fator"),
+                    List.of("bote", "chicote", "jato", "mergulho", "nuvem_de_gas"),
+                    List.of("barbatana", "bolsa_de_gas"),
+                    List.of("escudo_desativado", "ticks_seco", "nuvem_duracao", "nuvem_lentidao_ticks", "nuvem_lentidao_nivel")).comChefe()));
     /** Os ataques que o código de uma criatura dispara pelo nome (vazio se ela não existe): o Guia confere os avisos por aqui. */
     public static List<String> ataquesDeclarados(String criatura) {
         var d = CRIATURAS.get(criatura);

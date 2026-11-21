@@ -258,8 +258,8 @@ public abstract class Chefe extends Monstro {
     }
 
     /**
-     * Alvo longe por {@code longe_ticks}: cura {@code longe_cura} da vida e volta ao centro. Teleporta em vez de andar:
-     * o caminho de volta pode não existir, e o centro é a arena dele.
+     * Alvo longe por {@code longe_ticks}: cura {@code longe_cura} da vida e volta ao centro ({@link #voltarAoCentro}).
+     * Teleporta em vez de andar: o caminho de volta pode não existir, e o centro é a arena dele.
      */
     public void respostaLonge(DadosMonstro.Criatura d, double distanciaMaisPerto) {
         if (distanciaMaisPerto <= d.numero("longe_distancia")) {
@@ -272,14 +272,19 @@ public abstract class Chefe extends Monstro {
         ticksLonge = 0;
         heal((float) (getMaxHealth() * d.numero("longe_cura")));
         if (centro != null) {
-            getNavigation().stop();
-            teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
+            voltarAoCentro(centro);
             aoVoltar();
         }
     }
 
     /** Depois de voltar ao centro pelas respostas "longe" e "fora do covil" (o Colosso dispensa o reforço, PLAN-0033). */
     protected void aoVoltar() {}
+
+    /** Como a resposta "longe" volta ao centro: teleporta. A Leviatã volta nadando (PLAN-0034, costura com a base). */
+    protected void voltarAoCentro(BlockPos centro) {
+        getNavigation().stop();
+        teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
+    }
 
     /**
      * Arrastado para fora do covil (GDD, seção 4): além de {@code raio_covil} por {@code fora_ticks} seguidos, volta ao
