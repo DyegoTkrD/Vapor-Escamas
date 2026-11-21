@@ -30,6 +30,7 @@ class AnimacoesTest {
     void mobsTemTodaAnimacaoQueOCodigoPede() throws Exception {
         java.util.Map<String, java.util.List<String>> mobs = java.util.Map.ofEntries(
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID, io.github.dyegotkrd.vaporescama.entidade.VespaRainha.DISPARAVEIS), // PLAN-0035
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS),

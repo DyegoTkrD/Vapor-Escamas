@@ -1,0 +1,40 @@
+{
+  "padrao": "latao",
+  "ossos": {
+    "corpo": "latao",
+    "corpo#2": "ferro",
+    "giroscopio": "cobre",
+    "giroscopio#1": "brasa",
+    "cabeca": "ferro",
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "mandibula_esq": "dente",
+    "mandibula_dir": "dente",
+    "antena_esq": "ferro",
+    "antena_dir": "ferro",
+    "asa1_esq": "ferro",
+    "asa1_dir": "ferro",
+    "asa2_esq": "ferro",
+    "asa2_dir": "ferro",
+    "asas_toco": "ferro",
+    "pata1_esq": "ferro",
+    "pata1_dir": "ferro",
+    "pata2_esq": "ferro",
+    "pata2_dir": "ferro",
+    "pata3_esq": "ferro",
+    "pata3_dir": "ferro",
+    "abdomen": "latao",
+    "abdomen#1": "ferro",
+    "abdomen#2": "latao",
+    "abdomen#3": "ferro",
+    "ferrao": "ferro",
+    "ferrao#1": "dente",
+    "ferrao_toco": "ferro",
+    "corpo.down": "fuligem"
+  },
+  "partes": {
+    "asas": ["asa1_esq", "asa1_dir", "asa2_esq", "asa2_dir"],
+    "ferrao": ["ferrao"]
+  },
+  "estagios": 2
+}

@@ -52,6 +52,27 @@ public class VaporEscama {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_ARANHA_CALDEIRA = ITENS.register(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(ARANHA_CALDEIRA, 0x3A2E2A, 0xB5613C, new Item.Properties()));
 
+    /** Chefão 5, opcional do tier 2 (PLAN-0035): voa; corpo do tamanho do Caldrax, envergadura 7. Imune a fogo, como a aranha: é latão. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.dyegotkrd.vaporescama.entidade.VespaRainha>> VESPA_RAINHA =
+            ENTIDADES.register(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID, () -> EntityType.Builder
+                    .of(io.github.dyegotkrd.vaporescama.entidade.VespaRainha::new, MobCategory.MONSTER).sized(3.0f, 2.5f).fireImmune()
+                    .build(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID));
+
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_VESPA_RAINHA = ITENS.register(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(VESPA_RAINHA, 0x6B4A1E, 0xD9A441, new Item.Properties()));
+
+    /**
+     * Peças da Vespa-rainha (PLAN-0035): asa e ferrão só da parte quebrada; a carcaça cai por jogador e vai à bancada,
+     * de onde saem o giroscópio (um garantido na primeira morte) e a cera, que vira isca no triturador.
+     */
+    public static final DeferredItem<Item> ASA_DE_LATAO = ITENS.registerSimpleItem("asa_de_latao");
+    public static final DeferredItem<Item> FERRAO_DE_LATAO = ITENS.registerSimpleItem("ferrao_de_latao");
+    public static final DeferredItem<Item> CARCACA_DE_VESPA_RAINHA = ITENS.registerSimpleItem("carcaca_de_vespa_rainha");
+    public static final DeferredItem<Item> GIROSCOPIO_DA_RAINHA = ITENS.registerSimpleItem("giroscopio_da_rainha");
+    public static final DeferredItem<Item> CERA_DE_LATAO = ITENS.registerSimpleItem("cera_de_latao");
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.covil.IscaItem> ISCA_DE_VESPA_RAINHA = ITENS.register("isca_de_vespa_rainha",
+            () -> new io.github.dyegotkrd.vaporescama.covil.IscaItem(new Item.Properties(), io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID));
+
     /** Drops do Caldrax (GDD, seção 7). A glândula de pressão é registrada em Maquinas. */
     public static final DeferredItem<Item> ESCAMA_TERMICA = ITENS.registerSimpleItem("escama_termica");
     public static final DeferredItem<Item> CHIFRE_INCANDESCENTE = ITENS.registerSimpleItem("chifre_incandescente");
@@ -96,6 +117,7 @@ public class VaporEscama {
                 (net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value());
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(Caldrax.ID, CALDRAX);
         io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.ID, ARANHA_CALDEIRA);
+        io.github.dyegotkrd.vaporescama.entidade.Chefes.cadastrar(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID, VESPA_RAINHA);
         io.github.dyegotkrd.vaporescama.covil.EstruturaCovil.registrar(modBus); // antes: põe blocos nos registros de Maquinas
         Maquinas.registrar(modBus);
         io.github.dyegotkrd.vaporescama.fluido.Gases.registrar(modBus);
@@ -150,6 +172,7 @@ public class VaporEscama {
         event.put(BONECO_TESTE.get(), BonecoTeste.atributos().build());
         event.put(CALDRAX.get(), Caldrax.atributos().build());
         event.put(ARANHA_CALDEIRA.get(), io.github.dyegotkrd.vaporescama.entidade.AranhaCaldeira.atributos().build());
+        event.put(VESPA_RAINHA.get(), io.github.dyegotkrd.vaporescama.entidade.VespaRainha.atributos().build());
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -157,6 +180,7 @@ public class VaporEscama {
             event.accept(OVO_BONECO_TESTE);
             event.accept(OVO_CALDRAX);
             event.accept(OVO_ARANHA_CALDEIRA);
+            event.accept(OVO_VESPA_RAINHA);
         }
     }
 }

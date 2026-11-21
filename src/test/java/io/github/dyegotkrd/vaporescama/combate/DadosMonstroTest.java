@@ -243,6 +243,35 @@ class DadosMonstroTest {
         }
     }
 
+    /**
+     * PLAN-0035: a vespa sem qualquer número (o dela e o comum de chefão) é recusada com o nome do campo; sem um dos
+     * cinco ataques ou das duas partes que o Java chama, também.
+     */
+    @Test
+    void vespaSemCadaCampoDizOCampo() throws Exception {
+        for (String numero : DadosMonstro.CRIATURAS.get("vespa_rainha").numeros()) {
+            JsonObject j = json("/data/vaporescama/monstro/vespa_rainha.json");
+            j.remove(numero);
+            recusa("vespa_rainha", j, numero);
+        }
+        for (String ataque : java.util.List.of("mergulho", "rajada", "rasante", "zumbido", "ferroadas")) {
+            JsonObject j = json("/data/vaporescama/monstro/vespa_rainha.json");
+            j.getAsJsonObject("ataques").remove(ataque);
+            j.getAsJsonArray("escolha").asList().removeIf(o -> o.getAsJsonObject().get("ataque").getAsString().equals(ataque));
+            var c = DadosMonstro.ler("vespa_rainha", j);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("vespa_rainha", c));
+            assertTrue(e.getMessage().contains("ataques." + ataque), e.getMessage());
+        }
+        for (String parte : java.util.List.of("asas", "ferrao")) {
+            JsonObject j = json("/data/vaporescama/monstro/vespa_rainha.json");
+            j.getAsJsonObject("partes").remove(parte);
+            var c = DadosMonstro.ler("vespa_rainha", j);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("vespa_rainha", c));
+            assertTrue(e.getMessage().contains("partes." + parte), e.getMessage());
+        }
+        DadosMonstro.exigirDoCodigo("vespa_rainha", DadosMonstro.ler("vespa_rainha", json("/data/vaporescama/monstro/vespa_rainha.json")));
+    }
+
     /** PLAN-0007: os números do covil são obrigatórios; faltando um, o erro diz qual. */
     @Test
     void camposDoCovilSaoObrigatorios() throws Exception {

@@ -34,6 +34,7 @@ public final class Dados {
             ovo(VaporEscama.OVO_BONECO_TESTE.getId().getPath());
             ovo(VaporEscama.OVO_CALDRAX.getId().getPath());
             ovo(VaporEscama.OVO_ARANHA_CALDEIRA.getId().getPath());
+            ovo(VaporEscama.OVO_VESPA_RAINHA.getId().getPath());
             for (var o : java.util.List.of(Mobs.OVO_SOLDADO_AUTOMATO, Mobs.OVO_BESOURO_COURACADO, Mobs.OVO_LAGARTO_DE_FULIGEM,
                     Mobs.OVO_CAO_MECANICO, Mobs.OVO_AVE_DE_FOLE, Mobs.OVO_TECELAO_DE_CABOS, Mobs.OVO_OPERARIO_DE_FORJA, Mobs.OVO_ATIRADOR_DE_REBITES, Mobs.OVO_ZANGAO_DE_LATAO, Mobs.OVO_VERME_BROCA, Mobs.OVO_SAPO_ALAMBIQUE)) {
                 ovo(o.getId().getPath());
@@ -54,6 +55,10 @@ public final class Dados {
             basicItem(VaporEscama.CARCACA_DE_CALDRAX.get());
             for (var i : java.util.List.of(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA, VaporEscama.CABO_DE_ARANHA, VaporEscama.FIANDEIRA,
                     VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA)) {
+                basicItem(i.get());
+            }
+            for (var i : java.util.List.of(VaporEscama.ASA_DE_LATAO, VaporEscama.FERRAO_DE_LATAO, VaporEscama.CARCACA_DE_VESPA_RAINHA,
+                    VaporEscama.GIROSCOPIO_DA_RAINHA, VaporEscama.CERA_DE_LATAO, VaporEscama.ISCA_DE_VESPA_RAINHA)) { // PLAN-0035
                 basicItem(i.get());
             }
             basicItem(Equipamentos.CHASSI.get());
@@ -94,6 +99,8 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Ovo gerador de Caldrax");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Aranha-caldeira");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Ovo gerador de Aranha-caldeira");
+            add(VaporEscama.VESPA_RAINHA.get(), "Vespa-rainha de latão");
+            add(VaporEscama.OVO_VESPA_RAINHA.get(), "Ovo gerador de Vespa-rainha de latão");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Preso");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Soldado autômato");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Ovo gerador de soldado autômato");
@@ -158,6 +165,12 @@ public final class Dados {
             add(VaporEscama.GARRA_DE_ARANHA.get(), "Garra de aranha");
             add(VaporEscama.VALVULA_DE_SOBREPRESSAO.get(), "Válvula de sobrepressão");
             add(VaporEscama.ISCA_DE_ARANHA_CALDEIRA.get(), "Isca de aranha-caldeira");
+            add(VaporEscama.ASA_DE_LATAO.get(), "Asa de latão");
+            add(VaporEscama.FERRAO_DE_LATAO.get(), "Ferrão de latão");
+            add(VaporEscama.CARCACA_DE_VESPA_RAINHA.get(), "Carcaça de vespa-rainha");
+            add(VaporEscama.GIROSCOPIO_DA_RAINHA.get(), "Giroscópio da rainha");
+            add(VaporEscama.CERA_DE_LATAO.get(), "Cera de latão");
+            add(VaporEscama.ISCA_DE_VESPA_RAINHA.get(), "Isca de vespa-rainha");
             add(VaporEscama.BUSSOLA_DE_PRESSAO.get(), "Bússola de pressão");
             add("item.vaporescama.bussola_de_pressao.dica", "Aponta para a mina da aranha que você ainda não visitou");
             add("advancements.vaporescama.mina.title", "Algo maior nas minas");
@@ -206,6 +219,7 @@ public final class Dados {
             add("vaporescama.reforco.dentada", "Dentada");
             add("vaporescama.reforco.fornalhada", "Fornalhada");
             add("vaporescama.reforco.brocada", "Brocada");
+            add("vaporescama.reforco.alada", "Alada");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Chassi engrenado");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Empunhadura de mola");
             add(Equipamentos.PISTOLA_DE_PEDERNEIRA.get(), "Pistola de pederneira");
@@ -325,6 +339,8 @@ public final class Dados {
             add(VaporEscama.OVO_CALDRAX.get(), "Caldrax Spawn Egg");
             add(VaporEscama.ARANHA_CALDEIRA.get(), "Boiler Spider");
             add(VaporEscama.OVO_ARANHA_CALDEIRA.get(), "Boiler Spider Spawn Egg");
+            add(VaporEscama.VESPA_RAINHA.get(), "Brass Queen Wasp");
+            add(VaporEscama.OVO_VESPA_RAINHA.get(), "Brass Queen Wasp Spawn Egg");
             add(io.github.dyegotkrd.vaporescama.jogador.Efeitos.PRESO.get(), "Snared");
             add(Mobs.SOLDADO_AUTOMATO.get(), "Automaton Soldier");
             add(Mobs.OVO_SOLDADO_AUTOMATO.get(), "Automaton Soldier Spawn Egg");
@@ -389,6 +405,12 @@ public final class Dados {
             add(VaporEscama.GARRA_DE_ARANHA.get(), "Spider Claw");
             add(VaporEscama.VALVULA_DE_SOBREPRESSAO.get(), "Relief Valve");
             add(VaporEscama.ISCA_DE_ARANHA_CALDEIRA.get(), "Boiler Spider Bait");
+            add(VaporEscama.ASA_DE_LATAO.get(), "Brass Wing");
+            add(VaporEscama.FERRAO_DE_LATAO.get(), "Brass Stinger");
+            add(VaporEscama.CARCACA_DE_VESPA_RAINHA.get(), "Queen Wasp Carcass");
+            add(VaporEscama.GIROSCOPIO_DA_RAINHA.get(), "Queen's Gyroscope");
+            add(VaporEscama.CERA_DE_LATAO.get(), "Brass Wax");
+            add(VaporEscama.ISCA_DE_VESPA_RAINHA.get(), "Queen Wasp Bait");
             add(VaporEscama.BUSSOLA_DE_PRESSAO.get(), "Pressure Compass");
             add("item.vaporescama.bussola_de_pressao.dica", "Points to the spider mine you have not visited yet");
             add("advancements.vaporescama.mina.title", "Something Bigger in the Mines");
@@ -437,6 +459,7 @@ public final class Dados {
             add("vaporescama.reforco.dentada", "Toothed");
             add("vaporescama.reforco.fornalhada", "Furnace-plated");
             add("vaporescama.reforco.brocada", "Drill-tipped");
+            add("vaporescama.reforco.alada", "Winged");
             add(Equipamentos.CHASSI_ENGRENADO.get(), "Geared Chassis");
             add(Equipamentos.EMPUNHADURA_DE_MOLA.get(), "Spring Grip");
             add(Equipamentos.PISTOLA_DE_PEDERNEIRA.get(), "Flintlock Pistol");

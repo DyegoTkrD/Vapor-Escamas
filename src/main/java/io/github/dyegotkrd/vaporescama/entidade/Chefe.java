@@ -192,10 +192,15 @@ public abstract class Chefe extends Monstro {
         barra.setProgress(getHealth() / getMaxHealth());
         atualizarBarra(d);
         Player maisPerto = level().getNearestPlayer(this, -1);
-        respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanceTo(maisPerto));
+        respostaLonge(d, maisPerto == null || maisPerto.isSpectator() ? Double.MAX_VALUE : distanciaLonge(maisPerto));
         if (covil != null) {
             respostaFora(d, position().distanceTo(Vec3.atBottomCenterOf(covil)));
         }
+    }
+
+    /** A distância que a resposta "longe" lê; a vespa (PLAN-0035), que voa, usa a horizontal. Público para os testes. */
+    public double distanciaLonge(Player p) {
+        return distanceTo(p);
     }
 
     /**

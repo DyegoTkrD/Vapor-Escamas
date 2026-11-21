@@ -452,7 +452,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p)) {
+            if (!naForma(a, origem, p) || golpeExigeVisao() && !hasLineOfSight(p)) {
                 continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
@@ -465,6 +465,14 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             }
             aoAtingir(p, a, d);
         }
+    }
+
+    /**
+     * O jogador está na forma do golpe? Padrão: a forma no plano, girada pelo yaw do golpe. A vespa (PLAN-0035) mira em
+     * três dimensões: a rajada é um feixe até o alvo, o rasante só pega o trecho da linha que ela já percorreu.
+     */
+    protected boolean naForma(RegistroAtaque a, Vetor origem, Player p) {
+        return a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ()));
     }
 
     /** Depois do dano em quem o golpe pegou: o efeito do ataque além do dano (a teia da aranha prende). */

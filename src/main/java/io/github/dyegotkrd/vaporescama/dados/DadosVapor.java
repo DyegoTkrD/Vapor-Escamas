@@ -285,6 +285,8 @@ final class DadosVapor {
                     VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
             // Aranha (PLAN-0025): só os que já têm uso; cabo, garra e válvula entram quando o PLAN-0031/0032 der o uso.
             drops.add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get());
+            // Vespa (PLAN-0035): o giroscópio fica de fora até o PLAN-0032 ter peça de arma de fogo
+            drops.add(VaporEscama.CARCACA_DE_VESPA_RAINHA.get(), VaporEscama.CERA_DE_LATAO.get(), VaporEscama.ASA_DE_LATAO.get(), VaporEscama.FERRAO_DE_LATAO.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

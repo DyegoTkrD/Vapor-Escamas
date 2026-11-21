@@ -81,6 +81,19 @@ public final class DadosMonstro extends SimpleJsonResourceReloadListener {
                     List.of("perna_de", "perna_dd", "perna_te", "perna_td", "valvula"),
                     List.of("tombo_quebra_perna", "tombo_curto", "escudo_desativado", "bote_recuperacao_sem_perna", "bote_travar_aviso",
                             "varrida_travar_aviso", "teia_travar_aviso", "teia_preso")).comChefe()),
+            // Chefão 5 (PLAN-0035): voa; a espada a pega no mergulho errado, a bala na asa
+            Map.entry("vespa_rainha", new Declaracao(
+                    List.of("altura_voo", "altura_voo_ferida", "distancia_voo", "mergulho_travar_aviso", "mergulho_sem_ferrao_dano",
+                            "ferrao_cravado", "tonta", "veneno_ticks", "veneno_nivel", "rajada_travar_aviso", "rasante_travar_aviso",
+                            "rasante_recuo", "rasante_altura", "rasante_ferida", "zumbido_empurrao", "entocado_teto",
+                            "ferroadas_vida", "ferroadas_quantidade", "escudo_desativado", "fracao_ricochete",
+                            "giroscopio_primeira_morte", "asas_quebra_asas", "ferroes_quebra_ferrao"),
+                    List.of("ferroadas_vida", "fracao_ricochete"),
+                    List.of("mergulho", "rajada", "rasante", "zumbido", "ferroadas"),
+                    List.of("asas", "ferrao"),
+                    List.of("mergulho_travar_aviso", "ferrao_cravado", "tonta", "veneno_ticks", "veneno_nivel", "rajada_travar_aviso",
+                            "rasante_travar_aviso", "entocado_teto", "ferroadas_quantidade", "escudo_desativado",
+                            "giroscopio_primeira_morte", "asas_quebra_asas", "ferroes_quebra_ferrao")).comChefe()),
             Map.entry("soldado_automato", new Declaracao(
                     List.of("xp", "escudo_desativado", "pistao_sem_caldeira", "placas_quebra_caldeira", "chance_caes", "caes_min", "caes_max"),
                     List.of("pistao_sem_caldeira", "chance_caes"),

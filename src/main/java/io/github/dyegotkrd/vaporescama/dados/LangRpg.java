@@ -70,6 +70,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Mina da Aranha-caldeira");
         add.accept("vaporescama.parte.perna", "Perna");
         add.accept("vaporescama.parte.valvula", "Válvula");
+        add.accept("vaporescama.descoberta.covil.covil_vespa_rainha", "Colmeia da Vespa-rainha");
+        add.accept("vaporescama.parte.asas", "Asas");
+        add.accept("vaporescama.parte.ferrao", "Ferrão");
         add.accept("vaporescama.parte.chifre", "Chifre");
         add.accept("vaporescama.parte.cauda", "Cauda");
         add.accept("vaporescama.parte.caldeira", "Caldeira");
@@ -205,6 +208,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Boiler Spider Mine");
         add.accept("vaporescama.parte.perna", "Leg");
         add.accept("vaporescama.parte.valvula", "Valve");
+        add.accept("vaporescama.descoberta.covil.covil_vespa_rainha", "Queen Wasp Hive");
+        add.accept("vaporescama.parte.asas", "Wings");
+        add.accept("vaporescama.parte.ferrao", "Stinger");
         add.accept("vaporescama.parte.chifre", "Horn");
         add.accept("vaporescama.parte.cauda", "Tail");
         add.accept("vaporescama.parte.caldeira", "Boiler");

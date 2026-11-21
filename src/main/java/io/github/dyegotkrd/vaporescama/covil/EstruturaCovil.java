@@ -50,7 +50,8 @@ public class EstruturaCovil extends Structure {
     /** As peças por nome ({@code peca} no JSON); chefão novo acrescenta a sua aqui. */
     public static final Map<String, Fabrica> FABRICAS = Map.of(
             "covil", (e, c, sup, chao) -> new PecaCovil(c, e.raio, e.altura, sup, e.respiradouros, e.distancia, e.parapeito, e.chefe),
-            "mina", PecaMina::de);
+            "mina", PecaMina::de,
+            "colmeia", PecaColmeia::de); // PLAN-0035: a céu aberto
 
     /** Peça desconhecida é erro de carga, com o campo (PLAN-0025). */
     static final Codec<String> PECA_CODEC = Codec.STRING.validate(p -> FABRICAS.containsKey(p) ? DataResult.success(p)
@@ -77,6 +78,8 @@ public class EstruturaCovil extends Structure {
             () -> (StructurePieceType.ContextlessType) PecaCovil::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> PECA_MINA = PECAS.register("covil_mina",
             () -> (StructurePieceType.ContextlessType) PecaMina::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> PECA_COLMEIA = PECAS.register("covil_colmeia",
+            () -> (StructurePieceType.ContextlessType) PecaColmeia::new);
 
     public static final DeferredBlock<RespiradouroBlock> RESPIRADOURO = Maquinas.BLOCOS.register("respiradouro", () -> new RespiradouroBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3f, 6f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)));

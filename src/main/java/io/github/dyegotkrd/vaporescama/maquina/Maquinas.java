@@ -203,6 +203,8 @@ public final class Maquinas {
                         VaporEscama.GARRA_DE_ARANHA, VaporEscama.VALVULA_DE_SOBREPRESSAO, VaporEscama.ISCA_DE_ARANHA_CALDEIRA,
                         VaporEscama.BUSSOLA_DE_PRESSAO).forEach(i -> saida.accept(i.get()));
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.TIER2.forEach(i -> saida.accept(i.get())); // PLAN-0031
+                java.util.stream.Stream.of(VaporEscama.ASA_DE_LATAO, VaporEscama.FERRAO_DE_LATAO, VaporEscama.CARCACA_DE_VESPA_RAINHA,
+                        VaporEscama.GIROSCOPIO_DA_RAINHA, VaporEscama.CERA_DE_LATAO, VaporEscama.ISCA_DE_VESPA_RAINHA).forEach(i -> saida.accept(i.get())); // PLAN-0035
             }).build());
 
     public static void registrar(IEventBus modBus) {

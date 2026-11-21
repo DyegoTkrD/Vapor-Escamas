@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vaporescama:item/giroscopio_da_rainha"
+  }
+}

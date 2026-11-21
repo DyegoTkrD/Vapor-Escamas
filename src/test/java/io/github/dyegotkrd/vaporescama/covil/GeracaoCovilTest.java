@@ -40,4 +40,14 @@ class GeracaoCovilTest {
         int n = zona.get("chunk_count").getAsInt();
         assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
     }
+
+    /** PLAN-0035: a colmeia da vespa, a céu aberto, não nasce a 4 chunks ou menos de uma vila. */
+    @Test
+    void colmeiaLongeDasVilas() throws Exception {
+        var zona = json("/data/vaporescama/worldgen/structure_set/covil_vespa_rainha.json").getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
+        assertNotNull(zona, "o structure_set da colmeia não tem exclusion_zone");
+        assertEquals("minecraft:villages", zona.get("other_set").getAsString());
+        int n = zona.get("chunk_count").getAsInt();
+        assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
+    }
 }

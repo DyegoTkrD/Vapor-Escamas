@@ -16,6 +16,8 @@
     "vaporescama:empunhadura_de_prata_lunar": {"parte": "empunhadura", "dano": 0.5, "velocidade_ataque": 0.1, "durabilidade": 250},
     "vaporescama:guarda_de_prata_lunar": {"parte": "guarda", "dano": 0.5, "durabilidade": 150},
     "vaporescama:pomo_de_prata_lunar": {"parte": "pomo", "velocidade_ataque": 0.1, "durabilidade": 100},
-    "vaporescama:cabo_trancado": {"parte": "empunhadura", "velocidade_ataque": 0.25, "durabilidade": 350}
+    "vaporescama:cabo_trancado": {"parte": "empunhadura", "velocidade_ataque": 0.25, "durabilidade": 350},
+    "vaporescama:ferrao_de_latao": {"parte": "cabeca", "golpe": "lamina", "corte": 3, "dano": 10, "velocidade_ataque": 1.1,
+                                    "durabilidade": 350, "habilidades": {"atordoar": {"fator": 1.25}}}
   }
 }

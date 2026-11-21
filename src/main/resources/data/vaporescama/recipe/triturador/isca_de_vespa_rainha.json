@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:cera_de_latao" },
+  "quantidade": 2,
+  "resultado": { "id": "vaporescama:isca_de_vespa_rainha", "count": 1 }
+}
