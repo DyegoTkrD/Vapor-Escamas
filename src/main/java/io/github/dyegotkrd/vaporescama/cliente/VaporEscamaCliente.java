@@ -89,6 +89,8 @@ public class VaporEscamaCliente {
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGUIA_DE_BOBINA, java.util.List.of(), 0.4f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.SANGUESSUGA_DE_FOLE, java.util.List.of(), 0.3f);
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.CARANGUEJO_ESCAFANDRO, java.util.List.of("carapaca"), 0.6f);
+        event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new); // PLAN-0040: o drone é o próprio item pairando
     }
 
     private static <T extends io.github.dyegotkrd.vaporescama.entidade.Monstro> void mob(EntityRenderersEvent.RegisterRenderers event,

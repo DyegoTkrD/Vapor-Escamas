@@ -71,7 +71,7 @@ public final class EventosRpg {
      */
     private static final java.util.Map<String, String> PERK_DA_MAQUINA = java.util.Map.of(
             "triturador", "economia_vapor", "triturador_medio", "economia_vapor",
-            "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato");
+            "manometro", "manometro_exato", "manometro_reforcado", "manometro_exato", "torreta_de_rebites", "torretas");
 
     /** O perk do Engenheiro que vale na máquina {@code id} (bloco-entidade {@code be}), ou nulo. */
     public static String perkDaMaquina(String id, net.minecraft.world.level.block.entity.BlockEntity be) {
@@ -89,9 +89,6 @@ public final class EventosRpg {
         }
         String id = BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).getPath();
         int xp = ProgressoJogador.ganhar(p, "maquina:" + id);
-        if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
-            d.definirDono(p);
-        }
         String perk = perkDaMaquina(id, e.getLevel().getBlockEntity(e.getPos()));
         double valor = perk == null ? 0 : ProgressoJogador.perk(p, perk);
         if (xp == 0 && valor > 0) {
@@ -102,11 +99,15 @@ public final class EventosRpg {
             p.displayClientMessage(Component.translatable("vaporescama.perk.retorno", e.getPlacedBlock().getBlock().getName(),
                     Component.translatable("vaporescama.perk." + perk, valorPerk(perk, valor)), Component.translatable("vaporescama.classe." + classe)), true);
         }
+        // Depois do retorno: o aviso da torreta parada (PLAN-0040, revisão) é o que fica na barra
+        if (e.getLevel().getBlockEntity(e.getPos()) instanceof io.github.dyegotkrd.vaporescama.maquina.ComDono d) {
+            d.definirDono(p);
+        }
     }
 
-    /** Fração em por cento, pressão e corte em número, o manômetro exato e a recarga rolando sem valor (o mesmo da aba Classe). */
+    /** Fração em por cento, pressão, corte e torretas em número, os que só ligam (manômetro exato, recarga rolando, drone) sem valor (o mesmo da aba Classe). */
     public static String valorPerk(String perk, double v) {
-        if (perk.equals("manometro_exato") || perk.equals("recarga_rolando")) {
+        if (perk.equals("manometro_exato") || perk.equals("recarga_rolando") || perk.equals("drone_chamariz")) {
             return "";
         }
         return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));

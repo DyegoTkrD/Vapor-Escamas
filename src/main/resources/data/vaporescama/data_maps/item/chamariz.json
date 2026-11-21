@@ -1,0 +1,6 @@
+{
+  "values": {
+    "vaporescama:drone_chamariz": {"distracao": 80, "distracao_chefe": 40, "imunidade": 200, "raio": 12, "alcance_lancamento": 12,
+                                   "duracao": 80, "recarga": 300}
+  }
+}

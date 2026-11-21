@@ -1,0 +1,15 @@
+{
+  "tier": 2,
+  "volume": 2,
+  "faixa": {
+    "minima": 16,
+    "maxima": 24,
+    "estouro": 30
+  },
+  "intervalo": 40,
+  "dano": 4,
+  "alcance": 12,
+  "tombo": 0.25,
+  "consumo_tiro": 30,
+  "fator_vazamento": 2
+}

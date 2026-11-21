@@ -86,6 +86,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     private ParteMonstro[] partesEntidade = new ParteMonstro[0];
     private int proximoCaminho;
     private int caminhos;
+    /** Drone-chamariz (PLAN-0040): distraído, no ocioso o monstro olha e anda até {@link #pontoDistracao} e não ataca. */
+    private final io.github.dyegotkrd.vaporescama.combate.Distracao distracao = new io.github.dyegotkrd.vaporescama.combate.Distracao();
+    private net.minecraft.world.phys.Vec3 pontoDistracao;
 
     protected Monstro(EntityType<? extends Monstro> tipo, Level nivel) {
         super(tipo, nivel);
@@ -229,10 +232,41 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         }
 
         switch (maquina.estado()) {
-            case OCIOSO -> ocioso(alvo, d);
+            case OCIOSO -> {
+                if (distraido()) {
+                    andarAteDistracao(); // ataque já avisado termina; o tempo da distração corre mesmo assim
+                } else {
+                    ocioso(alvo, d);
+                }
+            }
             case AVISO -> aviso(alvo, d);
             case GOLPE -> golpe(d);
             case RECUPERACAO, TOMBO -> getNavigation().stop();
+        }
+    }
+
+    /**
+     * Distrai por {@code ticks} até {@code ponto} (PLAN-0040, drone-chamariz), se não está distraído nem imune; depois
+     * fica imune {@code imunidade} ticks. Dano não quebra a distração. Diz se pegou.
+     */
+    public boolean distrair(net.minecraft.world.phys.Vec3 ponto, int ticks, int imunidade) {
+        if (!distracao.tentar(level().getGameTime(), ticks, imunidade)) {
+            return false;
+        }
+        pontoDistracao = ponto;
+        proximoCaminho = 0;
+        return true;
+    }
+
+    public boolean distraido() {
+        return distracao.ativa(level().getGameTime());
+    }
+
+    private void andarAteDistracao() {
+        getLookControl().setLookAt(pontoDistracao.x, pontoDistracao.y, pontoDistracao.z, 30f, 30f);
+        if (tickCount >= proximoCaminho) {
+            proximoCaminho = tickCount + 10; // ritmo da busca de caminho, como em perseguir
+            getNavigation().moveTo(pontoDistracao.x, pontoDistracao.y, pontoDistracao.z, 1.0);
         }
     }
 

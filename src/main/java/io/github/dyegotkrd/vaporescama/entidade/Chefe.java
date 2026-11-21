@@ -347,6 +347,16 @@ public abstract class Chefe extends Monstro {
         acumuloTombo = 0;
     }
 
+    /**
+     * Tiro de torreta (PLAN-0040): soma ao acúmulo de tombo sem disparar, fora do tombo e da imunidade; o próximo golpe
+     * de jogador que acumula ({@link #acumularTombo}) é que derruba. A vida não muda ({@link #hurt}).
+     */
+    public void prepararTombo(double valor) {
+        if (acumulaTombo()) {
+            acumuloTombo += valor;
+        }
+    }
+
     @Override
     protected Player escolherAlvo(DadosMonstro.Criatura d) {
         long agora = level().getGameTime();
@@ -378,6 +388,9 @@ public abstract class Chefe extends Monstro {
 
     @Override
     public boolean hurt(DamageSource fonte, float dano) {
+        if (fonte.is(io.github.dyegotkrd.vaporescama.maquina.TorretaBE.DANO)) {
+            return false; // PLAN-0040, Pilar 3: torreta não tira vida de chefão; o tombo vem por prepararTombo
+        }
         if (!level().isClientSide()) {
             // Teto por golpe contra arma forte de outro mod (opção do servidor, não balanceamento do chefão).
             // /kill e o vazio passam: o teto é contra arma forte, não contra o dono do servidor.

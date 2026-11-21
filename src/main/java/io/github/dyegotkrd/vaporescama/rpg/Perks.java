@@ -21,11 +21,11 @@ public final class Perks {
 
     /** Perks que valem de 0 a 1 (fração, ou 1 = ligado). */
     public static final Set<String> FRACOES = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva", "economia_vapor",
-            "manometro_exato", "recarga_arma", "economia_municao", "tombo_bala", "recarga_rolando");
+            "manometro_exato", "recarga_arma", "economia_municao", "tombo_bala", "recarga_rolando", "drone_chamariz");
     /** Todo perk que tem mecânica; outro nome no JSON é recusado. */
     public static final Set<String> CONHECIDOS = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva",
             "economia_vapor", "manometro_exato", "pressao_extra", "recarga_arma", "economia_municao", "tombo_bala", "bala_perfurante",
-            "recarga_rolando");
+            "recarga_rolando", "torretas", "drone_chamariz");
 
     public record Classe(Map<String, NavigableMap<Integer, Double>> perks) {
         public Classe {

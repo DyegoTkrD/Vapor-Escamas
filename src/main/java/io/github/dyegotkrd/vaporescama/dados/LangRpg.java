@@ -61,6 +61,11 @@ final class LangRpg {
         add.accept("vaporescama.perk.tombo_bala", "Tombo da bala +%s");
         add.accept("vaporescama.perk.bala_perfurante", "Corte da bala +%s");
         add.accept("vaporescama.perk.recarga_rolando", "Esquivar não perde a recarga%s");
+        add.accept("vaporescama.perk.torretas", "Torretas suas trabalhando ao mesmo tempo: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Lança o drone-chamariz%s");
+        add.accept("vaporescama.torreta.sem_perk", "A torreta só trabalha para quem tem o perk de torretas do Engenheiro");
+        add.accept("vaporescama.torreta.limite", "Torreta parada: só as suas %s mais antigas trabalham");
+        add.accept("vaporescama.drone.sem_perk", "O drone-chamariz só voa para quem tem o perk do Engenheiro");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Descoberta: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Descoberta: %s +%s XP (%s de %s)");
@@ -154,6 +159,8 @@ final class LangRpg {
                 "A carcaça vai à bancada: coração de pressão, cabos e fiandeiras. O coração é o núcleo da caldeira de média pressão.\n\nDuas fiandeiras no triturador fazem a isca da aranha.");
         guia(add, "armas_de_fogo", "Armas de fogo",
                 "Segure o uso para carregar; esquivar ou apanhar perde a recarga. Carregada, clique para atirar.\n\nA bala alcança a parte alta e ricocheteia na dura, mas não corta. Na cabeça, só prepara o tombo; o golpe de perto derruba.");
+        guia(add, "torreta_e_drone", "Torreta e drone",
+                "A torreta atira rebites nos monstros perto, com vapor de média pressão. No chefão só prepara o tombo; o seu golpe derruba.\n\nO drone-chamariz distrai os monstros por instantes.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -211,6 +218,11 @@ final class LangRpg {
         add.accept("vaporescama.perk.tombo_bala", "Bullet stagger +%s");
         add.accept("vaporescama.perk.bala_perfurante", "Bullet cut +%s");
         add.accept("vaporescama.perk.recarga_rolando", "Dodging keeps the reload%s");
+        add.accept("vaporescama.perk.torretas", "Your turrets working at once: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Throws the decoy drone%s");
+        add.accept("vaporescama.torreta.sem_perk", "The turret only works for someone with the Engineer's turret perk");
+        add.accept("vaporescama.torreta.limite", "Turret idle: only your %s oldest ones work");
+        add.accept("vaporescama.drone.sem_perk", "The decoy drone only flies for someone with the Engineer's perk");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Discovery: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Discovery: %s +%s XP (%s of %s)");
@@ -304,6 +316,8 @@ final class LangRpg {
                 "The carcass goes to the bench: pressure heart, cables and spinnerets. The heart powers the medium-pressure boiler.\n\nTwo spinnerets in the crusher make bait.");
         guia(add, "armas_de_fogo", "Firearms",
                 "Hold use to load; dodging or getting hit loses it. Loaded, click to shoot.\n\nBullets reach high parts, glance off hard ones and never cut. On the head they only set up the stagger; a close hit knocks down.");
+        guia(add, "torreta_e_drone", "Turret and drone",
+                "The turret fires rivets at nearby monsters on medium-pressure steam. On a boss it only builds the stagger your hit sets off.\n\nThe decoy drone distracts monsters briefly.");
     }
 
     private static void guia(BiConsumer<String, String> add, String id, String titulo, String texto) {

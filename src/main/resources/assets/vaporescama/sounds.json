@@ -522,5 +522,13 @@
   "aranha_caldeira.cabo": {
     "subtitle": "subtitles.vaporescama.aranha_caldeira.cabo",
     "sounds": [{"name": "vaporescama:aranha_caldeira/cabo"}]
+  },
+  "maquina.torreta": {
+    "subtitle": "subtitles.vaporescama.maquina.torreta",
+    "sounds": [{"name": "vaporescama:maquina/torreta", "volume": 0.7}]
+  },
+  "drone.zumbido": {
+    "subtitle": "subtitles.vaporescama.drone.zumbido",
+    "sounds": [{"name": "vaporescama:drone/zumbido", "volume": 0.5}]
   }
 }

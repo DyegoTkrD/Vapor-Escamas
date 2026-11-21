@@ -25,6 +25,7 @@
     "vaporescama:bancada_de_dissecacao_media",
     "vaporescama:tubo_item",
     "vaporescama:tubo_filtro",
-    "vaporescama:extrator"
+    "vaporescama:extrator",
+    "vaporescama:torreta_de_rebites"
   ]
 }

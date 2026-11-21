@@ -293,6 +293,10 @@ public final class Dados {
             add("vaporescama.filtro.modo.item", "Item");
             add("vaporescama.filtro.modo.tag", "Tag");
             add("vaporescama.filtro.sem_tag", "Sem tag");
+            add(Maquinas.TORRETA.get(), "Torreta de rebites");
+            add(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get(), "Drone-chamariz");
+            add(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE.get(), "Drone-chamariz");
+            add("death.attack.vaporescama.torreta", "%1$s levou um rebite de torreta");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Glândula de pressão");
             Minerios.TODOS.forEach(m -> minerio(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), "Pó de " + p.nomePt()));
@@ -541,6 +545,10 @@ public final class Dados {
             add("vaporescama.filtro.modo.item", "Item");
             add("vaporescama.filtro.modo.tag", "Tag");
             add("vaporescama.filtro.sem_tag", "No tag");
+            add(Maquinas.TORRETA.get(), "Rivet Turret");
+            add(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get(), "Decoy Drone");
+            add(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE.get(), "Decoy Drone");
+            add("death.attack.vaporescama.torreta", "%1$s was riveted by a turret");
             add(Maquinas.GLANDULA_DE_PRESSAO.get(), "Pressure Gland");
             Minerios.TODOS.forEach(m -> minerioEn(this, m));
             Minerios.POS_DO_JOGO_BASE.forEach(p -> add(p.po().get(), p.nomeEn() + " Dust"));

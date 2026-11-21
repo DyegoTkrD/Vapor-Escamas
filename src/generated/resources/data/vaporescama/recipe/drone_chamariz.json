@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "vaporescama:engrenagem"
+    },
+    {
+      "item": "vaporescama:engrenagem"
+    },
+    {
+      "item": "vaporescama:placa_rebitada"
+    },
+    {
+      "tag": "c:ingots/star_iron"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:drone_chamariz"
+  }
+}

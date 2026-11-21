@@ -43,6 +43,8 @@
     {"id": "sanguessuga_de_fole", "abre_com": ["drop:bexiga_de_ar"], "tipo": "chefe", "item": "vaporescama:bexiga_de_ar",
      "imagem": "vaporescama:textures/gui/diario/sanguessuga_de_fole.png", "chefe": "sanguessuga_de_fole", "avisos": ["ventosa", "mordida"]},
     {"id": "caranguejo_escafandro", "abre_com": ["drop:placa_de_escafandro", "parte:caranguejo_escafandro/carapaca"], "tipo": "chefe", "item": "vaporescama:placa_de_escafandro",
-     "imagem": "vaporescama:textures/gui/diario/caranguejo_escafandro.png", "chefe": "caranguejo_escafandro", "avisos": ["pinca", "estocada"]}
+     "imagem": "vaporescama:textures/gui/diario/caranguejo_escafandro.png", "chefe": "caranguejo_escafandro", "avisos": ["pinca", "estocada"]},
+    {"id": "torreta_e_drone", "abre_com": ["maquina:torreta_de_rebites"], "tipo": "maquina", "item": "vaporescama:torreta_de_rebites",
+     "receita": "vaporescama:torreta_de_rebites"}
   ]
 }

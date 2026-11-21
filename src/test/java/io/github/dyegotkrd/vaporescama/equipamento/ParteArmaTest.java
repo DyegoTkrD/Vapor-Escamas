@@ -192,6 +192,68 @@ class ParteArmaTest {
         assertEquals(1.0, martelo.velocidadeAtaque(), 1e-9, "velocidade do martelo básico");
     }
 
+    /** O maior DPS de lâmina do tier 1 (mesma combinação da tabela de {@link #numerosDasArmasDoTier1}). */
+    private static double melhorLamina() throws Exception {
+        JsonObject partes = valores("parte_arma.json");
+        double engraxada = Reforco.CODEC.parse(JsonOps.INSTANCE, valores("reforco.json").get("vaporescama:oleo_de_caldrax")).getOrThrow()
+                .arma().orElseThrow().velocidadeAtaque();
+        double melhor = 0;
+        for (String c : new String[]{"vaporescama:chassi", "vaporescama:chassi_de_oricalco", "vaporescama:chassi_engrenado"})
+            for (String e : new String[]{"minecraft:stick", "vaporescama:empunhadura_de_oricalco", "vaporescama:empunhadura_de_mola"}) {
+                ParteArma.Soma l = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, c), parte(partes, e)));
+                melhor = Math.max(melhor, l.dano() * (l.velocidadeAtaque() + engraxada));
+            }
+        return melhor;
+    }
+
+    private static JsonObject recurso(String caminho) throws Exception {
+        var r = ParteArmaTest.class.getResourceAsStream("/data/vaporescama/" + caminho);
+        assertNotNull(r, caminho);
+        try (var leitor = new InputStreamReader(r, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(leitor).getAsJsonObject();
+        }
+    }
+
+    /**
+     * Torreta (PLAN-0040, "Números da torreta"): DPS de uma torreta × o maior degrau de {@code torretas} ≤ metade da
+     * melhor lâmina (a régua do PLAN-0032 para arma de fogo), e o alcance abaixo do menor {@code longe_distancia} dos
+     * chefões (a torreta não alcança o chefão que o jogador deixou longe).
+     */
+    @Test
+    void torretaNaoPassaDaMetadeDaMelhorLamina() throws Exception {
+        JsonObject t = recurso("maquina/torreta_de_rebites.json");
+        double dps = t.get("dano").getAsDouble() * 20 / t.get("intervalo").getAsDouble();
+        int degrau = 0;
+        for (String classe : new String[]{"cacador", "engenheiro"}) {
+            JsonObject perks = recurso("rpg/classe/" + classe + ".json").getAsJsonObject("perks");
+            if (perks.has("torretas")) {
+                for (var e : perks.getAsJsonObject("torretas").entrySet()) {
+                    degrau = Math.max(degrau, e.getValue().getAsInt());
+                }
+            }
+        }
+        degrau = Math.max(degrau, 2); // até o PLAN-0038 escrever o degrau 17 → 2 no engenheiro.json, vale o do plano
+        double lamina = melhorLamina();
+        assertTrue(dps * degrau <= lamina / 2 + 1e-9, "torretas: " + degrau + " × " + dps + " de DPS passa da metade da melhor lâmina (" + lamina + ")");
+        double alcance = t.get("alcance").getAsDouble(), longe = Double.MAX_VALUE;
+        for (String m : new String[]{"caldrax", "aranha_caldeira"}) {
+            longe = Math.min(longe, recurso("monstro/" + m + ".json").get("longe_distancia").getAsDouble());
+        }
+        assertTrue(alcance < longe, "alcance da torreta " + alcance + " não fica abaixo do longe_distancia " + longe);
+    }
+
+    /** O drone-chamariz (PLAN-0040): recarga menor que a duração e chefão distraído mais que mob dizem o campo; o do mod carrega. */
+    @Test
+    void chamarizRecusaRecargaCurtaEChefeMaisDistraido() throws Exception {
+        assertTrue(Chamariz.CODEC.parse(JsonOps.INSTANCE, valores("chamariz.json").get("vaporescama:drone_chamariz")).isSuccess());
+        erro(ler(Chamariz.CODEC, "{\"distracao\": 80, \"distracao_chefe\": 40, \"imunidade\": 200, \"raio\": 12, "
+                + "\"alcance_lancamento\": 12, \"duracao\": 80, \"recarga\": 79}"), "campo 'recarga' precisa ser ≥ duracao");
+        erro(ler(Chamariz.CODEC, "{\"distracao\": 80, \"distracao_chefe\": 81, \"imunidade\": 200, \"raio\": 12, "
+                + "\"alcance_lancamento\": 12, \"duracao\": 80, \"recarga\": 300}"), "campo 'distracao_chefe' precisa ser ≤ distracao");
+        erro(ler(Chamariz.CODEC, "{\"distracao\": 80, \"distracao_chefe\": 40, \"imunidade\": 200, \"raio\": 0, "
+                + "\"alcance_lancamento\": 12, \"duracao\": 80, \"recarga\": 300}"), "campo 'raio'");
+    }
+
     private static <T> void idaEVolta(Codec<T> codec, String arquivo) throws Exception {
         for (var e : valores(arquivo).entrySet()) {
             T lido = codec.parse(JsonOps.INSTANCE, e.getValue()).getOrThrow(m -> new AssertionError(e.getKey() + ": " + m));

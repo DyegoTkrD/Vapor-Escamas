@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "E": {
+      "item": "vaporescama:engrenagem"
+    },
+    "P": {
+      "item": "vaporescama:placa_rebitada"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    },
+    "V": {
+      "item": "vaporescama:valvula_reforcada"
+    }
+  },
+  "pattern": [
+    "PEP",
+    "TVT",
+    "PEP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:torreta_de_rebites"
+  }
+}

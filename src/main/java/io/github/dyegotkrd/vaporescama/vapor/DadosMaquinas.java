@@ -135,6 +135,14 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Extrator(double volume, FaixaTrabalho faixa, double consumo, int intervalo, int itensPorVez, double fatorMaximo,
                            double fatorVazamento, int alcance, int recalculo) implements Processo {}
 
+    /**
+     * Torreta de rebites (PLAN-0040): a cada {@code intervalo} ticks, atira {@code dano} no vivo hostil mais perto até
+     * {@code alcance}, gastando {@code consumoTiro} de vapor (× {@code fatorVazamento} acima da faixa). Em chefão não tira
+     * vida: soma {@code dano × tombo} ao acúmulo de tombo, que só um golpe de jogador dispara.
+     */
+    public record Torreta(double volume, FaixaTrabalho faixa, int intervalo, double dano, double alcance, double tombo,
+                          double consumoTiro, double fatorVazamento) implements ComFaixa {}
+
     /** Leitor de cada máquina; a chave é o nome do arquivo. */
     static final Map<String, Function<LeitorJson, Maquina>> LEITORES = Map.ofEntries(
             Map.entry("tubo", DadosMaquinas::tubo),
@@ -162,6 +170,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
                     j.inteiro("alcance", 1), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("lavadora", j -> new Lavadora(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.inteiro("tanque", 1))),
+            Map.entry("torreta_de_rebites", j -> new Torreta(j.numero("volume"), faixa(j), j.inteiro("intervalo", 1), j.numero("dano"),
+                    j.positivo("alcance"), j.fracao("tombo"), j.numero("consumo_tiro"), j.numero("fator_vazamento", 1, Double.MAX_VALUE))),
             Map.entry("bancada_ajuste", j -> new Ajuste(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
                     j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.numero("fator_maximo", 1, Double.MAX_VALUE))),
             Map.entry("extrator", j -> new Extrator(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("intervalo", 1),

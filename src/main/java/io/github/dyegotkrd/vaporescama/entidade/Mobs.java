@@ -163,6 +163,13 @@ public final class Mobs {
     /** Caranguejo: reforço de armadura (escafandrada) e triturador (pepitas de ferro). */
     public static final DeferredItem<Item> PLACA_DE_ESCAFANDRO = VaporEscama.ITENS.registerSimpleItem("placa_de_escafandro");
 
+    /** Drone-chamariz do Engenheiro (PLAN-0040): o item e a entidade que ele lança. */
+    public static final DeferredItem<io.github.dyegotkrd.vaporescama.equipamento.DroneItem> DRONE_CHAMARIZ = VaporEscama.ITENS.register("drone_chamariz",
+            () -> new io.github.dyegotkrd.vaporescama.equipamento.DroneItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<EntityType<?>, EntityType<Drone>> DRONE = VaporEscama.ENTIDADES.register("drone_chamariz",
+            () -> EntityType.Builder.<Drone>of(Drone::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(10)
+                    .build("drone_chamariz"));
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
             GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA, BEXIGA_DE_AR, PLACA_DE_ESCAFANDRO);

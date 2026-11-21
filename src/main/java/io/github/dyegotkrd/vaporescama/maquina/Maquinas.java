@@ -77,6 +77,9 @@ public final class Maquinas {
             metal(MapColor.METAL).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
     public static final DeferredBlock<FornalhaBlock> FORNALHA_MEDIA = bloco("fornalha_media", p -> new FornalhaBlock("fornalha_media", p),
             metal(MapColor.COLOR_RED).lightLevel(e -> e.getValue(EstadoMaquina.PROPRIEDADE) == EstadoMaquina.PARADA ? 0 : 13));
+    /** Torreta de rebites (PLAN-0040): máquina de média pressão que atira em mob hostil. */
+    public static final DeferredBlock<TorretaBlock> TORRETA = bloco("torreta_de_rebites", p -> new TorretaBlock("torreta_de_rebites", p),
+            metal(MapColor.COLOR_RED).noOcclusion());
     public static final DeferredBlock<TanqueBlock> TANQUE = bloco("tanque_vapor", TanqueBlock::new, metal(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<BancadaBlock> BANCADA = bloco("bancada_de_dissecacao", p -> new BancadaBlock("bancada", p), metal(MapColor.METAL));
     public static final DeferredBlock<io.github.dyegotkrd.vaporescama.montagem.MontadoraBlock> MONTADORA = bloco("montadora",
@@ -137,6 +140,8 @@ public final class Maquinas {
             BES.register("extrator", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.logistica.ExtratorBE::new, EXTRATOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBE>> TUBO_FILTRO_BE =
             BES.register("tubo_filtro", () -> BlockEntityType.Builder.of(io.github.dyegotkrd.vaporescama.logistica.TuboFiltroBE::new, TUBO_FILTRO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TorretaBE>> TORRETA_BE = BES.register("torreta_de_rebites",
+            () -> BlockEntityType.Builder.of(TorretaBE::new, TORRETA.get()).build(null));
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReceitaTriturador>> TIPO_TRITURADOR = TIPOS.register("triturador",
             () -> RecipeType.simple(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "triturador")));
@@ -163,7 +168,7 @@ public final class Maquinas {
     public static final List<DeferredBlock<? extends Block>> TODOS = List.of(TUBO, MANOMETRO, VALVULA, CALDEIRA, TRITURADOR, CONVERSOR, FORNALHA, TANQUE, BANCADA, MONTADORA, AJUSTE,
             TUBO_REFORCADO, VALVULA_REFORCADA, MANOMETRO_REFORCADO, REDUTOR, CALDEIRA_MEDIA, TRITURADOR_MEDIO, FORNALHA_MEDIA,
             TANQUE_FLUIDO, TUBO_FLUIDO, BOMBA, LAVADORA, BANCADA_MEDIA,
-            TUBO_ITEM, TUBO_FILTRO, EXTRATOR);
+            TUBO_ITEM, TUBO_FILTRO, EXTRATOR, TORRETA);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABA = ABAS.register("vapor", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vaporescama"))
@@ -173,6 +178,7 @@ public final class Maquinas {
                 saida.accept(GLANDULA_DE_PRESSAO.get());
                 saida.accept(CORACAO_DE_PRESSAO.get());
                 saida.accept(REAGENTE.get());
+                saida.accept(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE_CHAMARIZ.get());
                 saida.accept(VaporEscama.ESCAMA_TERMICA.get());
                 saida.accept(VaporEscama.CHIFRE_INCANDESCENTE.get());
                 saida.accept(VaporEscama.OLEO_DE_CALDRAX.get());

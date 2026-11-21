@@ -209,6 +209,9 @@ public final class Sons {
     /** Armas de fogo (PLAN-0032): o tiro toca com volume 2 (ouvido a 32 blocos); a recarga, no fim, quando a arma fica carregada. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMA_TIRO = som("arma.tiro", "Tiro", "Gunshot");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMA_RECARGA = som("arma.recarga", "Arma carregada", "Gun loaded");
+    /** Engenhocas do Engenheiro (PLAN-0040): o tiro da torreta (do servidor, a cada tiro) e o zumbido do drone pairando. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORRETA = som("maquina.torreta", "Torreta dispara um rebite", "Turret fires a rivet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRONE = som("drone.zumbido", "Drone-chamariz zumbe", "Decoy drone buzzes");
     /** Tocados no centro do covil, com o jogador a até {@code raio_covil} dele: alcance fixo, como os avisos do Caldrax. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ISCA = fixo("covil.isca", "Isca chama do covil", "Lure calls from the lair");
     public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");
