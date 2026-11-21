@@ -68,6 +68,12 @@ public abstract class Chefe extends Monstro {
     /** Até quando o tombo não acumula (revisão do PLAN-0009: o martelo encadeava tombos). Tempo de jogo. */
     protected long imuneTomboAte;
     private double acumuloTombo;
+    /** {@code tombo_longo} de quem derrubou neste tick (PLAN-0038): o tombo disparado agora dura essa fração a mais. */
+    private double tomboLongo;
+    private long tomboLongoEm = -1;
+    /** {@code bala_marcada} (PLAN-0038): até quando os golpes de corpo a corpo somam {@link #marca} a mais ao tombo. */
+    private double marca;
+    private long marcaAte = -1;
     private BlockPos centro; // para onde volta quando o alvo foge; padrão: onde nasceu
     private BlockPos covil; // centro do covil (PLAN-0007); nulo: nascido por ovo ou comando, não volta
     /**
@@ -310,8 +316,15 @@ public abstract class Chefe extends Monstro {
         aoVoltar();
     }
 
-    /** Tomba por {@code duracao} ticks; só volta a acumular tombo {@code tombo_imunidade} ticks depois do fim. */
+    /**
+     * Tomba por {@code duracao} ticks; só volta a acumular tombo {@code tombo_imunidade} ticks depois do fim. Tombo que
+     * um jogador com {@code tombo_longo} disparou neste tick ({@link #acumularTombo}) dura essa fração a mais (PLAN-0038).
+     */
     protected String tombar(int duracao, DadosMonstro.Criatura d) {
+        if (tomboLongoEm == level().getGameTime()) {
+            duracao = (int) Math.round(duracao * (1 + tomboLongo));
+        }
+        tomboLongoEm = -1;
         imuneTomboAte = level().getGameTime() + duracao + (long) d.numero("tombo_imunidade");
         return maquina.tombar(duracao);
     }
@@ -326,23 +339,38 @@ public abstract class Chefe extends Monstro {
      * Soma o golpe ao acúmulo de tombo e diz se passou de {@code limite} (zerando). Não derruba: quem chama dispara o
      * tombo. Bala (tiro e flecha) só prepara, nunca passa do limite ({@link Regras#tombo}, PLAN-0032). O tiro soma com o
      * {@code tombo} da arma que atirou ({@code tombo_bala} do Artilheiro); o resto com {@code atordoar} da arma (PLAN-0009),
-     * só no golpe direto, vezes (1 + {@code tombo_extra}) do Caçador (PLAN-0011).
+     * só no golpe direto, vezes (1 + {@code tombo_extra}) do Caçador (PLAN-0011). PLAN-0038: o golpe direto também soma o
+     * {@code contra_golpe} de quem acabou de atravessar um ataque na esquiva e a marca da {@code bala_marcada} em vigor; a
+     * bala do Artilheiro com {@code bala_marcada} marca o chefão por {@code marca} ticks da arma.
      */
     protected boolean acumularTombo(DamageSource fonte, double dano, double limite) {
         var tipo = golpe(fonte, (float) dano).tipo();
         double fator;
         if (io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.ehBala(fonte)) {
             fator = io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.fatorTombo(fonte);
+            double m = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "bala_marcada") : 0;
+            if (m > 0) {
+                marca = m;
+                marcaAte = level().getGameTime() + io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.marca(fonte);
+            }
         } else {
             double atordoar = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
                     ? io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
             double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
             fator = atordoar * (1 + perk);
+            if (fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p) {
+                fator *= 1 + io.github.dyegotkrd.vaporescama.jogador.Esquiva.gastarContraGolpe(p);
+                if (level().getGameTime() <= marcaAte) {
+                    fator *= 1 + marca;
+                }
+            }
         }
         var t = Regras.tombo(acumuloTombo, dano, tipo, fator, limite);
         acumuloTombo = t.acumulo();
         if (t.derruba()) {
             acumuloTombo = 0;
+            tomboLongo = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_longo") : 0;
+            tomboLongoEm = level().getGameTime();
             return true;
         }
         return false;

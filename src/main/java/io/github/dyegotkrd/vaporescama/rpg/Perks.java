@@ -21,11 +21,19 @@ public final class Perks {
 
     /** Perks que valem de 0 a 1 (fração, ou 1 = ligado). */
     public static final Set<String> FRACOES = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva", "economia_vapor",
-            "manometro_exato", "recarga_arma", "economia_municao", "tombo_bala", "recarga_rolando", "drone_chamariz");
+            "manometro_exato", "recarga_arma", "economia_municao", "tombo_bala", "recarga_rolando", "drone_chamariz",
+            // PLAN-0038, níveis 11 a 20
+            "ler_parte", "folego_golpe", "contra_golpe", "tombo_longo", "ver_rede", "economia_fluido", "estouro_contido",
+            "partida_rapida", "aviso_vazamento", "passo_firme", "segunda_carga", "bala_marcada");
+    /** Perks que só ligam (1 = ligado): a aba Classe e o retorno não mostram valor. */
+    public static final Set<String> SO_LIGAM = Set.of("manometro_exato", "recarga_rolando", "drone_chamariz", "ler_parte", "ver_rede",
+            "estouro_contido", "aviso_vazamento", "segunda_carga");
     /** Todo perk que tem mecânica; outro nome no JSON é recusado. */
     public static final Set<String> CONHECIDOS = Set.of("dano_parte", "tombo_extra", "recarga_esquiva", "folego_esquiva",
             "economia_vapor", "manometro_exato", "pressao_extra", "recarga_arma", "economia_municao", "tombo_bala", "bala_perfurante",
-            "recarga_rolando", "torretas", "drone_chamariz");
+            "recarga_rolando", "torretas", "drone_chamariz",
+            "ler_parte", "folego_golpe", "contra_golpe", "tombo_longo", "ver_rede", "economia_fluido", "estouro_contido",
+            "partida_rapida", "aviso_vazamento", "passo_firme", "segunda_carga", "bala_marcada");
 
     public record Classe(Map<String, NavigableMap<Integer, Double>> perks) {
         public Classe {

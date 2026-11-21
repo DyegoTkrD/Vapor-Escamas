@@ -47,6 +47,7 @@ class EsquivaTest {
         j.addProperty("custo", 35);
         j.addProperty("espera_regen", 30);
         j.addProperty("regen", 1.5);
+        j.addProperty("janela_contra_golpe", 40);
         return j;
     }
 
@@ -61,7 +62,7 @@ class EsquivaTest {
     /** PLAN-0009, Fase 7: fatores da habilidade folego. Custo 0,8 gasta 20% menos; regen 1,25 devolve o fôlego antes. */
     @Test
     void fatoresDoFolego() {
-        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5, 40);
         var engraxada = n.comFatores(0.8, 1);
         assertEquals(28, engraxada.custo(), 1e-9);
         assertEquals(1.5, engraxada.regen(), 1e-9);
@@ -76,11 +77,11 @@ class EsquivaTest {
     /** PLAN-0011: o perk {@code recarga_esquiva} tira uma fração da recarga, para baixo, nunca abaixo da invulnerabilidade. */
     @Test
     void recargaComPerkArredondaParaBaixoENaoPassaDaInvulnerabilidade() {
-        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5, 40);
         assertEquals(20, n.comRecarga(1).recarga());
         assertEquals(16, n.comRecarga(1 - 0.2).recarga());
         assertEquals(12, n.comRecarga(1 - 0.4).recarga());
-        assertEquals(13, new Esquiva.Numeros(6, 19, 0.9, 100, 35, 30, 1.5).comRecarga(0.7).recarga(), "19 × 0,7 = 13,3 → 13");
+        assertEquals(13, new Esquiva.Numeros(6, 19, 0.9, 100, 35, 30, 1.5, 40).comRecarga(0.7).recarga(), "19 × 0,7 = 13,3 → 13");
         assertEquals(6, n.comRecarga(0).recarga(), "perk 1 não zera a recarga: fica na invulnerabilidade");
         assertEquals(6, n.comRecarga(0.6).invulneravel(), "a invulnerabilidade não muda");
     }
@@ -99,7 +100,7 @@ class EsquivaTest {
         assertEquals(0.7, Esquiva.fatorCusto(1, 0.30, piso, 2), 1e-9);
         assertEquals(0.56, Esquiva.fatorCusto(0.8, 0.30, piso, 2), 1e-9);
         assertEquals(0.5, Esquiva.fatorCusto(0.41, 0.30, piso, 2), 1e-9, "o perk furou o piso");
-        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5);
+        var n = new Esquiva.Numeros(6, 20, 0.9, 100, 35, 30, 1.5, 40);
         assertEquals(24.5, n.comFatores(Esquiva.fatorCusto(1, 0.30, piso, 2), 1).custo(), 1e-9, "custo do Caçador no 10");
     }
 }

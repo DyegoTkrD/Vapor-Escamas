@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Data map {@code vaporescama:arma_de_fogo} (PLAN-0032): erro por campo, o arquivo do mod e a régua contra a lâmina e o "alvo longe". */
 class ArmaDeFogoTest {
     private static final String BOA = "{\"corte\": 1, \"alcance\": 12, \"recarga\": 30, \"intervalo\": 10, \"tombo\": 0.5,"
-            + " \"municoes\": [{\"consome\": [\"minecraft:gunpowder\"], \"dano\": 9}]}";
+            + " \"municoes\": [{\"consome\": [\"minecraft:gunpowder\"], \"dano\": 9}], \"cargas\": 2, \"marca\": 100}";
 
     private static DataResult<ArmaDeFogoTipo> ler(String json) {
         return ArmaDeFogoTipo.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
@@ -47,6 +47,9 @@ class ArmaDeFogoTest {
         erro(com("municoes", "[{\"consome\": [\"a:b\", \"c:d\", \"e:f\", \"g:h\"], \"dano\": 9}]"), "campo 'consome'");
         erro(com("municoes", "[{\"consome\": [\"vaporescama:nao_existe\"], \"dano\": 9}]"), "campo 'consome'");
         erro(com("municoes", "[{\"consome\": [\"minecraft:gunpowder\"], \"dano\": 0}]"), "campo 'dano'");
+        erro(com("cargas", "3"), "campo 'cargas'"); // PLAN-0038: a segunda carga guarda no máximo dois tiros
+        erro(com("cargas", "0"), "campo 'cargas'");
+        erro(com("marca", "-1"), "campo 'marca'");
     }
 
     static JsonObject valores() throws Exception {

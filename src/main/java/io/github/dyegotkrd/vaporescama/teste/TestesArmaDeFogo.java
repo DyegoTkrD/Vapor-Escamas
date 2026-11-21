@@ -243,8 +243,8 @@ public final class TestesArmaDeFogo {
         mirar(p, b.getBoundingBox().getCenter());
         a.assertTrue(p.getEyePosition().distanceTo(b.getBoundingBox().getCenter()) > 4.5, "boneco perto demais: o teste não prova nada");
         var real = tipo(pistola());
-        var curto = new ArmaDeFogoTipo(real.corte(), 4, real.recarga(), 0, real.tombo(), real.municoes());
-        var longo = new ArmaDeFogoTipo(real.corte(), 6, real.recarga(), 0, real.tombo(), real.municoes());
+        var curto = new ArmaDeFogoTipo(real.corte(), 4, real.recarga(), 0, real.tombo(), real.municoes(), real.cargas(), real.marca());
+        var longo = new ArmaDeFogoTipo(real.corte(), 6, real.recarga(), 0, real.tombo(), real.municoes(), real.cargas(), real.marca());
         ArmaDeFogo.atirar(p, carregada(pistola()), curto);
         a.assertValueEqual(b.getHealth(), b.getMaxHealth(), "vida do boneco além do alcance");
         ArmaDeFogo.atirar(p, carregada(pistola()), longo);

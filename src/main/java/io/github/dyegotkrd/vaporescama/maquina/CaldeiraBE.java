@@ -41,6 +41,8 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
     private SimCaldeira sim;
     /** Os dados com que {@link #sim} foi montada: outro objeto (um /reload) refaz a conta, levando calor e combustível. */
     private DadosMaquinas.Caldeira dadosSim;
+    /** O aquecimento com que {@link #sim} foi montada: o {@code partida_rapida} do dono mudou, a conta se refaz (PLAN-0038). */
+    private double aquecimentoSim;
     private double calorSalvo;
     private int combustivelSalvo;
 
@@ -91,12 +93,14 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
     /** "Funcionando" da caldeira é ter calor, não consumir: ela é a fonte de pressão. */
     @Override
     protected boolean trabalhar(Level nivel, BlockPos pos, DadosMaquinas.Caldeira d, FaixaTrabalho.Estado situacao) {
-        if (sim == null || dadosSim != d) {
+        double aquecimento = d.aquecimento() * (1 + perk("partida_rapida")); // PLAN-0038: só esquenta mais rápido; o teto e a produção ficam
+        if (sim == null || dadosSim != d || aquecimentoSim != aquecimento) {
             double calor = sim == null ? calorSalvo : sim.calor();
             int queimando = sim == null ? combustivelSalvo : sim.combustivel();
-            sim = new SimCaldeira(d.aquecimento(), d.resfriamento(), d.calorMaximo(), d.producao());
+            sim = new SimCaldeira(aquecimento, d.resfriamento(), d.calorMaximo(), d.producao());
             sim.carregar(calor, queimando);
             dadosSim = d;
+            aquecimentoSim = aquecimento;
         }
         if (!sim.acesa()) {
             ItemStack item = combustivel.getStackInSlot(0);
@@ -132,8 +136,16 @@ public class CaldeiraBE extends MaquinaBE<DadosMaquinas.Caldeira> implements Blo
         // O núcleo é do bloco (PLAN-0022): glândula na caldeira, coração na de média pressão. Lido antes de removê-lo.
         net.minecraft.world.item.Item nucleo = getBlockState().getBlock() instanceof CaldeiraBlock c ? c.nucleo() : Maquinas.GLANDULA_DE_PRESSAO.get();
         nivel.removeBlock(pos, false);
-        nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.potenciaExplosao(),
-                ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
+        if (perk("estouro_contido") >= 1) {
+            // PLAN-0038: a caldeira do dono com o perk solta o vapor sem explodir; o combustível que o bloco solta ao sair fica
+            if (nivel instanceof net.minecraft.server.level.ServerLevel s) {
+                s.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.4, 0.4, 0.4, 0.05);
+            }
+            nivel.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 0.6f);
+        } else {
+            nivel.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (float) d.potenciaExplosao(),
+                    ConfigServidor.EXPLOSAO_QUEBRA_BLOCOS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
+        }
         // Depois da explosão: antes, ela mesma destruiria o item.
         if (d.glandulasEstouro() > 0) {
             net.minecraft.world.Containers.dropItemStack(nivel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,

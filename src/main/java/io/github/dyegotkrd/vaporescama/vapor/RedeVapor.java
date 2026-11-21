@@ -14,6 +14,13 @@ public final class RedeVapor {
     private double teto = Double.POSITIVE_INFINITY;
     /** Ticks seguidos acima do teto. Não é gravado: reabrir o mundo dá o prazo inteiro de novo (PLAN-0022). */
     private int ticksAcima;
+    /**
+     * Medição da rede para o {@code ver_rede} (PLAN-0038): o que entrou ({@link #adicionar}) e o que as máquinas tiraram
+     * ({@link #retirar}; o alívio da válvula e o vazamento do teto não contam) nos ticks da janela em curso, e o total da
+     * última janela fechada. Não é gravado: rede refeita ou mundo reaberto mede do zero.
+     */
+    private double entrouJanela, saiuJanela, entrou, saiu;
+    private int ticksJanela;
 
     /** O que o tick do teto fez com a rede. */
     public enum Teto { NADA, VAZOU, ESTOUROU }
@@ -47,19 +54,49 @@ public final class RedeVapor {
 
     public void adicionar(double quantidade) {
         vapor += Math.max(0, quantidade);
+        entrouJanela += Math.max(0, quantidade);
     }
 
-    /** Retira até {@code quantidade}; devolve o que de fato saiu. */
+    /** Retira até {@code quantidade}; devolve o que de fato saiu. É o consumo das máquinas, que o {@code ver_rede} mede. */
     public double retirar(double quantidade) {
-        double saiu = Math.min(Math.max(0, quantidade), vapor);
-        vapor -= saiu;
-        return saiu;
+        double tirado = tirar(quantidade);
+        saiuJanela += tirado;
+        return tirado;
+    }
+
+    private double tirar(double quantidade) {
+        double tirado = Math.min(Math.max(0, quantidade), vapor);
+        vapor -= tirado;
+        return tirado;
     }
 
     /** Retira o necessário para a pressão não passar de {@code limite}; devolve o que saiu. */
     public double aliviarAcima(double limite) {
         double excesso = vapor - limite * volume;
-        return excesso > 0 ? retirar(excesso) : 0;
+        return excesso > 0 ? tirar(excesso) : 0;
+    }
+
+    /**
+     * Fecha um tick da medição: a cada {@code ticks} ticks, o que entrou e saiu na janela vira a leitura
+     * ({@link #entrou()}, {@link #saiu()}) e a janela recomeça.
+     */
+    public void fecharTick(int ticks) {
+        if (++ticksJanela >= ticks) {
+            entrou = entrouJanela;
+            saiu = saiuJanela;
+            entrouJanela = saiuJanela = 0;
+            ticksJanela = 0;
+        }
+    }
+
+    /** Vapor que entrou na última janela fechada. */
+    public double entrou() {
+        return entrou;
+    }
+
+    /** Vapor que as máquinas tiraram na última janela fechada. */
+    public double saiu() {
+        return saiu;
     }
 
     public double teto() {
@@ -83,7 +120,7 @@ public final class RedeVapor {
         // Piso de vazamento × uma unidade de pressão: só a fração do excesso tende a zero sem chegar, e a rede que passou
         // do teto estouraria tubo após tubo mesmo sem fonte (revisão do PLAN-0022).
         double excesso = vapor - teto * volume;
-        retirar(Math.min(excesso, vazamento * Math.max(excesso, volume)));
+        tirar(Math.min(excesso, vazamento * Math.max(excesso, volume)));
         if (++ticksAcima >= ticksEstouro) {
             ticksAcima = 0;
             return Teto.ESTOUROU;

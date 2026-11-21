@@ -116,6 +116,9 @@ public final class GerenciadorRedes extends SavedData {
     /** Uma rede que passou do teto neste tick e os tubos de menor teto dela (onde vaza e o que estoura). */
     public record Excesso(RedeVapor.Teto resultado, List<BlockPos> tubosFracos) {}
 
+    /** Ticks da janela que o manômetro com {@code ver_rede} mostra por segundo (PLAN-0038): leitura, não balanceamento. */
+    public static final int JANELA_MEDICAO = 20;
+
     /**
      * Tick do teto de todas as redes (PLAN-0022): uma comparação por rede; só a que está acima percorre os membros
      * para achar os tubos fracos. Não mexe no mundo: quem chama solta o vapor e estoura o tubo, depois de o laço
@@ -126,6 +129,7 @@ public final class GerenciadorRedes extends SavedData {
         List<Excesso> saida = new ArrayList<>();
         for (var e : redes.entrySet()) {
             RedeVapor rede = e.getValue();
+            rede.fecharTick(JANELA_MEDICAO);
             if (rede.pressao() <= rede.teto()) {
                 rede.tickTeto(0, 1); // zera a conta
                 continue;

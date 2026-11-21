@@ -43,13 +43,24 @@ public class ManometroBlock extends Block implements BlocoVapor, net.minecraft.w
         UUID dono = nivel.getBlockEntity(pos) instanceof ManometroBE be ? be.dono() : null;
         boolean exato = dono == null || jogador.getUUID().equals(dono)
                 && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "manometro_exato") >= 1;
+        Component leitura;
         if (exato) {
-            return Component.translatable("vaporescama.manometro.leitura", String.format("%.2f", pressao), String.format("%.0f", rede == null ? 0 : rede.vapor()));
+            leitura = Component.translatable("vaporescama.manometro.leitura", String.format("%.2f", pressao), String.format("%.0f", rede == null ? 0 : rede.vapor()));
+        } else {
+            String maquina = nivel.getBlockState(pos).getBlock() instanceof BlocoVapor b ? b.maquina() : "manometro";
+            var d = DadosMaquinas.de(maquina, DadosMaquinas.Manometro.class);
+            Faixa f = d.map(m -> faixa(pressao, m.faixaBaixa(), m.faixaAlta())).orElse(Faixa.OK);
+            leitura = Component.translatable("vaporescama.manometro.faixa." + f.name().toLowerCase());
         }
-        String maquina = nivel.getBlockState(pos).getBlock() instanceof BlocoVapor b ? b.maquina() : "manometro";
-        var d = DadosMaquinas.de(maquina, DadosMaquinas.Manometro.class);
-        Faixa f = d.map(m -> faixa(pressao, m.faixaBaixa(), m.faixaAlta())).orElse(Faixa.OK);
-        return Component.translatable("vaporescama.manometro.faixa." + f.name().toLowerCase());
+        // ver_rede (PLAN-0038): o dono com o perk lê também o que entra e sai da rede, por segundo
+        var medida = rede == null ? null : BlocoVapor.mexer(nivel, pos);
+        if (medida != null && dono != null && jogador.getUUID().equals(dono)
+                && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(jogador, "ver_rede") >= 1) {
+            double porSegundo = 20.0 / io.github.dyegotkrd.vaporescama.vapor.GerenciadorRedes.JANELA_MEDICAO;
+            return Component.translatable("vaporescama.manometro.rede", leitura, String.format("%.1f", medida.entrou() * porSegundo),
+                    String.format("%.1f", medida.saiu() * porSegundo));
+        }
+        return leitura;
     }
     public static final IntegerProperty PONTEIRO = IntegerProperty.create("ponteiro", 0, 7);
     /** Nome do dado (PLAN-0022): o reforçado é o mesmo manômetro com outra escala e outra faixa no JSON. */

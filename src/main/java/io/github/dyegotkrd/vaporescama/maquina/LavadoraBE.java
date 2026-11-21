@@ -63,15 +63,25 @@ public class LavadoraBE extends MaquinaProcessoBE<DadosMaquinas.Lavadora> {
                 .map(h -> h.value() instanceof ReceitaLavadora l ? l.fluido() : FluidStack.EMPTY).orElse(FluidStack.EMPTY);
     }
 
+    /**
+     * O que a receita gasta nesta lavadora: com o {@code economia_fluido} do dono (PLAN-0038), essa fração a menos,
+     * arredondada para cima. O gás reagente do 4x não tem desconto: seria rendimento de minério.
+     */
+    private FluidStack gasto(Receita r) {
+        FluidStack pede = fluidoDa(r);
+        double perk = pede.is(io.github.dyegotkrd.vaporescama.fluido.Gases.REAGENTE.get()) ? 0 : perk("economia_fluido");
+        return perk > 0 ? pede.copyWithAmount((int) Math.ceil(pede.getAmount() * (1 - perk))) : pede;
+    }
+
     @Override
     protected boolean podeComecar(Receita r) {
-        FluidStack pede = fluidoDa(r);
+        FluidStack pede = gasto(r);
         return !pede.isEmpty() && tanque.drain(pede, IFluidHandler.FluidAction.SIMULATE).getAmount() >= pede.getAmount();
     }
 
     @Override
     protected void aoTerminar(Level nivel, BlockPos pos, Receita r) {
-        tanque.drain(fluidoDa(r), IFluidHandler.FluidAction.EXECUTE);
+        tanque.drain(gasto(r), IFluidHandler.FluidAction.EXECUTE);
     }
 
     @Override

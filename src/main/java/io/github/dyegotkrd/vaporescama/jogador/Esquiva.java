@@ -42,14 +42,18 @@ public final class Esquiva {
     private static final String FOLEGO_EM = "vaporescama:folego_em";
     /** Recuperação em vigor desde {@link #FOLEGO_EM}: a armadura trocada depois não muda o que já se recuperou. */
     private static final String FOLEGO_REGEN = "vaporescama:folego_regen";
+    /** Até quando o próximo golpe ganha o {@code contra_golpe} (PLAN-0038). */
+    private static final String CONTRA_ATE = "vaporescama:contra_golpe_ate";
 
-    public record Numeros(int invulneravel, int recarga, double impulso, double folegoMax, double custo, int esperaRegen, double regen) {
+    /** {@code janelaContraGolpe}: ticks depois de atravessar um ataque em que o próximo golpe ganha o {@code contra_golpe} (PLAN-0038). */
+    public record Numeros(int invulneravel, int recarga, double impulso, double folegoMax, double custo, int esperaRegen, double regen,
+                          int janelaContraGolpe) {
         /**
          * Com os fatores da habilidade {@code folego} da armadura vestida (PLAN-0009): custo vezes {@code fatorCusto},
          * recuperação vezes {@code fatorRegen}. Pública para o PLAN-0011 somar a classe aos mesmos números.
          */
         public Numeros comFatores(double fatorCusto, double fatorRegen) {
-            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo * fatorCusto, esperaRegen, regen * fatorRegen);
+            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo * fatorCusto, esperaRegen, regen * fatorRegen, janelaContraGolpe);
         }
 
         /**
@@ -57,11 +61,11 @@ public final class Esquiva {
          * abaixo da invulnerabilidade: recarga menor que ela deixaria encadear esquivas sem intervalo vulnerável.
          */
         public Numeros comRecarga(double fator) {
-            return new Numeros(invulneravel, Math.max(invulneravel, (int) Math.floor(recarga * fator)), impulso, folegoMax, custo, esperaRegen, regen);
+            return new Numeros(invulneravel, Math.max(invulneravel, (int) Math.floor(recarga * fator)), impulso, folegoMax, custo, esperaRegen, regen, janelaContraGolpe);
         }
 
         Numeros comRegen(double r) {
-            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo, esperaRegen, r);
+            return new Numeros(invulneravel, recarga, impulso, folegoMax, custo, esperaRegen, r, janelaContraGolpe);
         }
 
         /** Fôlego agora, a partir do que sobrou na última esquiva e de quanto tempo passou. */
@@ -171,6 +175,23 @@ public final class Esquiva {
         }
     }
 
+    /**
+     * Devolve {@code fracao} do fôlego máximo (perk {@code folego_golpe}, PLAN-0038), sem passar do máximo. Soma ao que
+     * ficou guardado na última esquiva: a espera e a recuperação em curso seguem iguais. Quem nunca esquivou está cheio.
+     */
+    public static void devolverFolego(ServerPlayer p, double fracao) {
+        Numeros n = numeros(p);
+        var dados = p.getPersistentData();
+        if (n == null || !dados.contains(FOLEGO)) {
+            return;
+        }
+        long agora = p.level().getGameTime();
+        double atual = folego(p, n, agora), novo = Math.min(n.folegoMax(), atual + fracao * n.folegoMax());
+        dados.putDouble(FOLEGO, dados.getDouble(FOLEGO) + (novo - atual));
+        long em = dados.getLong(FOLEGO_EM);
+        enviar(p, novo, n, (int) Math.max(0, em + n.esperaRegen() - agora));
+    }
+
     /** Fôlego atual, com a recuperação gravada na última esquiva ou troca de armadura; quem nunca esquivou está cheio. */
     public static double folego(Player p, Numeros n, long agora) {
         var dados = p.getPersistentData();
@@ -213,11 +234,33 @@ public final class Esquiva {
         return p.level().getGameTime() < p.getPersistentData().getLong(ATE);
     }
 
-    /** Durante a esquiva nada machuca, menos o que passa por cima de invulnerabilidade (vazio, /kill). */
+    /**
+     * Durante a esquiva nada machuca, menos o que passa por cima de invulnerabilidade (vazio, /kill). Ataque de alguém
+     * atravessado assim abre o {@code contra_golpe} (PLAN-0038) por {@code janela_contra_golpe} ticks.
+     */
     public static void aoReceberDano(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof Player p && ativa(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);
+            Numeros n = numeros;
+            if (n != null && event.getSource().getEntity() != null && event.getSource().getEntity() != p
+                    && io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "contra_golpe") > 0) {
+                p.getPersistentData().putLong(CONTRA_ATE, p.level().getGameTime() + n.janelaContraGolpe());
+            }
         }
+    }
+
+    /**
+     * O {@code contra_golpe} do jogador, se a janela está aberta: gasta a janela e devolve o perk; 0 sem ela. Quem chama
+     * é o golpe que acumula tombo (PLAN-0038).
+     */
+    public static double gastarContraGolpe(Player p) {
+        var dados = p.getPersistentData();
+        if (!dados.contains(CONTRA_ATE)) {
+            return 0;
+        }
+        boolean aberta = p.level().getGameTime() <= dados.getLong(CONTRA_ATE);
+        dados.remove(CONTRA_ATE);
+        return aberta ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "contra_golpe") : 0;
     }
 
     public static final class Dados extends SimpleJsonResourceReloadListener {
@@ -251,7 +294,8 @@ public final class Esquiva {
     }
 
     static Numeros ler(LeitorJson l) {
-        int inv = l.inteiro("invulneravel", 1), rec = l.inteiro("recarga", 1), espera = l.inteiro("espera_regen", 0);
+        int inv = l.inteiro("invulneravel", 1), rec = l.inteiro("recarga", 1), espera = l.inteiro("espera_regen", 0),
+                janela = l.inteiro("janela_contra_golpe", 1);
         double imp = l.positivo("impulso"), max = l.positivo("folego_max"), custo = l.positivo("custo"), regen = l.positivo("regen");
         if (rec < inv) {
             throw l.erro("recarga", "precisa ser ≥ invulneravel (" + inv + ")");
@@ -259,6 +303,6 @@ public final class Esquiva {
         if (custo > max) {
             throw l.erro("custo", "precisa ser ≤ folego_max (" + max + ")");
         }
-        return new Numeros(inv, rec, imp, max, custo, espera, regen);
+        return new Numeros(inv, rec, imp, max, custo, espera, regen, janela);
     }
 }

@@ -53,6 +53,11 @@ public final class MaquinaEstadosChefe {
         return estado == Estado.GOLPE && ticks >= ataque.janelaInicio() && ticks < ataque.janelaFim();
     }
 
+    /** Duração do último tombo, em ticks (o {@code tombo_longo} do PLAN-0038 a estica). */
+    public int duracaoTombo() {
+        return duracaoTombo;
+    }
+
     /** Ticks desde a entrada no estado atual. */
     public int ticksNoEstado() {
         return ticks;

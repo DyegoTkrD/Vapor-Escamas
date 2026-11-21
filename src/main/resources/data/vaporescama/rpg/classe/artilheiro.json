@@ -4,6 +4,10 @@
     "economia_municao": {"3": 0.10, "7": 0.25},
     "tombo_bala": {"4": 0.25, "8": 0.50},
     "bala_perfurante": {"6": 1},
-    "recarga_rolando": {"10": 1}
+    "recarga_rolando": {"10": 1},
+    "ler_parte": {"11": 1},
+    "passo_firme": {"12": 0.25, "16": 0.50, "20": 0.75},
+    "bala_marcada": {"13": 0.10, "18": 0.20},
+    "segunda_carga": {"14": 1}
   }
 }

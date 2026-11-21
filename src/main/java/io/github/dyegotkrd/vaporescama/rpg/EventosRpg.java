@@ -105,9 +105,9 @@ public final class EventosRpg {
         }
     }
 
-    /** Fração em por cento, pressão, corte e torretas em número, os que só ligam (manômetro exato, recarga rolando, drone) sem valor (o mesmo da aba Classe). */
+    /** Fração em por cento, pressão, corte e torretas em número, os que só ligam ({@link Perks#SO_LIGAM}) sem valor (o mesmo da aba Classe). */
     public static String valorPerk(String perk, double v) {
-        if (perk.equals("manometro_exato") || perk.equals("recarga_rolando") || perk.equals("drone_chamariz")) {
+        if (Perks.SO_LIGAM.contains(perk)) {
             return "";
         }
         return Perks.FRACOES.contains(perk) ? Math.round(v * 100) + "%" : (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v));

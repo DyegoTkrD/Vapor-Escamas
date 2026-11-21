@@ -23,8 +23,10 @@ import static io.github.dyegotkrd.vaporescama.equipamento.Equipamento.campo;
  * {@code intervalo} (ticks de espera depois do tiro, por tipo de arma) e {@code tombo} (fração do dano que a bala soma ao
  * tombo, sem nunca disparar). {@code municoes}: de 1 a 3 jeitos de carregar, na ordem de preferência, cada um com os
  * itens que gasta (1 a 3, um de cada) e o {@code dano} do tiro; a bala de rebite é a munição barata da pistola.
+ * PLAN-0038: {@code cargas}, quantos tiros a arma guarda com o {@code segunda_carga} do Artilheiro (1 ou 2); {@code marca},
+ * ticks que a bala com {@code bala_marcada} marca o chefão.
  */
-public record ArmaDeFogoTipo(int corte, double alcance, int recarga, int intervalo, double tombo, List<Municao> municoes) {
+public record ArmaDeFogoTipo(int corte, double alcance, int recarga, int intervalo, double tombo, List<Municao> municoes, int cargas, int marca) {
     /** Um jeito de carregar: o primeiro item é a bala, que a arma carregada guarda ({@link Componentes#CARREGADA}). */
     public record Municao(List<Holder<Item>> consome, double dano) {
         public static final Codec<Municao> CODEC = RecordCodecBuilder.<Municao>create(i -> i.group(
@@ -44,7 +46,9 @@ public record ArmaDeFogoTipo(int corte, double alcance, int recarga, int interva
             campo(Codec.intRange(1, Integer.MAX_VALUE), "recarga").fieldOf("recarga").forGetter(ArmaDeFogoTipo::recarga),
             campo(Codec.intRange(0, Integer.MAX_VALUE), "intervalo").fieldOf("intervalo").forGetter(ArmaDeFogoTipo::intervalo),
             campo(Codec.DOUBLE, "tombo").fieldOf("tombo").forGetter(ArmaDeFogoTipo::tombo),
-            campo(Municao.CODEC.listOf(), "municoes").fieldOf("municoes").forGetter(ArmaDeFogoTipo::municoes)
+            campo(Municao.CODEC.listOf(), "municoes").fieldOf("municoes").forGetter(ArmaDeFogoTipo::municoes),
+            campo(Codec.intRange(1, 2), "cargas").fieldOf("cargas").forGetter(ArmaDeFogoTipo::cargas),
+            campo(Codec.intRange(0, Integer.MAX_VALUE), "marca").fieldOf("marca").forGetter(ArmaDeFogoTipo::marca)
     ).apply(i, ArmaDeFogoTipo::new)).validate(ArmaDeFogoTipo::validar);
 
     public static final DataMapType<Item, ArmaDeFogoTipo> TIPO = DataMapType

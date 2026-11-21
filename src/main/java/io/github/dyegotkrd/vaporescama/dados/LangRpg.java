@@ -46,23 +46,39 @@ final class LangRpg {
         add.accept("vaporescama.classe.cacador", "Caçador");
         add.accept("vaporescama.classe.cacador.foco", "A luta: partes, tombo e esquiva.");
         add.accept("vaporescama.classe.engenheiro", "Engenheiro");
-        add.accept("vaporescama.classe.engenheiro.foco", "As máquinas que você põe.");
+        add.accept("vaporescama.classe.engenheiro.foco", "Suas máquinas.");
         add.accept("vaporescama.perk.dano_parte", "Dano nas partes +%s");
         add.accept("vaporescama.perk.tombo_extra", "Tombo na cabeça +%s");
         add.accept("vaporescama.perk.recarga_esquiva", "Recarga da esquiva −%s");
         add.accept("vaporescama.perk.folego_esquiva", "Fôlego por esquiva −%s");
-        add.accept("vaporescama.perk.pressao_extra", "Pressão das suas máquinas +%s");
-        add.accept("vaporescama.perk.economia_vapor", "Vapor do seu triturador −%s");
-        add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
+        add.accept("vaporescama.perk.pressao_extra", "Pressão máxima +%s");
+        add.accept("vaporescama.perk.economia_vapor", "Vapor do triturador −%s");
+        add.accept("vaporescama.perk.manometro_exato", "Manômetro exato%s");
         add.accept("vaporescama.classe.artilheiro", "Artilheiro");
-        add.accept("vaporescama.classe.artilheiro.foco", "A arma de fogo: recarga, munição e a bala que prepara o tombo.");
-        add.accept("vaporescama.perk.recarga_arma", "Recarga da arma de fogo −%s");
+        add.accept("vaporescama.classe.artilheiro.foco", "Arma de fogo: recarga, munição e tombo.");
+        add.accept("vaporescama.perk.recarga_arma", "Recarga da arma −%s");
         add.accept("vaporescama.perk.economia_municao", "Recargas sem gastar munição %s");
         add.accept("vaporescama.perk.tombo_bala", "Tombo da bala +%s");
         add.accept("vaporescama.perk.bala_perfurante", "Corte da bala +%s");
-        add.accept("vaporescama.perk.recarga_rolando", "Esquivar não perde a recarga%s");
-        add.accept("vaporescama.perk.torretas", "Torretas suas trabalhando ao mesmo tempo: %s");
-        add.accept("vaporescama.perk.drone_chamariz", "Lança o drone-chamariz%s");
+        add.accept("vaporescama.perk.recarga_rolando", "Esquiva mantém a recarga%s");
+        add.accept("vaporescama.perk.torretas", "Torretas ativas: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Drone-chamariz%s");
+        // PLAN-0038: níveis 11 a 20 (a aba Classe cabe até 40 palavras por classe: textos curtos)
+        add.accept("vaporescama.perk.ler_parte", "Vida da parte visível%s");
+        add.accept("vaporescama.perk.ler_parte.barra", "%s: %s para quebrar");
+        add.accept("vaporescama.perk.folego_golpe", "Fôlego por golpe na parte +%s");
+        add.accept("vaporescama.perk.contra_golpe", "Tombo após esquiva +%s");
+        add.accept("vaporescama.perk.tombo_longo", "Tombo mais longo +%s");
+        add.accept("vaporescama.perk.ver_rede", "Manômetro lê a rede%s");
+        add.accept("vaporescama.manometro.rede", "%s · rede: entra %s, sai %s por segundo");
+        add.accept("vaporescama.perk.economia_fluido", "Fluido gasto −%s");
+        add.accept("vaporescama.perk.estouro_contido", "Estouro sem explosão%s");
+        add.accept("vaporescama.perk.partida_rapida", "Caldeira aquece +%s");
+        add.accept("vaporescama.perk.aviso_vazamento", "Aviso de vazamento%s");
+        add.accept("vaporescama.perk.aviso_vazamento.msg", "%s está vazando em %s, %s, %s");
+        add.accept("vaporescama.perk.passo_firme", "Passo ao recarregar +%s");
+        add.accept("vaporescama.perk.bala_marcada", "Bala marca o tombo +%s");
+        add.accept("vaporescama.perk.segunda_carga", "Pistola com dois tiros%s");
         add.accept("vaporescama.torreta.sem_perk", "A torreta só trabalha para quem tem o perk de torretas do Engenheiro");
         add.accept("vaporescama.torreta.limite", "Torreta parada: só as suas %s mais antigas trabalham");
         add.accept("vaporescama.drone.sem_perk", "O drone-chamariz só voa para quem tem o perk do Engenheiro");
@@ -166,6 +182,41 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.ventosa", "Tira o seu ar");
         add.accept("vaporescama.diario.aviso.pinca", "Prende: esquive");
         add.accept("vaporescama.diario.aviso.estocada", "Golpe curto à frente");
+        // PLAN-0038: além do 10, as máquinas do tier 2 e a luta com os chefões 3 a 6
+        guia(add, "alem_do_10", "Além do nível 10",
+                "O tier 2 sobe até o nível 20. Cada nível novo dá um perk de leitura, economia ou opção na luta, nunca dano a mais. A classe secundária vai até o 10.");
+        guia(add, "media_pressao", "Média pressão",
+                "A caldeira média dá a pressão que as máquinas médias pedem. O tubo comum não aguenta: vaza e estoura. O redutor passa vapor da rede forte para uma fraca, a das máquinas do tier 1.");
+        guia(add, "aparato_reforcado", "Aparato reforçado",
+                "Acima do teto, o tubo comum chia, vaza e acaba estourando. O tubo reforçado aguenta a média pressão; a válvula e o manômetro reforçados trabalham na escala nova.");
+        guia(add, "fluidos", "Fluidos",
+                "A bomba, a vapor, tira água de uma fonte ou de um tanque e a empurra pelos tubos de fluido até tanques e máquinas. O tanque guarda; a lavadora gasta.");
+        guia(add, "lavadora", "A lavadora",
+                "Minério bruto com água rende três pós, um a mais que o triturador. Com o gás reagente da bancada média no lugar da água, rende quatro.");
+        guia(add, "tubos_de_item", "Tubos de item",
+                "O extrator, a vapor, tira itens de um baú ou de uma máquina e os manda pelos tubos de item até outro inventário. O tubo de filtro só deixa passar o item ou a tag escolhida.");
+        guia(add, "forja", "A forja a vapor",
+                "Lingote e molde viram parte de arma: chassi, empunhadura, guarda e pomo. O molde não se gasta. As partes de prata lunar só saem daqui.");
+        guia(add, "luta_colosso", "A luta com o Colosso",
+                "Depois do soco, o braço de pistão fica cravado no chão: bata nele. A porta da fornalha só sente golpe aberta, no sopro ou no tombo; fechada, ricocheteia. No pisão, longe dos pés.");
+        guia(add, "luta_leviata", "A luta com a Leviatã",
+                "Depois do bote e do mergulho, a cabeça fica em terra: hora da barbatana, só com lâmina, e da bolsa de gás, que também cede inflada. Leia as bolhas e saia da nuvem.");
+        guia(add, "luta_vespa", "A luta com a Vespa-rainha",
+                "Ela voa: a bala alcança as asas. Quando erra o mergulho, crava o ferrão e fica no chão: hora do ferrão, só com lâmina. Contra a rajada, um pilar. Ferida, ataca em série.");
+        guia(add, "luta_toupeira", "A luta com a Toupeira-broca",
+                "Enterrada, o tremor persegue você: não pare. Ela sai com meio corpo de fora. A broca só cede parada; girando, ricocheteia. Poeira caindo do teto: ande.");
+        guia(add, "tirar_e_trocar", "Tirar e trocar",
+                "Na bancada de ajuste, a tesoura no material tira o último reforço posto e o devolve no material. Uma parte de arma no material troca a do mesmo tipo; os reforços ficam.");
+        add.accept("vaporescama.diario.aviso.soco_pistao", "Passo para o lado");
+        add.accept("vaporescama.diario.aviso.pisao", "Longe dos pés");
+        add.accept("vaporescama.diario.aviso.sopro", "Flanqueie a porta");
+        add.accept("vaporescama.diario.aviso.mergulho", "Saia do ponto marcado");
+        add.accept("vaporescama.diario.aviso.nuvem_de_gas", "Saia da nuvem");
+        add.accept("vaporescama.diario.aviso.rajada", "Atrás de um pilar");
+        add.accept("vaporescama.diario.aviso.ferroadas", "Três esquivas seguidas");
+        add.accept("vaporescama.diario.aviso.emersao", "Não pare de andar");
+        add.accept("vaporescama.diario.aviso.broca", "Não bata de frente");
+        add.accept("vaporescama.diario.aviso.desabamento", "Poeira cai: ande");
         guia(add, "montagem", "Montagem e ajuste",
                 "A montadora junta cabeça, chassi e empunhadura numa arma: lâmina corta a cauda, martelo derruba.\n\nA bancada de ajuste põe reforços: óleo engraxa, escama forra, placa rebita.");
         guia(add, "mina", "Algo maior nas minas",
@@ -220,23 +271,38 @@ final class LangRpg {
         add.accept("vaporescama.classe.cacador", "Hunter");
         add.accept("vaporescama.classe.cacador.foco", "The fight: parts, stagger and dodge.");
         add.accept("vaporescama.classe.engenheiro", "Engineer");
-        add.accept("vaporescama.classe.engenheiro.foco", "The machines you place.");
+        add.accept("vaporescama.classe.engenheiro.foco", "Your machines.");
         add.accept("vaporescama.perk.dano_parte", "Part damage +%s");
         add.accept("vaporescama.perk.tombo_extra", "Head stagger +%s");
         add.accept("vaporescama.perk.recarga_esquiva", "Dodge cooldown −%s");
         add.accept("vaporescama.perk.folego_esquiva", "Stamina per dodge −%s");
-        add.accept("vaporescama.perk.pressao_extra", "Your machines' pressure +%s");
-        add.accept("vaporescama.perk.economia_vapor", "Your crusher's steam −%s");
-        add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
+        add.accept("vaporescama.perk.pressao_extra", "Max pressure +%s");
+        add.accept("vaporescama.perk.economia_vapor", "Crusher steam −%s");
+        add.accept("vaporescama.perk.manometro_exato", "Exact gauge%s");
         add.accept("vaporescama.classe.artilheiro", "Gunner");
-        add.accept("vaporescama.classe.artilheiro.foco", "Firearms: reload, ammo and the shot that sets up the stagger.");
+        add.accept("vaporescama.classe.artilheiro.foco", "Firearms: reload, ammo and stagger.");
         add.accept("vaporescama.perk.recarga_arma", "Firearm reload −%s");
         add.accept("vaporescama.perk.economia_municao", "Reloads without spending ammo %s");
         add.accept("vaporescama.perk.tombo_bala", "Bullet stagger +%s");
         add.accept("vaporescama.perk.bala_perfurante", "Bullet cut +%s");
         add.accept("vaporescama.perk.recarga_rolando", "Dodging keeps the reload%s");
-        add.accept("vaporescama.perk.torretas", "Your turrets working at once: %s");
-        add.accept("vaporescama.perk.drone_chamariz", "Throws the decoy drone%s");
+        add.accept("vaporescama.perk.torretas", "Active turrets: %s");
+        add.accept("vaporescama.perk.drone_chamariz", "Decoy drone%s");
+        add.accept("vaporescama.perk.ler_parte", "Part health shown%s");
+        add.accept("vaporescama.perk.ler_parte.barra", "%s: %s to break");
+        add.accept("vaporescama.perk.folego_golpe", "Stamina per part hit +%s");
+        add.accept("vaporescama.perk.contra_golpe", "Stagger after a dodge +%s");
+        add.accept("vaporescama.perk.tombo_longo", "Longer stagger +%s");
+        add.accept("vaporescama.perk.ver_rede", "Gauge reads the network%s");
+        add.accept("vaporescama.manometro.rede", "%s · network: in %s, out %s per second");
+        add.accept("vaporescama.perk.economia_fluido", "Fluid used −%s");
+        add.accept("vaporescama.perk.estouro_contido", "Bursts without explosion%s");
+        add.accept("vaporescama.perk.partida_rapida", "Boiler heats +%s");
+        add.accept("vaporescama.perk.aviso_vazamento", "Leak warning%s");
+        add.accept("vaporescama.perk.aviso_vazamento.msg", "%s is leaking at %s, %s, %s");
+        add.accept("vaporescama.perk.passo_firme", "Reload walk speed +%s");
+        add.accept("vaporescama.perk.bala_marcada", "Bullet marks the stagger +%s");
+        add.accept("vaporescama.perk.segunda_carga", "Pistol holds two shots%s");
         add.accept("vaporescama.torreta.sem_perk", "The turret only works for someone with the Engineer's turret perk");
         add.accept("vaporescama.torreta.limite", "Turret idle: only your %s oldest ones work");
         add.accept("vaporescama.drone.sem_perk", "The decoy drone only flies for someone with the Engineer's perk");
@@ -340,6 +406,40 @@ final class LangRpg {
         add.accept("vaporescama.diario.aviso.ventosa", "Takes your air");
         add.accept("vaporescama.diario.aviso.pinca", "It holds: dodge");
         add.accept("vaporescama.diario.aviso.estocada", "Short jab ahead");
+        guia(add, "alem_do_10", "Beyond level 10",
+                "Tier 2 goes up to level 20. Each new level gives a perk for reading, saving or a new option in the fight, never more damage. The second class goes up to 10.");
+        guia(add, "media_pressao", "Medium pressure",
+                "The medium boiler gives the pressure the medium machines need. The common pipe can't hold it: it leaks and bursts. The reducer passes steam from the strong network to a weak one, for tier 1 machines.");
+        guia(add, "aparato_reforcado", "Reinforced gear",
+                "Above its ceiling, the common pipe hisses, leaks and finally bursts. The reinforced pipe holds medium pressure; the reinforced valve and gauge work on the new scale.");
+        guia(add, "fluidos", "Fluids",
+                "The steam pump takes water from a source or a tank and pushes it through fluid pipes to tanks and machines. The tank stores; the washer spends.");
+        guia(add, "lavadora", "The ore washer",
+                "Raw ore with water gives three dusts, one more than the crusher. With reagent gas from the medium bench instead of water, it gives four.");
+        guia(add, "tubos_de_item", "Item pipes",
+                "The steam extractor takes items from a chest or a machine and sends them through item pipes to another inventory. The filter pipe only lets through the chosen item or tag.");
+        guia(add, "forja", "The steam forge",
+                "Ingot and mold become a weapon part: chassis, grip, guard and pommel. The mold is not spent. Moon silver parts only come from here.");
+        guia(add, "luta_colosso", "Fighting the Colossus",
+                "After the punch, the piston arm stays stuck in the ground: hit it. The furnace door only takes hits when open, in the blast or the stagger; closed, it ricochets. On the stomp, keep off its feet.");
+        guia(add, "luta_leviata", "Fighting the Leviathan",
+                "After the strike and the dive, the head lies on land: time for the fin, blade only, and for the gas bladder, which also gives way when inflated. Read the bubbles and leave the cloud.");
+        guia(add, "luta_vespa", "Fighting the Queen Wasp",
+                "She flies: bullets reach the wings. When she misses the dive, the stinger sticks and she stays down: time for the stinger, blade only. Against the volley, a pillar. Wounded, she strikes in series.");
+        guia(add, "luta_toupeira", "Fighting the Drill Mole",
+                "Buried, the tremor chases you: keep moving. She comes out half above ground. The drill only gives way when still; spinning, it ricochets. Dust falling from the ceiling: move.");
+        guia(add, "tirar_e_trocar", "Remove and swap",
+                "At the adjusting bench, shears in the material slot remove the last reinforcement and return it there. A weapon part in the material slot swaps the one of the same type; reinforcements stay.");
+        add.accept("vaporescama.diario.aviso.soco_pistao", "Step aside");
+        add.accept("vaporescama.diario.aviso.pisao", "Away from the feet");
+        add.accept("vaporescama.diario.aviso.sopro", "Flank the door");
+        add.accept("vaporescama.diario.aviso.mergulho", "Leave the marked spot");
+        add.accept("vaporescama.diario.aviso.nuvem_de_gas", "Leave the cloud");
+        add.accept("vaporescama.diario.aviso.rajada", "Behind a pillar");
+        add.accept("vaporescama.diario.aviso.ferroadas", "Dodge three times");
+        add.accept("vaporescama.diario.aviso.emersao", "Keep moving");
+        add.accept("vaporescama.diario.aviso.broca", "Never hit head-on");
+        add.accept("vaporescama.diario.aviso.desabamento", "Dust falls: move");
         guia(add, "montagem", "Assembly and tuning",
                 "The assembler joins head, frame and grip into a weapon. A blade cuts the tail; a hammer knocks down.\n\nThe tuning bench puts reinforcements in the slots: oil greases, scale lines, plate rivets.");
         guia(add, "mina", "Something bigger in the mines",

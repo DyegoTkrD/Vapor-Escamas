@@ -671,6 +671,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             danoPartes.computeIfAbsent(parte.nome, k -> new HashMap<>()).merge(quem.getUUID(), (antes - p.vida()) / p.vidaMaxima(), Double::sum);
         }
         sincronizarEstagio(parte.nome, p);
+        if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem) {
+            perksDoGolpe(quem, parte.nome, p, r);
+        }
         if (r == Parte.Resultado.RICOCHETE) {
             if (level() instanceof ServerLevel s) {
                 s.sendParticles(ParticleTypes.ELECTRIC_SPARK, parte.getX(), parte.getY() + 0.5, parte.getZ(), 10, 0.2, 0.2, 0.2, 0.3);
@@ -688,6 +691,25 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             }
         }
         return hurt(fonte, dano);
+    }
+
+    /**
+     * Perks do golpe numa parte (PLAN-0038): {@code ler_parte} mostra na barra de ação quanto falta para quebrar (a parte
+     * que ficou inteira); {@code folego_golpe} devolve essa fração do fôlego máximo a cada golpe que a parte sentiu (sem
+     * ricochete).
+     */
+    private void perksDoGolpe(net.minecraft.server.level.ServerPlayer quem, String nome, Parte p, Parte.Resultado r) {
+        var perks = io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perks(quem);
+        if (perks.getOrDefault("ler_parte", 0.0) >= 1 && !p.quebrada()) {
+            String chave = "vaporescama.parte." + chaveParte(nome);
+            quem.displayClientMessage(net.minecraft.network.chat.Component.translatable("vaporescama.perk.ler_parte.barra",
+                    net.minecraft.network.chat.Component.translatableWithFallback(chave, nome),
+                    Math.round(100 * p.vida() / p.vidaMaxima()) + "%"), true);
+        }
+        double folego = perks.getOrDefault("folego_golpe", 0.0);
+        if (folego > 0 && r != Parte.Resultado.RICOCHETE) {
+            io.github.dyegotkrd.vaporescama.jogador.Esquiva.devolverFolego(quem, folego);
+        }
     }
 
     /**

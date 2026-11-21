@@ -69,6 +69,11 @@ public final class Componentes {
             REGISTRO.registerComponentType("carregada", b -> b.persistent(Codec.STRING.xmap(
                     id -> resolver(List.of(id)).stream().findFirst().orElse(net.minecraft.world.item.Items.AIR.builtInRegistryHolder()),
                     h -> BuiltInRegistries.ITEM.getKey(h.value()).toString())).networkSynchronized(ByteBufCodecs.holderRegistry(Registries.ITEM)));
+    /** A segunda bala da pistola com o {@code segunda_carga} do Artilheiro (PLAN-0038); atira depois da de {@link #CARREGADA}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Holder<Item>>> SEGUNDA_CARGA =
+            REGISTRO.registerComponentType("segunda_carga", b -> b.persistent(Codec.STRING.xmap(
+                    id -> resolver(List.of(id)).stream().findFirst().orElse(net.minecraft.world.item.Items.AIR.builtInRegistryHolder()),
+                    h -> BuiltInRegistries.ITEM.getKey(h.value()).toString())).networkSynchronized(ByteBufCodecs.holderRegistry(Registries.ITEM)));
     /** Fração de recarga grátis acumulada pelo perk {@code economia_municao} (PLAN-0032): passou de 1, a recarga não gasta. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CREDITO_MUNICAO =
             REGISTRO.registerComponentType("credito_municao", b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));

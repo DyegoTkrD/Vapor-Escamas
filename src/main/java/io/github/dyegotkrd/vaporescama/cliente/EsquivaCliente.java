@@ -43,7 +43,7 @@ public final class EsquivaCliente {
             return;
         }
         var f = visto.estado();
-        var n = new Esquiva.Numeros(0, 0, 0, f.max(), 0, f.espera(), f.regen());
+        var n = new Esquiva.Numeros(0, 0, 0, f.max(), 0, f.espera(), f.regen(), 0);
         double agora = n.folego(f.valor(), visto.recebidoEm(), mc.player.level().getGameTime());
         if (agora >= f.max()) {
             return;

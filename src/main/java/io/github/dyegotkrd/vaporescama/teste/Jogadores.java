@@ -28,6 +28,12 @@ final class Jogadores {
 
     /** O mesmo, guardando em {@code barra} (se não for nula) o que vai para a barra de ação. */
     static ServerPlayer sobrevivencia(GameTestHelper a, double x, double z, List<net.minecraft.network.chat.Component> barra) {
+        return sobrevivencia(a, x, z, barra, null);
+    }
+
+    /** O mesmo, guardando também em {@code chat} (se não for nula) as mensagens de sistema que vão ao chat (PLAN-0038). */
+    static ServerPlayer sobrevivencia(GameTestHelper a, double x, double z, List<net.minecraft.network.chat.Component> barra,
+                                      List<net.minecraft.network.chat.Component> chat) {
         var server = a.getLevel().getServer();
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer p = new ServerPlayer(server, a.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
@@ -37,6 +43,14 @@ final class Jogadores {
                     barra.add(msg);
                 }
                 super.displayClientMessage(msg, naBarra);
+            }
+
+            @Override
+            public void sendSystemMessage(net.minecraft.network.chat.Component msg, boolean naBarra) {
+                if (chat != null && !naBarra) {
+                    chat.add(msg);
+                }
+                super.sendSystemMessage(msg, naBarra);
             }
         };
         Connection conexao = new Connection(PacketFlow.SERVERBOUND);

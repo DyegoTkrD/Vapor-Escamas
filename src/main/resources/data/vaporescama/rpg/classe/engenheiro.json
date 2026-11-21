@@ -2,6 +2,13 @@
   "perks": {
     "pressao_extra": {"2": 1, "5": 2, "9": 3},
     "economia_vapor": {"3": 0.10, "7": 0.25},
-    "manometro_exato": {"4": 1}
+    "manometro_exato": {"4": 1},
+    "ver_rede": {"11": 1},
+    "economia_fluido": {"12": 0.10, "16": 0.20, "20": 0.30},
+    "estouro_contido": {"13": 1},
+    "partida_rapida": {"14": 0.25, "18": 0.50},
+    "aviso_vazamento": {"15": 1},
+    "torretas": {"17": 2},
+    "drone_chamariz": {"19": 1}
   }
 }

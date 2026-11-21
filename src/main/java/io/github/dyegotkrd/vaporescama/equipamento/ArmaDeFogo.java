@@ -71,7 +71,38 @@ public class ArmaDeFogo extends Item {
             return InteractionResultHolder.fail(arma);
         }
         p.startUsingItem(mao);
+        if (!nivel.isClientSide()) {
+            passoFirme(p, ProgressoJogador.perk(p, "passo_firme"));
+        }
         return InteractionResultHolder.consume(arma);
+    }
+
+    private static final ResourceLocation PASSO_FIRME = ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "passo_firme");
+    /** Quanto do passo o jogo deixa a quem segura o uso de um item (o cliente multiplica a entrada por 0,2): regra do jogo, não balanceamento. */
+    private static final double PASSO_USANDO = 0.2;
+
+    /**
+     * {@code passo_firme} (PLAN-0038): devolve {@code fracao} da velocidade que a recarga tira. O jogo anda a 0,2 segurando o
+     * uso; o modificador temporário de velocidade leva a 0,2 + 0,8 × fração, e sai quando a recarga acaba ou é cortada.
+     */
+    static void passoFirme(Player p, double fracao) {
+        var atributo = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (atributo == null) {
+            return;
+        }
+        atributo.removeModifier(PASSO_FIRME);
+        if (fracao > 0) {
+            atributo.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PASSO_FIRME,
+                    fracao * (1 - PASSO_USANDO) / PASSO_USANDO, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /** Fim da recarga, completa ou cortada: o passo volta ao normal. */
+    @Override
+    public void onStopUsing(ItemStack arma, LivingEntity quem, int restante) {
+        if (!quem.level().isClientSide() && quem instanceof Player p) {
+            passoFirme(p, 0);
+        }
     }
 
     /** {@code recarga} × (1 − {@code recarga_arma}), pelo menos 1 tick. */
@@ -102,11 +133,27 @@ public class ArmaDeFogo extends Item {
         return t.municoes().stream().filter(m -> m.consome().stream().allMatch(h -> p.getInventory().countItem(h.value()) > 0)).findFirst();
     }
 
-    /** Fim da recarga: gasta a munição (ou o crédito de {@code economia_municao}) e guarda a bala na arma. */
+    /**
+     * Fim da recarga: gasta a munição (ou o crédito de {@code economia_municao}) e guarda a bala na arma. Com o
+     * {@code segunda_carga} (PLAN-0038) e arma de {@code cargas} 2, guarda também a segunda bala, se houver munição para ela.
+     */
     static void carregar(Player p, ItemStack arma, ArmaDeFogoTipo t) {
-        Optional<ArmaDeFogoTipo.Municao> m = municao(p, t);
+        Optional<ArmaDeFogoTipo.Municao> m = pagar(p, arma, t);
         if (m.isEmpty()) {
             return; // a munição saiu do inventário no meio da recarga
+        }
+        arma.set(Componentes.CARREGADA.get(), m.get().consome().get(0));
+        if (t.cargas() >= 2 && ProgressoJogador.perk(p, "segunda_carga") >= 1) {
+            pagar(p, arma, t).ifPresent(s -> arma.set(Componentes.SEGUNDA_CARGA.get(), s.consome().get(0)));
+        }
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Sons.ARMA_RECARGA.get(), SoundSource.PLAYERS, 1f, 1f);
+    }
+
+    /** Gasta uma munição (ou o crédito de {@code economia_municao}); vazio se o inventário não a cobre. */
+    private static Optional<ArmaDeFogoTipo.Municao> pagar(Player p, ItemStack arma, ArmaDeFogoTipo t) {
+        Optional<ArmaDeFogoTipo.Municao> m = municao(p, t);
+        if (m.isEmpty()) {
+            return m;
         }
         if (!p.hasInfiniteMaterials()) {
             double perk = ProgressoJogador.perk(p, "economia_municao");
@@ -119,8 +166,7 @@ public class ArmaDeFogo extends Item {
                 m.get().consome().forEach(h -> gastar(p, h.value()));
             }
         }
-        arma.set(Componentes.CARREGADA.get(), m.get().consome().get(0));
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Sons.ARMA_RECARGA.get(), SoundSource.PLAYERS, 1f, 1f);
+        return m;
     }
 
     private static void gastar(Player p, Item item) {
@@ -137,6 +183,10 @@ public class ArmaDeFogo extends Item {
     public static void atirar(ServerPlayer p, ItemStack arma, ArmaDeFogoTipo t) {
         Item bala = arma.get(Componentes.CARREGADA.get()).value();
         arma.remove(Componentes.CARREGADA.get());
+        var segunda = arma.remove(Componentes.SEGUNDA_CARGA.get()); // PLAN-0038: a segunda bala passa a ser a da vez
+        if (segunda != null) {
+            arma.set(Componentes.CARREGADA.get(), segunda);
+        }
         p.getCooldowns().addCooldown(arma.getItem(), t.intervalo());
         ServerLevel nivel = p.serverLevel();
         Vec3 olho = p.getEyePosition(), fim = olho.add(p.getViewVector(1f).scale(t.alcance()));
@@ -195,6 +245,11 @@ public class ArmaDeFogo extends Item {
 
     private static Optional<ArmaDeFogoTipo> tipoDoTiro(DamageSource fonte) {
         return fonte instanceof Fonte f ? ArmaDeFogoTipo.de(f.arma) : Optional.empty();
+    }
+
+    /** Ticks que a bala com {@code bala_marcada} marca o chefão: o {@code marca} da arma que atirou (PLAN-0038). */
+    public static int marca(DamageSource fonte) {
+        return tipoDoTiro(fonte).map(ArmaDeFogoTipo::marca).orElse(0);
     }
 
     /** Corte da bala: o da arma que atirou mais {@code bala_perfurante} de quem atirou. */

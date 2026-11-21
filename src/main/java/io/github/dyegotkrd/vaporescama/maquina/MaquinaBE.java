@@ -173,8 +173,21 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         if (trabalhou) {
             setChanged();
         }
-        trocarEstado(nivel, pos, estado, EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
-                : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA));
+        EstadoMaquina novo = EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
+                : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA);
+        if (novo == EstadoMaquina.PERIGO && estado.getValue(EstadoMaquina.PROPRIEDADE) != EstadoMaquina.PERIGO) {
+            avisarVazamento(nivel, pos);
+        }
+        trocarEstado(nivel, pos, estado, novo);
+    }
+
+    /** {@code aviso_vazamento} (PLAN-0038): a máquina começou a vazar; o dono com o perk, se online, lê onde no chat. */
+    private void avisarVazamento(Level nivel, BlockPos pos) {
+        if (dono != null && perk("aviso_vazamento") >= 1 && nivel.getServer() != null
+                && nivel.getServer().getPlayerList().getPlayer(dono) instanceof ServerPlayer p) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("vaporescama.perk.aviso_vazamento.msg",
+                    getBlockState().getBlock().getName(), pos.getX(), pos.getY(), pos.getZ()));
+        }
     }
 
     private static void trocarEstado(Level nivel, BlockPos pos, BlockState estado, EstadoMaquina novo) {

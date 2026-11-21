@@ -1,11 +1,11 @@
 {
   "values": {
-    "vaporescama:pistola_de_pederneira": {"corte": 1, "alcance": 12, "recarga": 30, "intervalo": 10, "tombo": 0.5,
+    "vaporescama:pistola_de_pederneira": {"corte": 1, "alcance": 12, "recarga": 30, "intervalo": 10, "tombo": 0.5, "cargas": 2, "marca": 100,
       "municoes": [
         {"consome": ["vaporescama:bala_de_prata_lunar", "minecraft:gunpowder"], "dano": 9},
         {"consome": ["vaporescama:bala_de_rebite", "minecraft:gunpowder"], "dano": 6}
       ]},
-    "vaporescama:mosquete_a_vapor": {"corte": 2, "alcance": 20, "recarga": 50, "intervalo": 20, "tombo": 0.5,
+    "vaporescama:mosquete_a_vapor": {"corte": 2, "alcance": 20, "recarga": 50, "intervalo": 20, "tombo": 0.5, "cargas": 1, "marca": 100,
       "municoes": [
         {"consome": ["vaporescama:cartucho_de_vapor"], "dano": 16}
       ]}
