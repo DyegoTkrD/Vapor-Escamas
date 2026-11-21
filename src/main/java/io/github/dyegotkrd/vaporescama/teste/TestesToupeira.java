@@ -625,16 +625,18 @@ public final class TestesToupeira {
             p.setHealth(p.getMaxHealth()); // o alvo segue vivo a luta inteira
             enterrou[0] |= c.enterrada();
         });
-        List<String> ataques = new ArrayList<>(ToupeiraBroca.ATAQUES);
-        for (int i = 0; i < ataques.size(); i++) {
-            String ataque = ataques.get(i);
-            a.runAfterDelay(20 + i * 110, () -> {
-                if (c.maquina().estado() == MaquinaEstadosChefe.Estado.OCIOSO && !c.enterrada()) {
-                    c.iniciar(dados().ataques().get(ataque));
-                }
-            });
-        }
-        a.runAfterDelay(20 + ataques.size() * 110 + 40, () -> {
+        // Cada ataque forçado assim que ela fica livre (horário fixo caía com ela ocupada e o teste não a via enterrar).
+        List<String> ataques = ToupeiraBroca.ATAQUES;
+        int[] proximo = {0};
+        a.onEachTick(() -> {
+            if (c.tickCount > 0 && proximo[0] < ataques.size() && !c.isNoAi()
+                    && c.maquina().estado() == MaquinaEstadosChefe.Estado.OCIOSO && !c.enterrada()) {
+                c.iniciar(dados().ataques().get(ataques.get(proximo[0]++)));
+            }
+        });
+        a.succeedWhen(() -> {
+            a.assertTrue(proximo[0] == ataques.size() && c.maquina().estado() != MaquinaEstadosChefe.Estado.AVISO && !c.enterrada(),
+                    "a luta ainda não acabou: " + proximo[0] + " de " + ataques.size());
             a.assertTrue(enterrou[0], "ela não se enterrou na luta: o teste não prova nada");
             var depois = blocos(a);
             antes.forEach((pos, estado) -> a.assertTrue(depois.get(pos) == estado, "bloco mudou em " + pos + ": " + estado + " → " + depois.get(pos)));
@@ -642,7 +644,6 @@ public final class TestesToupeira {
                 a.setBlock(pos, Blocks.AIR);
             }
             c.discard();
-            a.succeed();
         });
     }
 
