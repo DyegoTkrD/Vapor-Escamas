@@ -104,7 +104,8 @@ public final class TestesToupeira {
 
     private static Map<BlockPos, BlockState> blocos(GameTestHelper a) {
         Map<BlockPos, BlockState> m = new HashMap<>();
-        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(8, 7, 8))) {
+        // o piso do molde fica em y -1 (a toupeira posta em y 1 cai para y 0)
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, -1, 0), new BlockPos(8, 7, 8))) {
             m.put(pos.immutable(), a.getBlockState(pos));
         }
         return m;
