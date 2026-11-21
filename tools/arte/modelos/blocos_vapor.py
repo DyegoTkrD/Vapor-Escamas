@@ -571,6 +571,36 @@ def previa_logistica(destino: Path, escala=8):
     print(f"blocos_vapor: prévia da logística em {destino}")
 
 
+def forja_a_vapor(estado):
+    """Forja a vapor (PLAN-0041): chapa de ferro com cintas verticais de cinábrio (média pressão), um molde de cinábrio
+    embaixo e um cadinho de latão em cima; funcionando, o cadinho verte metal quente na cavidade; perigo, tudo
+    incandescente e rachaduras."""
+    img = base("ferro", "forja_a_vapor")
+    for x in (0, 14):  # cintas da média pressão, como a fornalha média
+        ret(img, x, 0, x + 1, 16, CIN)
+        ret(img, x + 1, 0, x + 2, 16, CIN_S)
+    ret(img, 3, 10, 13, 14, CIN)  # molde
+    ret(img, 3, 10, 13, 11, CIN_L)
+    ret(img, 3, 13, 13, 14, CIN_S)
+    metal = {"parada": FUL, "funcionando": QUENTE, "perigo": INCAND}[estado]
+    ret(img, 5, 11, 11, 12, CIN_S)  # cavidade: borda de cima na sombra
+    ret(img, 5, 12, 11, 13, metal)
+    lat_l, lat, lat_s = (m.hexa(c) for c in m.RAMPAS["latao"])
+    ret(img, 8, 3, 13, 7, lat)  # cadinho, inclinado para a esquerda
+    ret(img, 8, 3, 13, 4, lat_l)
+    ret(img, 9, 6, 13, 7, lat_s)
+    ret(img, 7, 4, 8, 6, lat_s)  # bico
+    if estado != "parada":
+        ret(img, 9, 4, 12, 5, metal)  # metal no cadinho
+        ret(img, 7, 6, 8, 12, metal)  # o fio que verte no molde
+    if estado == "perigo":
+        ret(img, 8, 3, 13, 7, INCAND)
+        for x, y in ((2, 2), (3, 3), (12, 9), (13, 8), (2, 14), (3, 13)):
+            img.putpixel((x, y), INCAND)
+    ret(img, 6, 0, 10, 1, m.hexa("#7A5524"))  # boca da tubulação de vapor
+    return img
+
+
 def main(raiz: Path):
     b, i = raiz / "block", raiz / "item"
     b.mkdir(parents=True, exist_ok=True); i.mkdir(parents=True, exist_ok=True)
@@ -613,6 +643,7 @@ def medias():
                   (f"fornalha_media_{e}", fornalha_media(e))]
     saida += [(f"redutor_{f}", redutor(f)) for f in ("frente", "costas", "lado")]
     saida.append(("coracao_de_pressao", coracao_de_pressao()))
+    saida += [(f"forja_a_vapor_{e}", forja_a_vapor(e)) for e in ("parada", "funcionando", "perigo")]  # PLAN-0041
     return saida
 
 

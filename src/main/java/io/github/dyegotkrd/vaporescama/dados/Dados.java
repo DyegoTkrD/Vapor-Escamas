@@ -74,6 +74,7 @@ public final class Dados {
             Equipamentos.FERRAMENTAS_DE_PRATA_LUNAR.forEach(f -> handheldItem(f.get()));
             Equipamentos.PARTES_DE_PRATA_LUNAR.forEach(p -> basicItem(p.get()));
             Equipamentos.ARMADURA_DE_PRATA_LUNAR.forEach(p -> basicItem(p.get()));
+            Equipamentos.MOLDES.forEach(p -> basicItem(p.get())); // PLAN-0041
         }
 
         private void ovo(String nome) {
@@ -231,6 +232,12 @@ public final class Dados {
             add("death.attack.vaporescama.bala", "%1$s foi baleado por %2$s");
             add("death.attack.vaporescama.bala.item", "%1$s foi baleado por %2$s com %3$s");
             add("vaporescama.jei.montagem", "Montagem");
+            add(Maquinas.FORJA.get(), "Forja a vapor");
+            add("vaporescama.jei.forja", "Forja");
+            add(Equipamentos.MOLDE_DE_CHASSI.get(), "Molde de chassi");
+            add(Equipamentos.MOLDE_DE_EMPUNHADURA.get(), "Molde de empunhadura");
+            add(Equipamentos.MOLDE_DE_GUARDA.get(), "Molde de guarda");
+            add(Equipamentos.MOLDE_DE_POMO.get(), "Molde de pomo");
             add("vaporescama.dica.partes", "Partes:");
             add("vaporescama.dica.parte", " %s: %s");
             add("vaporescama.parte.cabeca", "Cabeça");
@@ -483,6 +490,12 @@ public final class Dados {
             add("death.attack.vaporescama.bala", "%1$s was shot by %2$s");
             add("death.attack.vaporescama.bala.item", "%1$s was shot by %2$s using %3$s");
             add("vaporescama.jei.montagem", "Assembly");
+            add(Maquinas.FORJA.get(), "Steam Forge");
+            add("vaporescama.jei.forja", "Forging");
+            add(Equipamentos.MOLDE_DE_CHASSI.get(), "Chassis Mold");
+            add(Equipamentos.MOLDE_DE_EMPUNHADURA.get(), "Grip Mold");
+            add(Equipamentos.MOLDE_DE_GUARDA.get(), "Guard Mold");
+            add(Equipamentos.MOLDE_DE_POMO.get(), "Pommel Mold");
             add("vaporescama.dica.partes", "Parts:");
             add("vaporescama.dica.parte", " %s: %s");
             add("vaporescama.parte.cabeca", "Head");

@@ -1,0 +1,13 @@
+{
+  "type": "vaporescama:forja",
+  "molde": {
+    "item": "vaporescama:molde_de_guarda"
+  },
+  "entrada": {
+    "tag": "c:ingots/moon_silver"
+  },
+  "quantidade": 2,
+  "resultado": {
+    "id": "vaporescama:guarda_de_prata_lunar"
+  }
+}

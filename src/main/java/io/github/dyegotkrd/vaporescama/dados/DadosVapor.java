@@ -78,6 +78,7 @@ final class DadosVapor {
             porEstado(Maquinas.AJUSTE.get(), "bancada_ajuste");
             porEstado(Maquinas.LAVADORA.get(), "lavadora");
             porEstado(Maquinas.BANCADA_MEDIA.get(), "bancada_de_dissecacao_media");
+            porEstado(Maquinas.FORJA.get(), "forja_a_vapor");
             simpleBlockWithItem(EstruturaCovil.RESPIRADOURO.get(), models().cubeBottomTop("respiradouro", modLoc("block/respiradouro_lado"),
                     modLoc("block/respiradouro_lado"), modLoc("block/respiradouro")));
             simpleBlock(EstruturaCovil.NUCLEO.get(), cubeAll(EstruturaCovil.NUCLEO.get()));
@@ -406,7 +407,7 @@ final class DadosVapor {
                     .define('E', VaporEscama.ESCAMA_TERMICA.get())
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             // PLAN-0031: ferramentas e armadura de prata lunar; um lingote de adamantino no lugar do de ferro estelar.
-            // As quatro partes de prata lunar são JSON à mão em recipe/partes_prata_lunar_mesa/ (o PLAN-0041 pode levá-las à forja).
+            // As quatro partes de prata lunar saem só da forja a vapor (PLAN-0041, recipe/forja/).
             var prata = Minerios.PRATA_LUNAR.tagItem("ingots");
             ferramenta(saida, Equipamentos.PICARETA_DE_PRATA_LUNAR.get(), prata, "OOO", " S ", " S ");
             ferramenta(saida, Equipamentos.MACHADO_DE_PRATA_LUNAR.get(), prata, "OO", "OS", " S");
@@ -422,6 +423,7 @@ final class DadosVapor {
             fluido(saida);
             gas(saida);
             armasDeFogo(saida);
+            forja(saida);
         }
 
         /**
@@ -489,6 +491,24 @@ final class DadosVapor {
                     .define('P', prata).define('R', Maquinas.TUBO_REFORCADO.get()).define('F', Items.FLINT)
                     .define('V', Maquinas.VALVULA.get()).define('W', net.minecraft.tags.ItemTags.PLANKS)
                     .unlockedBy("tem_prata_lunar", has(prata)).save(saida);
+        }
+
+        /**
+         * Forja a vapor e moldes (PLAN-0041), provisórias. Molde: 4 cinábrios em cruz em volta de um item que lembra a forma.
+         * Forja: cinábrio, tubo reforçado, bigorna e a fornalha a vapor, na âncora da bancada de ajuste.
+         */
+        private static void forja(RecipeOutput saida) {
+            var cinabrio = Minerios.CINABRIO.tagItem("ingots");
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.FORJA.get()).pattern("CTC").pattern("CBC").pattern("CFC")
+                    .define('C', cinabrio).define('T', Maquinas.TUBO_REFORCADO.get()).define('B', Items.ANVIL).define('F', Maquinas.FORNALHA.get())
+                    .unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            java.util.Map<Item, net.minecraft.world.level.ItemLike> forma = java.util.Map.of(
+                    Equipamentos.MOLDE_DE_CHASSI.get(), Equipamentos.CHASSI.get(), Equipamentos.MOLDE_DE_EMPUNHADURA.get(), Items.STICK,
+                    Equipamentos.MOLDE_DE_GUARDA.get(), Items.IRON_BARS, Equipamentos.MOLDE_DE_POMO.get(), Items.IRON_NUGGET);
+            for (var molde : Equipamentos.MOLDES) {
+                ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, molde.get()).pattern(" C ").pattern("CXC").pattern(" C ")
+                        .define('C', cinabrio).define('X', forma.get(molde.get())).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);
+            }
         }
 
         /**

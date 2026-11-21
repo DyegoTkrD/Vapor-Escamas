@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "estado=funcionando": {
+      "model": "vaporescama:block/forja_a_vapor_funcionando"
+    },
+    "estado=parada": {
+      "model": "vaporescama:block/forja_a_vapor_parada"
+    },
+    "estado=perigo": {
+      "model": "vaporescama:block/forja_a_vapor_perigo"
+    }
+  }
+}

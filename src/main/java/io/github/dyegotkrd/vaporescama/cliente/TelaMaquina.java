@@ -84,7 +84,7 @@ public class TelaMaquina extends AbstractContainerScreen<MenuMaquina> {
                 termometro(g, x0 + 150, y0 + 16, menu.numero(CALOR), menu.numero(CALOR_MAX));
                 chama(g, x0 + 81, y0 + 36, menu.numero(COMBUSTIVEL) > 0);
             }
-            case TRITURADOR, FORNALHA, AJUSTE -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
+            case TRITURADOR, FORNALHA, AJUSTE, FORJA -> barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
             case BANCADA -> {
                 barra(g, x0 + 78, y0 + 39, 34, 8, menu.numero(PROGRESSO), menu.numero(DURACAO), QUENTE);
                 if (menu.numero(FLUIDO_MAX) > 0) {

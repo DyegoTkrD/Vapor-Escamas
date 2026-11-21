@@ -2,20 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "P": {
-      "tag": "c:ingots/moon_silver"
+    "C": {
+      "tag": "c:ingots/cinnabar"
     },
-    "S": {
+    "X": {
       "item": "minecraft:stick"
     }
   },
   "pattern": [
-    "P",
-    "S",
-    "P"
+    " C ",
+    "CXC",
+    " C "
   ],
   "result": {
     "count": 1,
-    "id": "vaporescama:empunhadura_de_prata_lunar"
+    "id": "vaporescama:molde_de_empunhadura"
   }
 }

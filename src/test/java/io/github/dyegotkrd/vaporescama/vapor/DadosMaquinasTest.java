@@ -214,4 +214,14 @@ class DadosMaquinasTest {
         assertSame(bom, DadosMaquinas.de("extrator").orElseThrow());
         DadosMaquinas.limpar();
     }
+
+    /** PLAN-0041: a forja lê como estação, na faixa média; duração 0 é recusada pelo nome do campo. */
+    @Test
+    void forjaCarregaNaFaixaMediaEDuracaoZeroERecusada() throws Exception {
+        var f = (DadosMaquinas.Forja) DadosMaquinas.ler("forja_a_vapor", doMod("forja_a_vapor"));
+        assertEquals(new FaixaTrabalho(16, 24, 30), f.faixa());
+        JsonObject j = doMod("forja_a_vapor");
+        j.addProperty("duracao", 0);
+        recusa("forja_a_vapor", j, "campo 'duracao' fora da faixa");
+    }
 }

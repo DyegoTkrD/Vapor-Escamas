@@ -2,19 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "P": {
-      "tag": "c:ingots/moon_silver"
-    },
     "C": {
       "tag": "c:ingots/cinnabar"
+    },
+    "X": {
+      "item": "minecraft:iron_bars"
     }
   },
   "pattern": [
-    "P",
-    "C"
+    " C ",
+    "CXC",
+    " C "
   ],
   "result": {
     "count": 1,
-    "id": "vaporescama:pomo_de_prata_lunar"
+    "id": "vaporescama:molde_de_guarda"
   }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:anvil"
+    },
+    "C": {
+      "tag": "c:ingots/cinnabar"
+    },
+    "F": {
+      "item": "vaporescama:fornalha_vapor"
+    },
+    "T": {
+      "item": "vaporescama:tubo_reforcado"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "CBC",
+    "CFC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:forja_a_vapor"
+  }
+}

@@ -69,7 +69,11 @@ public class MenuMaquina extends AbstractContainerMenu {
         /** Bomba a vapor (PLAN-0026): só o manômetro. */
         BOMBA,
         /** Extrator (PLAN-0027): não guarda item; a tela mostra só a pressão. */
-        EXTRATOR;
+        EXTRATOR,
+        /** Forja a vapor (PLAN-0041): molde em cima, lingote embaixo, saída; a disposição da bancada de ajuste. */
+        FORJA(new Compartimento(56, 26, false, io.github.dyegotkrd.vaporescama.forja.ForjaBE.MOLDE_ACEITO),
+                new Compartimento(56, 46, false, io.github.dyegotkrd.vaporescama.forja.ForjaBE.LINGOTE_ACEITO),
+                new Compartimento(116, 35, true, MaquinaProcessoBE.SAIDA_ACEITA));
 
         public final Compartimento[] slots;
 
