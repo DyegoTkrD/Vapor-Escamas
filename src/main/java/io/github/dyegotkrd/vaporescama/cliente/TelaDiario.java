@@ -70,6 +70,8 @@ public class TelaDiario extends Screen {
     private static Item dropAtual;
     private static int folha;
     private int rolagem;
+    /** A aba Classe tem perk que não coube no bloco neste quadro (PLAN-0038: até 10 perks por classe): a roda desce. */
+    private boolean classeTemMais;
     private int x0, y0;
     private RedeRpg.EstadoRpg visto;
     /** As páginas da aba, na ordem do índice. */
@@ -228,8 +230,7 @@ public class TelaDiario extends Screen {
         List<String> classes = classesDaFolha();
         for (int i = 0; i < classes.size(); i++) {
             String classe = classes.get(i);
-            int vaga = visto.principal().isEmpty() ? ProgressoJogador.PRINCIPAL
-                    : visto.secundaria().isEmpty() && !classe.equals(visto.principal()) ? ProgressoJogador.SECUNDARIA : -1;
+            int vaga = vaga(classe);
             if (vaga >= 0) {
                 String chave = vaga == ProgressoJogador.PRINCIPAL ? "vaporescama.diario.escolher_principal" : "vaporescama.diario.escolher_secundaria";
                 // 11 px a menos do lado de fora: as setas da folha ficam no canto de baixo de cada página
@@ -241,6 +242,12 @@ public class TelaDiario extends Screen {
             folha = f;
             rebuildWidgets();
         });
+    }
+
+    /** A vaga que a classe ainda pode ocupar (o botão "Escolher" aparece), ou -1. */
+    private int vaga(String classe) {
+        return visto.principal().isEmpty() ? ProgressoJogador.PRINCIPAL
+                : visto.secundaria().isEmpty() && !classe.equals(visto.principal()) ? ProgressoJogador.SECUNDARIA : -1;
     }
 
     /** Duas classes por folha (PLAN-0032: com o Artilheiro são três), na ordem do nome; a folha fica entre aberturas. */
@@ -586,7 +593,10 @@ public class TelaDiario extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        rolagem -= (int) Math.signum(scrollY);
+        if (aba == Aba.CLASSE && scrollY < 0 && !classeTemMais) {
+            return true; // na aba Classe, a roda só desce enquanto houver perk de fora (PLAN-0038)
+        }
+        rolagem = aba == Aba.CLASSE ? Math.max(0, rolagem - (int) Math.signum(scrollY)) : rolagem - (int) Math.signum(scrollY);
         return true;
     }
 
@@ -614,13 +624,19 @@ public class TelaDiario extends Screen {
         g.fill(x0 + ESQ, y0 + TOPO + 11, x0 + ESQ + PAGINA, y0 + TOPO + 15, BARRA_FUNDO);
         g.fill(x0 + ESQ, y0 + TOPO + 11, x0 + ESQ + cheio, y0 + TOPO + 15, BARRA);
         List<String> classes = classesDaFolha();
+        classeTemMais = false;
         for (int i = 0; i < classes.size(); i++) {
-            bloco(g, classes.get(i), visto.classes().get(classes.get(i)), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0), mouseX, mouseY);
+            // o bloco para em cima do botão "Escolher" (ou da borda da página); o resto desce com a roda do mouse
+            int limite = y0 + (vaga(classes.get(i)) >= 0 ? A - 30 : A - 7);
+            bloco(g, classes.get(i), visto.classes().get(classes.get(i)), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0), limite, mouseX, mouseY);
         }
     }
 
-    /** Uma classe: broche em 3× e nome (e a vaga, se escolhida), foco e um perk por linha, com o valor de agora em negrito; os degraus, na dica do perk. */
-    private void bloco(GuiGraphics g, String classe, Map<String, Map<Integer, Double>> perks, int x, int y, int mouseX, int mouseY) {
+    /**
+     * Uma classe: broche em 3× e nome (e a vaga, se escolhida), foco e um perk por linha, com o valor de agora em negrito; os
+     * degraus, na dica do perk. Os perks vão até {@code limite}; com mais do que cabem, a roda do mouse os desce (PLAN-0038).
+     */
+    private void bloco(GuiGraphics g, String classe, Map<String, Map<Integer, Double>> perks, int x, int y, int limite, int mouseX, int mouseY) {
         boolean principal = classe.equals(visto.principal()), secundaria = classe.equals(visto.secundaria());
         MutableComponent nome = Component.translatable("vaporescama.classe." + classe).withStyle(ChatFormatting.BOLD);
         if (principal || secundaria) {
@@ -631,7 +647,17 @@ public class TelaDiario extends Screen {
         y = Math.max(texto(g, nome, x + 18, y + 4, TINTA, 1), y + 15) + 2;
         y = texto(g, Component.translatable("vaporescama.classe." + classe + ".foco"), x, y, APAGADO, MIUDO) + 4;
         int nivelEfetivo = principal ? visto.nivel() : secundaria ? Math.min(visto.nivel(), visto.teto()) : 0;
-        for (var p : new TreeMap<>(perks).entrySet()) {
+        var todos = new ArrayList<>(new TreeMap<>(perks).entrySet());
+        int primeiro = Math.min(rolagem, Math.max(0, todos.size() - 1));
+        if (primeiro > 0 || !cabe(todos, primeiro, x, y, limite)) {
+            limite -= LINHA; // a última linha do bloco fica para as setas da rolagem
+            g.drawString(font, (primeiro > 0 ? "▲ " : "  ") + (cabe(todos, primeiro, x, y, limite) ? "" : "▼"), x + PAGINA - 30, limite + 1, APAGADO, false);
+        }
+        for (var p : todos.subList(primeiro, todos.size())) {
+            if (y + altura(Component.translatable("vaporescama.perk." + p.getKey(), "00%"), x, MIUDO) + 2 > limite) {
+                classeTemMais = true;
+                break;
+            }
             var degraus = new TreeMap<>(p.getValue());
             var agora = degraus.floorEntry(nivelEfetivo);
             double valor = agora != null ? agora.getValue() : degraus.isEmpty() ? 0 : degraus.firstEntry().getValue();
@@ -646,6 +672,20 @@ public class TelaDiario extends Screen {
                 dicaTexto = Component.literal(String.join(" · ", lista));
             }
         }
+    }
+
+    /** Se os perks de {@code de} em diante cabem até {@code limite}, a partir de {@code y}. */
+    private boolean cabe(List<Map.Entry<String, Map<Integer, Double>>> lista, int de, int x, int y, int limite) {
+        for (var p : lista.subList(de, lista.size())) {
+            y += altura(Component.translatable("vaporescama.perk." + p.getKey(), "00%"), x, MIUDO) + 2;
+        }
+        return y <= limite;
+    }
+
+    /** A altura do texto quebrado como {@link #texto} o desenha. */
+    private int altura(Component c, int x, float escala) {
+        int linhasQuebradas = font.split(c, (int) ((x0 + (x < x0 + DIR ? ESQ : DIR) + PAGINA - x) / escala)).size();
+        return (int) Math.ceil(linhasQuebradas * LINHA * escala);
     }
 
     static String valor(String perk, double v) {

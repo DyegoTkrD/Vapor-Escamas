@@ -235,6 +235,16 @@ class AlcanceNivelTest {
         }
     }
 
+    /** PLAN-0038: toda máquina e todo covil do tier 2 abrem pelo menos uma página do Guia (o inverso de {@link #chavesDoGuiaExistem}). */
+    @Test
+    void maquinaECovilDoTier2TemPagina() throws IOException {
+        var abrem = new TreeSet<String>();
+        Guia.ler(JsonParser.parseString(Files.readString(GUIA))).forEach(p -> abrem.addAll(p.abreCom()));
+        var tier1 = chavesTier1();
+        var semPagina = chavesPossiveis().stream().filter(k -> (k.startsWith("maquina:") || k.startsWith("covil:")) && !tier1.contains(k) && !abrem.contains(k)).toList();
+        assertTrue(semPagina.isEmpty(), "sem página no Guia: " + semPagina);
+    }
+
     @Test
     void chavesDoGuiaExistem() throws IOException {
         var chaves = chavesPossiveis();

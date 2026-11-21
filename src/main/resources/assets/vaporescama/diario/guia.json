@@ -49,6 +49,18 @@
     {"id": "andarilho_de_pistao", "abre_com": ["drop:cabo_trancado", "drop:placa_de_fornalha", "drop:favo_de_oleo"], "tipo": "maquina",
      "item": "vaporescama:andarilho_de_pistao", "receita": "vaporescama:andarilho_de_pistao"},
     {"id": "arraia_de_cobre", "abre_com": ["drop:bobina_de_enguia", "drop:nadadeira_de_latao", "drop:bexiga_de_ar", "drop:placa_de_escafandro"], "tipo": "maquina",
-     "item": "vaporescama:arraia_de_cobre", "receita": "vaporescama:arraia_de_cobre"}
+     "item": "vaporescama:arraia_de_cobre", "receita": "vaporescama:arraia_de_cobre"},
+    {"id": "alem_do_10", "abre_com": ["covil:covil_aranha_caldeira", "covil:covil_colosso", "covil:covil_leviata", "covil:covil_vespa_rainha", "covil:covil_toupeira_broca"], "tipo": "maquina", "item": "vaporescama:diario_de_campo"},
+    {"id": "media_pressao", "abre_com": ["maquina:caldeira_media", "maquina:redutor", "maquina:triturador_medio", "maquina:fornalha_media", "maquina:bancada_de_dissecacao_media"], "tipo": "fluxo", "fluxo": ["vaporescama:caldeira_media", "vaporescama:redutor", "vaporescama:triturador_medio", "vaporescama:fornalha_media", "vaporescama:bancada_de_dissecacao_media"]},
+    {"id": "aparato_reforcado", "abre_com": ["maquina:tubo_reforcado", "maquina:valvula_reforcada", "maquina:manometro_reforcado"], "tipo": "maquina", "item": "vaporescama:tubo_reforcado", "receita": "vaporescama:tubo_reforcado"},
+    {"id": "fluidos", "abre_com": ["maquina:bomba", "maquina:tubo_fluido", "maquina:tanque_fluido"], "tipo": "fluxo", "fluxo": ["vaporescama:bomba", "vaporescama:tubo_fluido", "vaporescama:tanque_fluido", "vaporescama:lavadora"]},
+    {"id": "lavadora", "abre_com": ["maquina:lavadora"], "tipo": "estacao", "item": "vaporescama:lavadora", "receita": "vaporescama:lavadora/iron", "mesa": "vaporescama:lavadora"},
+    {"id": "tubos_de_item", "abre_com": ["maquina:extrator", "maquina:tubo_item", "maquina:tubo_filtro"], "tipo": "fluxo", "fluxo": ["vaporescama:extrator", "vaporescama:tubo_item", "vaporescama:tubo_filtro"]},
+    {"id": "forja", "abre_com": ["maquina:forja_a_vapor"], "tipo": "estacao", "item": "vaporescama:forja_a_vapor", "receita": "vaporescama:forja/chassi_de_prata_lunar", "mesa": "vaporescama:forja_a_vapor"},
+    {"id": "luta_colosso", "abre_com": ["covil:covil_colosso"], "tipo": "chefe", "item": "vaporescama:braco_pistao", "imagem": "vaporescama:textures/gui/diario/colosso.png", "chefe": "colosso", "avisos": ["soco_pistao", "pisao", "sopro"]},
+    {"id": "luta_leviata", "abre_com": ["covil:covil_leviata"], "tipo": "chefe", "item": "vaporescama:oleo_de_leviata", "imagem": "vaporescama:textures/gui/diario/leviata.png", "chefe": "leviata", "avisos": ["bote", "mergulho", "nuvem_de_gas"]},
+    {"id": "luta_vespa", "abre_com": ["covil:covil_vespa_rainha"], "tipo": "chefe", "item": "vaporescama:ferrao_de_latao", "imagem": "vaporescama:textures/gui/diario/vespa_rainha.png", "chefe": "vespa_rainha", "avisos": ["mergulho", "rajada", "ferroadas"]},
+    {"id": "luta_toupeira", "abre_com": ["covil:covil_toupeira_broca"], "tipo": "chefe", "item": "vaporescama:sebo_de_toupeira", "imagem": "vaporescama:textures/gui/diario/toupeira_broca.png", "chefe": "toupeira_broca", "avisos": ["emersao", "broca", "desabamento"]},
+    {"id": "tirar_e_trocar", "abre_com": ["processado:montadora/marreta", "processado:montadora/montante", "processado:forja_a_vapor/chassi_de_prata_lunar"], "tipo": "maquina", "item": "vaporescama:bancada_ajuste"}
   ]
 }
