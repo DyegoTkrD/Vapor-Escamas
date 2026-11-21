@@ -296,6 +296,7 @@
   "vaporescama.dica.sem_partes": "No parts: assemble it in the steam assembler",
   "vaporescama.dica.tirar": " Shears in the tuning bench remove the last reinforcement",
   "vaporescama.dica.trocar": " A new part in the tuning bench swaps the one of the same kind",
+  "vaporescama.efeito.apaga_fogo": "fireproof",
   "vaporescama.efeito.armadura": "%s armor",
   "vaporescama.efeito.atordoar.fator": "%s%% stun",
   "vaporescama.efeito.dano": "%s damage",

@@ -296,6 +296,7 @@
   "vaporescama.dica.sem_partes": "Sem partes: monte na montadora a vapor",
   "vaporescama.dica.tirar": " Tesoura na bancada de ajuste: tira o último reforço",
   "vaporescama.dica.trocar": " Parte nova na bancada de ajuste: troca a do mesmo tipo",
+  "vaporescama.efeito.apaga_fogo": "antichama",
   "vaporescama.efeito.armadura": "%s de armadura",
   "vaporescama.efeito.atordoar.fator": "%s%% no atordoamento",
   "vaporescama.efeito.dano": "%s de dano",

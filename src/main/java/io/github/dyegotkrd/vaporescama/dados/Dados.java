@@ -228,6 +228,7 @@ public final class Dados {
             add("vaporescama.efeito.incendiar.segundos", "incendeia por %s s");
             add("vaporescama.efeito.atordoar.fator", "%s%% no atordoamento");
             add("vaporescama.efeito.protecao_termica.reducao", "%s de proteção térmica");
+            add("vaporescama.efeito.apaga_fogo", "antichama");
             add(Maquinas.TUBO.get(), "Tubo de vapor");
             add(Maquinas.MANOMETRO.get(), "Manômetro");
             add(Maquinas.VALVULA.get(), "Válvula de alívio");
@@ -427,6 +428,7 @@ public final class Dados {
             add("vaporescama.efeito.incendiar.segundos", "sets on fire for %s s");
             add("vaporescama.efeito.atordoar.fator", "%s%% stun");
             add("vaporescama.efeito.protecao_termica.reducao", "%s heat protection");
+            add("vaporescama.efeito.apaga_fogo", "fireproof");
             add(Maquinas.TUBO.get(), "Steam Pipe");
             add(Maquinas.MANOMETRO.get(), "Pressure Gauge");
             add(Maquinas.VALVULA.get(), "Relief Valve");
