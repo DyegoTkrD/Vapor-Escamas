@@ -558,25 +558,30 @@ public final class TestesToupeira {
      * Longe (além de {@code enterrar_distancia}): ela vai por baixo, mais rápido que em cima ({@code velocidade_enterrada}).
      * Anda dentro do molde: fora dos chunks do teste ela pararia de rodar.
      */
-    @GameTest(template = "piso_9x9", timeoutTicks = 120)
+    @GameTest(template = "piso_9x9", timeoutTicks = 200)
     public static void longeVaiPorBaixoMaisRapido(GameTestHelper a) {
         ToupeiraBroca c = toupeira(a, 4.5, 1.0);
         var d = dados();
         ServerPlayer p = jogador(a, 4.5, 4.5);
         p.moveTo(a.absoluteVec(new Vec3(4.5, 1, 1.0 + d.numero("enterrar_distancia") + 1)));
-        double[] inicio = new double[1];
-        a.runAfterDelay(10, () -> {
-            lutar(a, c, p);
-            inicio[0] = c.distanceTo(p);
+        a.assertTrue(d.numero("velocidade_enterrada") > d.velocidade(), "enterrada não é mais rápida que em cima: o teste não prova nada");
+        // Pelos ticks dela, não pelos do teste: o chunk do molde às vezes demora a rodar entidade (andou 0 numa rodada).
+        List<double[]> viagem = new ArrayList<>(); // {tickCount, distância ao alvo}, enterrada e sem ataque
+        a.runAfterDelay(10, () -> lutar(a, c, p));
+        a.onEachTick(() -> {
+            if (c.enterrada() && c.maquina().estado() == MaquinaEstadosChefe.Estado.OCIOSO
+                    && (viagem.isEmpty() || viagem.get(viagem.size() - 1)[0] != c.tickCount)) {
+                viagem.add(new double[]{c.tickCount, c.distanceTo(p)});
+            }
         });
-        a.runAfterDelay(13, () -> a.assertTrue(c.enterrada(), "longe, não foi por baixo"));
-        a.runAfterDelay(28, () -> {
-            double andou = inicio[0] - c.distanceTo(p), esperado = 15 * d.numero("velocidade_enterrada") * 0.9;
-            a.assertTrue(c.enterrada(), "desenterrou no caminho");
-            a.assertTrue(andou >= esperado, "em ~15 ticks enterrada andou " + andou + ", esperado " + esperado);
-            a.assertTrue(d.numero("velocidade_enterrada") > d.velocidade(), "enterrada não é mais rápida que em cima: o teste não prova nada");
+        a.succeedWhen(() -> {
+            a.assertTrue(viagem.size() > 1 && viagem.get(viagem.size() - 1)[0] - viagem.get(0)[0] >= 15, "ainda sem 15 ticks de viagem enterrada");
+            double[] ini = viagem.get(0), fim = viagem.get(viagem.size() - 1);
+            double porTick = (ini[1] - fim[1]) / (fim[0] - ini[0]), esperado = d.numero("velocidade_enterrada") * 0.95;
+            if (porTick < esperado) {
+                throw new net.minecraft.gametest.framework.GameTestAssertException("enterrada andou " + porTick + " por tick, esperado " + esperado);
+            }
             c.discard();
-            a.succeed();
         });
     }
 
