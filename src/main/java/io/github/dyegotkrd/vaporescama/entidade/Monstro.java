@@ -460,7 +460,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
+            // Montado, a forma testa a posição da montaria: sentado no alto, o piloto ficaria fora de quase toda forma (PLAN-0037).
+            Entity onde = p.getVehicle() instanceof Montaria m ? m : p;
+            if (!a.forma().contem(origem, yawGolpe, new Vetor(onde.getX(), onde.getY() + 0.1, onde.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
                 continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
@@ -472,7 +474,15 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                 aoAcertar(p, a, d);
             }
             aoAtingir(p, a, d);
+            if (derrubaMontaria(a) && p.getVehicle() instanceof Montaria m) {
+                m.derrubar(p); // montaria é transporte: o golpe que derruba tira o piloto e a atordoa (PLAN-0037)
+            }
         }
+    }
+
+    /** Se o golpe que pega o piloto o derruba da montaria (PLAN-0037). Padrão: golpe pesado; chefão, todo golpe ({@link Chefe}). */
+    protected boolean derrubaMontaria(RegistroAtaque a) {
+        return a.pesado();
     }
 
     /** Depois do dano em quem o golpe pegou: o efeito do ataque além do dano (a teia da aranha prende). */

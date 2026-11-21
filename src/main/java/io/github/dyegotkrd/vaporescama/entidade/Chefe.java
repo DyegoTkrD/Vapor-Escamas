@@ -349,6 +349,12 @@ public abstract class Chefe extends Monstro {
         return melhor;
     }
 
+    /** Todo golpe de chefão derruba o piloto da montaria: chefão dos tiers 1 e 2 se enfrenta a pé (PLAN-0037; GDD, seção 11). */
+    @Override
+    protected boolean derrubaMontaria(RegistroAtaque a) {
+        return true;
+    }
+
     /** Os testes do PLAN-0003 provam golpe sem linha de visão (o jato erguido até quem está no alto, o pesado no escudo): fica como era. */
     @Override
     protected boolean golpeExigeVisao() {

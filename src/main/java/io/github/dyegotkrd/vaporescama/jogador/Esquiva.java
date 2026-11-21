@@ -136,7 +136,8 @@ public final class Esquiva {
     public static boolean tentar(ServerPlayer p, double x, double z) {
         Numeros n = numeros(p);
         long agora = p.level().getGameTime();
-        if (n == null || !p.isAlive() || p.isSpectator() || agora < p.getPersistentData().getLong(RECARGA_ATE)) {
+        // Montado não esquiva, e não gasta fôlego (PLAN-0037): sem esquiva, lutar montado é pior que a pé.
+        if (n == null || !p.isAlive() || p.isSpectator() || p.isPassenger() || agora < p.getPersistentData().getLong(RECARGA_ATE)) {
             return false;
         }
         double folego = folego(p, n, agora);
