@@ -54,6 +54,13 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Pressão das suas máquinas +%s");
         add.accept("vaporescama.perk.economia_vapor", "Vapor do seu triturador −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressão em número nas suas máquinas%s");
+        add.accept("vaporescama.classe.artilheiro", "Artilheiro");
+        add.accept("vaporescama.classe.artilheiro.foco", "A arma de fogo: recarga, munição e a bala que prepara o tombo.");
+        add.accept("vaporescama.perk.recarga_arma", "Recarga da arma de fogo −%s");
+        add.accept("vaporescama.perk.economia_municao", "Recargas sem gastar munição %s");
+        add.accept("vaporescama.perk.tombo_bala", "Tombo da bala +%s");
+        add.accept("vaporescama.perk.bala_perfurante", "Corte da bala +%s");
+        add.accept("vaporescama.perk.recarga_rolando", "Esquivar não perde a recarga%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Descoberta: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Descoberta: %s +%s XP (%s de %s)");
@@ -130,6 +137,8 @@ final class LangRpg {
                 "Pernas só cedem à lâmina. Perna cortada a derruba e solta garra. Caída, a válvula fica baixa, atrás: quebre-a.");
         guia(add, "pecas_aranha", "As peças da aranha",
                 "A carcaça vai à bancada: coração de pressão, cabos e fiandeiras. O coração é o núcleo da caldeira de média pressão.\n\nDuas fiandeiras no triturador fazem a isca da aranha.");
+        guia(add, "armas_de_fogo", "Armas de fogo",
+                "Segure o uso para carregar; esquivar ou apanhar perde a recarga. Carregada, clique para atirar.\n\nA bala alcança a parte alta e ricocheteia na dura, mas não corta. Na cabeça, só prepara o tombo; o golpe de perto derruba.");
     }
 
     static void en(BiConsumer<String, String> add) {
@@ -180,6 +189,13 @@ final class LangRpg {
         add.accept("vaporescama.perk.pressao_extra", "Your machines' pressure +%s");
         add.accept("vaporescama.perk.economia_vapor", "Your crusher's steam −%s");
         add.accept("vaporescama.perk.manometro_exato", "Pressure in numbers on your machines%s");
+        add.accept("vaporescama.classe.artilheiro", "Gunner");
+        add.accept("vaporescama.classe.artilheiro.foco", "Firearms: reload, ammo and the shot that sets up the stagger.");
+        add.accept("vaporescama.perk.recarga_arma", "Firearm reload −%s");
+        add.accept("vaporescama.perk.economia_municao", "Reloads without spending ammo %s");
+        add.accept("vaporescama.perk.tombo_bala", "Bullet stagger +%s");
+        add.accept("vaporescama.perk.bala_perfurante", "Bullet cut +%s");
+        add.accept("vaporescama.perk.recarga_rolando", "Dodging keeps the reload%s");
         add.accept("vaporescama.perk.retorno", "%s: %s (%s)");
         add.accept("vaporescama.descoberta", "Discovery: %s +%s XP");
         add.accept("vaporescama.descoberta.parcial", "Discovery: %s +%s XP (%s of %s)");
@@ -256,6 +272,8 @@ final class LangRpg {
                 "Legs only yield to a blade. A cut leg knocks it down and drops a claw. Down, its valve hangs low: break it.");
         guia(add, "pecas_aranha", "The spider's parts",
                 "The carcass goes to the bench: pressure heart, cables and spinnerets. The heart powers the medium-pressure boiler.\n\nTwo spinnerets in the crusher make bait.");
+        guia(add, "armas_de_fogo", "Firearms",
+                "Hold use to load; dodging or getting hit loses it. Loaded, click to shoot.\n\nBullets reach high parts, glance off hard ones and never cut. On the head they only set up the stagger; a close hit knocks down.");
     }
 
     private static void guia(BiConsumer<String, String> add, String id, String titulo, String texto) {

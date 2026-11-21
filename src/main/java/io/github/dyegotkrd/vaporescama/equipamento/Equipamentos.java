@@ -66,6 +66,20 @@ public final class Equipamentos {
                 new Item.Properties().durability(tipo.getDurability(FATOR_DURABILIDADE_ADAMANTINO))));
     }
 
+    /**
+     * Armas de fogo e munição (PLAN-0032): números no data map {@code vaporescama:arma_de_fogo}. A bala de rebite é a
+     * munição barata da pistola; a receita dela (rebite no triturador) entra com o rebite do PLAN-0028.
+     */
+    public static final DeferredItem<ArmaDeFogo> PISTOLA_DE_PEDERNEIRA = VaporEscama.ITENS.register("pistola_de_pederneira",
+            () -> new ArmaDeFogo(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<ArmaDeFogo> MOSQUETE_A_VAPOR = VaporEscama.ITENS.register("mosquete_a_vapor",
+            () -> new ArmaDeFogo(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> BALA_DE_PRATA_LUNAR = VaporEscama.ITENS.registerSimpleItem("bala_de_prata_lunar");
+    public static final DeferredItem<Item> CARTUCHO_DE_VAPOR = VaporEscama.ITENS.registerSimpleItem("cartucho_de_vapor");
+    public static final DeferredItem<Item> BALA_DE_REBITE = VaporEscama.ITENS.registerSimpleItem("bala_de_rebite");
+    public static final java.util.List<DeferredItem<? extends Item>> ARMAS_DE_FOGO_E_MUNICAO =
+            java.util.List.of(PISTOLA_DE_PEDERNEIRA, MOSQUETE_A_VAPOR, BALA_DE_PRATA_LUNAR, BALA_DE_REBITE, CARTUCHO_DE_VAPOR);
+
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
 }

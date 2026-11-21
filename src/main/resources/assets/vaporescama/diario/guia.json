@@ -31,6 +31,8 @@
     {"id": "verme_broca", "abre_com": ["drop:ponta_de_broca"], "tipo": "chefe", "item": "vaporescama:ponta_de_broca",
      "imagem": "vaporescama:textures/gui/diario/verme_broca.png", "chefe": "verme_broca", "avisos": ["emergir", "chicote"]},
     {"id": "sapo_alambique", "abre_com": ["drop:carcaca_de_sapo_alambique", "parte:sapo_alambique/alambique"], "tipo": "chefe", "item": "vaporescama:carcaca_de_sapo_alambique",
-     "imagem": "vaporescama:textures/gui/diario/sapo_alambique.png", "chefe": "sapo_alambique", "avisos": ["cuspe", "cabecada"]}
+     "imagem": "vaporescama:textures/gui/diario/sapo_alambique.png", "chefe": "sapo_alambique", "avisos": ["cuspe", "cabecada"]},
+    {"id": "armas_de_fogo", "abre_com": ["processado:triturador/bala_de_prata_lunar"], "tipo": "estacao", "item": "vaporescama:pistola_de_pederneira",
+     "receita": "vaporescama:triturador/bala_de_prata_lunar", "mesa": "vaporescama:pistola_de_pederneira"}
   ]
 }

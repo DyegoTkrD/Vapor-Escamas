@@ -73,7 +73,8 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
     public record Caldeira(double volume, FaixaTrabalho faixa, double aquecimento, double resfriamento, double calorMaximo,
                            double producao, double potenciaExplosao, int glandulasEstouro) implements ComFaixa {}
 
-    public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento) implements Processo {}
+    /** {@code tier} (padrão 1; o médio do PLAN-0022 é 2): o maior {@code tier_minimo} de receita que ele faz (PLAN-0032). */
+    public record Triturador(double volume, FaixaTrabalho faixa, double consumo, int duracao, double fatorVazamento, int tier) implements Processo {}
 
     /** {@code fatorVelocidade}: a receita de fundição leva o tempo dela dividido por isto. */
     public record Fornalha(double volume, FaixaTrabalho faixa, double consumo, double fatorVelocidade, double fatorVazamento)
@@ -237,7 +238,7 @@ public final class DadosMaquinas extends SimpleJsonResourceReloadListener {
 
     private static Triturador triturador(LeitorJson j) {
         return new Triturador(j.numero("volume"), faixa(j), j.numero("consumo"), j.inteiro("duracao", 1),
-                j.numero("fator_vazamento", 1, Double.MAX_VALUE));
+                j.numero("fator_vazamento", 1, Double.MAX_VALUE), j.tem("tier") ? j.inteiro("tier", 1) : 1);
     }
 
     private static Fornalha fornalha(LeitorJson j) {

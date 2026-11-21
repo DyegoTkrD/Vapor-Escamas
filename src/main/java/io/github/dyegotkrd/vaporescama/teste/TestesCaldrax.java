@@ -925,18 +925,33 @@ public final class TestesCaldrax {
         });
     }
 
-    /** Revisão rodada 1: {@code atordoar} só vale no golpe direto; flecha de quem segura o martelo acumula como sem ele. */
+    /**
+     * Revisão rodada 1: {@code atordoar} só vale no golpe direto; flecha de quem segura o martelo acumula como sem ele.
+     * PLAN-0032: a flecha (bala) não derruba mais; a prova passou de "flechas até o tombo" para o acúmulo de três flechas.
+     */
     @GameTest(template = "piso_9x9")
     public static void atordoarNaoValeComFlecha(GameTestHelper a) {
         ServerPlayer p = jogador(a, 4.5, 8);
         var flecha = new net.minecraft.world.entity.projectile.Arrow(a.getLevel(), p, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
         DamageSource fonte = a.getLevel().damageSources().arrow(flecha, p);
-        int semMartelo = golpesAteTombo(a, fonte);
+        double semMartelo = acumuloNaCabeca(a, fonte, 3);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, TestesMontagem.marteloMontado());
-        int comMartelo = golpesAteTombo(a, fonte);
-        a.assertValueEqual(comMartelo, semMartelo, "flechas até o tombo segurando o martelo (sem ele: " + semMartelo + ")");
-        a.assertTrue(golpesAteTombo(a, p) < semMartelo, "o golpe direto do martelo não atordoa mais que a flecha: o teste não prova nada");
+        double comMartelo = acumuloNaCabeca(a, fonte, 3);
+        a.assertValueEqual(comMartelo, semMartelo, "acúmulo de três flechas segurando o martelo (sem ele: " + semMartelo + ")");
+        a.assertTrue(acumuloNaCabeca(a, deJogador(a, p), 1) > semMartelo / 3, "o golpe direto do martelo não atordoa mais que a flecha: o teste não prova nada");
         a.succeed();
+    }
+
+    /** Acúmulo de tombo na cabeça de um Caldrax novo depois de {@code golpes} golpes de 10. */
+    private static double acumuloNaCabeca(GameTestHelper a, DamageSource fonte, int golpes) {
+        Caldrax c = caldrax(a);
+        for (int i = 0; i < golpes; i++) {
+            c.invulnerableTime = 0;
+            c.hurtParte(c.parteEntidade("cabeca"), fonte, 10);
+        }
+        double acumulo = c.acumuloTombo();
+        c.discard();
+        return acumulo;
     }
 
     /** {@code atordoar}: com o mesmo dano, o martelo de cauda derruba em menos golpes que a maça (na tag martelos, sem a habilidade). */

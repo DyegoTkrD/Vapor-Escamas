@@ -174,6 +174,9 @@ public final class Sons {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRITURADOR = som("maquina.triturador", "Triturador mói", "Crusher grinds");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONVERSOR = som("maquina.conversor", "Conversor zumbe", "Converter hums");
     public static final DeferredHolder<SoundEvent, SoundEvent> VALVULA = som("maquina.valvula", "Válvula apita", "Valve whistles");
+    /** Armas de fogo (PLAN-0032): o tiro toca com volume 2 (ouvido a 32 blocos); a recarga, no fim, quando a arma fica carregada. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARMA_TIRO = som("arma.tiro", "Tiro", "Gunshot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARMA_RECARGA = som("arma.recarga", "Arma carregada", "Gun loaded");
     /** Tocados no centro do covil, com o jogador a até {@code raio_covil} dele: alcance fixo, como os avisos do Caldrax. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ISCA = fixo("covil.isca", "Isca chama do covil", "Lure calls from the lair");
     public static final DeferredHolder<SoundEvent, SoundEvent> NASCER = fixo("covil.nascer", "Caldrax desperta", "Caldrax awakens");

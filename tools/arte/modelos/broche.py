@@ -4,7 +4,8 @@
 
 5x5 pixels, a densidade do corpo do jogador (16 por bloco): a camada desenha a principal com 5/16 de bloco. Silhuetas
 diferentes para se distinguirem de longe: o Caçador é um chifre (rampa da parte quebrável), o Engenheiro uma
-engrenagem de latão com o vidro do manômetro no meio. Sem brasa: ela é reservada para calor e perigo.
+engrenagem de latão com o vidro do manômetro no meio, o Artilheiro (PLAN-0032) uma bala de prata lunar em pé no
+estojo de latão. Sem brasa: ela é reservada para calor e perigo.
 """
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ CORES = {
     "L": m.hexa(m.RAMPAS["latao"][0]), "A": m.hexa(m.RAMPAS["latao"][1]), "S": m.hexa(m.RAMPAS["latao"][2]),
     "p": m.hexa("#E8E4DA"), "q": m.hexa("#BDB8AC"), "r": m.hexa(m.RAMPAS["parte"][0]),  # chifre: osso claro até a base
     "V": m.hexa(m.RAMPAS["vapor"][0]), "F": m.FULIGEM,
+    "u": m.hexa(m.RAMPAS["prata_lunar"][0]), "U": m.hexa(m.RAMPAS["prata_lunar"][1]), "w": m.hexa(m.RAMPAS["prata_lunar"][2]),
 }
 DESENHOS = {
     # chifre curvo subindo para a direita, ponta clara, base mais escura
@@ -37,6 +39,14 @@ DESENHOS = {
         ".AVF.",
         "LASSS",
         ".S.S.",
+    ),
+    # bala de prata lunar em pé: ponta clara, sombra à direita, estojo de latão embaixo
+    "artilheiro": (
+        "..u..",
+        ".uUw.",
+        ".uUw.",
+        ".LAS.",
+        ".LSS.",
     ),
 }
 

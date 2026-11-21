@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "tag": "c:ingots/moon_silver" },
+  "resultado": { "id": "vaporescama:bala_de_prata_lunar", "count": 8 }
+}

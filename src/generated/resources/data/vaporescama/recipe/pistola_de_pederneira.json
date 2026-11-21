@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "P": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "T": {
+      "item": "vaporescama:tubo"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "PT",
+    "FW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:pistola_de_pederneira"
+  }
+}

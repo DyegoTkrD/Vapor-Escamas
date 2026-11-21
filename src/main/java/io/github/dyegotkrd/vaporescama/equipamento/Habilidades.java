@@ -133,7 +133,8 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
 
     /** {@code incendiar}: golpe corpo a corpo de jogador com arma que tem a habilidade põe fogo no alvo. */
     public static void aoCausarDano(LivingDamageEvent.Post event) {
-        if (event.getSource().getEntity() instanceof Player p && event.getSource().getDirectEntity() == p) {
+        // O tiro (direto = jogador) não é golpe corpo a corpo: a lâmina da principal não acende a bala (revisão do PLAN-0032)
+        if (event.getSource().getEntity() instanceof Player p && event.getSource().getDirectEntity() == p && !ArmaDeFogo.ehBala(event.getSource())) {
             double segundos = Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("incendiar", "segundos")).orElse(0.0);
             if (segundos > 0) {
                 event.getEntity().igniteForSeconds((float) segundos);

@@ -174,7 +174,8 @@ public class AranhaCaldeira extends Chefe {
             return;
         }
         if (parte.nome.equals("valvula")) {
-            if (maquina.estado() == MaquinaEstadosChefe.Estado.AVISO && maquina.ataque().nome().equals("sobrepressao")) {
+            if (maquina.estado() == MaquinaEstadosChefe.Estado.AVISO && maquina.ataque().nome().equals("sobrepressao")
+                    && !ehBala(fonte)) { // bala não derruba nem aqui (PLAN-0032): o mosquete tem corte 2, a válvula dureza 2
                 zerarTombo(); // a resposta à sobrepressão derruba sempre, mesmo na imunidade
                 disparar(tombar((int) d.numero("tombo_duracao"), d));
             }

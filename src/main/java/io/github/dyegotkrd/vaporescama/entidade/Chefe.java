@@ -309,19 +309,38 @@ public abstract class Chefe extends Monstro {
 
     /**
      * Soma o golpe ao acúmulo de tombo e diz se passou de {@code limite} (zerando). Não derruba: quem chama dispara o
-     * tombo (PLAN-0024, costura: a bala do PLAN-0032 acumula sem disparar). {@code atordoar} da arma (PLAN-0009) só no
-     * golpe direto, e o perk {@code tombo_extra} do Caçador (PLAN-0011) multiplica junto.
+     * tombo. Bala (tiro e flecha) só prepara, nunca passa do limite ({@link Regras#tombo}, PLAN-0032). O tiro soma com o
+     * {@code tombo} da arma que atirou ({@code tombo_bala} do Artilheiro); o resto com {@code atordoar} da arma (PLAN-0009),
+     * só no golpe direto, vezes (1 + {@code tombo_extra}) do Caçador (PLAN-0011).
      */
     protected boolean acumularTombo(DamageSource fonte, double dano, double limite) {
-        double fator = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
-                ? io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
-        double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
-        acumuloTombo += dano * fator * (1 + perk);
-        if (acumuloTombo >= limite) {
+        var tipo = golpe(fonte, (float) dano).tipo();
+        double fator;
+        if (io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.ehBala(fonte)) {
+            fator = io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo.fatorTombo(fonte);
+        } else {
+            double atordoar = fonte.getEntity() instanceof Player p && fonte.getDirectEntity() == p
+                    ? io.github.dyegotkrd.vaporescama.equipamento.Equipamento.de(p.getMainHandItem()).map(e -> e.habilidades().valor("atordoar", "fator")).orElse(1.0) : 1;
+            double perk = fonte.getEntity() instanceof Player p ? io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(p, "tombo_extra") : 0;
+            fator = atordoar * (1 + perk);
+        }
+        var t = Regras.tombo(acumuloTombo, dano, tipo, fator, limite);
+        acumuloTombo = t.acumulo();
+        if (t.derruba()) {
             acumuloTombo = 0;
             return true;
         }
         return false;
+    }
+
+    /** Bala (tiro e flecha): não dá a resposta que derruba sempre (PLAN-0032). */
+    protected boolean ehBala(DamageSource fonte) {
+        return golpe(fonte, 0).tipo() == io.github.dyegotkrd.vaporescama.combate.Golpe.Tipo.BALA;
+    }
+
+    /** Dano acumulado para o próximo tombo (testes). */
+    public double acumuloTombo() {
+        return acumuloTombo;
     }
 
     protected void zerarTombo() {

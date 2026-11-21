@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:mosquete_a_vapor"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_prata_lunar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/moon_silver"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_prata_lunar"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:mosquete_a_vapor"
+    ]
+  }
+}

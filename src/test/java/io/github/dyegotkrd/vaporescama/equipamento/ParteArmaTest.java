@@ -121,7 +121,7 @@ class ParteArmaTest {
         assertTrue(ArmaMontadaTipo.repetidos(Map.of(a, t, c, outro)).isEmpty());
     }
 
-    private static JsonObject valores(String arquivo) throws Exception {
+    static JsonObject valores(String arquivo) throws Exception {
         var r = ParteArmaTest.class.getResourceAsStream("/data/vaporescama/data_maps/item/" + arquivo);
         assertNotNull(r, arquivo);
         try (var leitor = new InputStreamReader(r, StandardCharsets.UTF_8)) {
@@ -140,6 +140,22 @@ class ParteArmaTest {
         }
     }
 
+    private static final String[] CHASSIS = {"vaporescama:chassi", "vaporescama:chassi_de_oricalco", "vaporescama:chassi_engrenado"};
+    private static final String[] EMPUNHADURAS = {"minecraft:stick", "vaporescama:empunhadura_de_oricalco", "vaporescama:empunhadura_de_mola"};
+
+    /** O maior DPS de lâmina montada dos arquivos do mod (chifre, qualquer chassi e empunhadura, engraxada): a régua das armas de fogo (PLAN-0032). */
+    static double melhorDpsLamina() throws Exception {
+        JsonObject partes = valores("parte_arma.json");
+        double engraxada = Reforco.CODEC.parse(JsonOps.INSTANCE, valores("reforco.json").get("vaporescama:oleo_de_caldrax")).getOrThrow()
+                .arma().orElseThrow().velocidadeAtaque();
+        double melhor = 0;
+        for (String c : CHASSIS) for (String e : EMPUNHADURAS) {
+            ParteArma.Soma l = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, c), parte(partes, e)));
+            melhor = Math.max(melhor, l.dano() * Math.min(2.0, l.velocidadeAtaque() + engraxada));
+        }
+        return melhor;
+    }
+
     private static ParteArma parte(JsonObject partes, String item) {
         return ParteArma.CODEC.parse(JsonOps.INSTANCE, partes.get(item)).getOrThrow();
     }
@@ -154,10 +170,8 @@ class ParteArmaTest {
         JsonObject partes = valores("parte_arma.json");
         double engraxada = Reforco.CODEC.parse(JsonOps.INSTANCE, valores("reforco.json").get("vaporescama:oleo_de_caldrax")).getOrThrow()
                 .arma().orElseThrow().velocidadeAtaque();
-        String[] chassis = {"vaporescama:chassi", "vaporescama:chassi_de_oricalco", "vaporescama:chassi_engrenado"};
-        String[] empunhaduras = {"minecraft:stick", "vaporescama:empunhadura_de_oricalco", "vaporescama:empunhadura_de_mola"};
         StringBuilder tabela = new StringBuilder("| chassi | empunhadura | engraxada | lâmina | DPS | martelo | DPS |\n");
-        for (String c : chassis) for (String e : empunhaduras) for (boolean g : new boolean[]{false, true}) {
+        for (String c : CHASSIS) for (String e : EMPUNHADURAS) for (boolean g : new boolean[]{false, true}) {
             ParteArma.Soma l = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, c), parte(partes, e)));
             ParteArma.Soma m = ParteArma.somar(List.of(parte(partes, "vaporescama:ponta_de_cauda"), parte(partes, c), parte(partes, e)));
             double vl = l.velocidadeAtaque() + (g ? engraxada : 0), vm = m.velocidadeAtaque() + (g ? engraxada : 0);
@@ -170,8 +184,8 @@ class ParteArmaTest {
                     c, e, g ? "sim" : "não", l.dano(), vl, l.dano() * vl, m.dano(), vm, m.dano() * vm));
         }
         System.out.println(tabela);
-        ParteArma.Soma basica = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, chassis[0]), parte(partes, empunhaduras[0])));
-        ParteArma.Soma martelo = ParteArma.somar(List.of(parte(partes, "vaporescama:ponta_de_cauda"), parte(partes, chassis[0]), parte(partes, empunhaduras[0])));
+        ParteArma.Soma basica = ParteArma.somar(List.of(parte(partes, "vaporescama:chifre_incandescente"), parte(partes, CHASSIS[0]), parte(partes, EMPUNHADURAS[0])));
+        ParteArma.Soma martelo = ParteArma.somar(List.of(parte(partes, "vaporescama:ponta_de_cauda"), parte(partes, CHASSIS[0]), parte(partes, EMPUNHADURAS[0])));
         assertEquals(9, basica.dano(), 1e-9, "dano da lâmina básica");
         assertEquals(1.6, basica.velocidadeAtaque(), 1e-9, "velocidade da lâmina básica");
         assertEquals(12, martelo.dano(), 1e-9, "dano do martelo básico");

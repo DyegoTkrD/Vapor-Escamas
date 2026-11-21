@@ -240,4 +240,24 @@ class CombateTest {
         // Do ar o primeiro tick não tem o atrito do chão: a mesma distância pede menos velocidade.
         assertTrue(Salto.velocidade(10, 0, ticks, g, Salto.ATRITO_AR)[0] < Salto.velocidade(10, 0, ticks, g, chao)[0]);
     }
+
+    /**
+     * PLAN-0032: a bala soma a fração ao acúmulo e não derruba nem acima do limiar; o golpe seguinte de lâmina derruba,
+     * mesmo pequeno. A flecha é bala também. Sem bala, a regra de antes: derruba quem chega ao limiar.
+     */
+    @Test
+    void balaPreparaOTomboELaminaDerruba() {
+        var t = Regras.tombo(0, 16, Golpe.Tipo.BALA, 0.5, 40);
+        assertEquals(8, t.acumulo(), 1e-9);
+        assertFalse(t.derruba());
+        double acumulo = 0;
+        for (int i = 0; i < 20; i++) { // 20 tiros: 160, quatro vezes o limiar
+            t = Regras.tombo(acumulo, 16, Golpe.Tipo.BALA, 0.5, 40);
+            assertFalse(t.derruba(), "a bala derrubou no tiro " + (i + 1) + " com acúmulo " + t.acumulo());
+            acumulo = t.acumulo();
+        }
+        assertTrue(Regras.tombo(acumulo, 1, Golpe.Tipo.LAMINA, 1, 40).derruba(), "a lâmina depois das balas não derrubou");
+        assertTrue(Regras.tombo(39, 1, Golpe.Tipo.MARTELO, 1, 40).derruba(), "golpe que chega ao limiar não derrubou");
+        assertFalse(Regras.tombo(38, 1, Golpe.Tipo.LAMINA, 1, 40).derruba(), "derrubou abaixo do limiar");
+    }
 }

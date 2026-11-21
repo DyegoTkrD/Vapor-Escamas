@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:rebite" },
+  "resultado": { "id": "vaporescama:bala_de_rebite", "count": 2 },
+  "tier_minimo": 2
+}

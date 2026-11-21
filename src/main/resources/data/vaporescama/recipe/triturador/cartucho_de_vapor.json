@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:bala_de_prata_lunar" },
+  "resultado": { "id": "vaporescama:cartucho_de_vapor", "count": 1 },
+  "tier_minimo": 2
+}

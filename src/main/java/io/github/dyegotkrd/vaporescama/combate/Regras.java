@@ -67,6 +67,19 @@ public final class Regras {
         return saida;
     }
 
+    /** Acúmulo de tombo depois de um golpe e se ele derruba. */
+    public record Tombo(double acumulo, boolean derruba) {}
+
+    /**
+     * Tombo pela cabeça (PLAN-0032): todo golpe soma {@code dano × fator} ao acúmulo; derruba o golpe que deixa o acúmulo
+     * em {@code limiar} ou mais, menos a bala, que só prepara: o acúmulo fica acima do limiar e o próximo golpe que não é
+     * bala derruba. Ao derrubar, o acúmulo devolvido ainda é o somado (quem chama zera).
+     */
+    public static Tombo tombo(double acumulo, double dano, Golpe.Tipo tipo, double fator, double limiar) {
+        double novo = acumulo + dano * fator;
+        return new Tombo(novo, tipo != Golpe.Tipo.BALA && novo >= limiar);
+    }
+
     /** Opção de ataque com peso por faixa de distância. */
     public record Opcao(String ataque, double distMin, double distMax, double peso) {}
 

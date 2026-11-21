@@ -225,17 +225,29 @@ public class TelaDiario extends Screen {
         if (visto == null) {
             return;
         }
-        int i = 0;
-        for (String classe : visto.classes().keySet()) {
+        List<String> classes = classesDaFolha();
+        for (int i = 0; i < classes.size(); i++) {
+            String classe = classes.get(i);
             int vaga = visto.principal().isEmpty() ? ProgressoJogador.PRINCIPAL
                     : visto.secundaria().isEmpty() && !classe.equals(visto.principal()) ? ProgressoJogador.SECUNDARIA : -1;
-            if (vaga >= 0 && i < 2) {
+            if (vaga >= 0) {
                 String chave = vaga == ProgressoJogador.PRINCIPAL ? "vaporescama.diario.escolher_principal" : "vaporescama.diario.escolher_secundaria";
+                // 11 px a menos do lado de fora: as setas da folha ficam no canto de baixo de cada página
                 addRenderableWidget(Button.builder(Component.translatable(chave), x -> confirmar(vaga, classe))
-                        .bounds(x0 + (i == 0 ? ESQ : DIR), y0 + A - 30, PAGINA, 18).build());
+                        .bounds(x0 + (i == 0 ? ESQ + 11 : DIR), y0 + A - 30, PAGINA - 11, 18).build());
             }
-            i++;
         }
+        setas(folha, (visto.classes().size() + 1) / 2, f -> {
+            folha = f;
+            rebuildWidgets();
+        });
+    }
+
+    /** Duas classes por folha (PLAN-0032: com o Artilheiro são três), na ordem do nome; a folha fica entre aberturas. */
+    private List<String> classesDaFolha() {
+        List<String> todas = new ArrayList<>(visto.classes().keySet());
+        folha = Math.max(0, Math.min(folha, (todas.size() - 1) / 2));
+        return todas.subList(2 * folha, Math.min(todas.size(), 2 * folha + 2));
     }
 
     /** O item de um id do {@code guia.json}; id que não existe vira pilha vazia (o GameTest {@code idsDoGuiaExistem} cobra). */
@@ -601,12 +613,9 @@ public class TelaDiario extends Screen {
                 : (int) ((long) PAGINA * (visto.xp() - visto.inicio()) / Math.max(1, visto.proximo() - visto.inicio()));
         g.fill(x0 + ESQ, y0 + TOPO + 11, x0 + ESQ + PAGINA, y0 + TOPO + 15, BARRA_FUNDO);
         g.fill(x0 + ESQ, y0 + TOPO + 11, x0 + ESQ + cheio, y0 + TOPO + 15, BARRA);
-        int i = 0;
-        for (var e : visto.classes().entrySet()) {
-            if (i < 2) {
-                bloco(g, e.getKey(), e.getValue(), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0), mouseX, mouseY);
-            }
-            i++;
+        List<String> classes = classesDaFolha();
+        for (int i = 0; i < classes.size(); i++) {
+            bloco(g, classes.get(i), visto.classes().get(classes.get(i)), x0 + (i == 0 ? ESQ : DIR), y0 + TOPO + (i == 0 ? 24 : 0), mouseX, mouseY);
         }
     }
 
@@ -633,7 +642,7 @@ public class TelaDiario extends Screen {
                 // os degraus vão na dica: na página, o bloco do caçador encostava no botão "Escolher" (revisão, rodada 1)
                 List<String> lista = new ArrayList<>();
                 degraus.forEach((n, v) -> lista.add(Component.translatable("vaporescama.diario.degrau", n).getString()
-                        + (p.getKey().equals("manometro_exato") ? "" : ": " + valor(p.getKey(), v))));
+                        + (valor(p.getKey(), v).isEmpty() ? "" : ": " + valor(p.getKey(), v))));
                 dicaTexto = Component.literal(String.join(" · ", lista));
             }
         }

@@ -123,6 +123,7 @@ public class VaporEscama {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent e) -> io.github.dyegotkrd.vaporescama.maquina.MaquinaBancadaBE.aoAtualizarDados(e));
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Habilidades::aoCausarDano);
         NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.Equipamento::aoCalcularAtributos);
+        NeoForge.EVENT_BUS.addListener(io.github.dyegotkrd.vaporescama.equipamento.ArmaDeFogo::aoReceberDano);
         modBus.addListener(VaporEscama::atributos);
         modBus.addListener(VaporEscama::abaCriativa);
         modBus.addListener(Dados::gerar);

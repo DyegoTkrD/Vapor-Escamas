@@ -254,7 +254,7 @@ public class Caldrax extends Chefe {
         boolean jogador = fonte.getEntity() instanceof Player;
         boolean superaquecendo = maquina.estado() == MaquinaEstadosChefe.Estado.AVISO
                 && maquina.ataque().nome().equals("superaquecimento");
-        if (jogador && superaquecendo) {
+        if (jogador && superaquecendo && !ehBala(fonte)) { // bala não derruba nem aqui (PLAN-0032)
             // A resposta ao superaquecimento derruba sempre, mesmo na imunidade: é a saída que o jogo ensina.
             zerarTombo();
             disparar(tombar((int) d.numero("tombo_duracao"), d));

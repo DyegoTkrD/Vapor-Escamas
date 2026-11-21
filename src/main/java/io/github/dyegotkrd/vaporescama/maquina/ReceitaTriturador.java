@@ -17,20 +17,23 @@ import net.minecraft.world.level.Level;
 
 /**
  * {@code quantidade} itens entram (padrão 1; a isca pede 2 óleos, PLAN-0014), sai {@code resultado}; com
- * {@code chance_extra}, sai mais um. JSON em data/vaporescama/recipe/triturador/.
+ * {@code chance_extra}, sai mais um. {@code tier_minimo} (padrão 1, PLAN-0032, no molde da dissecação): triturador de
+ * {@code tier} menor ignora a receita (o cartucho de vapor só sai no de média pressão). JSON em data/vaporescama/recipe/triturador/.
  */
-public record ReceitaTriturador(Ingredient entrada, int quantidade, ItemStack resultado, float chanceExtra) implements Recipe<SingleRecipeInput> {
+public record ReceitaTriturador(Ingredient entrada, int quantidade, ItemStack resultado, float chanceExtra, int tierMinimo) implements Recipe<SingleRecipeInput> {
     public static final MapCodec<ReceitaTriturador> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Ingredient.CODEC_NONEMPTY.fieldOf("entrada").forGetter(ReceitaTriturador::entrada),
             Codec.intRange(1, 64).optionalFieldOf("quantidade", 1).forGetter(ReceitaTriturador::quantidade),
             ItemStack.STRICT_CODEC.fieldOf("resultado").forGetter(ReceitaTriturador::resultado),
-            Codec.floatRange(0, 1).optionalFieldOf("chance_extra", 0f).forGetter(ReceitaTriturador::chanceExtra)
+            Codec.floatRange(0, 1).optionalFieldOf("chance_extra", 0f).forGetter(ReceitaTriturador::chanceExtra),
+            Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("tier_minimo", 1).forGetter(ReceitaTriturador::tierMinimo)
     ).apply(i, ReceitaTriturador::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, ReceitaTriturador> STREAM = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC, ReceitaTriturador::entrada,
             ByteBufCodecs.VAR_INT, ReceitaTriturador::quantidade,
             ItemStack.STREAM_CODEC, ReceitaTriturador::resultado,
             ByteBufCodecs.FLOAT, ReceitaTriturador::chanceExtra,
+            ByteBufCodecs.VAR_INT, ReceitaTriturador::tierMinimo,
             ReceitaTriturador::new);
 
     @Override
