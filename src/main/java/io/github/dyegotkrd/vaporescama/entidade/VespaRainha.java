@@ -355,9 +355,14 @@ public class VespaRainha extends Chefe {
         super.ocioso(alvo, d);
     }
 
-    /** Começa um ataque já com os efeitos das partes quebradas (público para os testes). */
+    /** Começa um ataque já com os efeitos das partes quebradas (público para os testes). Fora da cadeia, as ferroadas recomeçam a conta. */
     @Override
     public void iniciar(RegistroAtaque a) {
+        ferroadasFeitas = 0; // um tombo no meio da cadeia não encurta a próxima (revisão, rodada 1)
+        comecar(a);
+    }
+
+    private void comecar(RegistroAtaque a) {
         ponto = null;
         eixoRajada = null;
         origemRasante = null;
@@ -419,7 +424,9 @@ public class VespaRainha extends Chefe {
                 double comprimento = ((Forma.Linha) e.forma()).comprimento(), passo = comprimento / a.golpe();
                 float r = yawGolpe * Mth.DEG_TO_RAD;
                 mover(position().add(-Mth.sin(r) * passo, 0, Mth.cos(r) * passo), 1);
-                percorrido = Math.min(comprimento, (t + 1) * passo);
+                // o trecho é o que ela andou de fato: parada numa parede, o rasante não passa dela (revisão, rodada 1)
+                Vec3 feito = position().subtract(origemRasante);
+                percorrido = Math.min(comprimento, Math.max(0, -Mth.sin(r) * feito.x + Mth.cos(r) * feito.z));
             }
             default -> pairar();
         }
@@ -473,7 +480,7 @@ public class VespaRainha extends Chefe {
             if (n.equals("ferroadas") && ++ferroadasFeitas < d.numero("ferroadas_quantidade")) {
                 super.aoMudar(anim, antes, ataqueAntes, d);
                 pausa = 0;
-                iniciar(d.ataques().get("ferroadas"));
+                comecar(d.ataques().get("ferroadas"));
                 return;
             }
             if (n.equals("mergulho") || n.equals("ferroadas")) {
