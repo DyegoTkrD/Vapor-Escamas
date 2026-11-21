@@ -416,6 +416,27 @@ public final class TestesToupeira {
     @AfterBatch(batch = LOTE_GRUPO)
     public static void depoisGrupo(ServerLevel n) { Jogadores.nenhum(n); }
 
+    /**
+     * Lotes próprios para os golpes de área: o desabamento marca todo jogador a {@code raio_covil} (21) e o túnel vai a 20
+     * blocos, o que alcança os jogadores dos testes vizinhos da grade (a varrida do Caldrax falhou por isso). E o túnel, na
+     * posição dele na grade do lote padrão, caía num chunk que não roda entidade ({@code tickCount} 0).
+     */
+    private static final String LOTE_TUNEL = "vaporescama_toupeira_tunel", LOTE_ALTO = "vaporescama_toupeira_alto",
+            LOTE_INTACTO = "vaporescama_toupeira_intacto";
+
+    @BeforeBatch(batch = LOTE_TUNEL)
+    public static void antesTunel(ServerLevel n) { Jogadores.nenhum(n); }
+    @AfterBatch(batch = LOTE_TUNEL)
+    public static void depoisTunel(ServerLevel n) { Jogadores.nenhum(n); }
+    @BeforeBatch(batch = LOTE_ALTO)
+    public static void antesAlto(ServerLevel n) { Jogadores.nenhum(n); }
+    @AfterBatch(batch = LOTE_ALTO)
+    public static void depoisAlto(ServerLevel n) { Jogadores.nenhum(n); }
+    @BeforeBatch(batch = LOTE_INTACTO)
+    public static void antesIntacto(ServerLevel n) { Jogadores.nenhum(n); }
+    @AfterBatch(batch = LOTE_INTACTO)
+    public static void depoisIntacto(ServerLevel n) { Jogadores.nenhum(n); }
+
     /** Desabamento: uma caixa por jogador, onde ele estava no começo do aviso; quem sai dela escapa, quem fica leva. */
     @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE_GRUPO)
     public static void desabamentoUmaCaixaPorJogador(GameTestHelper a) {
@@ -443,18 +464,16 @@ public final class TestesToupeira {
     }
 
     /** O túnel: a linha longa sob o piso pega quem está nela, a mais de 12 blocos, e derruba ({@code tunel_impulso}). */
-    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE_TUNEL)
     public static void tunelPegaNaLinhaLonge(GameTestHelper a) {
-        ToupeiraBroca c = toupeira(a, 4.5, 1.5);
+        ToupeiraBroca c = toupeira(a);
         var d = dados();
         RegistroAtaque tunel = d.ataques().get("tunel");
         a.assertTrue(tunel.forma().alcance() > 12, "túnel até 12 blocos: o teste não prova a busca longa");
         ServerPlayer longe = jogador(a, 4.5, 4.5), fora = jogador(a, 8.5, 6.5);
-        longe.moveTo(a.absoluteVec(new Vec3(4.5, 1, 1.5 + tunel.forma().alcance() - 1)));
-        for (int i = 0; i <= 60; i++) {
-            longe.tick(); // fora dos chunks do teste ninguém o avança: sem isto, a invulnerabilidade de quem nasce não acaba
-        }
         a.runAfterDelay(70, () -> {
+            // Só agora longe: dentro do molde o servidor o avança e a invulnerabilidade de quem nasce acaba.
+            longe.moveTo(a.absoluteVec(new Vec3(4.5, 1, 4.5 + tunel.forma().alcance() - 1)));
             lutar(a, c, longe);
             c.iniciar(tunel);
             a.assertTrue(c.enterrada(), "o túnel não começou enterrado");
@@ -465,18 +484,16 @@ public final class TestesToupeira {
             longe.setLastHurtByMob(null);
         });
         a.runAfterDelay(70 + tunel.aviso() + tunel.golpe() + 3, () -> {
-            a.assertTrue(ferido(longe) && longe.getLastHurtByMob() == c, "quem estava na linha, longe, não levou o túnel: " + longe.getLastHurtByMob()
-                    + " yaw " + c.getYRot() + " em " + c.position() + " alvo " + longe.position() + " vida " + longe.getHealth() + " removido " + longe.isRemoved()
-                    + " tickCount " + c.tickCount + " estado " + c.maquina().estado() + " " + c.maquina().ticksNoEstado() + " enterrada " + c.enterrada() + " noAi " + c.isNoAi());
+            a.assertTrue(ferido(longe) && longe.getLastHurtByMob() == c, "quem estava na linha, longe, não levou o túnel: " + longe.getLastHurtByMob());
             a.assertFalse(ferido(fora), "quem estava fora da linha levou o túnel");
-            a.assertFalse(c.enterrada(), "não saiu do chão depois do túnel: " + c.maquina().estado() + " " + c.maquina().ticksNoEstado() + " há " + c.ticksEnterrada() + ", tickCount " + c.tickCount);
+            a.assertFalse(c.enterrada(), "não saiu do chão depois do túnel: " + c.maquina().estado() + " " + c.maquina().ticksNoEstado() + " há " + c.ticksEnterrada());
             c.discard();
             a.succeed();
         });
     }
 
     /** No alto (pilar de 6): a resposta é o desabamento, que vem do teto e pega quem subiu. */
-    @GameTest(template = "piso_9x9", timeoutTicks = 200)
+    @GameTest(template = "piso_9x9", timeoutTicks = 200, batch = LOTE_ALTO)
     public static void alvoNoAltoLevaODesabamento(GameTestHelper a) {
         ToupeiraBroca c = toupeira(a);
         for (int y = 1; y <= 6; y++) {
@@ -587,7 +604,7 @@ public final class TestesToupeira {
     }
 
     /** A luta inteira, com a IA e os cinco ataques forçados um a um: nenhum bloco da arena muda. */
-    @GameTest(template = "piso_9x9", timeoutTicks = 700)
+    @GameTest(template = "piso_9x9", timeoutTicks = 700, batch = LOTE_INTACTO)
     public static void mundoIntactoNaLuta(GameTestHelper a) {
         ToupeiraBroca c = toupeira(a);
         a.setBlock(new BlockPos(0, 1, 0), Blocks.STONE);
