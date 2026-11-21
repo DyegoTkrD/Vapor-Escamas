@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "vaporescama:cabo_trancado"
+    },
+    "E": {
+      "item": "vaporescama:engrenagem"
+    },
+    "F": {
+      "item": "vaporescama:favo_de_oleo"
+    },
+    "M": {
+      "item": "vaporescama:mola"
+    },
+    "O": {
+      "item": "vaporescama:chassi_de_oricalco"
+    },
+    "P": {
+      "item": "vaporescama:placa_de_fornalha"
+    }
+  },
+  "pattern": [
+    "PFP",
+    "COC",
+    "MEM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:andarilho_de_pistao"
+  }
+}

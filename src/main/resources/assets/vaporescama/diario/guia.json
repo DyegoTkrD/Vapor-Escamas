@@ -45,6 +45,10 @@
     {"id": "caranguejo_escafandro", "abre_com": ["drop:placa_de_escafandro", "parte:caranguejo_escafandro/carapaca"], "tipo": "chefe", "item": "vaporescama:placa_de_escafandro",
      "imagem": "vaporescama:textures/gui/diario/caranguejo_escafandro.png", "chefe": "caranguejo_escafandro", "avisos": ["pinca", "estocada"]},
     {"id": "torreta_e_drone", "abre_com": ["maquina:torreta_de_rebites"], "tipo": "maquina", "item": "vaporescama:torreta_de_rebites",
-     "receita": "vaporescama:torreta_de_rebites"}
+     "receita": "vaporescama:torreta_de_rebites"},
+    {"id": "andarilho_de_pistao", "abre_com": ["drop:cabo_trancado", "drop:placa_de_fornalha", "drop:favo_de_oleo"], "tipo": "maquina",
+     "item": "vaporescama:andarilho_de_pistao", "receita": "vaporescama:andarilho_de_pistao"},
+    {"id": "arraia_de_cobre", "abre_com": ["drop:bobina_de_enguia", "drop:nadadeira_de_latao", "drop:bexiga_de_ar", "drop:placa_de_escafandro"], "tipo": "maquina",
+     "item": "vaporescama:arraia_de_cobre", "receita": "vaporescama:arraia_de_cobre"}
   ]
 }

@@ -153,6 +153,19 @@ public final class LeitorJson {
         return saida;
     }
 
+    /** Lista de textos (pode ser vazia); cada item com o caminho {@code campo[i]} (PLAN-0037: dimensões da montaria). */
+    public List<String> textos(String campo) {
+        JsonArray a = array(campo);
+        List<String> saida = new ArrayList<>();
+        for (int i = 0; i < a.size(); i++) {
+            if (!a.get(i).isJsonPrimitive() || !a.get(i).getAsJsonPrimitive().isString()) {
+                throw erro(campo + "[" + i + "]", "não é texto");
+            }
+            saida.add(a.get(i).getAsString());
+        }
+        return List.copyOf(saida);
+    }
+
     /** Lista de exatamente {@code quantos} inteiros ≥ {@code min}. */
     public int[] inteiros(String campo, int quantos, int min) {
         JsonArray a = array(campo);

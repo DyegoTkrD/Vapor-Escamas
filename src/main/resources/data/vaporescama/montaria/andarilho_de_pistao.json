@@ -1,0 +1,12 @@
+{
+  "vida": 40,
+  "velocidade": 0.25,
+  "fator_re": 0.25,
+  "fator_lado": 0.5,
+  "salto": 0.6,
+  "degrau": 1.0,
+  "queda_segura": 6,
+  "ticks_atordoada": 100,
+  "ar_do_piloto": false,
+  "dimensoes": []
+}

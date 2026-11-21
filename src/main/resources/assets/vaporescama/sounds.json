@@ -678,5 +678,33 @@
   "leviata.morte": {
     "subtitle": "subtitles.vaporescama.leviata.morte",
     "sounds": [{"name": "vaporescama:leviata/morte"}]
+  },
+  "andarilho_de_pistao.passo": {
+    "subtitle": "subtitles.vaporescama.andarilho_de_pistao.passo",
+    "sounds": [{"name": "vaporescama:andarilho_de_pistao/passo"}]
+  },
+  "andarilho_de_pistao.motor": {
+    "subtitle": "subtitles.vaporescama.andarilho_de_pistao.motor",
+    "sounds": [{"name": "vaporescama:andarilho_de_pistao/motor"}]
+  },
+  "andarilho_de_pistao.montar": {
+    "subtitle": "subtitles.vaporescama.andarilho_de_pistao.montar",
+    "sounds": [{"name": "vaporescama:andarilho_de_pistao/montar"}]
+  },
+  "andarilho_de_pistao.atordoada": {
+    "subtitle": "subtitles.vaporescama.andarilho_de_pistao.atordoada",
+    "sounds": [{"name": "vaporescama:andarilho_de_pistao/atordoada"}]
+  },
+  "arraia_de_cobre.motor": {
+    "subtitle": "subtitles.vaporescama.arraia_de_cobre.motor",
+    "sounds": [{"name": "vaporescama:arraia_de_cobre/motor"}]
+  },
+  "arraia_de_cobre.montar": {
+    "subtitle": "subtitles.vaporescama.arraia_de_cobre.montar",
+    "sounds": [{"name": "vaporescama:arraia_de_cobre/montar"}]
+  },
+  "arraia_de_cobre.atordoada": {
+    "subtitle": "subtitles.vaporescama.arraia_de_cobre.atordoada",
+    "sounds": [{"name": "vaporescama:arraia_de_cobre/atordoada"}]
   }
 }

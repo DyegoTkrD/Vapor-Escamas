@@ -154,6 +154,11 @@ final class LangRpg {
                 "O fole incha antes da ventosa, e cada ventosa que pega tira um quinto do seu ar. Morde fraco: o perigo é o relógio. Mate rápido ou suba para respirar.");
         guia(add, "caranguejo_escafandro", "O caranguejo-escafandro",
                 "Anda no fundo e sai para a praia atrás de você: sair da água não salva. A pinça demora a fechar, mas prende. O casco de escafandro ricocheteia a arma comum: bata no corpo.");
+        // PLAN-0037: as montarias
+        guia(add, "andarilho_de_pistao", "O andarilho de pistão",
+                "Montaria construída com peças do tecelão, do operário e do zangão. Corre quase o dobro de você e sobe um bloco sem pular. Golpe pesado derruba o piloto, e montado não se esquiva.");
+        guia(add, "arraia_de_cobre", "A arraia de cobre",
+                "Montaria de rio, lago e mar, feita com peças dos quatro mobs da água. Olhe para baixo para mergulhar. Montado nela você não gasta ar. Em seco encalha, e não sai do Overworld.");
         add.accept("vaporescama.diario.aviso.descarga", "Saia da água");
         add.accept("vaporescama.diario.aviso.ventosa", "Tira o seu ar");
         add.accept("vaporescama.diario.aviso.pinca", "Prende: esquive");
@@ -320,6 +325,11 @@ final class LangRpg {
                 "The bellows swell before the sucker, and each sucker that lands takes a fifth of your air. Its bite is weak: the danger is the clock. Kill it fast or go up to breathe.");
         guia(add, "caranguejo_escafandro", "The Diving Crab",
                 "It walks the bottom and follows you onto the beach: leaving the water won't save you. The claw is slow to close, but it holds. The diving helmet deflects common weapons: hit the body.");
+        // PLAN-0037: the mounts
+        guia(add, "andarilho_de_pistao", "The Piston Strider",
+                "A mount built from parts of the weaver, the forge worker and the drone. It runs almost twice your speed and climbs a block without jumping. A heavy hit throws the rider, and you cannot dodge while riding.");
+        guia(add, "arraia_de_cobre", "The Copper Ray",
+                "A mount for rivers, lakes and the sea, made from parts of the four water mobs. Look down to dive. While riding it you use no air. On land it runs aground, and it never leaves the Overworld.");
         add.accept("vaporescama.diario.aviso.descarga", "Leave the water");
         add.accept("vaporescama.diario.aviso.ventosa", "Takes your air");
         add.accept("vaporescama.diario.aviso.pinca", "It holds: dodge");

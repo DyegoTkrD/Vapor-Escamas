@@ -94,4 +94,21 @@ class ReceitasTest {
         assertTrue(ingredientes.contains("\"minecraft:book\""), "o diário não pede o livro: " + ingredientes);
         assertTrue(ingredientes.contains("c:ingots/copper"), "o diário não pede o cobre: " + ingredientes);
     }
+
+    /**
+     * PLAN-0037: as montarias saem da mesa de trabalho com as peças dos mobs do tier 2. Se um drop mudar de nome ou de
+     * mob, a receita deixa de pedi-lo e este teste diz qual.
+     */
+    @Test
+    void montariasPedemAsPecasDosMobs() throws Exception {
+        var andarilho = receita("andarilho_de_pistao");
+        for (String item : java.util.List.of("cabo_trancado", "placa_de_fornalha", "favo_de_oleo", "mola", "engrenagem", "chassi_de_oricalco")) {
+            assertTrue(pede(andarilho, "vaporescama:" + item), "o andarilho não pede " + item);
+        }
+        var arraia = receita("arraia_de_cobre");
+        for (String item : java.util.List.of("bobina_de_enguia", "nadadeira_de_latao", "bexiga_de_ar", "placa_de_escafandro")) {
+            assertTrue(pede(arraia, "vaporescama:" + item), "a arraia não pede " + item);
+        }
+        assertEquals("minecraft:crafting_shaped", andarilho.get("type").getAsString());
+    }
 }

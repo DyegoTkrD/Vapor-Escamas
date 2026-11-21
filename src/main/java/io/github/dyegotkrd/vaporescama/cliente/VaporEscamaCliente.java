@@ -94,6 +94,9 @@ public class VaporEscamaCliente {
         mob(event, io.github.dyegotkrd.vaporescama.entidade.Mobs.CARANGUEJO_ESCAFANDRO, java.util.List.of("carapaca"), 0.6f);
         event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Mobs.DRONE.get(),
                 net.minecraft.client.renderer.entity.ThrownItemRenderer::new); // PLAN-0040: o drone é o próprio item pairando
+        // PLAN-0037: montarias
+        event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Montarias.ANDARILHO_DE_PISTAO.get(), ctx -> new RenderizadorMontaria<>(ctx, io.github.dyegotkrd.vaporescama.entidade.Montarias.ANDARILHO_DE_PISTAO.getId(), 0.6f));
+        event.registerEntityRenderer(io.github.dyegotkrd.vaporescama.entidade.Montarias.ARRAIA_DE_COBRE.get(), ctx -> new RenderizadorMontaria<>(ctx, io.github.dyegotkrd.vaporescama.entidade.Montarias.ARRAIA_DE_COBRE.getId(), 0.8f));
     }
 
     private static <T extends io.github.dyegotkrd.vaporescama.entidade.Monstro> void mob(EntityRenderersEvent.RegisterRenderers event,

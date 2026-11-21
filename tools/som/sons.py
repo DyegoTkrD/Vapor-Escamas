@@ -1478,6 +1478,60 @@ def toupeira_morte(rng):
     return normalizar(misturar(normalizar(voz), 0.4 * normalizar(broca), 0.7 * normalizar(terra)) * envelope(d, 0.004, 0.3))
 
 
+# --- Montarias (PLAN-0037): o andarilho é pistão e passo pesado de metal; a arraia, hélice debaixo d'água.
+
+def andarilho_passo(rng):
+    """O pé de latão no chão e o pistão da perna soltando um pouco de vapor. 0,30 s."""
+    d = 0.30
+    x = misturar(normalizar(impacto(d, [0.0], 0.03, 60, 500, rng)), 0.3 * normalizar(banda(ruido(d, rng), 300, 1200) * decaimento(d, 0.06)))
+    return normalizar(x * envelope(d, 0.002, 0.06))
+
+
+def andarilho_motor(rng):
+    """Parado: os pistões das pernas chiando baixo e a caldeirinha batendo. 1,2 s."""
+    d = 1.2
+    x = misturar(normalizar(banda(ruido(d, rng), 150, 900)), 0.5 * normalizar(impacto(d, [0.1, 0.5, 0.9], 0.03, 70, 400, rng)))
+    return normalizar(x * envelope(d, 0.05, 0.2))
+
+
+def andarilho_montar(rng):
+    """O piloto senta: a sela de couro afunda e as molas rangem. 0,45 s."""
+    d = 0.45
+    x = misturar(normalizar(impacto(d, [0.0], 0.05, 80, 600, rng)), 0.5 * normalizar(metal(d, 0.05, 220, 0.12)))
+    return normalizar(x * envelope(d, 0.003, 0.1))
+
+
+def andarilho_atordoada(rng):
+    """As pernas cedem: dois baques e o vapor escapando de uma vez. 0,9 s."""
+    d = 0.9
+    x = misturar(normalizar(impacto(d, [0.0, 0.25], 0.06, 50, 450, rng)), 0.6 * normalizar(banda(ruido(d, rng), 200, 1200) * decaimento(d, 0.3)))
+    return normalizar(x * envelope(d, 0.003, 0.2))
+
+
+def arraia_motor(rng):
+    """A hélice girando debaixo d'água: zumbido grave pulsado. 1,2 s."""
+    d = 1.2
+    t = tempo(d)
+    pulso = 0.6 + 0.4 * np.sin(2 * np.pi * 12 * t)
+    x = misturar(normalizar(tom(d, 90, harmonicos=(1.0, 0.5, 0.25))), 0.6 * normalizar(banda(ruido(d, rng), 80, 500)))
+    return normalizar(x * pulso * envelope(d, 0.05, 0.2))
+
+
+def arraia_montar(rng):
+    """O piloto deita na chapa de cobre: baque oco de metal fino. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(metal(d, 0.0, 260, 0.1)), 0.5 * normalizar(impacto(d, [0.0], 0.03, 100, 700, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.08))
+
+
+def arraia_atordoada(rng):
+    """A arraia rodopia: a hélice engasga e a chapa vibra. 0,9 s."""
+    d = 0.9
+    t = tempo(d)
+    x = misturar(normalizar(tom(d, 90 * (1 - 0.5 * t / d), harmonicos=(1.0, 0.5))), 0.6 * normalizar(metal(d, 0.1, 240, 0.2)))
+    return normalizar(x * envelope(d, 0.003, 0.2))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -1670,6 +1724,13 @@ SONS = {
     "leviata/golpe/nuvem_de_gas": leviata_golpe_nuvem_de_gas,
     "leviata/dano": leviata_dano,
     "leviata/morte": leviata_morte,
+    "andarilho_de_pistao/passo": andarilho_passo,
+    "andarilho_de_pistao/motor": andarilho_motor,
+    "andarilho_de_pistao/montar": andarilho_montar,
+    "andarilho_de_pistao/atordoada": andarilho_atordoada,
+    "arraia_de_cobre/motor": arraia_motor,
+    "arraia_de_cobre/montar": arraia_montar,
+    "arraia_de_cobre/atordoada": arraia_atordoada,
 }
 
 

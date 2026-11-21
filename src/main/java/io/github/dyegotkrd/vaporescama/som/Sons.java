@@ -132,6 +132,15 @@ public final class Sons {
         som("leviata.golpe.nuvem_de_gas", "Leviatã solta gás", "River Leviathan releases gas");
         som("leviata.dano", "Leviatã ferida", "River Leviathan hurts");
         som("leviata.morte", "Leviatã morre", "River Leviathan dies");
+
+        // Montarias (PLAN-0037): passo, motor (ambiente), montar e atordoada (o golpe que derruba o piloto).
+        som("andarilho_de_pistao.passo", "Andarilho pisa", "Piston Strider steps");
+        som("andarilho_de_pistao.motor", "Pistões do andarilho chiam", "Piston Strider hisses");
+        som("andarilho_de_pistao.montar", "Andarilho é montado", "Piston Strider mounted");
+        som("andarilho_de_pistao.atordoada", "Andarilho cambaleia", "Piston Strider staggers");
+        som("arraia_de_cobre.motor", "Hélice da arraia gira", "Copper Ray's propeller whirs");
+        som("arraia_de_cobre.montar", "Arraia é montada", "Copper Ray mounted");
+        som("arraia_de_cobre.atordoada", "Arraia rodopia", "Copper Ray spins");
         som("tecelao_de_cabos.ambiente", "Tecelão de cabos tamborila", "Cable Weaver taps");
         som("tecelao_de_cabos.dano", "Tecelão de cabos ferido", "Cable Weaver hurts");
         som("tecelao_de_cabos.morte", "Tecelão de cabos para", "Cable Weaver dies");

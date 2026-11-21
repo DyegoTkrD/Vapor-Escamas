@@ -1,0 +1,12 @@
+{
+  "vida": 30,
+  "velocidade": 0.04,
+  "fator_re": 0.25,
+  "fator_lado": 0.5,
+  "salto": 0,
+  "degrau": 0.6,
+  "queda_segura": 3,
+  "ticks_atordoada": 100,
+  "ar_do_piloto": true,
+  "dimensoes": ["minecraft:overworld"]
+}

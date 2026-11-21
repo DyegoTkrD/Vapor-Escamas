@@ -171,6 +171,13 @@ Origem e licença de cada arquivo de som em `src/main/resources/assets/vaporesca
 | `caranguejo_escafandro/ambiente.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caranguejo_escafandro/dano.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caranguejo_escafandro/morte.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `andarilho_de_pistao/passo.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `andarilho_de_pistao/motor.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `andarilho_de_pistao/montar.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `andarilho_de_pistao/atordoada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `arraia_de_cobre/motor.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `arraia_de_cobre/montar.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
+| `arraia_de_cobre/atordoada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caranguejo_escafandro/aviso/pinca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caranguejo_escafandro/aviso/estocada.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
 | `caranguejo_escafandro/golpe/pinca.ogg` | gerado por `tools/som/sons.py` | Vapor & Escama | a do mod | 2026-11-20 |
