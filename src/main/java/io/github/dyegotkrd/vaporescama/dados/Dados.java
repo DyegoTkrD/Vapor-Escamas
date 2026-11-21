@@ -68,6 +68,12 @@ public final class Dados {
             handheldItem(Equipamentos.MACHADO_DE_ORICALCO.get());
             handheldItem(Equipamentos.PA_DE_ORICALCO.get());
             handheldItem(Equipamentos.ENXADA_DE_ORICALCO.get());
+            // PLAN-0031: armas e ferramentas na mão; partes e armadura como ícone.
+            handheldItem(Equipamentos.MONTANTE.get());
+            handheldItem(Equipamentos.MARRETA.get());
+            Equipamentos.FERRAMENTAS_DE_PRATA_LUNAR.forEach(f -> handheldItem(f.get()));
+            Equipamentos.PARTES_DE_PRATA_LUNAR.forEach(p -> basicItem(p.get()));
+            Equipamentos.ARMADURA_DE_PRATA_LUNAR.forEach(p -> basicItem(p.get()));
         }
 
         private void ovo(String nome) {
@@ -174,6 +180,21 @@ public final class Dados {
             add(Equipamentos.MACHADO_DE_ORICALCO.get(), "Machado de oricalco");
             add(Equipamentos.PA_DE_ORICALCO.get(), "Pá de oricalco");
             add(Equipamentos.ENXADA_DE_ORICALCO.get(), "Enxada de oricalco");
+            // PLAN-0031
+            add(Equipamentos.MONTANTE.get(), "Montante");
+            add(Equipamentos.MARRETA.get(), "Marreta");
+            add(Equipamentos.CHASSI_DE_PRATA_LUNAR.get(), "Chassi de prata lunar");
+            add(Equipamentos.EMPUNHADURA_DE_PRATA_LUNAR.get(), "Empunhadura de prata lunar");
+            add(Equipamentos.GUARDA_DE_PRATA_LUNAR.get(), "Guarda de prata lunar");
+            add(Equipamentos.POMO_DE_PRATA_LUNAR.get(), "Pomo de prata lunar");
+            add(Equipamentos.PICARETA_DE_PRATA_LUNAR.get(), "Picareta de prata lunar");
+            add(Equipamentos.MACHADO_DE_PRATA_LUNAR.get(), "Machado de prata lunar");
+            add(Equipamentos.PA_DE_PRATA_LUNAR.get(), "Pá de prata lunar");
+            add(Equipamentos.ENXADA_DE_PRATA_LUNAR.get(), "Enxada de prata lunar");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(0).get(), "Capacete de prata lunar");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(1).get(), "Peitoral de prata lunar");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(2).get(), "Calças de prata lunar");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(3).get(), "Botas de prata lunar");
             add(Maquinas.MONTADORA.get(), "Montadora a vapor");
             add(Maquinas.AJUSTE.get(), "Bancada de ajuste");
             add("vaporescama.jei.ajuste", "Ajuste");
@@ -200,10 +221,14 @@ public final class Dados {
             add("vaporescama.parte.cabeca", "Cabeça");
             add("vaporescama.parte.chassi", "Chassi");
             add("vaporescama.parte.empunhadura", "Empunhadura");
+            add("vaporescama.parte.guarda", "Guarda");
+            add("vaporescama.parte.pomo", "Pomo");
             add("vaporescama.dica.corte", "Corte %s");
             add("vaporescama.dica.encaixes", "Encaixes %s/%s");
             add("vaporescama.dica.reforco", " %s");
             add("vaporescama.dica.sem_partes", "Sem partes: monte na montadora a vapor");
+            add("vaporescama.dica.trocar", " Parte nova na bancada de ajuste: troca a do mesmo tipo");
+            add("vaporescama.dica.tirar", " Tesoura na bancada de ajuste: tira o último reforço");
             add("vaporescama.uso.titulo", "Usado em:");
             add("vaporescama.uso.reforco", " Reforço %s na %s: %s (%s)");
             add("vaporescama.uso.parte", " Parte de arma: %s (%s)");
@@ -386,6 +411,21 @@ public final class Dados {
             add(Equipamentos.MACHADO_DE_ORICALCO.get(), "Orichalcum Axe");
             add(Equipamentos.PA_DE_ORICALCO.get(), "Orichalcum Shovel");
             add(Equipamentos.ENXADA_DE_ORICALCO.get(), "Orichalcum Hoe");
+            // PLAN-0031
+            add(Equipamentos.MONTANTE.get(), "Greatsword");
+            add(Equipamentos.MARRETA.get(), "Sledgehammer");
+            add(Equipamentos.CHASSI_DE_PRATA_LUNAR.get(), "Moon Silver Chassis");
+            add(Equipamentos.EMPUNHADURA_DE_PRATA_LUNAR.get(), "Moon Silver Grip");
+            add(Equipamentos.GUARDA_DE_PRATA_LUNAR.get(), "Moon Silver Guard");
+            add(Equipamentos.POMO_DE_PRATA_LUNAR.get(), "Moon Silver Pommel");
+            add(Equipamentos.PICARETA_DE_PRATA_LUNAR.get(), "Moon Silver Pickaxe");
+            add(Equipamentos.MACHADO_DE_PRATA_LUNAR.get(), "Moon Silver Axe");
+            add(Equipamentos.PA_DE_PRATA_LUNAR.get(), "Moon Silver Shovel");
+            add(Equipamentos.ENXADA_DE_PRATA_LUNAR.get(), "Moon Silver Hoe");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(0).get(), "Moon Silver Helmet");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(1).get(), "Moon Silver Chestplate");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(2).get(), "Moon Silver Leggings");
+            add(Equipamentos.ARMADURA_DE_PRATA_LUNAR.get(3).get(), "Moon Silver Boots");
             add(Maquinas.MONTADORA.get(), "Steam Assembler");
             add(Maquinas.AJUSTE.get(), "Tuning Bench");
             add("vaporescama.jei.ajuste", "Tuning");
@@ -412,10 +452,14 @@ public final class Dados {
             add("vaporescama.parte.cabeca", "Head");
             add("vaporescama.parte.chassi", "Chassis");
             add("vaporescama.parte.empunhadura", "Grip");
+            add("vaporescama.parte.guarda", "Guard");
+            add("vaporescama.parte.pomo", "Pommel");
             add("vaporescama.dica.corte", "Cut %s");
             add("vaporescama.dica.encaixes", "Slots %s/%s");
             add("vaporescama.dica.reforco", " %s");
             add("vaporescama.dica.sem_partes", "No parts: assemble it in the steam assembler");
+            add("vaporescama.dica.trocar", " A new part in the tuning bench swaps the one of the same kind");
+            add("vaporescama.dica.tirar", " Shears in the tuning bench remove the last reinforcement");
             add("vaporescama.uso.titulo", "Used in:");
             add("vaporescama.uso.reforco", " %s reinforcement on %s: %s (%s)");
             add("vaporescama.uso.parte", " Weapon part: %s (%s)");

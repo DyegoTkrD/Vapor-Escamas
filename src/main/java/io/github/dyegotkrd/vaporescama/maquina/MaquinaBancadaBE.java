@@ -126,9 +126,13 @@ public abstract class MaquinaBancadaBE<D extends DadosMaquinas.Estacao> extends 
                 interno.extractItem(i, 1, false);
             }
             interno.setStackInSlot(entradas, resultado.get().copy());
+            aoConcluir();
         }
         return true;
     }
+
+    /** Depois de gastar as entradas e pôr o resultado na saída (PLAN-0031: a bancada de ajuste devolve o que tirou). */
+    protected void aoConcluir() {}
 
     @Override
     public IItemHandler itens() {

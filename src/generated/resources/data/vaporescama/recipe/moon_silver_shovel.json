@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": {
+      "tag": "c:ingots/moon_silver"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "O",
+    "S",
+    "S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:moon_silver_shovel"
+  }
+}

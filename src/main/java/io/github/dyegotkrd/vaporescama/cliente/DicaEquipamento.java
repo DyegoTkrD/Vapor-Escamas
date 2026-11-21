@@ -30,6 +30,7 @@ public final class DicaEquipamento {
                 Component tipo = p == null ? Component.literal("?") : Component.translatable("vaporescama.parte." + p.parte().getSerializedName());
                 dica.add(Component.translatable("vaporescama.dica.parte", tipo, h.value().getDescription()).withStyle(ChatFormatting.DARK_GRAY));
             }
+            dica.add(Component.translatable("vaporescama.dica.trocar").withStyle(ChatFormatting.DARK_GRAY)); // PLAN-0031
         } else if (pilha.getItemHolder().getData(ArmaMontadaTipo.TIPO) != null) {
             dica.add(Component.translatable("vaporescama.dica.sem_partes").withStyle(ChatFormatting.RED));
         }
@@ -42,6 +43,9 @@ public final class DicaEquipamento {
                     Reforco rf = r.getData(Reforco.TIPO);
                     dica.add(Component.translatable("vaporescama.dica.reforco", rf == null ? r.value().getDescription()
                             : Component.translatable(rf.nome())).withStyle(ChatFormatting.GOLD));
+                }
+                if (!reforcos.isEmpty()) {
+                    dica.add(Component.translatable("vaporescama.dica.tirar").withStyle(ChatFormatting.DARK_GRAY)); // PLAN-0031
                 }
             });
         });

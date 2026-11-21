@@ -111,12 +111,12 @@ public final class TestesEquipamento {
 
     // ------------------------------------------------------------ /reload de verdade, num lote próprio
 
-    private static final String LOTE_RELOAD = "vaporescama_equipamento_reload";
+    static final String LOTE_RELOAD = "vaporescama_equipamento_reload";
     private static final String PACOTE = "vaporescama_teste_equipamento";
     private static final double DANO_DO_PACOTE = 12;
     private static final double ARMADURA_DO_PACOTE = 10;
     private static double danoAntes;
-    private static CompletableFuture<Void> recarga;
+    static CompletableFuture<Void> recarga; // PLAN-0031: TestesEquipamentoT2 entra no lote
 
     private static Path pasta(MinecraftServer s) {
         return s.getWorldPath(LevelResource.DATAPACK_DIR).resolve(PACOTE);
@@ -169,6 +169,9 @@ public final class TestesEquipamento {
             // PLAN-0009: tipo de arma de 4 partes declarado só por dado, sobre a espada de madeira.
             Files.writeString(p.resolve("data/vaporescama/data_maps/item/arma_montada.json"), "{\"values\": {\"minecraft:wooden_sword\": "
                     + "{\"golpe\": \"lamina\", \"partes\": [\"cabeca\", \"chassi\", \"chassi\", \"empunhadura\"]}}}");
+            // PLAN-0031: o cobre vira chassi só por dado, com encaixes e reparo (TestesEquipamentoT2.reloadMudaEncaixesEReparo).
+            Files.writeString(p.resolve("data/vaporescama/data_maps/item/parte_arma.json"), "{\"values\": {\"minecraft:copper_ingot\": "
+                    + "{\"parte\": \"chassi\", \"durabilidade\": 100, \"encaixes\": 2, \"reparo\": {\"item\": \"minecraft:gold_ingot\"}}}}");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

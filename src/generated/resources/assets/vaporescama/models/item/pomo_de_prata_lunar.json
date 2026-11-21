@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vaporescama:item/pomo_de_prata_lunar"
+  }
+}

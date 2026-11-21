@@ -1,4 +1,6 @@
-"""Armadura de adamantino (PLAN-0009): os ícones 16x16 das quatro peças e as duas camadas vestidas 64x32.
+"""Armadura de adamantino (PLAN-0009) e de prata lunar (PLAN-0031): os ícones 16x16 das quatro peças e as duas
+camadas vestidas 64x32. A de prata lunar é o mesmo desenho na rampa da prata lunar, com as cintas de adamantino (o
+lingote da receita) no lugar das de ferro estelar.
 
 As camadas usam o UV de caixa do modelo humanoide do jogo (cabeça, corpo, braço, perna), o mesmo de `geo.regioes_uv`:
 a camada 1 tem capacete, peitoral (corpo e braços) e botas (fim da perna); a camada 2, calças (cinto do corpo e pernas).
@@ -101,13 +103,13 @@ def regioes(parte):
     return geo.regioes_uv(geo.Cubo(origem=(0, 0, 0), tamanho=tamanho, uv=uv))
 
 
-def _chapa(img, parte, so_de_baixo=None):
-    """Pinta todas as faces da parte com chapa de adamantino; `so_de_baixo`: só as últimas N linhas das faces laterais
+def _chapa(img, parte, so_de_baixo=None, rampa="adamantino"):
+    """Pinta todas as faces da parte com chapa da rampa; `so_de_baixo`: só as últimas N linhas das faces laterais
     (e a face de baixo), o resto fica vazio."""
     for nome, (x, y, w, h) in regioes(parte).items():
         if so_de_baixo is not None and nome == "up":
             continue
-        g = m.face("adamantino", w, h, "armadura", parte, nome)
+        g = m.face(rampa, w, h, "armadura", parte, nome)
         for dy in range(h):
             if so_de_baixo is not None and nome != "down" and dy < h - so_de_baixo:
                 continue
@@ -115,58 +117,68 @@ def _chapa(img, parte, so_de_baixo=None):
                 img.putpixel((x + dx, y + dy), g[dy][dx])
 
 
-_COR_COSTAS = {"L": ADA_L, "B": ADA, "S": ADA_S, "E": EST, "F": FUL, "a": LAT_L, "A": LAT, "M": MORNO}
+def _cores(rampa, cinta):
+    """Letras dos desenhos: L/B/S a rampa da chapa, E a cinta, F fuligem, a/A latão, M brasa."""
+    luz, base, sombra = (m.hexa(c) for c in m.RAMPAS[rampa])
+    return {"L": luz, "B": base, "S": sombra, "E": cinta, "F": FUL, "a": LAT_L, "A": LAT, "M": MORNO}
 
 
-def _costas(img, parte, desenho):
+_COR_COSTAS = _cores("adamantino", EST)
+# Prata lunar (PLAN-0031): cinta de adamantino, a base da rampa dele.
+PRATA = ("prata_lunar", ADA)
+
+
+def _costas(img, parte, desenho, cores=_COR_COSTAS):
     """Pinta o desenho nas costas da parte, alinhado por baixo (bota e cinto ocupam só as linhas de baixo)."""
     x, y, w, h = regioes(parte)["south"]
     y0 = y + h - len(desenho)
     for dy, linha in enumerate(desenho):
         for dx, ch in enumerate(linha):
             if ch != ".":
-                img.putpixel((x + dx, y0 + dy), _COR_COSTAS[ch])
+                img.putpixel((x + dx, y0 + dy), cores[ch])
 
 
-def camada_1():
+def camada_1(rampa="adamantino", cinta=EST):
+    cores = _cores(rampa, cinta)
     img = Image.new("RGBA", (64, 32), VAZIO)
     for parte in ("cabeca", "corpo", "braco"):
-        _chapa(img, parte)
-    _chapa(img, "perna", so_de_baixo=BOTA)
+        _chapa(img, parte, rampa=rampa)
+    _chapa(img, "perna", so_de_baixo=BOTA, rampa=rampa)
     x, y, w, h = regioes("cabeca")["north"]  # viseira: aba de fuligem e a fresta dos olhos vazada (linha dos olhos da pele)
     for dx in range(1, w - 1):
         img.putpixel((x + dx, y + OLHOS - 1), FUL)
         img.putpixel((x + dx, y + OLHOS), VAZIO)
     x, y, w, h = regioes("corpo")["north"]  # cinta de ferro estelar no peito, com a brasa da proteção térmica
     for dx in range(w):
-        img.putpixel((x + dx, y + 4), EST)
+        img.putpixel((x + dx, y + 4), cinta)
     img.putpixel((x + w // 2, y + 4), MORNO)
     for parte, desenho in COSTAS_1.items():
-        _costas(img, parte, desenho)
-    _costas(img, "perna", COSTAS_BOTA)
+        _costas(img, parte, desenho, cores)
+    _costas(img, "perna", COSTAS_BOTA, cores)
     return img
 
 
-def camada_2():
+def camada_2(rampa="adamantino", cinta=EST):
+    cores = _cores(rampa, cinta)
     img = Image.new("RGBA", (64, 32), VAZIO)
-    _chapa(img, "corpo", so_de_baixo=CINTO)
-    _chapa(img, "perna")
+    _chapa(img, "corpo", so_de_baixo=CINTO, rampa=rampa)
+    _chapa(img, "perna", rampa=rampa)
     x, y, w, h = regioes("corpo")["north"]  # fivela
-    img.putpixel((x + w // 2, y + h - 2), EST)
+    img.putpixel((x + w // 2, y + h - 2), cinta)
     for parte, desenho in COSTAS_2.items():
-        _costas(img, parte, desenho)
+        _costas(img, parte, desenho, cores)
     return img
 
 
 CORES = {"L": ADA_L, "B": ADA, "S": ADA_S, "E": EST, "F": FUL, "M": MORNO}
 
 
-def _icone(desenho):
+def _icone(desenho, cores=CORES):
     img = Image.new("RGBA", (16, 16), VAZIO)
     for y, linha in enumerate(desenho):
         for x, ch in enumerate(linha):
             if ch != ".":
-                img.putpixel((x, y), CORES[ch])
+                img.putpixel((x, y), cores[ch])
     return img
 
 
@@ -233,8 +245,11 @@ def main(raiz: Path):
     armadura.mkdir(parents=True, exist_ok=True)
     for nome, desenho in ICONES.items():
         _icone(desenho).save(item / f"{nome}.png")
+        _icone(desenho, _cores(*PRATA)).save(item / f"{nome.replace('adamantine', 'moon_silver')}.png")
     camada_1().save(armadura / "adamantine_layer_1.png")
     camada_2().save(armadura / "adamantine_layer_2.png")
+    camada_1(*PRATA).save(armadura / "moon_silver_layer_1.png")
+    camada_2(*PRATA).save(armadura / "moon_silver_layer_2.png")
     print(f"armadura: {raiz}")
 
 

@@ -62,8 +62,7 @@ public final class Equipamentos {
             java.util.List.of(CAPACETE_DE_ADAMANTINO, PEITORAL_DE_ADAMANTINO, CALCAS_DE_ADAMANTINO, BOTAS_DE_ADAMANTINO);
 
     private static DeferredItem<net.minecraft.world.item.ArmorItem> armadura(String nome, net.minecraft.world.item.ArmorItem.Type tipo) {
-        return VaporEscama.ITENS.register(nome, () -> new net.minecraft.world.item.ArmorItem(MateriaisArmadura.ADAMANTINO, tipo,
-                new Item.Properties().durability(tipo.getDurability(FATOR_DURABILIDADE_ADAMANTINO))));
+        return armadura(nome, tipo, MateriaisArmadura.ADAMANTINO, FATOR_DURABILIDADE_ADAMANTINO);
     }
 
     /**
@@ -79,6 +78,49 @@ public final class Equipamentos {
     public static final DeferredItem<Item> BALA_DE_REBITE = VaporEscama.ITENS.registerSimpleItem("bala_de_rebite");
     public static final java.util.List<DeferredItem<? extends Item>> ARMAS_DE_FOGO_E_MUNICAO =
             java.util.List.of(PISTOLA_DE_PEDERNEIRA, MOSQUETE_A_VAPOR, BALA_DE_PRATA_LUNAR, BALA_DE_REBITE, CARTUCHO_DE_VAPOR);
+
+    private static DeferredItem<net.minecraft.world.item.ArmorItem> armadura(String nome, net.minecraft.world.item.ArmorItem.Type tipo,
+            net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial> material, int fator) {
+        return VaporEscama.ITENS.register(nome, () -> new net.minecraft.world.item.ArmorItem(material, tipo,
+                new Item.Properties().durability(tipo.getDurability(fator))));
+    }
+
+    // Tier 2 (PLAN-0031): arma de 5 e de 4 partes, partes, ferramentas e armadura de prata lunar.
+    /** Montante: a lâmina de 5 partes (cabeça, guarda, chassi, empunhadura, pomo); golpe de lâmina pela tag. */
+    public static final DeferredItem<ArmaMontada.Lamina> MONTANTE = VaporEscama.ITENS.register("montante",
+            () -> new ArmaMontada.Lamina(ArmaMontada.propriedades()));
+    /** Marreta: o martelo de 4 partes (cabeça, chassi, empunhadura, pomo). */
+    public static final DeferredItem<ArmaMontada.Martelo> MARRETA = VaporEscama.ITENS.register("marreta",
+            () -> new ArmaMontada.Martelo(ArmaMontada.propriedades()));
+    public static final DeferredItem<Item> CHASSI_DE_PRATA_LUNAR = VaporEscama.ITENS.registerSimpleItem("chassi_de_prata_lunar");
+    public static final DeferredItem<Item> EMPUNHADURA_DE_PRATA_LUNAR = VaporEscama.ITENS.registerSimpleItem("empunhadura_de_prata_lunar");
+    public static final DeferredItem<Item> GUARDA_DE_PRATA_LUNAR = VaporEscama.ITENS.registerSimpleItem("guarda_de_prata_lunar");
+    public static final DeferredItem<Item> POMO_DE_PRATA_LUNAR = VaporEscama.ITENS.registerSimpleItem("pomo_de_prata_lunar");
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> PICARETA_DE_PRATA_LUNAR = VaporEscama.ITENS.register("moon_silver_pickaxe",
+            () -> new net.minecraft.world.item.PickaxeItem(TiersFerramenta.PRATA_LUNAR, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.AxeItem> MACHADO_DE_PRATA_LUNAR = VaporEscama.ITENS.register("moon_silver_axe",
+            () -> new net.minecraft.world.item.AxeItem(TiersFerramenta.PRATA_LUNAR, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.ShovelItem> PA_DE_PRATA_LUNAR = VaporEscama.ITENS.register("moon_silver_shovel",
+            () -> new net.minecraft.world.item.ShovelItem(TiersFerramenta.PRATA_LUNAR, new Item.Properties()));
+    public static final DeferredItem<net.minecraft.world.item.HoeItem> ENXADA_DE_PRATA_LUNAR = VaporEscama.ITENS.register("moon_silver_hoe",
+            () -> new net.minecraft.world.item.HoeItem(TiersFerramenta.PRATA_LUNAR, new Item.Properties()));
+    /** Fator do netherite (37), como a resistência; exceção da regra 2, como o do adamantino. */
+    private static final int FATOR_DURABILIDADE_PRATA_LUNAR = 37;
+    public static final java.util.List<DeferredItem<net.minecraft.world.item.ArmorItem>> ARMADURA_DE_PRATA_LUNAR = java.util.List.of(
+            armadura("moon_silver_helmet", net.minecraft.world.item.ArmorItem.Type.HELMET, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR),
+            armadura("moon_silver_chestplate", net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR),
+            armadura("moon_silver_leggings", net.minecraft.world.item.ArmorItem.Type.LEGGINGS, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR),
+            armadura("moon_silver_boots", net.minecraft.world.item.ArmorItem.Type.BOOTS, MateriaisArmadura.PRATA_LUNAR, FATOR_DURABILIDADE_PRATA_LUNAR));
+    /** Partes de prata lunar (as quatro de receita de mesa, que o PLAN-0041 pode levar para a forja). */
+    public static final java.util.List<DeferredItem<Item>> PARTES_DE_PRATA_LUNAR =
+            java.util.List.of(CHASSI_DE_PRATA_LUNAR, EMPUNHADURA_DE_PRATA_LUNAR, GUARDA_DE_PRATA_LUNAR, POMO_DE_PRATA_LUNAR);
+    /** Ferramentas de prata lunar, na ordem picareta, machado, pá, enxada. */
+    public static final java.util.List<DeferredItem<? extends Item>> FERRAMENTAS_DE_PRATA_LUNAR =
+            java.util.List.of(PICARETA_DE_PRATA_LUNAR, MACHADO_DE_PRATA_LUNAR, PA_DE_PRATA_LUNAR, ENXADA_DE_PRATA_LUNAR);
+    /** Os 14 itens do tier 2 deste plano, na ordem da aba criativa. */
+    public static final java.util.List<DeferredItem<? extends Item>> TIER2 = java.util.stream.Stream.of(
+            java.util.List.of(MONTANTE, MARRETA), PARTES_DE_PRATA_LUNAR, FERRAMENTAS_DE_PRATA_LUNAR, ARMADURA_DE_PRATA_LUNAR)
+            .<DeferredItem<? extends Item>>flatMap(java.util.List::stream).toList();
 
     /** Carrega a classe (os campos acima registram no DeferredRegister do mod). */
     public static void iniciar() {}
