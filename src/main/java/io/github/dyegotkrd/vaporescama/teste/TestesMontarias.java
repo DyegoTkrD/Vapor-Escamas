@@ -237,11 +237,16 @@ public final class TestesMontarias {
     /** O item fora de uma dimensão permitida é recusado: a lista da arraia trocada por só o Nether, usada no Overworld. */
     @GameTest(template = "piso_9x9", batch = LOTE_DADOS)
     public static void itemDaArraiaRecusadoForaDaDimensao(GameTestHelper a) {
+        ServerPlayer dono = jogador(a, 1.5, 1.5);
+        colocar(a, Montarias.ITEM_ARRAIA, dono, new Vec3(4.5, 1, 2.5)); // controle: com a lista do JSON, coloca
         trocar("arraia_de_cobre", d -> new DadosMontaria.Montaria(d.vida(), d.velocidade(), d.fatorRe(), d.fatorLado(), d.salto(), d.degrau(),
                 d.quedaSegura(), d.ticksAtordoada(), d.arDoPiloto(), java.util.List.of("minecraft:the_nether")));
-        ServerPlayer dono = jogador(a, 1.5, 1.5);
-        a.assertTrue(Montarias.ITEM_ARRAIA.get().colocar(a.getLevel(), dono, a.absoluteVec(new Vec3(4.5, 1, 4.5))) == null, "colocou fora da dimensão");
-        a.assertEntityNotPresent(Montarias.ARRAIA_DE_COBRE.get());
+        BlockPos livre = new BlockPos(4, 1, 6);
+        for (BlockPos p : BlockPos.betweenClosed(livre.offset(-1, 0, -1), livre.offset(1, 2, 1))) {
+            a.setBlock(p, Blocks.AIR);
+        }
+        a.assertTrue(Montarias.ITEM_ARRAIA.get().colocar(a.getLevel(), dono, a.absoluteVec(new Vec3(4.5, 1, 6.5))) == null, "colocou fora da dimensão");
+        a.assertValueEqual(a.getEntities(Montarias.ARRAIA_DE_COBRE.get()).size(), 1, "arraias no molde");
         a.succeed();
     }
 
