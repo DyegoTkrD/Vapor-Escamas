@@ -48,6 +48,17 @@ public class RenderizadorMonstro<T extends Monstro> extends GeoEntityRenderer<T>
         shadowRadius = sombra;
     }
 
+    /**
+     * Invisível para quem olha, nada se desenha: a GeckoLib pula o corpo, mas as camadas (brilho, rachadura) desenhariam a
+     * Toupeira enterrada (PLAN-0036).
+     */
+    @Override
+    public void render(T m, float yaw, float parcial, PoseStack pilha, MultiBufferSource buffers, int luz) {
+        if (!m.isInvisibleTo(net.minecraft.client.Minecraft.getInstance().player)) {
+            super.render(m, yaw, parcial, pilha, buffers, luz);
+        }
+    }
+
     /** Sem o giro de lado do jogo base ao morrer: quem faz a queda é a animação death. */
     @Override
     protected float getDeathMaxRotation(T m) {

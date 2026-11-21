@@ -1,0 +1,42 @@
+{
+  "padrao": "couro",
+  "ossos": {
+    "corpo.down": "ventre",
+    "chamine": "cobre",
+    "chamine#1": "brasa",
+    "cabeca#2": "latao",
+    "cabeca#3": "latao",
+    "cabeca#4": "olho",
+    "cabeca#5": "olho",
+    "pistao_esq": "latao",
+    "pistao_dir": "latao",
+    "broca": "ferro",
+    "broca#0": "latao",
+    "broca_toco": "ferro",
+    "broca_toco#0": "latao",
+    "garras#2": "dente",
+    "garras#3": "dente",
+    "garras#4": "dente",
+    "garras#7": "dente",
+    "garras#8": "dente",
+    "garras#9": "dente",
+    "pata_tras_esq#1": "dente",
+    "pata_tras_dir#1": "dente",
+    "corpo#2": "ventre",
+    "corpo#4": "ferro",
+    "corpo#5": "ferro",
+    "corpo#6": "ferro",
+    "corpo#7": "ferro",
+    "corpo#8": "ferro",
+    "corpo#9": "ferro"
+  },
+  "partes": {
+    "broca": [
+      "broca"
+    ],
+    "garras": [
+      "garras"
+    ]
+  },
+  "estagios": 2
+}

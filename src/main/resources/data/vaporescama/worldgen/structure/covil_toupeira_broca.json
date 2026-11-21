@@ -1,0 +1,16 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_toupeira_broca",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "chefe": "toupeira_broca",
+  "peca": "covil",
+  "y_arena": 10,
+  "raio_arena": 13,
+  "altura_arena": 8,
+  "respiradouros": 3,
+  "distancia_respiradouros": 6,
+  "cobertura_minima": 12,
+  "altura_parapeito": 2
+}

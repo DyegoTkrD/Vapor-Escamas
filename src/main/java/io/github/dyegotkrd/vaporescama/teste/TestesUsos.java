@@ -57,9 +57,10 @@ public final class TestesUsos {
                         Maquinas.GLANDULA_DE_PRESSAO.get(), VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get(),
                         VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get(), // PLAN-0025
                         VaporEscama.CARCACA_DE_COLOSSO.get(), VaporEscama.NUCLEO_DA_FORNALHA.get(), VaporEscama.ESCORIA_DE_FORNALHA.get(), // PLAN-0033
-                        VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get()))
+                        VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get(),
+                        io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get())) // PLAN-0036
                 .forEach(d -> a.assertTrue(naTag.contains(d), "fora da tag drops_de_monstro: " + BuiltInRegistries.ITEM.getKey(d)));
-        a.assertTrue(naTag.size() == 31, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 31");
+        a.assertTrue(naTag.size() == 33, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 33");
         for (Item d : naTag) {
             a.assertFalse(usos(a, d).isEmpty(), "drop sem uso: " + BuiltInRegistries.ITEM.getKey(d));
         }

@@ -30,6 +30,8 @@
     "vaporescama:nucleo_da_fornalha",
     "vaporescama:escoria_de_fornalha",
     "vaporescama:braco_pistao",
-    "vaporescama:porta_da_fornalha"
+    "vaporescama:porta_da_fornalha",
+    "vaporescama:carcaca_de_toupeira_broca",
+    "vaporescama:sebo_de_toupeira"
   ]
 }

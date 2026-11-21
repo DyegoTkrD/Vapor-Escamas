@@ -57,4 +57,19 @@ class GeracaoCovilTest {
         var biomas = json("/data/vaporescama/tags/worldgen/biome/has_structure/covil_colosso.json").getAsJsonArray("values").toString();
         assertTrue(biomas.contains("minecraft:plains") && biomas.contains("#minecraft:is_savanna"), biomas);
     }
+
+    /**
+     * PLAN-0036: a galeria da toupeira (arena em y 10) não nasce a 4 chunks ou menos da mina da aranha (arena em y 8): as
+     * duas ficam na mesma faixa de altura e se cortariam.
+     */
+    @Test
+    void galeriaDaToupeiraLongeDaMina() throws Exception {
+        var zona = json("/data/vaporescama/worldgen/structure_set/covil_toupeira_broca.json").getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
+        assertNotNull(zona, "o structure_set da galeria não tem exclusion_zone");
+        assertEquals("vaporescama:covil_aranha_caldeira", zona.get("other_set").getAsString());
+        int n = zona.get("chunk_count").getAsInt();
+        assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
+        var galeria = json("/data/vaporescama/worldgen/structure/covil_toupeira_broca.json");
+        assertEquals("toupeira_broca", galeria.get("chefe").getAsString());
+    }
 }

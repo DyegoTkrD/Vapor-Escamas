@@ -1,0 +1,8 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_toupeira_broca" },
+  "resultados": [
+    { "id": "vaporescama:couro_blindado", "count": 1 },
+    { "id": "vaporescama:sebo_de_toupeira", "count": 3 }
+  ]
+}

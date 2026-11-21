@@ -578,5 +578,57 @@
   "colosso.morte": {
     "subtitle": "subtitles.vaporescama.colosso.morte",
     "sounds": [{"name": "vaporescama:colosso/morte"}]
+  },
+  "toupeira_broca.aviso.emersao": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.emersao",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/emersao", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.aviso.broca": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.broca",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/broca", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.aviso.patada": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.patada",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/patada", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.aviso.tunel": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.tunel",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/tunel", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.aviso.desabamento": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.desabamento",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/desabamento", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.aviso.tremor": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.aviso.tremor",
+    "sounds": [{"name": "vaporescama:toupeira_broca/aviso/tremor", "attenuation_distance": 32}]
+  },
+  "toupeira_broca.golpe.emersao": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.golpe.emersao",
+    "sounds": [{"name": "vaporescama:toupeira_broca/golpe/emersao"}]
+  },
+  "toupeira_broca.golpe.broca": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.golpe.broca",
+    "sounds": [{"name": "vaporescama:toupeira_broca/golpe/broca"}]
+  },
+  "toupeira_broca.golpe.patada": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.golpe.patada",
+    "sounds": [{"name": "vaporescama:toupeira_broca/golpe/patada"}]
+  },
+  "toupeira_broca.golpe.tunel": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.golpe.tunel",
+    "sounds": [{"name": "vaporescama:toupeira_broca/golpe/tunel"}]
+  },
+  "toupeira_broca.golpe.desabamento": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.golpe.desabamento",
+    "sounds": [{"name": "vaporescama:toupeira_broca/golpe/desabamento"}]
+  },
+  "toupeira_broca.dano": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.dano",
+    "sounds": [{"name": "vaporescama:toupeira_broca/dano"}]
+  },
+  "toupeira_broca.morte": {
+    "subtitle": "subtitles.vaporescama.toupeira_broca.morte",
+    "sounds": [{"name": "vaporescama:toupeira_broca/morte"}]
   }
 }

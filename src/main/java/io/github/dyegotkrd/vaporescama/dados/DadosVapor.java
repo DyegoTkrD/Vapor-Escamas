@@ -292,6 +292,8 @@ final class DadosVapor {
             // Colosso (PLAN-0033): todos têm uso (bancada, triturador, montadora, reforço)
             drops.add(VaporEscama.CARCACA_DE_COLOSSO.get(), VaporEscama.NUCLEO_DA_FORNALHA.get(), VaporEscama.ESCORIA_DE_FORNALHA.get(),
                     VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get());
+            // Toupeira-broca (PLAN-0036): carcaça (dissecação) e sebo (isca); broca, garra e couro entram com o uso do PLAN-0031.
+            drops.add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

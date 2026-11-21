@@ -488,13 +488,21 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
      * até o alcance da forma (no mínimo 12, o raio de antes: PLAN-0024, costura com os chefões de golpe longo).
      */
     public void aplicarGolpe(RegistroAtaque a, DadosMonstro.Criatura d) {
-        Vetor origem = new Vetor(getX(), getY(), getZ());
-        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(Math.max(12, a.forma().alcance())), Player::isAlive)) {
+        aplicarGolpe(a, d, new Vetor(getX(), getY(), getZ()), yawGolpe);
+    }
+
+    /**
+     * A forma posta em outro ponto e direção (PLAN-0036, costura com a base: o desabamento da Toupeira tem uma caixa por
+     * jogador, a emersão cai no ponto travado). {@code atingidos} é o do golpe: quem está em duas caixas leva uma vez.
+     */
+    public void aplicarGolpe(RegistroAtaque a, DadosMonstro.Criatura d, Vetor origem, float yaw) {
+        var busca = getBoundingBox().move(origem.x() - getX(), origem.y() - getY(), origem.z() - getZ());
+        for (Player p : level().getEntitiesOfClass(Player.class, busca.inflate(Math.max(12, a.forma().alcance())), Player::isAlive)) {
             if (p.isSpectator() || p.getAbilities().invulnerable || atingidos.contains(p.getUUID())
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
+            if (!a.forma().contem(origem, yaw, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
                 continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
@@ -601,6 +609,14 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         return false;
     }
 
+    /**
+     * A parte ricocheteia agora por estado, qualquer que seja o corte (PLAN-0036, costura com a base: a broca da Toupeira
+     * girando). Padrão: nunca; o ricochete pela dureza segue em {@link Parte#receber}.
+     */
+    protected boolean ricocheteiaAgora(String parte) {
+        return false;
+    }
+
     /** Golpe numa parte: decide parte e ricochete; o corpo leva o dano que sobra. Só golpe de jogador danifica a parte. */
     public boolean hurtParte(ParteMonstro parte, DamageSource fonte, float dano) {
         if (level().isClientSide() || isInvulnerableTo(fonte)) {
@@ -627,7 +643,9 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
         }
         double antes = p.vida();
         Golpe g = golpe(fonte, limitado);
-        Parte.Resultado r = g.deJogador() && !p.quebrada() && parteFechada(parte.nome) ? Parte.Resultado.RICOCHETE : p.receber(g);
+        // parteFechada (0033) e ricocheteiaAgora (0036) fazem o mesmo; unificar é a TASK-0133
+        Parte.Resultado r = g.deJogador() && !p.quebrada() && (parteFechada(parte.nome) || ricocheteiaAgora(parte.nome))
+                ? Parte.Resultado.RICOCHETE : p.receber(g);
         // Só jogador de verdade: FakePlayer (deployer de outro mod) entraria no n e levaria uma fatia que ninguém recebe
         if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem
                 && !(quem instanceof net.neoforged.neoforge.common.util.FakePlayer) && antes > p.vida()) {
