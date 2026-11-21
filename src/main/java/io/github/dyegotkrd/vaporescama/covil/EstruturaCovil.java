@@ -52,7 +52,8 @@ public class EstruturaCovil extends Structure {
             "covil", (e, c, sup, chao) -> new PecaCovil(c, e.raio, e.altura, sup, e.respiradouros, e.distancia, e.parapeito, e.chefe),
             "mina", PecaMina::de,
             "fabrica", PecaFabrica::de, // PLAN-0033
-            "lagoa", PecaLagoa::de); // PLAN-0034: a lagoa da Leviatã, na superfície
+            "lagoa", PecaLagoa::de, // PLAN-0034: a lagoa da Leviatã, na superfície
+            "colmeia", PecaColmeia::de); // PLAN-0035: a céu aberto
 
     /** Peça desconhecida é erro de carga, com o campo (PLAN-0025). */
     static final Codec<String> PECA_CODEC = Codec.STRING.validate(p -> FABRICAS.containsKey(p) ? DataResult.success(p)
@@ -83,6 +84,8 @@ public class EstruturaCovil extends Structure {
             () -> (StructurePieceType.ContextlessType) PecaFabrica::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> PECA_LAGOA = PECAS.register("covil_lagoa",
             () -> (StructurePieceType.ContextlessType) PecaLagoa::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> PECA_COLMEIA = PECAS.register("covil_colmeia",
+            () -> (StructurePieceType.ContextlessType) PecaColmeia::new);
 
     public static final DeferredBlock<RespiradouroBlock> RESPIRADOURO = Maquinas.BLOCOS.register("respiradouro", () -> new RespiradouroBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3f, 6f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)));

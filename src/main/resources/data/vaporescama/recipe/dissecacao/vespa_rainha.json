@@ -1,0 +1,8 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_vespa_rainha" },
+  "resultados": [
+    { "id": "vaporescama:giroscopio_da_rainha", "count": 1 },
+    { "id": "vaporescama:cera_de_latao", "count": 3 }
+  ]
+}

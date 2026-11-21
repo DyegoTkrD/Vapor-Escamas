@@ -296,6 +296,8 @@ final class DadosVapor {
             drops.add(io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get());
             // Leviatã (PLAN-0034): carcaça e óleo; barbatana, bolsa e bexiga entram quando o PLAN-0031 der o uso.
             drops.add(io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get());
+            // Vespa (PLAN-0035): o giroscópio fica de fora até o PLAN-0032 ter peça de arma de fogo
+            drops.add(VaporEscama.CARCACA_DE_VESPA_RAINHA.get(), VaporEscama.CERA_DE_LATAO.get(), VaporEscama.ASA_DE_LATAO.get(), VaporEscama.FERRAO_DE_LATAO.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

@@ -1,0 +1,16 @@
+{
+  "type": "vaporescama:covil",
+  "biomes": "#vaporescama:has_structure/covil_vespa_rainha",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "chefe": "vespa_rainha",
+  "peca": "colmeia",
+  "y_arena": -64,
+  "raio_arena": 14,
+  "altura_arena": 9,
+  "respiradouros": 4,
+  "distancia_respiradouros": 8,
+  "cobertura_minima": 0,
+  "altura_parapeito": 4
+}

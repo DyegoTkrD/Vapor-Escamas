@@ -21,6 +21,8 @@
     "vaporescama:braco_pistao": {"parte": "cabeca", "golpe": "martelo", "corte": 2, "dano": 12, "velocidade_ataque": 0.35,
                                  "durabilidade": 400, "habilidades": {"atordoar": {"fator": 1.75}}},
     "vaporescama:nucleo_da_fornalha": {"parte": "chassi", "dano": 1.5, "velocidade_ataque": 0.35, "durabilidade": 600, "encaixes": 1,
-                                       "reparo": {"item": "vaporescama:escoria_de_fornalha"}, "habilidades": {"incendiar": {"segundos": 3}}}
+                                       "reparo": {"item": "vaporescama:escoria_de_fornalha"}, "habilidades": {"incendiar": {"segundos": 3}}},
+    "vaporescama:ferrao_de_latao": {"parte": "cabeca", "golpe": "lamina", "corte": 3, "dano": 10, "velocidade_ataque": 1.1,
+                                    "durabilidade": 350, "habilidades": {"atordoar": {"fator": 1.25}}}
   }
 }

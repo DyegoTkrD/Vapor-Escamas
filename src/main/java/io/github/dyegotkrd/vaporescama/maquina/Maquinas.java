@@ -224,6 +224,8 @@ public final class Maquinas {
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.TIER2.forEach(i -> saida.accept(i.get())); // PLAN-0031
                 io.github.dyegotkrd.vaporescama.equipamento.Equipamentos.MOLDES.forEach(i -> saida.accept(i.get())); // PLAN-0041
                 io.github.dyegotkrd.vaporescama.entidade.Leviatas.ITENS.forEach(i -> saida.accept(i.get())); // Leviatã de rio (PLAN-0034)
+                java.util.stream.Stream.of(VaporEscama.ASA_DE_LATAO, VaporEscama.FERRAO_DE_LATAO, VaporEscama.CARCACA_DE_VESPA_RAINHA,
+                        VaporEscama.GIROSCOPIO_DA_RAINHA, VaporEscama.CERA_DE_LATAO, VaporEscama.ISCA_DE_VESPA_RAINHA).forEach(i -> saida.accept(i.get())); // PLAN-0035
             }).build());
 
     public static void registrar(IEventBus modBus) {

@@ -502,9 +502,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            // Montado, a forma testa a posição da montaria: sentado no alto, o piloto ficaria fora de quase toda forma (PLAN-0037).
-            Entity onde = p.getVehicle() instanceof Montaria m ? m : p;
-            if (!a.forma().contem(origem, yaw, new Vetor(onde.getX(), onde.getY() + 0.1, onde.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
+            if (!naForma(a, origem, yaw, p) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
                 continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
@@ -525,6 +523,17 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
     /** Se o golpe que pega o piloto o derruba da montaria (PLAN-0037). Padrão: golpe pesado; chefão, todo golpe ({@link Chefe}). */
     protected boolean derrubaMontaria(RegistroAtaque a) {
         return a.pesado();
+    }
+
+    /**
+     * O jogador está na forma do golpe? Padrão: a forma no plano, girada pelo {@code yaw} do golpe (o da sobrecarga de
+     * {@link #aplicarGolpe}, PLAN-0036); montado, testa a posição da montaria: sentado no alto, o piloto ficaria fora de
+     * quase toda forma (PLAN-0037). A vespa (PLAN-0035) mira em três dimensões: a rajada é um feixe até o alvo, o rasante
+     * só pega o trecho da linha que ela já percorreu.
+     */
+    protected boolean naForma(RegistroAtaque a, Vetor origem, float yaw, Player p) {
+        Entity onde = p.getVehicle() instanceof Montaria m ? m : p;
+        return a.forma().contem(origem, yaw, new Vetor(onde.getX(), onde.getY() + 0.1, onde.getZ()));
     }
 
     /** Depois do dano em quem o golpe pegou: o efeito do ataque além do dano (a teia da aranha prende). */

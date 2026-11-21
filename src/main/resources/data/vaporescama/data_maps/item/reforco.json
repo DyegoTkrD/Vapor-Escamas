@@ -13,6 +13,7 @@
     "vaporescama:nadadeira_de_latao": {"nome": "vaporescama.reforco.nadadeira", "armadura": {"habilidades": {"nado": {"eficiencia": 0.25}}}},
     "vaporescama:bexiga_de_ar": {"nome": "vaporescama.reforco.arejada", "armadura": {"habilidades": {"folego_agua": {"bonus": 1}}}},
     "vaporescama:placa_de_escafandro": {"nome": "vaporescama.reforco.escafandrada", "armadura": {"armadura": 2}},
-    "vaporescama:porta_da_fornalha": {"nome": "vaporescama.reforco.refrataria", "armadura": {"habilidades": {"protecao_termica": {"reducao": 0.25}, "apaga_fogo": {}}}}
+    "vaporescama:porta_da_fornalha": {"nome": "vaporescama.reforco.refrataria", "armadura": {"habilidades": {"protecao_termica": {"reducao": 0.25}, "apaga_fogo": {}}}},
+    "vaporescama:asa_de_latao": {"nome": "vaporescama.reforco.alada", "armadura": {"habilidades": {"folego": {"fator_custo": 0.85}}}}
   }
 }

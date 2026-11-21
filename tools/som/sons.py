@@ -1540,6 +1540,103 @@ def acima(x: np.ndarray, hz: float = 1500) -> float:
 
 # ------------------------------------------------------------ armas de fogo (PLAN-0032)
 
+# --- Vespa-rainha de latão (PLAN-0035): o zumbido do zangão, mais grave e mais largo; cada aviso tem a sua curva de
+# tom (o do mergulho sobe, o do rasante desce), para se ouvir de longe o que vem.
+
+def vespa_aviso_mergulho(rng):
+    """O mergulho armando: o zumbido grave sobe uma oitava e cresce; o tom é o aviso. 1,12 s (o aviso tem 1,20)."""
+    d = 1.12
+    t = tempo(d)
+    return normalizar(_zumbido(d, 70 * 2 ** (t / d * 1.0), rng, vibrato=9.0) * crescendo(d, 1.3) * envelope(d, 0.004, 0.03))
+
+
+def vespa_aviso_rajada(rng):
+    """O abdômen apontando para baixo: estalos de latão que aceleram sobre o zumbido parado. 0,92 s (o aviso tem 1,00)."""
+    d = 0.92
+    estalos_ = sum(metal(d, i, 380, 0.015) for i in acelerando(0.12, 0.85, d - 0.05))
+    return normalizar(misturar(normalizar(estalos_), 0.5 * normalizar(_zumbido(d, 80, rng))) * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def vespa_aviso_rasante(rng):
+    """Recuando e baixando: o zumbido desce meia oitava e cresce, com o ar passando. 0,92 s (o aviso tem 1,00)."""
+    d = 0.92
+    t = tempo(d)
+    x = misturar(normalizar(_zumbido(d, 110 * 2 ** (-t / d * 0.5), rng)), 0.4 * normalizar(banda(ruido(d, rng), 90, 600)))
+    return normalizar(x * crescendo(d, 1.5) * envelope(d, 0.004, 0.04))
+
+
+def vespa_aviso_zumbido(rng):
+    """Pousada, as asas vibrando: zumbido muito grave que incha, tremendo. 0,72 s (o aviso tem 0,80)."""
+    d = 0.72
+    return normalizar(_zumbido(d, 60, rng, vibrato=13.0) * crescendo(d, 1.8) * envelope(d, 0.004, 0.03))
+
+
+def vespa_aviso_ferroadas(rng):
+    """Três mergulhos: o zumbido sobe rápido, mais curto que o do mergulho. 0,62 s (o aviso tem 0,70)."""
+    d = 0.62
+    t = tempo(d)
+    return normalizar(_zumbido(d, 90 * 2 ** (t / d * 0.8), rng, vibrato=12.0) * crescendo(d, 1.2) * envelope(d, 0.003, 0.03))
+
+
+def vespa_golpe_mergulho(rng):
+    """O mergulho: o zumbido despenca e o ferrão crava no chão. 0,50 s."""
+    d = 0.50
+    t = tempo(d)
+    queda = _zumbido(d, 150 * 2 ** (-t / d * 1.4), rng) * decaimento(d, 0.2)
+    crava = impacto(d, [0.4], 0.05, 40, 400, rng) + metal(d, 0.4, 300, 0.04)
+    return normalizar(misturar(normalizar(queda), 0.8 * normalizar(crava)) * envelope(d, 0.002, 0.08))
+
+
+def vespa_golpe_rajada(rng):
+    """A rajada: sopro grave de ar saindo do abdômen. 0,45 s."""
+    d = 0.45
+    x = misturar(normalizar(banda(ruido(d, rng), 70, 700) * decaimento(d, 0.18)), 0.5 * normalizar(_zumbido(d, 90, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def vespa_golpe_rasante(rng):
+    """A passagem: zumbido que chega e vai, com o deslocamento de ar. 0,60 s."""
+    d = 0.60
+    t = tempo(d)
+    chega = 0.5 + 0.5 * np.sin(np.pi * t / d)  # já soa no começo: ela passa perto
+    passa = _zumbido(d, 130 * 2 ** (-t / d * 0.7), rng) * chega
+    ar = banda(ruido(d, rng), 80, 500) * chega
+    return normalizar(misturar(normalizar(passa), 0.6 * normalizar(ar)) * envelope(d, 0.003, 0.08))
+
+
+def vespa_golpe_zumbido(rng):
+    """O pulso das asas: zumbido áspero e grave, curto, com baque de ar. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(_zumbido(d, 70, rng, vibrato=18.0)), 0.7 * normalizar(impacto(d, [0.0], 0.06, 30, 200, rng)))
+    return normalizar(x * decaimento(d, 0.18) * envelope(d, 0.002, 0.08))
+
+
+def vespa_golpe_ferroadas(rng):
+    """Uma ferroada: zumbido que cai e o ferrão batendo. 0,30 s."""
+    d = 0.30
+    t = tempo(d)
+    queda = _zumbido(d, 140 * 2 ** (-t / d * 1.2), rng) * decaimento(d, 0.12)
+    ferrao = metal(d, 0.05, 420, 0.03) + impacto(d, [0.05], 0.01, 150, 800, rng)
+    return normalizar(misturar(normalizar(queda), 0.7 * normalizar(ferrao)) * envelope(d, 0.002, 0.07))
+
+
+def vespa_dano(rng):
+    """Latão grosso batido e as asas engasgando. 0,40 s."""
+    d = 0.40
+    x = misturar(0.7 * normalizar(metal(d, 0.0, 240, 0.08)), normalizar(_zumbido(d, 100, rng) * decaimento(d, 0.08)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def vespa_morte(rng):
+    """O zumbido descendo até parar, o giroscópio desacelerando e o corpo caindo. 2,0 s."""
+    d = 2.0
+    t = tempo(d)
+    para = _zumbido(d, 110 * 2 ** (-t / d * 2.5), rng) * decaimento(d, 0.6)
+    giro = banda(tom(d, 300 * 2 ** (-t / d * 2.0), harmonicos=(1.0, 0.4)), 60, 1000) * decaimento(d, 0.5)
+    queda = impacto(d, [1.3, 1.45], 0.06, 30, 300, rng)
+    return normalizar(misturar(normalizar(para), 0.4 * normalizar(giro), 0.8 * normalizar(queda)) * envelope(d, 0.004, 0.3))
+
+
 def arma_tiro(rng):
     """Tiro de pólvora: estalo seco largo, baque grave do cano e um sopro de fumaça que some. 0,6 s."""
     d = 0.6
@@ -1684,6 +1781,18 @@ SONS = {
     "aranha_caldeira/morte": aranha_morte,
     "aranha_caldeira/cabo": aranha_cabo,
     "arma/tiro": arma_tiro,
+    "vespa_rainha/aviso/mergulho": vespa_aviso_mergulho,
+    "vespa_rainha/aviso/rajada": vespa_aviso_rajada,
+    "vespa_rainha/aviso/rasante": vespa_aviso_rasante,
+    "vespa_rainha/aviso/zumbido": vespa_aviso_zumbido,
+    "vespa_rainha/aviso/ferroadas": vespa_aviso_ferroadas,
+    "vespa_rainha/golpe/mergulho": vespa_golpe_mergulho,
+    "vespa_rainha/golpe/rajada": vespa_golpe_rajada,
+    "vespa_rainha/golpe/rasante": vespa_golpe_rasante,
+    "vespa_rainha/golpe/zumbido": vespa_golpe_zumbido,
+    "vespa_rainha/golpe/ferroadas": vespa_golpe_ferroadas,
+    "vespa_rainha/dano": vespa_dano,
+    "vespa_rainha/morte": vespa_morte,
     "arma/recarga": arma_recarga,
     "maquina/torreta": torreta_tiro,
     "drone/zumbido": drone_zumbido,

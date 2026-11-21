@@ -141,6 +141,19 @@ public final class Sons {
         som("arraia_de_cobre.motor", "Hélice da arraia gira", "Copper Ray's propeller whirs");
         som("arraia_de_cobre.montar", "Arraia é montada", "Copper Ray mounted");
         som("arraia_de_cobre.atordoada", "Arraia rodopia", "Copper Ray spins");
+        // Vespa-rainha (PLAN-0035): avisos de alcance fixo, como os dos outros chefões
+        fixo("vespa_rainha.aviso.mergulho", "Vespa aponta o ferrão, o zumbido sobe", "Queen Wasp aims its stinger, buzz rising");
+        fixo("vespa_rainha.aviso.rajada", "Abdômen da vespa estala", "Queen Wasp's abdomen clicks");
+        fixo("vespa_rainha.aviso.rasante", "Vespa recua e baixa", "Queen Wasp backs off and drops low");
+        fixo("vespa_rainha.aviso.zumbido", "Asas da vespa vibram", "Queen Wasp's wings thrum");
+        fixo("vespa_rainha.aviso.ferroadas", "Vespa arma as ferroadas", "Queen Wasp readies its stings");
+        som("vespa_rainha.golpe.mergulho", "Vespa mergulha", "Queen Wasp dives");
+        som("vespa_rainha.golpe.rajada", "Vespa sopra a rajada", "Queen Wasp blasts");
+        som("vespa_rainha.golpe.rasante", "Vespa passa rasante", "Queen Wasp skims past");
+        som("vespa_rainha.golpe.zumbido", "Zumbido empurra", "Buzz shoves");
+        som("vespa_rainha.golpe.ferroadas", "Vespa ferroa", "Queen Wasp stings");
+        som("vespa_rainha.dano", "Vespa-rainha ferida", "Queen Wasp hurts");
+        som("vespa_rainha.morte", "Vespa-rainha cai", "Queen Wasp dies");
         som("tecelao_de_cabos.ambiente", "Tecelão de cabos tamborila", "Cable Weaver taps");
         som("tecelao_de_cabos.dano", "Tecelão de cabos ferido", "Cable Weaver hurts");
         som("tecelao_de_cabos.morte", "Tecelão de cabos para", "Cable Weaver dies");

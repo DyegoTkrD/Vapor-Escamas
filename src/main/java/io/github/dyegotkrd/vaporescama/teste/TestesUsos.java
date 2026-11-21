@@ -59,9 +59,10 @@ public final class TestesUsos {
                         VaporEscama.CARCACA_DE_COLOSSO.get(), VaporEscama.NUCLEO_DA_FORNALHA.get(), VaporEscama.ESCORIA_DE_FORNALHA.get(), // PLAN-0033
                         VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get(),
                         io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.CARCACA.get(), io.github.dyegotkrd.vaporescama.entidade.RegistroToupeira.SEBO.get(), // PLAN-0036
-                        io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get())) // PLAN-0034
+                        io.github.dyegotkrd.vaporescama.entidade.Leviatas.CARCACA_DE_LEVIATA.get(), io.github.dyegotkrd.vaporescama.entidade.Leviatas.OLEO_DE_LEVIATA.get(), // PLAN-0034
+                        VaporEscama.CARCACA_DE_VESPA_RAINHA.get(), VaporEscama.CERA_DE_LATAO.get(), VaporEscama.ASA_DE_LATAO.get(), VaporEscama.FERRAO_DE_LATAO.get())) // PLAN-0035
                 .forEach(d -> a.assertTrue(naTag.contains(d), "fora da tag drops_de_monstro: " + BuiltInRegistries.ITEM.getKey(d)));
-        a.assertTrue(naTag.size() == 35, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 35");
+        a.assertTrue(naTag.size() == 39, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 39");
         for (Item d : naTag) {
             a.assertFalse(usos(a, d).isEmpty(), "drop sem uso: " + BuiltInRegistries.ITEM.getKey(d));
         }

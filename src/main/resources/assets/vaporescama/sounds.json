@@ -706,5 +706,53 @@
   "arraia_de_cobre.atordoada": {
     "subtitle": "subtitles.vaporescama.arraia_de_cobre.atordoada",
     "sounds": [{"name": "vaporescama:arraia_de_cobre/atordoada"}]
+  },
+  "vespa_rainha.aviso.mergulho": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.aviso.mergulho",
+    "sounds": [{"name": "vaporescama:vespa_rainha/aviso/mergulho", "attenuation_distance": 32}]
+  },
+  "vespa_rainha.aviso.rajada": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.aviso.rajada",
+    "sounds": [{"name": "vaporescama:vespa_rainha/aviso/rajada", "attenuation_distance": 32}]
+  },
+  "vespa_rainha.aviso.rasante": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.aviso.rasante",
+    "sounds": [{"name": "vaporescama:vespa_rainha/aviso/rasante", "attenuation_distance": 32}]
+  },
+  "vespa_rainha.aviso.zumbido": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.aviso.zumbido",
+    "sounds": [{"name": "vaporescama:vespa_rainha/aviso/zumbido", "attenuation_distance": 32}]
+  },
+  "vespa_rainha.aviso.ferroadas": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.aviso.ferroadas",
+    "sounds": [{"name": "vaporescama:vespa_rainha/aviso/ferroadas", "attenuation_distance": 32}]
+  },
+  "vespa_rainha.golpe.mergulho": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.golpe.mergulho",
+    "sounds": [{"name": "vaporescama:vespa_rainha/golpe/mergulho"}]
+  },
+  "vespa_rainha.golpe.rajada": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.golpe.rajada",
+    "sounds": [{"name": "vaporescama:vespa_rainha/golpe/rajada"}]
+  },
+  "vespa_rainha.golpe.rasante": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.golpe.rasante",
+    "sounds": [{"name": "vaporescama:vespa_rainha/golpe/rasante"}]
+  },
+  "vespa_rainha.golpe.zumbido": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.golpe.zumbido",
+    "sounds": [{"name": "vaporescama:vespa_rainha/golpe/zumbido"}]
+  },
+  "vespa_rainha.golpe.ferroadas": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.golpe.ferroadas",
+    "sounds": [{"name": "vaporescama:vespa_rainha/golpe/ferroadas"}]
+  },
+  "vespa_rainha.dano": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.dano",
+    "sounds": [{"name": "vaporescama:vespa_rainha/dano"}]
+  },
+  "vespa_rainha.morte": {
+    "subtitle": "subtitles.vaporescama.vespa_rainha.morte",
+    "sounds": [{"name": "vaporescama:vespa_rainha/morte"}]
   }
 }

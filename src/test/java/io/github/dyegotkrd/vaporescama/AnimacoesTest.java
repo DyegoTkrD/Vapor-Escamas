@@ -33,6 +33,7 @@ class AnimacoesTest {
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.Colosso.ID, io.github.dyegotkrd.vaporescama.entidade.Colosso.DISPARAVEIS), // PLAN-0033
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.ToupeiraBroca.ID, io.github.dyegotkrd.vaporescama.entidade.ToupeiraBroca.DISPARAVEIS), // PLAN-0036
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.Leviata.ID, io.github.dyegotkrd.vaporescama.entidade.Leviata.DISPARAVEIS),
+                java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.VespaRainha.ID, io.github.dyegotkrd.vaporescama.entidade.VespaRainha.DISPARAVEIS), // PLAN-0035
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.ID, io.github.dyegotkrd.vaporescama.entidade.SoldadoAutomato.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.ID, io.github.dyegotkrd.vaporescama.entidade.BesouroCouracado.DISPARAVEIS),
                 java.util.Map.entry(io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.ID, io.github.dyegotkrd.vaporescama.entidade.LagartoDeFuligem.DISPARAVEIS),
