@@ -40,7 +40,7 @@ def _altura(f: Folha, perk: str, x: int) -> float:
     return len(quebrar(f.repo.t(f"vaporescama.perk.{perk}", "00%"), (ate - x) / MIUDO)) * 10 * MIUDO + 2
 
 
-def _bloco(f: Folha, classe: str, perks: dict, x: int, y: float, sufixo: str, limite: float) -> tuple[float, int]:
+def _bloco(f: Folha, classe: str, perks: dict, x: int, y: float, sufixo: str, limite: float, nivel: int) -> tuple[float, int]:
     """Desenha o bloco até `limite`; devolve onde acabou e quantos perks ficaram para a roda do mouse."""
     f.png(f.repo.assets / f"textures/entity/broche/{classe}.png", x, y, (15, 15))
     y = max(f.texto(f.repo.t(f"vaporescama.classe.{classe}") + sufixo, x + 18, y + 4, negrito=True), y + 15) + 2
@@ -53,7 +53,7 @@ def _bloco(f: Folha, classe: str, perks: dict, x: int, y: float, sufixo: str, li
         if y + _altura(f, perk, x) > limite:
             return y, len(lista) - i
         d = sorted((int(n), v) for n, v in degraus.items())
-        ativos = [v for n, v in d if n <= NIVEL]
+        ativos = [v for n, v in d if n <= nivel]
         v = ativos[-1] if ativos else d[0][1]
         y = f.texto(f.repo.t(f"vaporescama.perk.{perk}", _valor(perk, v)), x, y, ATIVO if ativos else TINTA, MIUDO) + 2
     return y, 0
@@ -70,12 +70,14 @@ def gerar(raiz: Path, saida: Path) -> list[tuple[Path, str, float, int, int]]:
                 f = Folha(repo)
                 f.texto(repo.t("vaporescama.diario.nivel", NIVEL), f.x0 + ESQ, f.y0 + TOPO, negrito=True)
                 ImageDraw.Draw(f.img).rectangle((f.x0 + ESQ, f.y0 + TOPO + 11, f.x0 + ESQ + 60, f.y0 + TOPO + 14), fill=(0xB8, 0x89, 0x3A))
-                arquivo = saida / f"classe_{lingua}_{ordem[0]}_{'com' if botoes else 'sem'}_botoes.png"
+                arquivo = saida / f"classe_{lingua}_{ordem[0]}_{ordem[1]}_{'com' if botoes else 'sem'}_botoes.png"
                 for i, classe in enumerate(ordem):
                     x = f.x0 + (ESQ if i == 0 else DIR)
                     sufixo = "" if botoes else " · " + (repo.t("vaporescama.diario.principal") if i == 0 else repo.t("vaporescama.diario.secundaria", TETO))
                     limite = BOTAO_Y if botoes else A - 7
-                    fim, fora = _bloco(f, classe, classes[classe], x, f.y0 + TOPO + (24 if i == 0 else 0), sufixo, f.y0 + limite)
+                    # como a TelaDiario: classe por escolher no 0, a principal no NIVEL, a secundária até o TETO
+                    nivel = 0 if botoes else NIVEL if i == 0 else min(NIVEL, TETO)
+                    fim, fora = _bloco(f, classe, classes[classe], x, f.y0 + TOPO + (24 if i == 0 else 0), sufixo, f.y0 + limite, nivel)
                     fim -= f.y0
                     if botoes:
                         ImageDraw.Draw(f.img).rectangle((x, f.y0 + BOTAO_Y, x + PAGINA - 1, f.y0 + BOTAO_Y + 17), fill=(110, 110, 110), outline=(0, 0, 0))

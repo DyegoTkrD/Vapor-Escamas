@@ -648,9 +648,13 @@ public class TelaDiario extends Screen {
         y = texto(g, Component.translatable("vaporescama.classe." + classe + ".foco"), x, y, APAGADO, MIUDO) + 4;
         int nivelEfetivo = principal ? visto.nivel() : secundaria ? Math.min(visto.nivel(), visto.teto()) : 0;
         var todos = new ArrayList<>(new TreeMap<>(perks).entrySet());
-        int primeiro = Math.min(rolagem, Math.max(0, todos.size() - 1));
-        if (primeiro > 0 || !cabe(todos, primeiro, x, y, limite)) {
+        // a rolagem é da folha, mas cada bloco para onde o resto já cabe: o bloco que cabe inteiro não perde perk (revisão)
+        int primeiro = 0;
+        if (!cabe(todos, 0, x, y, limite)) {
             limite -= LINHA; // a última linha do bloco fica para as setas da rolagem
+            int xx = x;
+            int[] alturas = todos.stream().mapToInt(p -> altura(Component.translatable("vaporescama.perk." + p.getKey(), "00%"), xx, MIUDO) + 2).toArray();
+            primeiro = primeiroDoBloco(rolagem, alturas, limite - y);
             g.drawString(font, (primeiro > 0 ? "▲ " : "  ") + (cabe(todos, primeiro, x, y, limite) ? "" : "▼"), x + PAGINA - 30, limite + 1, APAGADO, false);
         }
         for (var p : todos.subList(primeiro, todos.size())) {
@@ -672,6 +676,19 @@ public class TelaDiario extends Screen {
                 dicaTexto = Component.literal(String.join(" · ", lista));
             }
         }
+    }
+
+    /**
+     * O primeiro perk que o bloco mostra com a rolagem da folha: {@code rolagem}, mas nunca além do início a partir do qual
+     * o resto já cabe em {@code espaco} (o último perk, se nem ele couber sozinho). Assim, rolar a folha pelo bloco longo
+     * não esconde perk do bloco vizinho que cabe (revisão do PLAN-0038).
+     */
+    static int primeiroDoBloco(int rolagem, int[] alturas, int espaco) {
+        int i = alturas.length, resto = 0;
+        while (i > 0 && resto + alturas[i - 1] <= espaco) {
+            resto += alturas[--i];
+        }
+        return Math.max(0, Math.min(rolagem, Math.min(i, alturas.length - 1)));
     }
 
     /** Se os perks de {@code de} em diante cabem até {@code limite}, a partir de {@code y}. */

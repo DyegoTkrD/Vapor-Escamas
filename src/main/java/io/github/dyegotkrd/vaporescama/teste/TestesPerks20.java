@@ -271,6 +271,11 @@ public final class TestesPerks20 {
         ItemStack arma = com.getMainHandItem();
         var tipo = ArmaDeFogoTipo.de(arma).orElseThrow();
         a.assertTrue(tipo.cargas() == 2, "a pistola não guarda dois tiros no JSON: o teste não prova nada");
+        // revisão: guardar duas leva o tempo de duas recargas (sem tiro a mais por segundo); com munição para uma, o de uma
+        int uma = sem.getMainHandItem().getUseDuration(sem);
+        a.assertTrue(ProgressoJogador.perk(com, "recarga_arma") == ProgressoJogador.perk(sem, "recarga_arma"), "recarga_arma difere: o teste não prova nada");
+        a.assertValueEqual(arma.getUseDuration(com), 2 * uma, "recarga de duas balas");
+        a.assertValueEqual(pouca.getMainHandItem().getUseDuration(pouca), uma, "recarga com munição para uma");
         arma.finishUsingItem(a.getLevel(), com);
         a.assertTrue(ArmaDeFogo.carregada(arma) && segunda(arma), "a pistola não guardou duas balas");
         a.assertValueEqual(com.getInventory().countItem(Equipamentos.BALA_DE_PRATA_LUNAR.get()), 0, "balas depois de carregar duas");
@@ -468,6 +473,42 @@ public final class TestesPerks20 {
             a.assertTrue(avisos.size() == 1 && args(avisos.get(0))[1].equals(abs.getX()) && args(avisos.get(0))[3].equals(abs.getZ()),
                     "avisos ao dono com o perk: " + chatCom);
             a.assertFalse(chatSem.stream().anyMatch(m -> chave(m, "vaporescama.perk.aviso_vazamento.msg")), "o dono um nível abaixo recebeu aviso");
+            a.succeed();
+        });
+    }
+
+    /**
+     * aviso_vazamento (revisão do PLAN-0038): a rede que oscila em volta da máxima (vaza, cai, sobe de novo) avisa uma
+     * vez só, não a cada volta ao PERIGO.
+     */
+    @GameTest(template = "piso_3x3", timeoutTicks = 80)
+    public static void avisoDeVazamentoNaoRepeteNaOscilacao(GameTestHelper a) {
+        List<Component> chat = new ArrayList<>();
+        ServerPlayer com = comNivel(a, 0.5, 2.5, "engenheiro", nivelDe("engenheiro", "aviso_vazamento"), null, chat);
+        BlockPos t = new BlockPos(1, 1, 1);
+        a.setBlock(t, Maquinas.TRITURADOR.get());
+        TrituradorBE be = a.getBlockEntity(t);
+        be.definirDono(com);
+        var f = TestesRpg.dadosMaquina("triturador").faixa().comExtra(ProgressoJogador.perk(com, "pressao_extra"));
+        double acima = (f.maxima() + f.estouro()) / 2, abaixo = (f.minima() + f.maxima()) / 2;
+        var perigo = io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PERIGO;
+        int[] voltas = {0};
+        boolean[] antes = {false};
+        a.onEachTick(() -> {
+            RedeVapor r = TestesRpg.rede(a, t.getX(), t.getY(), t.getZ());
+            double alvo = ((a.getTick() / 4) % 2 == 0 ? acima : abaixo) * r.volume();
+            r.adicionar(Math.max(0, alvo - r.vapor()));
+            r.retirar(Math.max(0, r.vapor() - alvo));
+            boolean agora = a.getBlockState(t).getValue(io.github.dyegotkrd.vaporescama.maquina.EstadoMaquina.PROPRIEDADE) == perigo;
+            if (agora && !antes[0]) {
+                voltas[0]++;
+            }
+            antes[0] = agora;
+        });
+        a.runAfterDelay(60, () -> {
+            long avisos = chat.stream().filter(m -> chave(m, "vaporescama.perk.aviso_vazamento.msg")).count();
+            a.assertTrue(voltas[0] >= 5, "a rede não oscilou: o teste não prova nada");
+            a.assertValueEqual((int) avisos, 1, "avisos com a rede oscilando na máxima");
             a.succeed();
         });
     }

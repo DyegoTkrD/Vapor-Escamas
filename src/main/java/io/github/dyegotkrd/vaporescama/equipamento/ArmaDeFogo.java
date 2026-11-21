@@ -105,11 +105,25 @@ public class ArmaDeFogo extends Item {
         }
     }
 
-    /** {@code recarga} × (1 − {@code recarga_arma}), pelo menos 1 tick. */
+    /**
+     * {@code recarga} × (1 − {@code recarga_arma}), pelo menos 1 tick; vezes 2 quando a recarga guarda as duas balas do
+     * {@code segunda_carga} (revisão do PLAN-0038: o perk dá ritmo, dois tiros seguidos, e não tiro a mais por segundo).
+     */
     @Override
     public int getUseDuration(ItemStack arma, LivingEntity quem) {
         double perk = quem instanceof Player p ? ProgressoJogador.perk(p, "recarga_arma") : 0;
-        return ArmaDeFogoTipo.de(arma).map(t -> Math.max(1, (int) Math.round(t.recarga() * (1 - perk)))).orElse(0);
+        return ArmaDeFogoTipo.de(arma).map(t -> Math.max(1, (int) Math.round(t.recarga() * (1 - perk)))
+                * (quem instanceof Player p && duasCargas(p, t) ? 2 : 1)).orElse(0);
+    }
+
+    /**
+     * A recarga guarda duas balas: arma de {@code cargas} 2, o {@code segunda_carga} e munição para duas no inventário.
+     * shortcut: o crédito do {@code economia_municao} não conta aqui; com munição para uma e o crédito, a segunda entra
+     * no tempo de uma. Contar o crédito se isso pesar em jogo.
+     */
+    static boolean duasCargas(Player p, ArmaDeFogoTipo t) {
+        return t.cargas() >= 2 && ProgressoJogador.perk(p, "segunda_carga") >= 1 && (p.hasInfiniteMaterials()
+                || t.municoes().stream().anyMatch(m -> m.consome().stream().allMatch(h -> p.getInventory().countItem(h.value()) >= 2)));
     }
 
     @Override

@@ -36,6 +36,13 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
      * rede na pressão do perk). Relidos a cada {@link #REFRESCO} ticks enquanto ele está online.
      */
     private Map<String, Double> perks = Map.of();
+    /**
+     * {@code aviso_vazamento}: um vazamento só é novo depois de tantos ticks sem PERIGO; a rede que oscila na máxima
+     * (o vazamento gasta mais, a pressão cai, volta a subir) não repete o aviso (leitura, não balanceamento).
+     */
+    private static final int AVISO_CALMA = 1200;
+    /** Último tick em PERIGO; não é gravado: mundo reaberto avisa de novo. */
+    private long ultimoPerigo = Long.MIN_VALUE / 2;
 
     protected MaquinaBE(BlockEntityType<?> tipo, BlockPos pos, BlockState estado, Class<D> tipoDados) {
         super(tipo, pos, estado);
@@ -175,8 +182,11 @@ public abstract class MaquinaBE<D extends DadosMaquinas.ComFaixa> extends BlockE
         }
         EstadoMaquina novo = EstadoMaquina.de(situacao == FaixaTrabalho.Estado.VAZANDO ? situacao
                 : trabalhou ? FaixaTrabalho.Estado.FUNCIONANDO : FaixaTrabalho.Estado.PARADA);
-        if (novo == EstadoMaquina.PERIGO && estado.getValue(EstadoMaquina.PROPRIEDADE) != EstadoMaquina.PERIGO) {
-            avisarVazamento(nivel, pos);
+        if (novo == EstadoMaquina.PERIGO) {
+            if (nivel.getGameTime() - ultimoPerigo > AVISO_CALMA) {
+                avisarVazamento(nivel, pos);
+            }
+            ultimoPerigo = nivel.getGameTime();
         }
         trocarEstado(nivel, pos, estado, novo);
     }

@@ -24,6 +24,7 @@ def test_previa_das_paginas_gera_e_cabe(tmp_path):
 def test_previa_da_classe_gera_e_nao_encosta_no_botao(tmp_path):
     casos = previa_classe.gerar(RAIZ, tmp_path)
     assert len(casos) == 48  # 2 línguas × 6 pares das 3 classes × com e sem botões × 2 blocos
+    assert len({arquivo for arquivo, *_ in casos}) == 24, "uma prévia sobrescreveu outra"  # revisão do PLAN-0038
     for arquivo, classe, fim, limite, fora in casos:
         assert arquivo.is_file(), arquivo
         assert fim <= limite, f"{arquivo.name}: {classe} até {fim:.0f}, limite {limite}"  # o que não cabe vai para a rolagem (PLAN-0038)
