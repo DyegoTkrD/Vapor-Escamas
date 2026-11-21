@@ -257,11 +257,19 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             // Nulo também quando o único ataque da distância foi proibido por repetição: aí ele repete (revisão, rodada 1).
             escolhido = Regras.escolher(opcoes, dist, List.of(), acaso);
         }
-        if (escolhido == null) {
+        if (escolhido == null || !alcanca(d.ataques().get(escolhido), alvo)) {
             perseguir(alvo, d);
         } else {
             iniciar(d.ataques().get(escolhido));
         }
+    }
+
+    /**
+     * Se o ataque escolhido pela distância já pegaria o alvo; se não, persegue mais (PLAN-0029: o nadador, que chega por
+     * cima ou por baixo, só ataca na altura da forma). Padrão: sempre.
+     */
+    protected boolean alcanca(RegistroAtaque a, Player alvo) {
+        return true;
     }
 
     /**
@@ -452,7 +460,7 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
                     || io.github.dyegotkrd.vaporescama.jogador.Esquiva.ativa(p)) {
                 continue; // quem esquiva não entra em atingidos: se a esquiva acaba dentro da janela, o golpe ainda pega
             }
-            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p)) {
+            if (!a.forma().contem(origem, yawGolpe, new Vetor(p.getX(), p.getY() + 0.1, p.getZ())) || golpeExigeVisao() && !hasLineOfSight(p) || !atinge(p, a)) {
                 continue; // sem linha de visão o golpe não passa: a rajada da ave atravessava o teto (revisão, rodada 1)
             }
             atingidos.add(p.getUUID());
@@ -475,6 +483,11 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
      * esquivou, ficou fora da forma, atrás de parede ou bloqueou não passa por aqui.
      */
     protected void aoAcertar(Player p, RegistroAtaque a, DadosMonstro.Criatura d) {}
+
+    /** Se o golpe pega este jogador, além da forma e da visão (PLAN-0029: a descarga da enguia só pega quem está na água). */
+    protected boolean atinge(Player p, RegistroAtaque a) {
+        return true;
+    }
 
     /** Mob só acerta quem vê (revisão do PLAN-0010, rodada 1). O Caldrax não: o jato erguido e o golpe em área da arena são dele. */
     protected boolean golpeExigeVisao() {

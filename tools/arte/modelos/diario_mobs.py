@@ -1,4 +1,5 @@
-"""Gravuras das páginas dos mobs do tier 2 no diário (PLAN-0028): a silhueta de cada um e os pictogramas dos avisos.
+"""Gravuras das páginas dos mobs do tier 2 no diário (PLAN-0028, aquáticos no PLAN-0029): a silhueta de cada um e os
+pictogramas dos avisos. O ataque que já tem pictograma do Caldrax (`investida`) usa o dele.
 
     uv run modelos/diario_mobs.py ../../src/main/resources/assets/vaporescama
 
@@ -27,7 +28,9 @@ YAW, PITCH = -90.0, 0.0
 RAIZ = Path(__file__).resolve().parents[3] / "src/main/resources/assets/vaporescama"
 # mob → partes quebráveis marcadas em latão
 MOBS = {"tecelao_de_cabos": (), "operario_de_forja": ("porta",), "atirador_de_rebites": (), "zangao_de_latao": (),
-        "verme_broca": (), "sapo_alambique": ("alambique",)}
+        "verme_broca": (), "sapo_alambique": ("alambique",),
+        # PLAN-0029: os aquáticos (o casco do caranguejo é a parte)
+        "piranha_de_rebite": (), "enguia_de_bobina": (), "sanguessuga_de_fole": (), "caranguejo_escafandro": ("carapaca",)}
 
 
 def _descende(modelo, nome, de):
@@ -128,11 +131,42 @@ def _martelo(d):
     d.arc((0, 6, 15, 18), 200, 340, fill=INCAND)
 
 
+def _descarga(d):
+    """Descarga: o raio em volta, em anéis, com a faísca no meio."""
+    d.ellipse((0, 0, 15, 15), outline=FUL)
+    d.ellipse((3, 3, 12, 12), outline=QUENTE)
+    d.polygon([(8, 2), (5, 8), (8, 8), (6, 13), (11, 6), (8, 6), (10, 2)], fill=INCAND, outline=FUL)
+
+
+def _ventosa(d):
+    """Ventosa: a boca redonda que puxa, com as setas do ar saindo."""
+    d.ellipse((1, 4, 9, 12), fill=QUENTE, outline=FUL)
+    d.ellipse((3, 6, 7, 10), fill=FUL)
+    for y in (5, 8, 11):
+        d.line([(10, y), (14, y)], fill=INCAND)
+        d.point((15, y), fill=FUL)
+
+
+def _pinca(d):
+    """Pinça: as duas mandíbulas abertas, prontas para fechar."""
+    d.polygon([(1, 7), (14, 1), (12, 6), (5, 8)], fill=QUENTE, outline=FUL)
+    d.polygon([(1, 8), (14, 14), (12, 9), (5, 7)], fill=QUENTE, outline=FUL)
+    d.point((13, 7), fill=INCAND)
+
+
+def _estocada(d):
+    """Estocada: a ponta curta que vem reta, com o risco de movimento atrás."""
+    d.polygon([(4, 6), (11, 6), (15, 8), (11, 9), (4, 9)], fill=QUENTE, outline=FUL)
+    for y in (5, 8, 11):
+        d.line([(0, y), (2, y)], fill=FUL)
+
+
 PICTOGRAMAS = {
     "cabo": lambda d: _linha(d, True), "tiro": _mira, "ferroada": lambda d: _baixo(d, False),
     "zumbido": lambda d: _baixo(d, True), "mordida": _presas, "martelada": _martelo, "empurrao": _porta,
     "coronhada": _coronha, "chicote": _varrida, "emergir": _do_chao,
     "cuspe": _cone, "cabecada": lambda d: _linha(d, False),
+    "descarga": _descarga, "ventosa": _ventosa, "pinca": _pinca, "estocada": _estocada,
 }
 
 

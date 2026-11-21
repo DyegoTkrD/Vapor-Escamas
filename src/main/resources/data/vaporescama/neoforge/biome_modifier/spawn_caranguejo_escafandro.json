@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#vaporescama:spawn_caranguejo_escafandro",
+  "spawners": { "type": "vaporescama:caranguejo_escafandro", "weight": 10, "minCount": 1, "maxCount": 1 }
+}

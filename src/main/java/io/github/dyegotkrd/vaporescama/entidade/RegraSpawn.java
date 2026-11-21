@@ -45,6 +45,11 @@ public final class RegraSpawn {
         return y <= yMax && !veCeu && escuro.getAsBoolean();
     }
 
+    /** Mobs da água (PLAN-0029): fora do pacífico, numa coluna de água com pelo menos {@code minimo} blocos. */
+    public static boolean agua(boolean pacifico, int profundidade, int minimo) {
+        return !pacifico && profundidade >= minimo;
+    }
+
     /**
      * Faixa {@code [de, até]} da varredura num eixo: {@code raio} em volta de {@code centro}; na geração de mundo, cortada
      * ao chunk do centro (a região da geração não deve ler os vizinhos).

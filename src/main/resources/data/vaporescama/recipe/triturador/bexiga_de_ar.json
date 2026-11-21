@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:bexiga_de_ar" },
+  "resultado": { "id": "minecraft:slime_ball", "count": 1 }
+}

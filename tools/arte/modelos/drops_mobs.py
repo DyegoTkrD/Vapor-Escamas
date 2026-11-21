@@ -1,4 +1,4 @@
-"""Ícones 16x16 dos drops dos mobs do Overworld, tier 1 (PLAN-0010) e tier 2 (PLAN-0028), pelo kit de materiais.
+"""Ícones 16x16 dos drops dos mobs do Overworld, tier 1 (PLAN-0010) e tier 2 (PLAN-0028, PLAN-0029), pelo kit de materiais.
 
     uv run modelos/drops_mobs.py ../../src/main/resources/assets/vaporescama/textures/item
 """
@@ -240,12 +240,79 @@ def carcaca_de_sapo_alambique():
     return img
 
 
+# --- tier 2 aquático (PLAN-0029)
+
+def nadadeira_de_latao():
+    """Barbatana de latão em leque, com as varetas escuras e o rebite da base."""
+    img = _novo()
+    for y in range(16):
+        for x in range(16):
+            r, ang = math.hypot(x - 3, y - 12), math.atan2(12 - y, x - 3)
+            if 2 < r <= 11.5 and 0.05 < ang < 1.5:
+                borda = r > 10.6
+                vareta = int(ang / 0.29) != int((ang + 0.06) / 0.29)
+                img.putpixel((x, y), FUL if borda else (LAT_S if vareta else (LAT_L if ang > 1.0 else LAT)))
+    for x, y in ((3, 12), (4, 12), (3, 11)):
+        img.putpixel((x, y), FER_L)
+    return img
+
+
+def bobina_de_enguia():
+    """Bobina de cobre enrolada num núcleo de ferro, com a ponta do fio solta e uma faísca."""
+    img = _novo()
+    for y in range(3, 13):
+        for x in range(4, 12):
+            espira = (y - 3) % 2 == 0
+            img.putpixel((x, y), FUL if x in (4, 11) else (COB_L if espira and x < 7 else (COB if espira else COB_S)))
+    for x in range(3, 13):
+        img.putpixel((x, 2), FER)
+        img.putpixel((x, 13), FER_S)
+    for x, y in ((12, 5), (13, 4), (14, 4)):
+        img.putpixel((x, y), COB_L)
+    img.putpixel((14, 3), INCAND)
+    img.putpixel((15, 2), QUENTE)
+    return img
+
+
+def bexiga_de_ar():
+    """Bexiga de couro inchada de ar, amarrada com arame de latão."""
+    img = _novo()
+    for y in range(4, 15):
+        for x in range(2, 14):
+            r = math.hypot((x - 7.5) / 5.5, (y - 9.5) / 5)
+            if r <= 1:
+                img.putpixel((x, y), FUL if r > 0.85 else (COU_L if (x - 7.5) + (y - 9.5) < -2 else (COU if r < 0.6 else COU_S)))
+    for x, y in ((7, 3), (8, 3), (7, 2), (8, 1)):
+        img.putpixel((x, y), LAT if y > 1 else LAT_L)
+    img.putpixel((5, 7), COU_L)
+    return img
+
+
+def placa_de_escafandro():
+    """Pedaço do casco de escafandro: chapa de latão curva com a escotilha de vidro e os parafusos em volta."""
+    img = _novo()
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if math.hypot(x - 7.5, y - 7.5) <= 6.4:
+                borda = math.hypot(x - 7.5, y - 7.5) > 5.6
+                img.putpixel((x, y), FUL if borda else (LAT_L if y < 6 else (LAT if y < 10 else LAT_S)))
+    vidro, vidro_s = m.hexa("#9AAAC2"), m.hexa("#64748E")
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), FUL if x in (6, 9) or y in (6, 9) else (vidro if (x, y) == (7, 7) else vidro_s))
+    for x, y in ((7, 4), (4, 7), (11, 8), (8, 11)):
+        img.putpixel((x, y), FER_S)
+    return img
+
+
 ICONES = {"engrenagem": engrenagem, "placa_rebitada": placa_rebitada, "carapaca_de_besouro": carapaca_de_besouro,
           "glandula_de_oleo": glandula_de_oleo, "mola": mola, "mandibula_mecanica": mandibula_mecanica,
           "membrana_de_fole": membrana_de_fole, "cabo_trancado": cabo_trancado,
           "placa_de_fornalha": placa_de_fornalha, "rebite": rebite,
           "favo_de_oleo": favo_de_oleo, "ponta_de_broca": ponta_de_broca,
-          "carcaca_de_sapo_alambique": carcaca_de_sapo_alambique}
+          "carcaca_de_sapo_alambique": carcaca_de_sapo_alambique,
+          "nadadeira_de_latao": nadadeira_de_latao, "bobina_de_enguia": bobina_de_enguia,
+          "bexiga_de_ar": bexiga_de_ar, "placa_de_escafandro": placa_de_escafandro}
 
 if __name__ == "__main__":
     saida = Path(sys.argv[1])

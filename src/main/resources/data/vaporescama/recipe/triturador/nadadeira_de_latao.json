@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:nadadeira_de_latao" },
+  "resultado": { "id": "vaporescama:copper_dust", "count": 1 }
+}

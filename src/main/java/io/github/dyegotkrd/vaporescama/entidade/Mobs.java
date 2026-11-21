@@ -95,6 +95,31 @@ public final class Mobs {
     public static final DeferredItem<DeferredSpawnEggItem> OVO_SAPO_ALAMBIQUE = VaporEscama.ITENS.register(SapoAlambique.ID + "_spawn_egg",
             () -> new DeferredSpawnEggItem(SAPO_ALAMBIQUE, 0xB5613C, 0x9AAAC2, new Item.Properties()));
 
+    // Tier 2 aquático (PLAN-0029): os nadadores estendem MonstroAquatico; nascem na água (IN_WATER), sem trava de tier.
+    public static final DeferredHolder<EntityType<?>, EntityType<PiranhaDeRebite>> PIRANHA_DE_REBITE = VaporEscama.ENTIDADES.register(
+            PiranhaDeRebite.ID, () -> EntityType.Builder.of(PiranhaDeRebite::new, MobCategory.MONSTER).sized(0.5f, 0.4f)
+                    .clientTrackingRange(8).build(PiranhaDeRebite.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_PIRANHA_DE_REBITE = VaporEscama.ITENS.register(PiranhaDeRebite.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(PIRANHA_DE_REBITE, 0x5C6068, 0xB8893A, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<EnguiaDeBobina>> ENGUIA_DE_BOBINA = VaporEscama.ENTIDADES.register(
+            EnguiaDeBobina.ID, () -> EntityType.Builder.of(EnguiaDeBobina::new, MobCategory.MONSTER).sized(0.8f, 0.5f)
+                    .clientTrackingRange(8).build(EnguiaDeBobina.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_ENGUIA_DE_BOBINA = VaporEscama.ITENS.register(EnguiaDeBobina.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(ENGUIA_DE_BOBINA, 0x3A3D42, 0xD98A5F, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SanguessugaDeFole>> SANGUESSUGA_DE_FOLE = VaporEscama.ENTIDADES.register(
+            SanguessugaDeFole.ID, () -> EntityType.Builder.of(SanguessugaDeFole::new, MobCategory.MONSTER).sized(0.6f, 0.4f)
+                    .clientTrackingRange(8).build(SanguessugaDeFole.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_SANGUESSUGA_DE_FOLE = VaporEscama.ITENS.register(SanguessugaDeFole.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(SANGUESSUGA_DE_FOLE, 0x452C20, 0x8C5F3F, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CaranguejoEscafandro>> CARANGUEJO_ESCAFANDRO = VaporEscama.ENTIDADES.register(
+            CaranguejoEscafandro.ID, () -> EntityType.Builder.of(CaranguejoEscafandro::new, MobCategory.MONSTER).sized(1.2f, 0.8f)
+                    .clientTrackingRange(8).build(CaranguejoEscafandro.ID));
+    public static final DeferredItem<DeferredSpawnEggItem> OVO_CARANGUEJO_ESCAFANDRO = VaporEscama.ITENS.register(CaranguejoEscafandro.ID + "_spawn_egg",
+            () -> new DeferredSpawnEggItem(CARANGUEJO_ESCAFANDRO, 0x3A3D42, 0xE0B860, new Item.Properties()));
+
     /** Drops do soldado: a engrenagem vai ao chassi (PLAN-0009, Fase 8) e ao triturador; a placa, ao reforço de armadura. */
     public static final DeferredItem<Item> ENGRENAGEM = VaporEscama.ITENS.registerSimpleItem("engrenagem");
     public static final DeferredItem<Item> PLACA_REBITADA = VaporEscama.ITENS.registerSimpleItem("placa_rebitada");
@@ -126,9 +151,21 @@ public final class Mobs {
     /** Sapo: a carcaça limpa vai à dissecação de tier 2 (receita e reagente no PLAN-0030). */
     public static final DeferredItem<Item> CARCACA_DE_SAPO_ALAMBIQUE = VaporEscama.ITENS.registerSimpleItem("carcaca_de_sapo_alambique");
 
+    /** Piranha: reforço de armadura (nado) e triturador (pó de cobre). */
+    public static final DeferredItem<Item> NADADEIRA_DE_LATAO = VaporEscama.ITENS.registerSimpleItem("nadadeira_de_latao");
+
+    /** Enguia: chassi de arma (parte) e triturador (pó de cobre). */
+    public static final DeferredItem<Item> BOBINA_DE_ENGUIA = VaporEscama.ITENS.registerSimpleItem("bobina_de_enguia");
+
+    /** Sanguessuga: reforço de armadura (fôlego na água) e triturador (bola de slime). */
+    public static final DeferredItem<Item> BEXIGA_DE_AR = VaporEscama.ITENS.registerSimpleItem("bexiga_de_ar");
+
+    /** Caranguejo: reforço de armadura (escafandrada) e triturador (pepitas de ferro). */
+    public static final DeferredItem<Item> PLACA_DE_ESCAFANDRO = VaporEscama.ITENS.registerSimpleItem("placa_de_escafandro");
+
     /** Os drops dos mobs, na ordem da aba do mod. */
     public static final java.util.List<DeferredItem<Item>> DROPS = java.util.List.of(ENGRENAGEM, PLACA_REBITADA, CARAPACA_DE_BESOURO,
-            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE);
+            GLANDULA_DE_OLEO, MOLA, MANDIBULA_MECANICA, MEMBRANA_DE_FOLE, CABO_TRANCADO, PLACA_DE_FORNALHA, REBITE, FAVO_DE_OLEO, PONTA_DE_BROCA, CARCACA_DE_SAPO_ALAMBIQUE, NADADEIRA_DE_LATAO, BOBINA_DE_ENGUIA, BEXIGA_DE_AR, PLACA_DE_ESCAFANDRO);
     /** Drops de monstro (PLAN-0015): {@link #DROPS} e os do Caldrax, gerada no runData. A dica "Usado em:" vale para esta tag. */
     public static final net.minecraft.tags.TagKey<Item> TAG_DROPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(VaporEscama.MODID, "drops_de_monstro"));
@@ -151,6 +188,10 @@ public final class Mobs {
         event.put(ZANGAO_DE_LATAO.get(), AveDeFole.atributos().build()); // o voo exige o atributo, como a ave
         event.put(VERME_BROCA.get(), Mob.createMobAttributes().build());
         event.put(SAPO_ALAMBIQUE.get(), Mob.createMobAttributes().build());
+        event.put(PIRANHA_DE_REBITE.get(), Mob.createMobAttributes().build());
+        event.put(ENGUIA_DE_BOBINA.get(), Mob.createMobAttributes().build());
+        event.put(SANGUESSUGA_DE_FOLE.get(), Mob.createMobAttributes().build());
+        event.put(CARANGUEJO_ESCAFANDRO.get(), Mob.createMobAttributes().build());
     }
 
     private static void posicionamento(RegisterSpawnPlacementsEvent event) {
@@ -168,6 +209,10 @@ public final class Mobs {
         event.register(ZANGAO_DE_LATAO.get(), chao, altura, Mobs::zangao, substitui);
         event.register(VERME_BROCA.get(), chao, altura, Mobs::verme, substitui);
         event.register(SAPO_ALAMBIQUE.get(), chao, altura, Mobs::sapo, substitui);
+        event.register(PIRANHA_DE_REBITE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(PiranhaDeRebite.ID), substitui);
+        event.register(ENGUIA_DE_BOBINA.get(), SpawnPlacementTypes.IN_WATER, altura, agua(EnguiaDeBobina.ID), substitui);
+        event.register(SANGUESSUGA_DE_FOLE.get(), SpawnPlacementTypes.IN_WATER, altura, agua(SanguessugaDeFole.ID), substitui);
+        event.register(CARANGUEJO_ESCAFANDRO.get(), SpawnPlacementTypes.IN_WATER, altura, agua(CaranguejoEscafandro.ID), substitui);
     }
 
     private static void abaCriativa(BuildCreativeModeTabContentsEvent event) {
@@ -183,6 +228,10 @@ public final class Mobs {
             event.accept(OVO_ZANGAO_DE_LATAO);
             event.accept(OVO_VERME_BROCA);
             event.accept(OVO_SAPO_ALAMBIQUE);
+            event.accept(OVO_PIRANHA_DE_REBITE);
+            event.accept(OVO_ENGUIA_DE_BOBINA);
+            event.accept(OVO_SANGUESSUGA_DE_FOLE);
+            event.accept(OVO_CARANGUEJO_ESCAFANDRO);
         }
     }
 
@@ -278,6 +327,33 @@ public final class Mobs {
         var dados = DadosMonstro.de(VermeBroca.ID);
         return dados.isPresent() && RegraSpawn.verme(pos.getY(), (int) dados.get().numero("altura_max_spawn"),
                 nivel.getBlockState(pos.below()).is(VermeBroca.CAVA), () -> noEscuro(tipo, nivel, motivo, pos, acaso));
+    }
+
+    /**
+     * Mobs da água (PLAN-0029): fora do pacífico, numa coluna de água com pelo menos {@code profundidade_min} blocos (o
+     * lugar na água é o {@code IN_WATER} do registro). A conta em {@link RegraSpawn#agua}. Sem os dados, não nasce.
+     */
+    public static <T extends Mob> net.minecraft.world.entity.SpawnPlacements.SpawnPredicate<T> agua(String id) {
+        return (tipo, nivel, motivo, pos, acaso) -> {
+            var dados = DadosMonstro.de(id);
+            if (dados.isEmpty()) {
+                return false;
+            }
+            int minimo = (int) dados.get().numero("profundidade_min");
+            return RegraSpawn.agua(nivel.getDifficulty() == Difficulty.PEACEFUL, profundidade(nivel, pos, minimo), minimo);
+        };
+    }
+
+    /** Blocos de água seguidos na coluna de {@code pos}, para baixo e para cima, contados até {@code limite}. */
+    public static int profundidade(net.minecraft.world.level.LevelReader nivel, BlockPos pos, int limite) {
+        int n = 0;
+        for (BlockPos.MutableBlockPos p = pos.mutable(); n < limite && nivel.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER); p.move(0, -1, 0)) {
+            n++;
+        }
+        for (BlockPos.MutableBlockPos p = pos.above().mutable(); n < limite && nivel.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER); p.move(0, 1, 0)) {
+            n++;
+        }
+        return n;
     }
 
     /** Ave: ao ar livre e no escuro (de noite). A conta em {@link RegraSpawn#ave}. */

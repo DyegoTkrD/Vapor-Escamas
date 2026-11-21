@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#vaporescama:spawn_enguia_de_bobina",
+  "spawners": { "type": "vaporescama:enguia_de_bobina", "weight": 8, "minCount": 1, "maxCount": 1 }
+}

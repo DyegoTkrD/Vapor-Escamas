@@ -1,0 +1,24 @@
+{
+  "padrao": "ferro",
+  "ossos": {
+    "cabeca#1": "olho",
+    "cabeca#2": "olho",
+    "mandibula": "ferro",
+    "cauda": "cobre",
+    "cabeca.down": "cobre",
+    "seg1#1": "cobre",
+    "seg1#2": "brasa",
+    "seg2#1": "cobre",
+    "seg2#2": "brasa",
+    "seg3#1": "cobre",
+    "seg3#2": "brasa",
+    "seg4#1": "cobre",
+    "seg4#2": "brasa",
+    "seg5#1": "cobre",
+    "seg5#2": "brasa",
+    "seg6#1": "cobre",
+    "seg6#2": "brasa"
+  },
+  "partes": {},
+  "estagios": 2
+}

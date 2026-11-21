@@ -347,6 +347,118 @@
     "subtitle": "subtitles.vaporescama.sapo_alambique.golpe.cabecada",
     "sounds": [{"name": "vaporescama:sapo_alambique/golpe/cabecada"}]
   },
+  "piranha_de_rebite.ambiente": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.ambiente",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/ambiente"}]
+  },
+  "piranha_de_rebite.dano": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.dano",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/dano"}]
+  },
+  "piranha_de_rebite.morte": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.morte",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/morte"}]
+  },
+  "piranha_de_rebite.aviso.mordida": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.aviso.mordida",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/aviso/mordida"}]
+  },
+  "piranha_de_rebite.aviso.investida": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.aviso.investida",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/aviso/investida"}]
+  },
+  "piranha_de_rebite.golpe.mordida": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.golpe.mordida",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/golpe/mordida"}]
+  },
+  "piranha_de_rebite.golpe.investida": {
+    "subtitle": "subtitles.vaporescama.piranha_de_rebite.golpe.investida",
+    "sounds": [{"name": "vaporescama:piranha_de_rebite/golpe/investida"}]
+  },
+  "enguia_de_bobina.ambiente": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.ambiente",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/ambiente"}]
+  },
+  "enguia_de_bobina.dano": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.dano",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/dano"}]
+  },
+  "enguia_de_bobina.morte": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.morte",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/morte"}]
+  },
+  "enguia_de_bobina.aviso.descarga": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.aviso.descarga",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/aviso/descarga"}]
+  },
+  "enguia_de_bobina.aviso.mordida": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.aviso.mordida",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/aviso/mordida"}]
+  },
+  "enguia_de_bobina.golpe.descarga": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.golpe.descarga",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/golpe/descarga"}]
+  },
+  "enguia_de_bobina.golpe.mordida": {
+    "subtitle": "subtitles.vaporescama.enguia_de_bobina.golpe.mordida",
+    "sounds": [{"name": "vaporescama:enguia_de_bobina/golpe/mordida"}]
+  },
+  "sanguessuga_de_fole.ambiente": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.ambiente",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/ambiente"}]
+  },
+  "sanguessuga_de_fole.dano": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.dano",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/dano"}]
+  },
+  "sanguessuga_de_fole.morte": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.morte",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/morte"}]
+  },
+  "sanguessuga_de_fole.aviso.ventosa": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.aviso.ventosa",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/aviso/ventosa"}]
+  },
+  "sanguessuga_de_fole.aviso.mordida": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.aviso.mordida",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/aviso/mordida"}]
+  },
+  "sanguessuga_de_fole.golpe.ventosa": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.golpe.ventosa",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/golpe/ventosa"}]
+  },
+  "sanguessuga_de_fole.golpe.mordida": {
+    "subtitle": "subtitles.vaporescama.sanguessuga_de_fole.golpe.mordida",
+    "sounds": [{"name": "vaporescama:sanguessuga_de_fole/golpe/mordida"}]
+  },
+  "caranguejo_escafandro.ambiente": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.ambiente",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/ambiente"}]
+  },
+  "caranguejo_escafandro.dano": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.dano",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/dano"}]
+  },
+  "caranguejo_escafandro.morte": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.morte",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/morte"}]
+  },
+  "caranguejo_escafandro.aviso.pinca": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.aviso.pinca",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/aviso/pinca"}]
+  },
+  "caranguejo_escafandro.aviso.estocada": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.aviso.estocada",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/aviso/estocada"}]
+  },
+  "caranguejo_escafandro.golpe.pinca": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.golpe.pinca",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/golpe/pinca"}]
+  },
+  "caranguejo_escafandro.golpe.estocada": {
+    "subtitle": "subtitles.vaporescama.caranguejo_escafandro.golpe.estocada",
+    "sounds": [{"name": "vaporescama:caranguejo_escafandro/golpe/estocada"}]
+  },
   "covil.isca": {
     "subtitle": "subtitles.vaporescama.covil.isca",
     "sounds": [{"name": "vaporescama:covil/isca", "volume": 2.0, "attenuation_distance": 16}]

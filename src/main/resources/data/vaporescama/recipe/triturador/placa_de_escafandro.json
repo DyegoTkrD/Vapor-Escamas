@@ -1,0 +1,5 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:placa_de_escafandro" },
+  "resultado": { "id": "minecraft:iron_nugget", "count": 2 }
+}
