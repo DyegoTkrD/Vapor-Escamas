@@ -37,26 +37,72 @@ class RpgTest {
         return DadosRpg.ler(arquivosDoMod());
     }
 
-    private static final Progressao CURVA = new Progressao(List.of(0, 20, 50, 85, 125, 170, 220, 270, 325, 380));
+    private static final Progressao CURVA = new Progressao(List.of(0, 20, 50, 85, 125, 170, 220, 270, 325, 380, 450, 530, 620, 720, 830, 950, 1080, 1220, 1370, 1530));
 
     @Test
     void nivelNoLimiteExatoDeCadaNivel() {
         assertEquals(1, CURVA.nivel(0));
-        for (int n = 2; n <= 10; n++) {
+        for (int n = 2; n <= 20; n++) {
             int limite = CURVA.curva().get(n - 1);
             assertEquals(n, CURVA.nivel(limite), "no limite do nível " + n);
             assertEquals(n - 1, CURVA.nivel(limite - 1), "um abaixo do limite do nível " + n);
         }
-        assertEquals(10, CURVA.nivel(100_000), "acima do máximo fica no 10");
-        assertEquals(-1, CURVA.proximo(10));
+        assertEquals(20, CURVA.nivel(100_000), "acima do máximo fica no 20");
+        assertEquals(-1, CURVA.proximo(20));
+        assertEquals(1530, CURVA.proximo(19));
         assertEquals(380, CURVA.inicio(10));
     }
 
     @Test
     void curvaNaoCrescenteRecusada() {
-        assertThrows(IllegalArgumentException.class, () -> new Progressao(List.of(0, 20, 20, 85, 125, 170, 220, 270, 325, 380)));
-        assertThrows(IllegalArgumentException.class, () -> new Progressao(List.of(5, 20, 50, 85, 125, 170, 220, 270, 325, 380)));
+        assertThrows(IllegalArgumentException.class, () -> new Progressao(List.of(0, 20, 20, 85, 125, 170, 220, 270, 325, 380, 450, 530, 620, 720, 830, 950, 1080, 1220, 1370, 1530)));
+        assertThrows(IllegalArgumentException.class, () -> new Progressao(List.of(5, 20, 50, 85, 125, 170, 220, 270, 325, 380, 450, 530, 620, 720, 830, 950, 1080, 1220, 1370, 1530)));
         assertThrows(IllegalArgumentException.class, () -> new Progressao(List.of(0, 20)));
+    }
+
+    /**
+     * PLAN-0038: o teto é 20. A curva do mod carrega com 20 números e a de 19 é recusada dizendo quantos; o XP no limite
+     * do 11 e do 20 sai da curva do JSON (não de número escrito aqui).
+     */
+    @Test
+    void curvaDoModTemVinteNiveis() throws IOException {
+        assertEquals(20, Progressao.MAXIMO);
+        var curva = regrasDoMod().progressao();
+        int onze = curva.inicio(11), vinte = curva.inicio(20);
+        assertEquals(10, curva.nivel(onze - 1), "um abaixo do 11");
+        assertEquals(11, curva.nivel(onze), "no início do 11");
+        assertEquals(19, curva.nivel(vinte - 1), "um abaixo do 20");
+        assertEquals(20, curva.nivel(vinte), "no início do 20");
+        assertEquals(-1, curva.proximo(20), "o 20 não tem próximo");
+        var dezenove = new java.util.ArrayList<>(curva.curva().subList(0, 19));
+        var e = assertThrows(IllegalArgumentException.class, () -> new Progressao(dezenove));
+        assertTrue(e.getMessage().contains("precisa de 20 números"), e.getMessage());
+        e = assertThrows(IllegalArgumentException.class, () -> erroNaCurva(dezenove));
+        assertTrue(e.getMessage().contains("curva"), e.getMessage());
+    }
+
+    private static void erroNaCurva(List<Integer> curva) throws IOException {
+        var m = arquivosDoMod();
+        var arr = new com.google.gson.JsonArray();
+        curva.forEach(arr::add);
+        m.get(ResourceLocation.fromNamespaceAndPath("vaporescama", "progressao")).getAsJsonObject().add("curva", arr);
+        DadosRpg.ler(m);
+    }
+
+    /**
+     * PLAN-0038, "sem número bruto": perk que já tinha degrau de 1 a 10 não ganha, acima do 10, valor maior que o do 10.
+     * Os níveis 11 a 20 dão perk novo (informação, economia, opção), não o mesmo número mais alto.
+     */
+    @Test
+    void perkDoTier1NaoCresceAcimaDoDez() throws IOException {
+        regrasDoMod().classes().forEach((classe, c) -> c.perks().forEach((perk, degraus) -> {
+            var ate10 = degraus.headMap(10, true);
+            if (!ate10.isEmpty()) {
+                double teto = java.util.Collections.max(ate10.values());
+                degraus.tailMap(10, false).forEach((n, v) -> assertTrue(v <= teto,
+                        classe + "." + perk + " no " + n + " vale " + v + ", acima do que tinha até o 10 (" + teto + ")"));
+            }
+        }));
     }
 
     @Test
@@ -207,6 +253,7 @@ class RpgTest {
         assertEquals(Set.of("artilheiro", "cacador", "engenheiro"), r.classes().keySet());
         assertEquals(Descobertas.TIPOS, r.xpPorTipo().keySet());
         assertTrue(r.tetoSecundaria() >= 1 && r.tetoSecundaria() < Progressao.MAXIMO);
+        assertEquals(10, r.tetoSecundaria(), "PLAN-0038: a secundária vai até o 10");
         assertEquals(0.5, r.parteFatorPorJogador(), 1e-9);
         assertEquals(0.5, r.partePiso(), 1e-9);
     }
@@ -227,12 +274,12 @@ class RpgTest {
         erro("progressao", "curva", j -> j.getAsJsonArray("curva").set(3, new com.google.gson.JsonPrimitive(10)));
         erro("progressao", "xp_por_tipo.covil", j -> j.getAsJsonObject("xp_por_tipo").remove("covil"));
         erro("progressao", "xp_por_tipo.conquista", j -> j.getAsJsonObject("xp_por_tipo").addProperty("conquista", 5));
-        erro("progressao", "teto_secundaria", j -> j.addProperty("teto_secundaria", 11));
+        erro("progressao", "teto_secundaria", j -> j.addProperty("teto_secundaria", 21));
         erro("progressao", "parte_piso", j -> j.addProperty("parte_piso", 1.5));
         erro("progressao", "parte_fator_por_jogador", j -> j.addProperty("parte_fator_por_jogador", -0.5));
         erro("classe/cacador", "perks.voar", j -> j.getAsJsonObject("perks").add("voar", new JsonObject()));
         erro("classe/engenheiro", "perks.economia_vapor.3", j -> j.getAsJsonObject("perks").getAsJsonObject("economia_vapor").addProperty("3", 1.5));
-        erro("classe/cacador", "perks.dano_parte.11", j -> j.getAsJsonObject("perks").getAsJsonObject("dano_parte").addProperty("11", 0.5));
+        erro("classe/cacador", "perks.dano_parte.21", j -> j.getAsJsonObject("perks").getAsJsonObject("dano_parte").addProperty("21", 0.5));
         erro("classe/artilheiro", "perks.tombo_bala.4", j -> j.getAsJsonObject("perks").getAsJsonObject("tombo_bala").addProperty("4", 1.5));
     }
 

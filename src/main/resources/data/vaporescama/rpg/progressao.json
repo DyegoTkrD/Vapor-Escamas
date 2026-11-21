@@ -1,5 +1,5 @@
 {
-  "curva": [0, 30, 75, 125, 185, 250, 325, 395, 475, 560],
+  "curva": [0, 30, 75, 125, 185, 250, 325, 395, 475, 560, 655, 760, 875, 995, 1125, 1265, 1415, 1575, 1740, 1915],
   "xp_por_tipo": {
     "maquina": 10,
     "parte": 30,
@@ -9,7 +9,7 @@
     "reforco": 15,
     "drop": 5
   },
-  "teto_secundaria": 5,
+  "teto_secundaria": 10,
   "parte_fator_por_jogador": 0.5,
   "parte_piso": 0.5
 }

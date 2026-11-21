@@ -492,19 +492,55 @@ public final class TestesRpg {
         a.succeed();
     }
 
-    /** Bordas: 0 XP, nível 10 com XP muito acima (guardado, sem subir), e {@code nivel 11} recusado. */
+    /** Bordas: 0 XP, nível 20 com XP muito acima (guardado, sem subir), e {@code nivel 21} recusado. */
     @GameTest(template = "piso_3x3")
     public static void xpNivelNoLimite(GameTestHelper a) {
         ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
         var curva = DadosRpg.regras().progressao();
         xp(a, p, 2, "0");
         a.assertValueEqual(pr(p).xp(), 0, "XP 0");
-        int alto = curva.inicio(10) + 5000;
+        int alto = curva.inicio(20) + 5000;
         xp(a, p, 2, Integer.toString(alto));
-        a.assertValueEqual(pr(p).xp(), alto, "XP acima do nível 10 é guardado");
-        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 10, "nível continua 10");
-        xp(a, p, 2, "nivel 11");
-        a.assertValueEqual(pr(p).xp(), alto, "nivel 11 não executa");
+        a.assertValueEqual(pr(p).xp(), alto, "XP acima do nível 20 é guardado");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 20, "nível continua 20");
+        xp(a, p, 2, "nivel 21");
+        a.assertValueEqual(pr(p).xp(), alto, "nivel 21 não executa");
+        a.succeed();
+    }
+
+    /** PLAN-0038: o comando de nível aceita o 20 (o teto novo) e põe o XP no início dele. */
+    @GameTest(template = "piso_3x3")
+    public static void xpNivelVinteAceito(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        xp(a, p, 2, "nivel 20");
+        a.assertValueEqual(pr(p).xp(), DadosRpg.regras().progressao().inicio(20), "XP no nível 20");
+        a.assertValueEqual(pr(p).nivel(DadosRpg.regras()), 20, "nível 20");
+        a.succeed();
+    }
+
+    /**
+     * PLAN-0038, save de antes do teto 20: o NBT de um jogador com todo o XP do tier 1 (625, acima do 10 antigo) abre no
+     * 10, não no 11; a primeira descoberta de parte do tier 2 (30) leva ao 11 e avisa a subida no chat.
+     */
+    @GameTest(template = "piso_3x3")
+    public static void saveDoTier1AbreNo10ESobeComODescobrir(GameTestHelper a) {
+        ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
+        var nbt = new CompoundTag();
+        nbt.putInt("xp", 625);
+        var chaves = new net.minecraft.nbt.ListTag();
+        chaves.add(net.minecraft.nbt.StringTag.valueOf("chefe:caldrax"));
+        nbt.put("chaves", chaves);
+        nbt.putString("principal", "cacador");
+        nbt.putBoolean("boas_vindas", true);
+        p.setData(ProgressoJogador.TIPO, ProgressoJogador.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow());
+        var r = DadosRpg.regras();
+        a.assertTrue(625 >= r.progressao().inicio(10) && 625 < r.progressao().inicio(11) && 625 + xp("parte") >= r.progressao().inicio(11),
+                "a curva do JSON não deixa mais o 625 entre o 10 e o 11 com uma parte de folga: o teste não prova nada");
+        a.assertValueEqual(pr(p).nivel(r), 10, "nível do save antigo");
+        a.assertValueEqual(pr(p).xp(), 625, "XP do save antigo");
+        ProgressoJogador.ganhar(p, "parte:aranha_caldeira/perna");
+        a.assertValueEqual(pr(p).xp(), 625 + xp("parte"), "XP depois da descoberta");
+        a.assertValueEqual(pr(p).nivel(r), 11, "nível depois da primeira descoberta do tier 2");
         a.succeed();
     }
 
@@ -534,12 +570,12 @@ public final class TestesRpg {
         a.succeed();
     }
 
-    /** {@code nivel 0} e {@code nivel 11} morrem no parser, não dentro do comando. */
+    /** {@code nivel 0} e {@code nivel 21} morrem no parser, não dentro do comando. */
     @GameTest(template = "piso_3x3")
     public static void xpNivelForaDaFaixaEhRecusadoPeloParser(GameTestHelper a) {
         ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
         recusadoPeloParser(a, p, "nivel 0");
-        recusadoPeloParser(a, p, "nivel 11");
+        recusadoPeloParser(a, p, "nivel 21");
         recusadoPeloParser(a, p, "-1");
         a.succeed();
     }
@@ -560,7 +596,7 @@ public final class TestesRpg {
     public static void xpRecusaValorInvalido(GameTestHelper a) {
         ServerPlayer p = Jogadores.sobrevivencia(a, 1.5, 1.5);
         p.setData(ProgressoJogador.TIPO, cheio());
-        for (String c : List.of("-1", "nivel 0", "nivel 11")) {
+        for (String c : List.of("-1", "nivel 0", "nivel 21")) {
             xp(a, p, 2, c);
             a.assertValueEqual(pr(p), cheio(), "progresso depois de xp " + c);
         }

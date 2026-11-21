@@ -3,11 +3,12 @@ package io.github.dyegotkrd.vaporescama.rpg;
 import java.util.List;
 
 /**
- * Nível do jogador pelo XP acumulado (PLAN-0011): {@code curva} tem o XP que abre cada nível, do 1 ao 10 (a primeira
- * entrada é 0). XP além do 10 fica guardado sem subir. Java puro (invariante 4).
+ * Nível do jogador pelo XP acumulado (PLAN-0011): {@code curva} tem o XP que abre cada nível, do 1 ao {@link #MAXIMO}
+ * (a primeira entrada é 0). XP além do máximo fica guardado sem subir. Java puro (invariante 4).
  */
 public record Progressao(List<Integer> curva) {
-    public static final int MAXIMO = 10;
+    /** Teto por tier do GDD (PLAN-0038: 20 no tier 2); a curva, que se ajusta, fica no JSON. */
+    public static final int MAXIMO = 20;
 
     public Progressao {
         if (curva.size() != MAXIMO) {

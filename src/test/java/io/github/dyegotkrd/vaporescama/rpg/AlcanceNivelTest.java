@@ -18,7 +18,7 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A conta do nível 10 (PLAN-0011): monta, a partir dos arquivos do repositório, toda descoberta possível na Fase 1 e
+ * A conta do nível 10 (PLAN-0011) e a do 20 (PLAN-0038): monta, a partir dos arquivos do repositório, toda descoberta possível na Fase 1 e
  * exige que quem tem uma armadura só chegue ao 10, sozinho ou como o pior jogador de um grupo de até quatro sem repetir
  * o chefão, e que os 75% de maior XP não cheguem (PLAN-0018). A conta do 10 usa só as chaves do tier 1, congeladas
  * em {@code rpg/chaves_tier1.txt} (PLAN-0038, Fase 1): chave da Fase 2 não mexe nela. Chave do tier 1 nova só entra
@@ -60,14 +60,22 @@ class AlcanceNivelTest {
         return id.startsWith(MOD) ? id.substring(MOD.length()) : null;
     }
 
-    /** Toda chave de descoberta que a Fase 1 tem hoje. */
+    /**
+     * Toda chave de descoberta que o jogo dá hoje, lida dos arquivos (PLAN-0038, auditoria: cada {@code ganhar(} do código
+     * tem a sua fonte aqui). Máquina pela tag; parte pelo {@code monstro/*.json}; covil e chefão pela estrutura
+     * {@code covil_<chefão>}; processado pelas receitas de triturador, lavadora, forja, dissecação, fundição e pelo data
+     * map da montadora (a máquina é o tipo do bloco-entidade: as médias dão a chave da comum); reforço pelo data map;
+     * drop pela tag.
+     */
     static TreeSet<String> chavesPossiveis() throws IOException {
         TreeSet<String> c = new TreeSet<>();
         Path tag = GERADO.resolve("tags/block/maquinas.json");
         assertTrue(Files.exists(tag), tag + " não existe: rodar ./gradlew runData");
         json(tag).getAsJsonArray("values").forEach(v -> c.add("maquina:" + v.getAsString().substring(MOD.length())));
         for (Path m : jsons(MAIN.resolve("monstro"))) {
-            json(m).getAsJsonObject("partes").keySet().forEach(parte -> c.add("parte:" + nome(m) + "/" + parte));
+            // As quatro pernas da aranha são uma descoberta só (AranhaCaldeira.chaveParte, PLAN-0025)
+            json(m).getAsJsonObject("partes").keySet().forEach(parte -> c.add("parte:" + nome(m) + "/"
+                    + (nome(m).equals("aranha_caldeira") && parte.startsWith("perna_") ? "perna" : parte)));
         }
         for (Path s : jsons(MAIN.resolve("worldgen/structure"))) {
             if (nome(s).startsWith("covil_")) {
@@ -165,6 +173,26 @@ class AlcanceNivelTest {
     void umaArmaduraChegaAo10EOs75PorCentoNao() throws IOException {
         var regras = RpgTest.regrasDoMod();
         var chaves = chavesTier1();
+        conta(regras, chaves, 10, true);
+        // PLAN-0038: "teto 10 no tier 1" provado; quem não entra no tier 2 não passa do 10
+        int total = chaves.stream().mapToInt(k -> regras.xpPorTipo().get(Descobertas.tipo(k))).sum();
+        assertTrue(total < regras.progressao().inicio(11), "o tier 1 sozinho (" + total + " XP) passa do 10: o 11 está em " + regras.progressao().inicio(11));
+    }
+
+    /**
+     * A conta do 20 (PLAN-0038), com o critério do 10 e todas as chaves do jogo: solo com uma armadura chega; o pior
+     * jogador de um grupo de 2 a 4, sem repetir chefão, chega; os 75% de maior XP não. Uma armadura conhece todos os
+     * reforços de armadura, porque o tier 2 tira reforço na bancada de ajuste (PLAN-0031, tag {@code removedores_de_reforco}).
+     */
+    @Test
+    void tudoChegaAo20EOs75PorCentoNao() throws IOException {
+        assertTrue(Files.exists(GERADO.resolve("tags/item/removedores_de_reforco.json")),
+                "sem removedor de reforço: uma armadura não conhece todos os reforços, e a conta do 20 tem de descontar");
+        conta(RpgTest.regrasDoMod(), chavesPossiveis(), Progressao.MAXIMO, false);
+    }
+
+    /** Imprime a tabela por tipo e confere as três asserções para chegar a {@code nivel} com {@code chaves}. */
+    private static void conta(DadosRpg.Regras regras, TreeSet<String> chaves, int nivel, boolean umaArmadura) throws IOException {
         Map<String, int[]> porTipo = new TreeMap<>();
         List<Integer> xps = new ArrayList<>();
         for (String k : chaves) {
@@ -177,7 +205,7 @@ class AlcanceNivelTest {
         int total = xps.stream().mapToInt(Integer::intValue).sum();
         int setenta = (int) Math.floor(chaves.size() * 0.75);
         int topo = xps.subList(0, setenta).stream().mapToInt(Integer::intValue).sum();
-        int dez = regras.progressao().inicio(Progressao.MAXIMO);
+        int dez = regras.progressao().inicio(nivel);
         // Uma armadura só (PLAN-0018, rodada 1): cada reforço de armadura gasta um encaixe e tirar reforço é do tier 2,
         // então só cabem tantas chaves reforco:*/armadura quanto a soma dos encaixes das peças de armadura.
         int encaixes = 0;
@@ -188,22 +216,22 @@ class AlcanceNivelTest {
             }
         }
         long deArmadura = chaves.stream().filter(k -> k.startsWith("reforco:") && k.endsWith("/armadura")).count();
-        int foraDaArmadura = (int) Math.max(0, deArmadura - encaixes) * regras.xpPorTipo().get("reforco");
+        int foraDaArmadura = umaArmadura ? (int) Math.max(0, deArmadura - encaixes) * regras.xpPorTipo().get("reforco") : 0;
         int solo = total - foraDaArmadura;
         StringBuilder t = new StringBuilder("| Tipo | Chaves | XP |\n|---|---|---|\n");
         porTipo.forEach((tipo, v) -> t.append("| ").append(tipo).append(" | ").append(v[0]).append(" | ").append(v[1]).append(" |\n"));
         t.append("| total | ").append(chaves.size()).append(" | ").append(total).append(" |\n");
         System.out.println(t + "uma armadura: " + encaixes + " encaixes para " + deArmadura + " reforços de armadura; fora " + foraDaArmadura
-                + " XP; solo " + solo + "\n75% de maior XP: " + setenta + " chaves, " + topo + " XP; nível 10 em " + dez + "\n" + chaves);
-        assertTrue(solo >= dez, "solo com uma armadura (" + solo + " XP) não chega ao 10 (" + dez + ")");
-        assertTrue(topo < dez, "os 75% de maior XP (" + topo + " XP) já chegam ao 10 (" + dez + ")");
+                + " XP; solo " + solo + "\n75% de maior XP: " + setenta + " chaves, " + topo + " XP; nível " + nivel + " em " + dez + "\n" + chaves);
+        assertTrue(solo >= dez, "solo com uma armadura (" + solo + " XP) não chega ao " + nivel + " (" + dez + ")");
+        assertTrue(topo < dez, "os 75% de maior XP (" + topo + " XP) já chegam ao " + nivel + " (" + dez + ")");
         // Em grupo (PLAN-0017 + PLAN-0018): soldado e besouro voltam a nascer, mas a parte do chefão só volta com outra
         // isca. O pior jogador do grupo, sem repetir nenhum chefão e com uma armadura só, ainda chega ao 10.
         long partesDeChefe = chaves.stream().filter(k -> k.startsWith("parte:") && chaves.contains("chefe:" + k.substring(6, k.indexOf('/')))).count();
         for (int n = 2; n <= 4; n++) {
             int pior = piorPrimeiraQuebra(regras, n), grupo = solo - (int) partesDeChefe * (regras.xpPorTipo().get("parte") - pior);
             System.out.println("grupo de " + n + ": o pior recebe " + pior + " por parte na 1ª quebra; " + partesDeChefe + " partes de chefão; com uma armadura " + grupo);
-            assertTrue(grupo >= dez, "grupo de " + n + ": o pior jogador com uma armadura, sem repetir o chefão, fica em " + grupo + " XP, abaixo do 10 (" + dez + ")");
+            assertTrue(grupo >= dez, "grupo de " + n + ": o pior jogador com uma armadura, sem repetir o chefão, fica em " + grupo + " XP, abaixo do " + nivel + " (" + dez + ")");
         }
     }
 
