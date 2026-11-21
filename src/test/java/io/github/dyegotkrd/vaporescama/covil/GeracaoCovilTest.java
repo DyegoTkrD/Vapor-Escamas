@@ -40,4 +40,21 @@ class GeracaoCovilTest {
         int n = zona.get("chunk_count").getAsInt();
         assertTrue(n >= 1 && n <= 16, "chunk_count " + n + " fora de 1..16 (o jogo recusa)");
     }
+
+    /**
+     * PLAN-0033: a fábrica do Colosso é de superfície (a peça {@code fabrica}, no passo das estruturas de superfície), só
+     * em planície e savana, e não nasce em cima de vila.
+     */
+    @Test
+    void fabricaDoColossoNaSuperficieLongeDeVila() throws Exception {
+        var e = json("/data/vaporescama/worldgen/structure/covil_colosso.json");
+        assertEquals("fabrica", e.get("peca").getAsString());
+        assertEquals("colosso", e.get("chefe").getAsString());
+        assertEquals("surface_structures", e.get("step").getAsString());
+        var zona = json("/data/vaporescama/worldgen/structure_set/covil_colosso.json").getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
+        assertNotNull(zona, "o structure_set da fábrica não tem exclusion_zone");
+        assertEquals("minecraft:villages", zona.get("other_set").getAsString());
+        var biomas = json("/data/vaporescama/tags/worldgen/biome/has_structure/covil_colosso.json").getAsJsonArray("values").toString();
+        assertTrue(biomas.contains("minecraft:plains") && biomas.contains("#minecraft:is_savanna"), biomas);
+    }
 }

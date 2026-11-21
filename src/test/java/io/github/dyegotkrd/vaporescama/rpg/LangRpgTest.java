@@ -117,6 +117,9 @@ class LangRpgTest {
                         continue;
                     }
                     for (var h : campo.getValue().getAsJsonObject().entrySet()) {
+                        if (h.getValue().getAsJsonObject().isEmpty()) {
+                            chaves.add("vaporescama.efeito." + h.getKey()); // habilidade sem parâmetro
+                        }
                         h.getValue().getAsJsonObject().keySet().forEach(param -> chaves.add("vaporescama.efeito." + h.getKey() + "." + param));
                     }
                 }

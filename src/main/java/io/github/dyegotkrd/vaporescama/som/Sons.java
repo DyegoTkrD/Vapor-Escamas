@@ -198,6 +198,20 @@ public final class Sons {
         som("caranguejo_escafandro.aviso.estocada", "Pata do caranguejo recolhe", "Crab leg draws back");
         som("caranguejo_escafandro.golpe.pinca", "Pinça fecha", "Claw snaps shut");
         som("caranguejo_escafandro.golpe.estocada", "Caranguejo estoca", "Crab jabs");
+
+        // Colosso de fornalha (PLAN-0033): avisos de alcance fixo, como os dos outros chefões; golpe, dano e morte.
+        fixo("colosso.aviso.soco_pistao", "Pistão do colosso chia", "Colossus piston hisses");
+        fixo("colosso.aviso.varredura", "Cintura do colosso range", "Colossus waist grinds");
+        fixo("colosso.aviso.pisao", "Colosso ergue o pé", "Colossus raises a foot");
+        fixo("colosso.aviso.sopro", "Fornalha do colosso ruge", "Colossus furnace roars");
+        fixo("colosso.aviso.linha_de_montagem", "Sirene da fábrica", "Factory siren");
+        som("colosso.golpe.soco_pistao", "Colosso soca o chão", "Colossus slams the ground");
+        som("colosso.golpe.varredura", "Colosso varre", "Colossus sweeps");
+        som("colosso.golpe.pisao", "Colosso pisa", "Colossus stomps");
+        som("colosso.golpe.sopro", "Colosso sopra vapor", "Colossus blasts steam");
+        som("colosso.golpe.linha_de_montagem", "Esteiras soltam soldados", "Conveyors release soldiers");
+        som("colosso.dano", "Colosso ferido", "Colossus hurts");
+        som("colosso.morte", "Colosso de fornalha morre", "Furnace Colossus dies");
     }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHETE = som("combate.ricochete", "Golpe ricocheteia", "Hit glances off");

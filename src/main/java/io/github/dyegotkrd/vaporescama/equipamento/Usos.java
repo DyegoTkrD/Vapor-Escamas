@@ -139,6 +139,9 @@ public final class Usos {
         efeito(partes, "armadura", l.armadura());
         efeito(partes, "resistencia", l.resistencia());
         for (Map.Entry<String, Map<String, Double>> h : l.habilidades().mapa().entrySet()) {
+            if (h.getValue().isEmpty()) { // habilidade sem parâmetro (apaga_fogo): só o nome
+                partes.add(Component.translatable("vaporescama.efeito." + h.getKey()));
+            }
             for (Map.Entry<String, Double> p : h.getValue().entrySet()) {
                 Habilidades.Param param = Habilidades.TIPOS.get(h.getKey()).get(p.getKey());
                 String chave = h.getKey() + "." + p.getKey();

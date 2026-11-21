@@ -289,6 +289,9 @@ final class DadosVapor {
                     VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get());
             // Aranha (PLAN-0025): só os que já têm uso; cabo, garra e válvula entram quando o PLAN-0031/0032 der o uso.
             drops.add(VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get());
+            // Colosso (PLAN-0033): todos têm uso (bancada, triturador, montadora, reforço)
+            drops.add(VaporEscama.CARCACA_DE_COLOSSO.get(), VaporEscama.NUCLEO_DA_FORNALHA.get(), VaporEscama.ESCORIA_DE_FORNALHA.get(),
+                    VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get());
         }
 
         private void filha(TagKey<Item> pai, TagKey<Item> t, Item item) {

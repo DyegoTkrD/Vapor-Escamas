@@ -1,0 +1,6 @@
+{
+  "type": "vaporescama:triturador",
+  "entrada": { "item": "vaporescama:escoria_de_fornalha" },
+  "quantidade": 2,
+  "resultado": { "id": "vaporescama:isca_de_colosso", "count": 1 }
+}

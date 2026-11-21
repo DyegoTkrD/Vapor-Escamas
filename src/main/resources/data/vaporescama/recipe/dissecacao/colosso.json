@@ -1,0 +1,8 @@
+{
+  "type": "vaporescama:dissecacao",
+  "entrada": { "item": "vaporescama:carcaca_de_colosso" },
+  "resultados": [
+    { "id": "vaporescama:nucleo_da_fornalha", "count": 1 },
+    { "id": "vaporescama:escoria_de_fornalha", "count": 3 }
+  ]
+}

@@ -55,9 +55,11 @@ public final class TestesUsos {
         var naTag = BuiltInRegistries.ITEM.getTag(Mobs.TAG_DROPS).orElseThrow().stream().map(h -> h.value()).toList();
         Stream.concat(Mobs.DROPS.stream().map(d -> (Item) d.get()), Stream.of(VaporEscama.CARCACA_DE_CALDRAX.get(), VaporEscama.ESCAMA_TERMICA.get(),
                         Maquinas.GLANDULA_DE_PRESSAO.get(), VaporEscama.OLEO_DE_CALDRAX.get(), VaporEscama.CHIFRE_INCANDESCENTE.get(), VaporEscama.PONTA_DE_CAUDA.get(),
-                        VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get())) // PLAN-0025
+                        VaporEscama.CARCACA_DE_ARANHA_CALDEIRA.get(), Maquinas.CORACAO_DE_PRESSAO.get(), VaporEscama.FIANDEIRA.get(), // PLAN-0025
+                        VaporEscama.CARCACA_DE_COLOSSO.get(), VaporEscama.NUCLEO_DA_FORNALHA.get(), VaporEscama.ESCORIA_DE_FORNALHA.get(), // PLAN-0033
+                        VaporEscama.BRACO_PISTAO.get(), VaporEscama.PORTA_DA_FORNALHA.get()))
                 .forEach(d -> a.assertTrue(naTag.contains(d), "fora da tag drops_de_monstro: " + BuiltInRegistries.ITEM.getKey(d)));
-        a.assertTrue(naTag.size() == 26, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 26");
+        a.assertTrue(naTag.size() == 31, "tag drops_de_monstro com " + naTag.size() + " itens, esperados 31");
         for (Item d : naTag) {
             a.assertFalse(usos(a, d).isEmpty(), "drop sem uso: " + BuiltInRegistries.ITEM.getKey(d));
         }

@@ -75,6 +75,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Mina da Aranha-caldeira");
         add.accept("vaporescama.parte.perna", "Perna");
         add.accept("vaporescama.parte.valvula", "Válvula");
+        add.accept("vaporescama.descoberta.covil.covil_colosso", "Fábrica do Colosso");
+        add.accept("vaporescama.parte.braco_pistao", "Braço-pistão");
+        add.accept("vaporescama.parte.porta_da_fornalha", "Porta da fornalha");
         add.accept("vaporescama.parte.chifre", "Chifre");
         add.accept("vaporescama.parte.cauda", "Cauda");
         add.accept("vaporescama.parte.caldeira", "Caldeira");
@@ -232,6 +235,9 @@ final class LangRpg {
         add.accept("vaporescama.descoberta.covil.covil_aranha_caldeira", "Boiler Spider Mine");
         add.accept("vaporescama.parte.perna", "Leg");
         add.accept("vaporescama.parte.valvula", "Valve");
+        add.accept("vaporescama.descoberta.covil.covil_colosso", "Colossus Foundry");
+        add.accept("vaporescama.parte.braco_pistao", "Piston Arm");
+        add.accept("vaporescama.parte.porta_da_fornalha", "Furnace Door");
         add.accept("vaporescama.parte.chifre", "Horn");
         add.accept("vaporescama.parte.cauda", "Tail");
         add.accept("vaporescama.parte.caldeira", "Boiler");

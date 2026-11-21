@@ -70,6 +70,42 @@ class DadosMonstroTest {
         }
     }
 
+    /**
+     * PLAN-0033: todo número do {@code colosso.json} é lido pelo código (declarado): tirar qualquer um é erro com o nome do
+     * campo; tirar um ataque ou uma parte que o Java chama pelo nome também.
+     */
+    @Test
+    void colossoSemCadaCampoDizOCampo() throws Exception {
+        JsonObject base = json("/data/vaporescama/monstro/colosso.json");
+        java.util.Set<String> comuns = java.util.Set.of("vida", "velocidade", "pausa_entre_ataques", "ataques", "escolha", "partes");
+        int numeros = 0;
+        for (String campo : base.keySet()) {
+            if (comuns.contains(campo)) {
+                continue;
+            }
+            JsonObject j = json("/data/vaporescama/monstro/colosso.json");
+            j.remove(campo);
+            recusa("colosso", j, campo);
+            numeros++;
+        }
+        assertTrue(numeros > 30, "colosso.json com só " + numeros + " números: o teste não prova nada");
+        DadosMonstro.Criatura c = DadosMonstro.ler("colosso", base);
+        for (String a : java.util.List.of("soco_pistao", "varredura", "pisao", "sopro", "linha_de_montagem")) {
+            JsonObject j = json("/data/vaporescama/monstro/colosso.json");
+            j.getAsJsonObject("ataques").remove(a);
+            j.getAsJsonArray("escolha").asList().removeIf(o -> o.getAsJsonObject().get("ataque").getAsString().equals(a));
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("colosso", DadosMonstro.ler("colosso", j)));
+            assertTrue(e.getMessage().contains("ataques." + a), e.getMessage());
+        }
+        for (String p : java.util.List.of("braco_pistao", "porta_da_fornalha")) {
+            JsonObject j = json("/data/vaporescama/monstro/colosso.json");
+            j.getAsJsonObject("partes").remove(p);
+            var e = assertThrows(IllegalArgumentException.class, () -> DadosMonstro.exigirDoCodigo("colosso", DadosMonstro.ler("colosso", j)));
+            assertTrue(e.getMessage().contains("partes." + p), e.getMessage());
+        }
+        DadosMonstro.exigirDoCodigo("colosso", c);
+    }
+
     /** PLAN-0010: número exclusivo da criatura faltando é erro com o campo na carga, e a carga mantém o anterior. */
     @Test
     void numeroExclusivoFaltandoEErroNaCarga() throws Exception {

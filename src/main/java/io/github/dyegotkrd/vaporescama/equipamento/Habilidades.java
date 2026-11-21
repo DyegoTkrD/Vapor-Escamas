@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
@@ -46,6 +47,7 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
             "incendiar", Map.of("segundos", new Param(0, 600, null, false)),
             "atordoar", Map.of("fator", new Param(0, 100, null, true)),
             "protecao_termica", Map.of("reducao", new Param(0, 1, null, false)),
+            "apaga_fogo", Map.of(),
             "folego", Map.of("fator_custo", new Param(0, 100, 1.0, true), "fator_regen", new Param(0, 100, 1.0, true)),
             "nado", Map.of("eficiencia", new Param(0, 1, null, false)),
             "folego_agua", Map.of("bonus", new Param(0, 100, null, false)));
@@ -178,13 +180,29 @@ public record Habilidades(Map<String, Map<String, Double>> mapa) {
 
     /** Soma de um parâmetro de habilidade nas peças vestidas (o fator multiplica, o resto soma). */
     public static double vestido(LivingEntity quem, String habilidade, String parametro) {
+        return vestidas(quem).valor(habilidade, parametro);
+    }
+
+    /** As habilidades das peças vestidas, juntas. */
+    public static Habilidades vestidas(LivingEntity quem) {
         Habilidades h = NENHUMA;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.isArmor()) {
                 h = h.mais(Equipamento.de(quem.getItemBySlot(slot)).map(Equipamento::habilidades).orElse(NENHUMA));
             }
         }
-        return h.valor(habilidade, parametro);
+        return h;
+    }
+
+    /**
+     * {@code apaga_fogo} (TASK-0131): quem veste não fica em chamas. No início do tick do jogador, antes do dano de fogo
+     * e da chama na tela, o fogo aplicado se apaga. Roda nos dois lados (o cliente também acende o fogo localmente).
+     */
+    public static void aoTickJogador(PlayerTickEvent.Pre event) {
+        Player p = event.getEntity();
+        if (p.getRemainingFireTicks() > 0 && vestidas(p).tem("apaga_fogo")) {
+            p.clearFire();
+        }
     }
 
     /** {@code protecao_termica}: dano térmico (fogo, vapor) reduzido pela soma das peças vestidas, até o teto do JSON. */

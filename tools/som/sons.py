@@ -1175,6 +1175,107 @@ def drone_zumbido(rng):
     return normalizar(misturar(normalizar(helice), 0.3 * normalizar(tique)) * envelope(d, 0.01, 0.2))
 
 
+# --- Colosso de fornalha (PLAN-0033): ferro pesado, pistão de cobre, a fornalha do peito e a sirene da linha de
+# montagem. Grave por padrão, como a aranha; cada aviso com textura própria.
+
+def colosso_aviso_soco_pistao(rng):
+    """O braço recuando: o pistão chiando grave enquanto comprime, e o estalo da trava no fim. 1,10 s (o aviso tem 1,20)."""
+    d = 1.10
+    t = tempo(d)
+    chiado = banda_movel(ruido(d, rng), 220 * 2 ** (t / d * 1.0), largura_oitavas=1.0) * crescendo(d, 1.4)
+    trava = impacto(d, [d - 0.12], 0.02, 150, 900, rng)
+    return normalizar(misturar(normalizar(chiado), 0.7 * normalizar(trava)) * envelope(d, 0.004, 0.04))
+
+
+def colosso_aviso_varredura(rng):
+    """O tronco girando para trás: engrenagem pesada da cintura rangendo. 0,82 s (o aviso tem 0,90)."""
+    d = 0.82
+    catraca = sum(metal(d, i, 140, 0.03) for i in acelerando(0.10, 0.85, d - 0.05))
+    ronco = banda(ruido(d, rng), 35, 150)
+    return normalizar(misturar(normalizar(catraca), 0.5 * normalizar(ronco)) * crescendo(d) * envelope(d, 0.003, 0.04))
+
+
+def colosso_aviso_pisao(rng):
+    """O pé subindo: junta de ferro rangendo e a corrente do joelho esticando. 0,92 s (o aviso tem 1,00)."""
+    d = 0.92
+    t = tempo(d)
+    junta = banda(tom(d, 90 * 2 ** (t / d * 0.8), harmonicos=(1.0, 0.6, 0.35)), 40, 700)
+    return normalizar(misturar(normalizar(junta), 0.4 * normalizar(banda(ruido(d, rng), 60, 300))) * crescendo(d, 1.5)
+                      * envelope(d, 0.004, 0.04))
+
+
+def colosso_aviso_sopro(rng):
+    """A porta abrindo: dobradiça rangendo e a fornalha rugindo cada vez mais. 1,70 s (o aviso tem 1,80)."""
+    d = 1.70
+    t = tempo(d)
+    dobradica = banda(tom(d, 260 * 2 ** (-t / d * 0.5), harmonicos=(1.0, 0.4, 0.2)), 100, 1000) * decaimento(d, 0.5)
+    fogo = banda(ruido(d, rng), 50, 400) * (1 + 0.3 * np.sin(2 * np.pi * 5 * t))
+    return normalizar(misturar(0.5 * normalizar(dobradica), normalizar(fogo) * crescendo(d, 1.2)) * envelope(d, 0.004, 0.05))
+
+
+def colosso_aviso_linha_de_montagem(rng):
+    """A sirene da fábrica: dois tons graves alternando sobre o ronco das esteiras. 1,90 s (o aviso tem 2,00)."""
+    d = 1.90
+    t = tempo(d)
+    alterna = (np.floor(t / 0.35) % 2).astype(float)
+    sirene = tom(d, 330 + 110 * alterna, harmonicos=(1.0, 0.35, 0.12))
+    esteira = banda(ruido(d, rng), 40, 220) * (1 + 0.4 * np.sin(2 * np.pi * 8 * t))
+    return normalizar(misturar(0.6 * sirene, normalizar(esteira)) * envelope(d, 0.004, 0.06))
+
+
+def colosso_golpe_soco_pistao(rng):
+    """O punho cravando no chão: o pistão disparando e o baque surdo. 0,50 s."""
+    d = 0.50
+    disparo = banda(ruido(d, rng), 120, 900) * decaimento(d, 0.06)
+    baque = impacto(d, [0.06], 0.08, 25, 180, rng)
+    return normalizar(misturar(0.6 * normalizar(disparo), normalizar(baque)) * envelope(d, 0.002, 0.12))
+
+
+def colosso_golpe_varredura(rng):
+    """O braço varrendo: deslocamento de ar grave. 0,40 s."""
+    d = 0.40
+    return normalizar(banda(ruido(d, rng), 70, 600) * decaimento(d, 0.14) * envelope(d, 0.002, 0.1))
+
+
+def colosso_golpe_pisao(rng):
+    """O pé descendo: baque pesado que treme o chão. 0,60 s."""
+    d = 0.60
+    x = misturar(normalizar(impacto(d, [0.0], 0.1, 20, 140, rng)), 0.4 * normalizar(banda(ruido(d, rng), 30, 90) * decaimento(d, 0.3)))
+    return normalizar(x * envelope(d, 0.002, 0.15))
+
+
+def colosso_golpe_sopro(rng):
+    """O vapor saindo da fornalha: rajada grave e contínua. 0,90 s."""
+    d = 0.90
+    t = tempo(d)
+    rajada = banda_movel(ruido(d, rng), 500 * 2 ** (-t / d * 0.8), largura_oitavas=1.2)
+    return normalizar(rajada * decaimento(d, 0.6) * envelope(d, 0.003, 0.2))
+
+
+def colosso_golpe_linha_de_montagem(rng):
+    """As esteiras soltando os soldados: duas batidas de comporta. 0,45 s."""
+    d = 0.45
+    return normalizar(misturar(normalizar(impacto(d, [0.0, 0.18], 0.04, 60, 500, rng)),
+                               0.5 * normalizar(metal(d, 0.0, 120, 0.08))) * envelope(d, 0.002, 0.1))
+
+
+def colosso_dano(rng):
+    """Golpe no colosso: chapa grossa de ferro batida, grave. 0,40 s."""
+    d = 0.40
+    x = misturar(normalizar(metal(d, 0.0, 95, 0.12)), 0.6 * normalizar(impacto(d, [0.0], 0.03, 80, 600, rng)))
+    return normalizar(x * envelope(d, 0.002, 0.1))
+
+
+def colosso_morte(rng):
+    """A fornalha apagando: ronco que desce, vapor escapando e o corpo caindo de joelhos e de frente. 2,0 s."""
+    d = 2.0
+    t = tempo(d)
+    ronco = banda(tom(d, 55 * 2 ** (-t / 1.0), harmonicos=(1.0, 0.6, 0.3)) + 0.4 * ruido(d, rng), 20, 260) * decaimento(d, 0.8)
+    vapor = banda_movel(ruido(d, rng), 600 * 2 ** (-t / d * 1.2), largura_oitavas=1.0) * decaimento(d, 0.6)
+    queda = impacto(d, [0.5, 1.6], 0.09, 20, 200, rng)
+    return normalizar(misturar(normalizar(ronco), 0.4 * normalizar(vapor), normalizar(queda)) * envelope(d, 0.004, 0.3))
+
+
 def acima(x: np.ndarray, hz: float = 1500) -> float:
     """Fração da energia acima de ``hz``: o "chiado" que o Dyego recusa (o triturador aprovado tem 0,1%)."""
     p = np.abs(np.fft.rfft(x)) ** 2
@@ -1330,6 +1431,18 @@ SONS = {
     "arma/recarga": arma_recarga,
     "maquina/torreta": torreta_tiro,
     "drone/zumbido": drone_zumbido,
+    "colosso/aviso/soco_pistao": colosso_aviso_soco_pistao,
+    "colosso/aviso/varredura": colosso_aviso_varredura,
+    "colosso/aviso/pisao": colosso_aviso_pisao,
+    "colosso/aviso/sopro": colosso_aviso_sopro,
+    "colosso/aviso/linha_de_montagem": colosso_aviso_linha_de_montagem,
+    "colosso/golpe/soco_pistao": colosso_golpe_soco_pistao,
+    "colosso/golpe/varredura": colosso_golpe_varredura,
+    "colosso/golpe/pisao": colosso_golpe_pisao,
+    "colosso/golpe/sopro": colosso_golpe_sopro,
+    "colosso/golpe/linha_de_montagem": colosso_golpe_linha_de_montagem,
+    "colosso/dano": colosso_dano,
+    "colosso/morte": colosso_morte,
 }
 
 

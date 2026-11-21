@@ -593,6 +593,14 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
      */
     protected void golpeEmCaixa(ParteMonstro parte, DamageSource fonte, float limitado, DadosMonstro.Criatura d) {}
 
+    /**
+     * Parte que, no estado de agora, não se deixa atingir: o golpe de jogador ricocheteia como em dureza acima do corte
+     * (a porta da fornalha do Colosso fechada, PLAN-0033). Padrão: nenhuma.
+     */
+    protected boolean parteFechada(String nome) {
+        return false;
+    }
+
     /** Golpe numa parte: decide parte e ricochete; o corpo leva o dano que sobra. Só golpe de jogador danifica a parte. */
     public boolean hurtParte(ParteMonstro parte, DamageSource fonte, float dano) {
         if (level().isClientSide() || isInvulnerableTo(fonte)) {
@@ -618,7 +626,8 @@ public abstract class Monstro extends PathfinderMob implements GeoEntity {
             limitado *= (float) (1 + io.github.dyegotkrd.vaporescama.rpg.ProgressoJogador.perk(quem, "dano_parte"));
         }
         double antes = p.vida();
-        Parte.Resultado r = p.receber(golpe(fonte, limitado));
+        Golpe g = golpe(fonte, limitado);
+        Parte.Resultado r = g.deJogador() && !p.quebrada() && parteFechada(parte.nome) ? Parte.Resultado.RICOCHETE : p.receber(g);
         // Só jogador de verdade: FakePlayer (deployer de outro mod) entraria no n e levaria uma fatia que ninguém recebe
         if (fonte.getEntity() instanceof net.minecraft.server.level.ServerPlayer quem
                 && !(quem instanceof net.neoforged.neoforge.common.util.FakePlayer) && antes > p.vida()) {

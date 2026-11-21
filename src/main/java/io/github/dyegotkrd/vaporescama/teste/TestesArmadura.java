@@ -3,6 +3,7 @@ package io.github.dyegotkrd.vaporescama.teste;
 import io.github.dyegotkrd.vaporescama.VaporEscama;
 import io.github.dyegotkrd.vaporescama.combate.DadosMonstro;
 import io.github.dyegotkrd.vaporescama.entidade.Caldrax;
+import io.github.dyegotkrd.vaporescama.equipamento.Componentes;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamento;
 import io.github.dyegotkrd.vaporescama.equipamento.Equipamentos;
 import io.github.dyegotkrd.vaporescama.equipamento.Habilidades;
@@ -11,6 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -116,6 +118,39 @@ public final class TestesArmadura {
             float semArmadura = leva(nu, golpe, 10), comArmadura = leva(vestido, golpe, 10);
             float esperado = CombatRules.getDamageAfterAbsorb(vestido, semArmadura, golpe, (float) armadura, (float) resistencia);
             a.assertTrue(Math.abs(comArmadura - esperado) < 1e-3, "golpe comum: vestido levou " + comArmadura + ", só a armadura dá " + esperado);
+            a.succeed();
+        });
+    }
+
+    /**
+     * {@code apaga_fogo} (TASK-0131): com a porta da fornalha de reforço no peitoral, o fogo aplicado se apaga e não
+     * tira vida; o mesmo peitoral sem ela (só proteção térmica, como a placa de fornalha) continua em chamas e perde vida.
+     */
+    @GameTest(template = "piso_9x9", timeoutTicks = 160)
+    public static void portaDaFornalhaApagaOFogo(GameTestHelper a) {
+        ServerPlayer comPorta = jogador(a, 2.5, 2.5, false), semPorta = jogador(a, 6.5, 2.5, false);
+        for (ServerPlayer p : new ServerPlayer[]{comPorta, semPorta}) {
+            ItemStack peito = new ItemStack(Equipamentos.PEITORAL_DE_ADAMANTINO.get());
+            if (p == comPorta) {
+                peito.set(Componentes.REFORCOS.get(), java.util.List.of(VaporEscama.PORTA_DA_FORNALHA.get().builtInRegistryHolder()));
+            }
+            p.setItemSlot(EquipmentSlot.CHEST, peito);
+        }
+        a.assertTrue(Habilidades.vestidas(comPorta).tem("apaga_fogo"), "a porta não deu apaga_fogo: o teste não prova nada");
+        a.assertFalse(Habilidades.vestidas(semPorta).tem("apaga_fogo"), "o peitoral sem reforço já tem apaga_fogo");
+        a.runAfterDelay(70, () -> { // os 3 s de invulnerabilidade de quem entra no mundo
+            for (ServerPlayer p : new ServerPlayer[]{comPorta, semPorta}) {
+                p.setHealth(p.getMaxHealth());
+                p.igniteForSeconds(5);
+                for (int i = 0; i < 45; i++) { // dois danos de fogo (um a cada 20 ticks)
+                    p.invulnerableTime = 0;
+                    p.doTick();
+                }
+            }
+            a.assertFalse(comPorta.isOnFire(), "com a porta, o jogador ficou em chamas");
+            a.assertTrue(comPorta.getHealth() == comPorta.getMaxHealth(), "com a porta, perdeu vida pelo fogo: " + comPorta.getHealth());
+            a.assertTrue(semPorta.isOnFire(), "sem a porta, o fogo se apagou");
+            a.assertTrue(semPorta.getHealth() < semPorta.getMaxHealth(), "sem a porta, não perdeu vida pelo fogo");
             a.succeed();
         });
     }
