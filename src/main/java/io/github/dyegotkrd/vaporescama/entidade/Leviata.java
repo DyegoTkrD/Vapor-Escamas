@@ -164,6 +164,11 @@ public class Leviata extends Chefe {
             moveRelative(getSpeed(), vetor);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(0.9));
+            if (alvoAtual == null) {
+                // Sem alvo afunda: o controle de nado soma 0,005 para cima por tick. Os -0,005 do golfinho (98e9ead no
+                // MonstroAquatico) deixam -0,0005, que o aiStep zera (abaixo de 0,003) e ela ainda subia 0,1 bloco/s.
+                setDeltaMovement(getDeltaMovement().add(0, -0.01, 0));
+            }
         } else {
             super.travel(vetor);
         }
@@ -387,17 +392,26 @@ public class Leviata extends Chefe {
     @Override
     protected Player escolherAlvo(DadosMonstro.Criatura d) {
         Player base = super.escolherAlvo(d);
-        if (base != null && base.isInWater()) {
+        if (base != null && naAgua(base)) {
             return base;
         }
-        Player naAgua = null;
+        Player nadador = null;
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(d.numero("distancia_pausa")),
-                p -> p.isAlive() && !p.isSpectator() && !p.getAbilities().invulnerable && p.isInWater())) {
-            if (naAgua == null || distanceToSqr(p) < distanceToSqr(naAgua)) {
-                naAgua = p;
+                p -> p.isAlive() && !p.isSpectator() && !p.getAbilities().invulnerable && naAgua(p))) {
+            if (nadador == null || distanceToSqr(p) < distanceToSqr(nadador)) {
+                nadador = p;
             }
         }
-        return naAgua != null ? naAgua : base;
+        return nadador != null ? nadador : base;
+    }
+
+    /**
+     * Nadando, ou num barco na lagoa: o jogo base diz "fora da água" a quem está num barco, e o barco boia com o fundo na
+     * tona (água meio bloco abaixo dele). Pergunta 5 do plano.
+     */
+    private static boolean naAgua(Player p) {
+        var v = p.getVehicle();
+        return p.isInWater() || v != null && (v.isInWater() || v.level().getFluidState(BlockPos.containing(v.getX(), v.getY() - 0.5, v.getZ())).is(FluidTags.WATER));
     }
 
     /** O alvo que a luta escolheria agora (testes). */
@@ -421,7 +435,7 @@ public class Leviata extends Chefe {
         if (quebrada("barbatana") && a.nome().equals("chicote")) {
             rec *= d.numero("chicote_recuperacao_sem_barbatana");
         }
-        if (alvoAtual != null && alvoAtual.isInWater()) {
+        if (alvoAtual != null && naAgua(alvoAtual)) {
             rec *= d.numero("agua_recuperacao_fator");
         }
         return f == a.forma() && (int) rec == a.recuperacao() ? a : com(a, f, (int) rec);

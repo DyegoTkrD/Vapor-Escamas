@@ -166,6 +166,37 @@ public final class TestesLeviata {
         });
     }
 
+    private static final String LOTE_NADO = "vaporescama_leviata_nado";
+
+    @BeforeBatch(batch = LOTE_NADO)
+    public static void antesNado(ServerLevel n) {
+        Jogadores.nenhum(n);
+    }
+
+    @AfterBatch(batch = LOTE_NADO)
+    public static void depoisNado(ServerLevel n) {
+        depois(n);
+    }
+
+    /**
+     * Sem alvo, com a IA, ela não sobe do fundo (revisão do PLAN-0034, a mesma correção do 98e9ead no MonstroAquatico):
+     * o controle de nado soma 0,005 por tick para cima, e sem a descida de quem não tem alvo ela boiava a ~1 bloco por
+     * segundo (com os -0,005 do golfinho, ainda 0,1 bloco por segundo). Lote próprio, sem jogador: com um alvo ela perseguiria.
+     */
+    @GameTest(template = MOLDE, batch = LOTE_NADO, timeoutTicks = 160)
+    public static void semAlvoNaoSobe(GameTestHelper a) {
+        Leviata l = leviata(a, new Vec3(CX, 2, CZ));
+        l.setNoAi(false);
+        double[] y0 = new double[1];
+        a.runAfterDelay(10, () -> y0[0] = l.getY()); // depois de assentar no fundo
+        a.runAfterDelay(110, () -> {
+            a.assertTrue(l.isInWater(), "a Leviatã saiu da água: " + a.relativeVec(l.position()));
+            a.assertTrue(l.getY() - y0[0] < 0.1, "a Leviatã sem alvo subiu " + (l.getY() - y0[0]) + " blocos de " + a.relativeVec(new Vec3(0, y0[0], 0)).y);
+            l.discard();
+            a.succeed();
+        });
+    }
+
     /**
      * O bote da beira contra alvo a 13 blocos do centro (com a IA, que move). A Leviatã nasce na hora, perto da tona: sem
      * IA ela afunda enquanto o jogador simulado espera os 3 s de invulnerabilidade.
@@ -437,6 +468,34 @@ public final class TestesLeviata {
     }
 
     /**
+     * Barco na lagoa conta como jogador na água (pergunta 5, recomendação do plano; revisão do PLAN-0034): o jogo base diz
+     * "fora da água" a quem está num barco, então sem a regra o barco ficava fora da prioridade e da recuperação curta.
+     */
+    @GameTest(template = MOLDE, batch = LOTE_AGUA, timeoutTicks = 120)
+    public static void barcoNaLagoaContaComoAgua(GameTestHelper a) {
+        Leviata l = leviata(a, new Vec3(CX, 4, CZ));
+        var d = dados();
+        ServerPlayer praia = jogador(a, CX, PRAIA, 23.5), remador = jogador(a, CX + 3, 6, CZ);
+        var barco = net.minecraft.world.entity.EntityType.BOAT.create(a.getLevel());
+        Vec3 b = a.absoluteVec(new Vec3(CX + 3, 6, CZ));
+        barco.setPos(b.x, b.y, b.z);
+        a.getLevel().addFreshEntity(barco);
+        remador.startRiding(barco, true);
+        a.runAfterDelay(70, () -> {
+            a.assertTrue(remador.getVehicle() == barco, "o remador saiu do barco: o teste não prova nada");
+            l.hurt(TestesMonstros.deJogador(a, praia), 1);
+            a.assertTrue(l.alvoDaLuta() == remador, "o alvo devia ser quem está no barco (em " + a.relativeVec(barco.position()) + "), não " + l.alvoDaLuta());
+            RegistroAtaque bote = d.ataques().get("bote");
+            l.iniciarContra(bote, remador);
+            a.assertValueEqual(l.maquina().ataque().recuperacao(), (int) (bote.recuperacao() * d.numero("agua_recuperacao_fator")),
+                    "recuperação contra quem está no barco");
+            l.discard();
+            barco.discard();
+            a.succeed();
+        });
+    }
+
+    /**
      * Quem está na água é o alvo, mesmo com outro batendo; contra ele a recuperação cai pelo agua_recuperacao_fator. Lote
      * próprio: o jogador na água vira o alvo das Leviatãs com IA dos testes vizinhos.
      */
@@ -673,6 +732,15 @@ public final class TestesLeviata {
         ServerPlayer chicote = jogador(a, CX, PRAIA, 23.5), jato = jogador(a, CX + 0.5, PRAIA, 29.5); // a 13: fora do arco do chicote
         a.runAfterDelay(70, () -> {
             Leviata l = leviata(a, new Vec3(CX, 5, 16.5));
+            // Leviatãs com IA de testes vizinhos do lote miram jogadores a 40 blocos: um golpe delas tirava o jogador da
+            // linha ou o deixava nos quadros de invulnerabilidade (falha intermitente vista na revisão).
+            for (ServerPlayer p : List.of(chicote, jato)) {
+                Vec3 v = a.absoluteVec(p == chicote ? new Vec3(CX, PRAIA, 23.5) : new Vec3(CX + 0.5, PRAIA, 29.5));
+                p.teleportTo(v.x, v.y, v.z);
+                p.setDeltaMovement(Vec3.ZERO);
+                p.invulnerableTime = 0;
+                p.setHealth(p.getMaxHealth());
+            }
             l.aplicarGolpe(l.ataqueEfetivo("chicote"), dados());
             a.assertTrue(chicote.getHealth() < chicote.getMaxHealth(), "o chicote não pegou quem está no arco");
             a.assertTrue(chicote.getDeltaMovement().z < 0, "o chicote não puxou para a água: " + chicote.getDeltaMovement());
