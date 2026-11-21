@@ -385,6 +385,7 @@ final class DadosVapor {
                     .unlockedBy("tem_oricalco", has(Minerios.ORICALCO.tagItem("ingots"))).save(saida);
             medias(saida, estelar);
             logistica(saida, Minerios.CINABRIO.tagItem("ingots"));
+            montarias(saida); // PLAN-0037
             fluido(saida);
             gas(saida);
         }
@@ -464,6 +465,24 @@ final class DadosVapor {
         }
 
         /** Logística do tier 2 (PLAN-0027), com o cinábrio do PLAN-0023. Proposta, como os números. */
+        /**
+         * PLAN-0037: as montarias na mesa de trabalho, com as peças dos mobs do tier 2 (proposta; o Dyego ajusta o custo).
+         * Andarilho: tendões do tecelão, casco do operário, lubrificante do zangão, molas, engrenagem e o chassi de oricalco.
+         * Arraia: motor da enguia, hélice da piranha, flutuadores da sanguessuga, casco do caranguejo e cobre.
+         */
+        private static void montarias(RecipeOutput saida) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ANDARILHO.get())
+                    .pattern("PFP").pattern("COC").pattern("MEM")
+                    .define('P', io.github.dyegotkrd.vaporescama.entidade.Mobs.PLACA_DE_FORNALHA.get()).define('F', io.github.dyegotkrd.vaporescama.entidade.Mobs.FAVO_DE_OLEO.get()).define('C', io.github.dyegotkrd.vaporescama.entidade.Mobs.CABO_TRANCADO.get())
+                    .define('O', Equipamentos.CHASSI_DE_ORICALCO.get()).define('M', io.github.dyegotkrd.vaporescama.entidade.Mobs.MOLA.get()).define('E', io.github.dyegotkrd.vaporescama.entidade.Mobs.ENGRENAGEM.get())
+                    .unlockedBy("tem_cabo", has(io.github.dyegotkrd.vaporescama.entidade.Mobs.CABO_TRANCADO.get())).save(saida);
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, io.github.dyegotkrd.vaporescama.entidade.Montarias.ITEM_ARRAIA.get())
+                    .pattern("SBS").pattern("XIX").pattern("NIN")
+                    .define('S', io.github.dyegotkrd.vaporescama.entidade.Mobs.PLACA_DE_ESCAFANDRO.get()).define('B', io.github.dyegotkrd.vaporescama.entidade.Mobs.BOBINA_DE_ENGUIA.get()).define('X', io.github.dyegotkrd.vaporescama.entidade.Mobs.BEXIGA_DE_AR.get())
+                    .define('N', io.github.dyegotkrd.vaporescama.entidade.Mobs.NADADEIRA_DE_LATAO.get()).define('I', Tags.Items.INGOTS_COPPER)
+                    .unlockedBy("tem_bobina", has(io.github.dyegotkrd.vaporescama.entidade.Mobs.BOBINA_DE_ENGUIA.get())).save(saida);
+        }
+
         private static void logistica(RecipeOutput saida, TagKey<Item> cinabrio) {
             ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Maquinas.TUBO_ITEM.get(), 8).pattern("CGC")
                     .define('C', cinabrio).define('G', Tags.Items.GLASS_PANES).unlockedBy("tem_cinabrio", has(cinabrio)).save(saida);

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "vaporescama:bobina_de_enguia"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "N": {
+      "item": "vaporescama:nadadeira_de_latao"
+    },
+    "S": {
+      "item": "vaporescama:placa_de_escafandro"
+    },
+    "X": {
+      "item": "vaporescama:bexiga_de_ar"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "XIX",
+    "NIN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vaporescama:arraia_de_cobre"
+  }
+}

@@ -46,6 +46,15 @@ public class AndarilhoDePistao extends Montaria implements PlayerRideableJumping
         }
     }
 
+    /** O pé de latão no chão, no lugar do passo do bloco. */
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState bloco) {
+        var som = io.github.dyegotkrd.vaporescama.som.Sons.de(ID + ".passo");
+        if (som != null) {
+            playSound(som, 0.5f, 1f);
+        }
+    }
+
     @Override
     public void onPlayerJump(int forca) {
         puloPedido = true;

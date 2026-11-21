@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "vaporescama:andarilho_de_pistao"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_cabo": {
+      "conditions": {
+        "items": [
+          {
+            "items": "vaporescama:cabo_trancado"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "tem_cabo"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vaporescama:andarilho_de_pistao"
+    ]
+  }
+}
