@@ -250,6 +250,71 @@ public final class TestesMontarias {
         a.succeed();
     }
 
+    /**
+     * O ar do piloto vem do dado sincronizado da entidade, não de {@code DadosMontaria}: no cliente de um servidor dedicado
+     * os dados não existem, e o evento de respirar corre lá também (revisão). Aqui a entidade diz o contrário do JSON.
+     */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void arDoPilotoVemDaEntidade(GameTestHelper a) {
+        ServerPlayer dono = jogador(a, 1.5, 1.5);
+        Montaria m = colocar(a, Montarias.ITEM_ARRAIA, dono, new Vec3(4.5, 1, 4.5));
+        dono.interactOn(m, InteractionHand.MAIN_HAND);
+        a.assertTrue(dono.getVehicle() == m, "não montou");
+        a.assertTrue(m.arDoPiloto(), "a arraia colocada não leva ar_do_piloto");
+        var d = m.dados().orElseThrow();
+        m.aplicarDados(new DadosMontaria.Montaria(d.vida(), d.velocidade(), d.fatorRe(), d.fatorLado(), d.salto(), d.degrau(),
+                d.quedaSegura(), d.ticksAtordoada(), false, d.dimensoes()));
+        var e = new net.neoforged.neoforge.event.entity.living.LivingBreatheEvent(dono, false, 1, 0);
+        Montarias.aoRespirar(e);
+        a.assertFalse(e.canBreathe(), "o ar do piloto seguiu DadosMontaria, não a entidade");
+        a.succeed();
+    }
+
+    /** Máquina não respira: as duas, submersas e sem ar, não perdem vida (senão a arraia afogava com o piloto a bordo). */
+    @GameTest(template = "piso_9x9", batch = LOTE, timeoutTicks = 100)
+    public static void montariaNaoAfoga(GameTestHelper a) {
+        tanque(a);
+        ServerPlayer dono = TestesMobsAgua.jogador(a, new Vec3(8.5, TestesMobsAgua.TOPO + 1, 4.5));
+        Montaria arraia = Montarias.ITEM_ARRAIA.get().colocar(a.getLevel(), dono, a.absoluteVec(new Vec3(3.5, TestesMobsAgua.FUNDO + 2, 3.5)));
+        Montaria andarilho = Montarias.ITEM_ANDARILHO.get().colocar(a.getLevel(), dono, a.absoluteVec(new Vec3(5.5, TestesMobsAgua.FUNDO + 1, 5.5)));
+        a.assertTrue(arraia != null && andarilho != null, "não colocou no tanque");
+        arraia.setAirSupply(0);
+        andarilho.setAirSupply(0);
+        a.runAfterDelay(60, () -> {
+            for (Montaria m : java.util.List.of(arraia, andarilho)) {
+                a.assertTrue(m.isEyeInFluidType(net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()), m.id() + " não está submersa");
+                a.assertValueEqual(m.getHealth(), m.getMaxHealth(), "vida de " + m.id() + " submersa");
+            }
+            a.succeed();
+        });
+    }
+
+    /** Atordoada, não se recolhe: recolher e recolocar apagava o atordoamento (revisão). */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void atordoadaNaoSeRecolhe(GameTestHelper a) {
+        ServerPlayer dono = jogador(a, 2.5, 4.5);
+        Montaria m = andarilho(a, dono);
+        dono.interactOn(m, InteractionHand.MAIN_HAND);
+        m.derrubar(dono);
+        a.assertTrue(m.atordoada(), "não ficou atordoada");
+        dono.setShiftKeyDown(true);
+        dono.interactOn(m, InteractionHand.MAIN_HAND);
+        a.assertFalse(m.isRemoved(), "recolheu atordoada");
+        a.assertValueEqual(dono.getInventory().countItem(Montarias.ITEM_ANDARILHO.get()), 0, "itens no inventário");
+        a.succeed();
+    }
+
+    /** Laço não prende a montaria (nem a alheia): senão outro jogador a arrastava para a lava e levava o item. */
+    @GameTest(template = "piso_9x9", batch = LOTE)
+    public static void lacoNaoPrende(GameTestHelper a) {
+        ServerPlayer dono = jogador(a, 2.5, 4.5), outro = jogador(a, 6.5, 4.5);
+        Montaria m = andarilho(a, dono);
+        outro.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEAD));
+        outro.interactOn(m, InteractionHand.MAIN_HAND);
+        a.assertFalse(m.isLeashed(), "outro jogador prendeu a montaria com laço");
+        a.succeed();
+    }
+
     // ------------------------------------------------------------ Fase 3: combate
 
     /** Soldado sem IA em 4,5 / 1 / 4,5 olhando para +Z (marcado para o {@code @AfterBatch}). */
@@ -361,6 +426,7 @@ public final class TestesMontarias {
             a.assertTrue(m.isRemoved(), "a montaria morta não sumiu");
             var itens = a.getLevel().getEntitiesOfClass(ItemEntity.class, m.getBoundingBox().inflate(3), e -> e.getItem().is(Montarias.ITEM_ANDARILHO.get()));
             a.assertValueEqual(itens.size(), 1, "itens no chão");
+            a.assertValueEqual(itens.get(0).getTarget(), p.getUUID(), "quem pode pegar o item");
             a.assertFalse(itens.get(0).hurt(a.getLevel().damageSources().lava(), 10), "o item queimou na lava");
             a.assertTrue(itens.get(0).isAlive(), "o item sumiu na lava");
             a.succeed();

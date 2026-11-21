@@ -57,9 +57,12 @@ public final class Montarias {
         }
     }
 
-    /** Montado numa montaria com {@code ar_do_piloto}, o piloto respira debaixo d'água: o ar volta ao máximo a cada tick. */
+    /**
+     * Montado numa montaria com {@code ar_do_piloto}, o piloto respira debaixo d'água: o ar volta ao máximo a cada tick. O
+     * evento corre também no cliente, por isso lê o dado sincronizado da entidade e não {@code DadosMontaria}.
+     */
     public static void aoRespirar(LivingBreatheEvent event) {
-        if (event.getEntity().getVehicle() instanceof Montaria m && m.dados().map(DadosMontaria.Montaria::arDoPiloto).orElse(false)) {
+        if (event.getEntity().getVehicle() instanceof Montaria m && m.arDoPiloto()) {
             event.setCanBreathe(true);
             event.setRefillAirAmount(event.getEntity().getMaxAirSupply());
         }

@@ -48,6 +48,8 @@ public abstract class Montaria extends PathfinderMob implements GeoEntity, Ownab
     private static final EntityDataAccessor<Optional<UUID>> DONO = SynchedEntityData.defineId(Montaria.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> FATOR_RE = SynchedEntityData.defineId(Montaria.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> FATOR_LADO = SynchedEntityData.defineId(Montaria.class, EntityDataSerializers.FLOAT);
+    /** {@code ar_do_piloto} na entidade: o ar do piloto também corre no cliente, que não tem os dados do servidor (revisão). */
+    private static final EntityDataAccessor<Boolean> AR_DO_PILOTO = SynchedEntityData.defineId(Montaria.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     /** Tempo de jogo até quando não aceita piloto, depois de derrubada. */
@@ -74,6 +76,7 @@ public abstract class Montaria extends PathfinderMob implements GeoEntity, Ownab
         dados.define(DONO, Optional.empty());
         dados.define(FATOR_RE, 0f);
         dados.define(FATOR_LADO, 0f);
+        dados.define(AR_DO_PILOTO, false);
     }
 
     // ------------------------------------------------------------------ dono
@@ -107,6 +110,12 @@ public abstract class Montaria extends PathfinderMob implements GeoEntity, Ownab
         getAttribute(Attributes.SAFE_FALL_DISTANCE).setBaseValue(d.quedaSegura());
         entityData.set(FATOR_RE, (float) d.fatorRe());
         entityData.set(FATOR_LADO, (float) d.fatorLado());
+        entityData.set(AR_DO_PILOTO, d.arDoPiloto());
+    }
+
+    /** Se o piloto montado não gasta ar; lido do dado sincronizado, igual no servidor e no cliente do piloto. */
+    public boolean arDoPiloto() {
+        return entityData.get(AR_DO_PILOTO);
     }
 
     @Override
@@ -148,31 +157,26 @@ public abstract class Montaria extends PathfinderMob implements GeoEntity, Ownab
 
     /**
      * Só o dono: clique monta; agachado e com a mão vazia, recolhe (a entidade some e o item volta). Atordoada, recusa o
-     * piloto. Outro jogador não faz nada.
+     * piloto e o recolher. Outro jogador não faz nada.
      */
     @Override
     protected InteractionResult mobInteract(Player p, InteractionHand mao) {
         if (!dono(p)) {
             return InteractionResult.PASS;
         }
-        if (p.isSecondaryUseActive()) {
-            if (!p.getItemInHand(mao).isEmpty()) {
-                return InteractionResult.PASS;
-            }
-            if (!level().isClientSide()) {
-                recolher(p);
-            }
-            return InteractionResult.sidedSuccess(level().isClientSide());
-        }
-        if (isVehicle()) {
+        boolean recolher = p.isSecondaryUseActive();
+        if (recolher && !p.getItemInHand(mao).isEmpty() || !recolher && isVehicle()) {
             return InteractionResult.PASS;
         }
         if (!level().isClientSide()) {
+            // Atordoada, também não se recolhe: recolher e recolocar apagava o atordoamento (revisão).
             if (atordoada()) {
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("vaporescama.montaria.atordoada"), true);
                 return InteractionResult.FAIL;
             }
-            if (p.startRiding(this)) {
+            if (recolher) {
+                recolher(p);
+            } else if (p.startRiding(this)) {
                 tocar(Sons.de(id() + ".montar"));
             }
         }
@@ -220,13 +224,26 @@ public abstract class Montaria extends PathfinderMob implements GeoEntity, Ownab
         return super.hurt(fonte, dano);
     }
 
-    /** Vida zerada: vira o item no chão, inteira (o item resiste a fogo). */
+    /**
+     * Vida zerada: vira o item no chão, inteira (o item resiste a fogo). Só o dono o pega, e ele não some com o tempo:
+     * senão quem não pode recolher a montaria a empurrava para a morte e levava o item (revisão).
+     */
     @Override
     public void die(DamageSource fonte) {
         super.die(fonte);
-        if (!level().isClientSide()) {
-            spawnAtLocation(new ItemStack(item()));
+        if (dead && !level().isClientSide()) { // morte cancelada por evento (outro mod) não solta o item: seria duplicação
+            var item = spawnAtLocation(new ItemStack(item()));
+            if (item != null && getOwnerUUID() != null) {
+                item.setTarget(getOwnerUUID());
+                item.setUnlimitedLifetime();
+            }
         }
+    }
+
+    /** Laço não prende: com ele, qualquer jogador arrastava a montaria alheia (revisão). */
+    @Override
+    public boolean canBeLeashed() {
+        return false;
     }
 
     @Override
