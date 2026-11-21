@@ -501,8 +501,12 @@ public final class TestesToupeira {
             a.setBlock(new BlockPos(4, y, 8), Blocks.STONE);
         }
         ServerPlayer p = jogador(a, 4.5, 8.5);
-        p.moveTo(a.absoluteVec(new Vec3(4.5, 7, 8.5)));
         var d = dados();
+        // No alto e além de raio_covil, o desabamento não o marcaria: ela não responde com ele (vai por baixo).
+        p.moveTo(a.absoluteVec(new Vec3(4.5, 7, 4.5 + d.numero("raio_covil") + 4)));
+        RegistroAtaque longe = c.respostaPara(p, d);
+        a.assertTrue(longe == null || !longe.nome().equals("desabamento"), "no alto e longe, desabamento que não marca ninguém");
+        p.moveTo(a.absoluteVec(new Vec3(4.5, 7, 8.5)));
         RegistroAtaque des = d.ataques().get("desabamento");
         a.runAfterDelay(70, () -> {
             RegistroAtaque resposta = c.respostaPara(p, d);

@@ -387,10 +387,14 @@ public class ToupeiraBroca extends Chefe {
         return "emersao";
     }
 
-    /** No alto, o desabamento a qualquer distância: ele cai onde o alvo está, não sai dela. O resto, como a base. */
+    /**
+     * No alto, o desabamento até {@code raio_covil}, o alcance de quem ele marca: ele cai onde o alvo está, não sai dela.
+     * Mais longe, a base (nada): ela vai por baixo e a emersão pega quem subiu (revisão: o alvo a 25 blocos num ressalto
+     * a prendia em desabamentos que não marcavam ninguém).
+     */
     @Override
     public RegistroAtaque respostaPara(Player alvo, DadosMonstro.Criatura d) {
-        if (alvo.getY() - getY() >= d.numero("alto_altura")) {
+        if (alvo.getY() - getY() >= d.numero("alto_altura") && distanceTo(alvo) <= d.numero("raio_covil")) {
             return d.ataques().get(ataqueAlvoNoAlto());
         }
         return super.respostaPara(alvo, d);
@@ -420,7 +424,7 @@ public class ToupeiraBroca extends Chefe {
         if (a.nome().equals("desabamento")) {
             double r = dados.get().numero("raio_covil");
             for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(r),
-                    p -> p.isAlive() && !p.isSpectator() && !p.getAbilities().invulnerable)) {
+                    p -> p.isAlive() && !p.isSpectator() && !p.getAbilities().invulnerable && distanceTo(p) <= r)) {
                 pontosDesabamento.add(p.position());
             }
         }
